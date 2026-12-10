@@ -8,19 +8,29 @@
  * Parent Mode topics are a HARD filter before scoring. Parent pins / "Today's assignment" always come first. */
 (function (root) {
   "use strict";
-  var WEIGHTS = { complete: 1.0, rewatch: 0.8, like: 0.6, save: 0.9, takeaway: 0.7, share: 0.8, skip: -1.2 };
+  /* Watch-driven ranking: watch time, completes and rewatches matter most; taps (like/save/share) are secondary. */
+  var WEIGHTS = { watch: 1.3, complete: 1.2, rewatch: 1.0, like: 0.5, save: 0.7, takeaway: 0.6, share: 0.6, skip: -1.4 };
   var ACTIONS = Object.keys(WEIGHTS);
+  var WATCH_FULL_SECS = 45;
   var HALF_LIFE_DAYS = 14, PRIOR = 0.2, PRIOR_N = 2;
   var MIX = { personalized: 0.7, growth: 0.2, fresh: 0.1 };
   var DAY = 86400000;
+  var COLD_SIGNALS = 12;
+  var COLD_TOPICS = ["salvation", "prayer", "faith"];   /* gentle Jesus-centered start for new users */
   function decay(ts, now) { return Math.pow(0.5, Math.max(0, now - (ts || now)) / (HALF_LIFE_DAYS * DAY)); }
-  function emptyProfile() { return { v: 1, topics: {}, creators: {}, seen: {}, blocked: {}, fav: {}, signals: 0, updated: 0 }; }
+  function emptyProfile() { return { v: 2, topics: {}, creators: {}, seen: {}, blocked: {}, fav: {}, signals: 0, watch: 0, updated: 0 }; }
   function bucket(map, key) { if (!map[key]) map[key] = { n: 0, a: {}, ts: 0 }; return map[key]; }
   function decayBucket(b, now) { var f = decay(b.ts || now, now); if (f < 1) { b.n *= f; ACTIONS.forEach(function (k) { if (b.a[k]) b.a[k] *= f; }); } b.ts = now; }
   /* Record one signal. ev = { action, topics:[], creator, id, now } */
   function record(p, ev) {
     p = p || emptyProfile(); var now = ev.now || Date.now(); var act = ev.action;
     if (ev.id && (act === "view" || act === "complete" || act === "skip")) { p.seen[ev.id] = { ts: now, n: ((p.seen[ev.id] || {}).n || 0) + 1, done: act === "complete" || !!(p.seen[ev.id] || {}).done }; }
+    if (act === "watch") {   /* ev.secs = seconds watched on this video; capped so one long video can't dominate */
+      var frac = Math.max(0, Math.min(1, (ev.secs || 0) / WATCH_FULL_SECS)); if (frac <= 0) return p;
+      (ev.topics || []).forEach(function (t) { var b = bucket(p.topics, t); decayBucket(b, now); b.n += frac; b.a.watch = (b.a.watch || 0) + frac; });
+      if (ev.creator) { var c = bucket(p.creators, ev.creator); decayBucket(c, now); c.n += frac; c.a.watch = (c.a.watch || 0) + frac; }
+      p.watch = (p.watch || 0) + frac; p.updated = now; return p;
+    }
     if (ACTIONS.indexOf(act) < 0) return p;
     var w = act === "skip" ? 0.5 : 1;
     (ev.topics || []).forEach(function (t) { var b = bucket(p.topics, t); decayBucket(b, now); b.n += w; b.a[act] = (b.a[act] || 0) + 1; });
@@ -50,7 +60,13 @@
     if (item.creator && p.fav && p.fav[item.creator]) s += 0.3;             /* in-network: favorite creators */
     var sn = p.seen && p.seen[item.id];
     if (sn) { var age = (now - sn.ts) / DAY; s -= sn.done ? (age < 3 ? 0.6 : 0.25) : (age < 1 ? 0.2 : 0); }   /* already seen: push back, don't drop (small catalog) */
-    var pop = popular && popular[item.id]; if (pop) s += 0.15 * Math.min(1, Math.log(1 + (pop.completes || 0) + 0.5 * (pop.views || 0)) / Math.log(50));
+    var cold = Math.max(0, 1 - ((p.signals || 0) + (p.watch || 0)) / COLD_SIGNALS);   /* 1 = brand-new user, 0 = enough history */
+    if (cold > 0) {
+      var q = item.quality; if (typeof q === "number") s += cold * 0.4 * Math.max(0, Math.min(1, q));
+      var core = (item.topics || []).some(function (t) { return COLD_TOPICS.indexOf(t) >= 0; }); if (core) s += cold * 0.25;
+      if (item.verse || item.vid) s += cold * 0.1;
+    }
+    var pop = popular && popular[item.id]; if (pop) s += (0.15 + cold * 0.45) * Math.min(1, Math.log(1 + (pop.completes || 0) + 0.5 * (pop.views || 0)) / Math.log(50));
     return s;
   }
   /* ---------- filtering stage (before ranking) ---------- */
@@ -80,7 +96,7 @@
       if (out.length < 2) return true;
       var a = out[out.length - 1], b = out[out.length - 2];
       var sameT = (it.topics || []).some(function (t) { return (a.topics || []).indexOf(t) >= 0 && (b.topics || []).indexOf(t) >= 0; });
-      var sameC = it.creator && a.creator === it.creator && b.creator === it.creator;
+      var sameC = it.creator && (a.creator === it.creator || b.creator === it.creator);
       return !sameT && !sameC;
     }
     while (rest.length) {

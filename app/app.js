@@ -1,7 +1,7 @@
 /* ===== Tampo core: state, i18n, progress (XP/levels/streak/badges), Home (meter + Buddy), tabs, Safe Mode ===== */
 var $ = function(s){ return document.querySelector(s); };
 var lang = window.__TAMPO_LANG === "en" ? "en" : "tl";
-var level = 60, scanned = false, scanTimer = null, curTab = "home", roomStarted = false;
+var level = 60, scanned = false, scanTimer = null, curTab = "watch", roomStarted = false;
 function li(){ return lang === "en" ? 0 : 1; }
 /* Child profiles (JesusReels+): progress, feed learning, walk journal, parent settings, saved videos and the weekly log are stored per profile.
  * The main profile uses the plain keys (so existing installs keep their data); other profiles use key@profileId. */
@@ -148,16 +148,19 @@ function drawHeader(){
   mascotInto($("#hdrAv"));
 }
 function switchTab(id){
+  if(id==="plus"){ if(window.Watch) Watch.submit(); return; }
+  if(id==="me") id="home";
   if(id==="room"&&Safe.on()) id="home";
   var prev=curTab; curTab=id;
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id==="v-"+id); });
-  document.querySelectorAll("#tabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
+  document.querySelectorAll("#tabs button").forEach(function(b){ var tb=b.getAttribute("data-tab"); b.classList.toggle("on", tb===id || (tb==="me" && (id==="home"||id==="circle"||id==="room"))); });
   document.body.classList.toggle("watching", id==="watch");
   if(prev==="watch"&&id!=="watch"&&window.Watch) Watch.leave();
   if(id==="watch"&&window.Watch) Watch.enter();
   if(id==="learn"&&window.Learn) Learn.render();
   if(id==="circle"&&window.Circle) Circle.render();
-  if(id==="home") drawHome();
+  if(id==="home"){ drawHome(); drawMeTop(); }
+  if(id==="discover"&&window.Discover) Discover.render();
   if(id==="room") startRoom();
 }
 function startRoom(){ if(roomStarted||Safe.on()) return; roomStarted=true; Room.init(); drawChips(); Room.drawMode(); $("#bellBtn").hidden=false; }
@@ -206,7 +209,6 @@ function drawBuddy(){
 }
 function nextLesson(pathId){ var p=pathById(pathId); if(!p) return null; for(var i=0;i<p.lessons.length;i++) if(!P.done[p.lessons[i]]) return LS.byId[p.lessons[i]]; return LS.byId[p.lessons[p.lessons.length-1]]; }
 function drawHome(){
-  if(window.drawWatchNow) drawWatchNow();
   var hw=$("#homeWalk"); if(!hw){ hw=el("div"); hw.id="homeWalk"; var vh=$("#v-home"), tc0=$("#todayCard"); vh.insertBefore(hw, tc0); }
   hw.innerHTML="";
   if(window.Parent){ var asg=Parent.assign(), av=(asg.videos||[]), al=(asg.lessons||[]);
@@ -336,3 +338,33 @@ function applyLang(){
   if(window.Circle&&curTab==="circle") Circle.render();
   if(roomStarted){ Room.drawLive(); Room.renderFeed(); Room.drawMode(); drawChips(); Room.tick(); Room.send({t:"lang",lang:lang}); }
 }
+
+/* ===== Me tab: profile + the things that used to crowd the header and the feed (relocated, not removed) ===== */
+function drawMeTop(){
+  var m=$("#meTop"); if(!m) return; m.innerHTML="";
+  var prof=el("div","card meprof"); var row=el("div","merow");
+  var a=el("div","av anim"); a.innerHTML=skinSvg(currentSkin()); row.appendChild(a);
+  var tx=el("div","tx"); var nick=lsGet("tampo_nick",null);
+  tx.appendChild(el("b","",nick||"Buddy"));
+  var st=el("div","mestats"); st.appendChild(el("span","chip fire","🔥 "+streakNow())); st.appendChild(el("span","chip ice","⭐ "+t("lvl")+" "+levelOf(P.xp))); st.appendChild(el("span","chip gold",P.xp+" "+t("xp")));
+  if(Safe.on()) st.appendChild(el("span","chip","🛡️ "+t("safeOn")));
+  tx.appendChild(st); row.appendChild(tx); prof.appendChild(row); m.appendChild(prof);
+  var grid=el("div","megrid");
+  var item=function(ic,label,fn,cls){ var b=el("button","mecell "+(cls||"")); b.appendChild(el("span","ic",ic)); b.appendChild(el("span","lb",label)); b.addEventListener("click",fn); grid.appendChild(b); };
+  item("👨‍👩‍👧",t("tCircle"),function(){ switchTab("circle"); });
+  if(!Safe.on()) item("🕊️",t("tRoom"),function(){ switchTab("room"); });
+  item("📔",t("journalT").replace(/\s*\(.*\)$/,""),function(){ if(window.Walk) openSheet(function(b){ Walk.journalList(b,"prayers"); }); });
+  item("🛡️",t("meParent"),function(){ switchTab("circle"); });
+  item("🛍️",t("shopT"),function(){ Shop.open(); });
+  if(!Safe.on()) item("📬",t("mineT"),function(){ Watch.checkMine(true); });
+  if(!Safe.on()) item("🔔",t("meBell"),function(){ startRoom(); Room.openBell(); });
+  item("ℹ️",t("aboutT"),function(){ Onboard.about(); });
+  (function(){ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()) return; var sa=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches))||navigator.standalone; if(sa) return;
+    item("📲",t("a2hsMe"),function(){ openSheet(function(b){ b.appendChild(el("h3","","📲 "+t("a2hsBtn"))); b.appendChild(el("p","",t("a2hsHow"))); }); }); })();
+  m.appendChild(grid);
+  var lr=el("div","card melang"); lr.appendChild(el("b","","🌐 "+t("langT")));
+  ["tl","en"].forEach(function(l){ var x=el("button","btn"+(lang===l?" ice":""),l==="tl"?"Tagalog":"English"); x.addEventListener("click",function(){ var lb=document.querySelector('#lang button[data-l="'+l+'"]'); if(lb) lb.click(); drawMeTop(); }); lr.appendChild(x); });
+  m.appendChild(lr);
+}
+Object.assign(S.en,{ tReels:"Reels", tDiscover:"Discover", tBible:"Bible", tMe:"Me", meParent:"Parent Mode", meBell:"Notifications", sAll:"${n} videos to watch", sHidden:"Search is turned off by a parent. Browse by topic:", bibleReader:"Bible reader", bibleMyV:"My Verses", a2hsMe:"Add to Home screen" });
+Object.assign(S.tl,{ tReels:"Reels", tDiscover:"Tuklasin", tBible:"Bibliya", tMe:"Ako", meParent:"Parent Mode", meBell:"Mga abiso", sAll:"${n} video na mapapanood", sHidden:"Naka-off ang search ayon sa magulang. Pumili ng paksa:", bibleReader:"Bible reader", bibleMyV:"Aking mga Talata", a2hsMe:"Idagdag sa Home screen" });

@@ -139,6 +139,9 @@ Parent.panel = function(b){
   (a.lessons||[]).forEach(function(id){ var l=LS.byId[id]; any=true; var r=el("div","asg"); r.appendChild(el("span","","📖 "+(l?L2(l.title):id))); var x=el("button","btn","✕"); x.addEventListener("click",function(){ Parent.toggleAssign("lessons",id,function(){ Circle.render(); }); }); r.appendChild(x); c.appendChild(r); });
   if(!any) c.appendChild(el("div","mut",t("pmAssignNone")));
   b.appendChild(c);
+  var hs=el("label","hsearch"); var cb=el("input"); cb.type="checkbox"; cb.checked=!!Parent.cfg().hideSearch;
+  cb.addEventListener("change",function(){ var want=cb.checked; cb.checked=!want; Safe.unlock(function(){ var c=Parent.cfg(); c.hideSearch=want; Parent.save(c); cb.checked=want; Watch.syncSearchBtn(); }); });
+  hs.appendChild(cb); var ht=el("span"); ht.appendChild(el("b","","🔍 "+t("sHide"))); ht.appendChild(el("div","mut",t("sHideB"))); hs.appendChild(ht); c.appendChild(hs);
 };
 Parent.assignBtn = function(kind, id, cls){
   var on=Parent.isAssigned(kind,id); var b=el("button",(cls||"btn")+(on?" on":""),on?t("pmPinned"):t("pmPin"));

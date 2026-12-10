@@ -6,7 +6,7 @@ var APP = {
   BASE: "https://tampo-live.vumda.workers.dev",   /* Cloudflare Worker (workers.dev) */
   SUPPORT: "support@vumda.com",
   VERSION: "1.0.1",
-  VERSION_CODE: 3,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
+  VERSION_CODE: 6,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
   /* TEST BUILD ONLY: shows a "Preview JesusReels+" switch in the Shop so JesusReels+ features can be tried before the Play products exist.
      Set to false before the Play Store release. */
   PLUS_PREVIEW: true

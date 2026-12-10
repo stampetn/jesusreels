@@ -43,4 +43,19 @@ p.blocked = { b: 1 };
 ok("blocked videos are filtered", !F.rank(items, { profile: p, now }).some((x) => x.id === "b"));
 // reset
 ok("reset returns an empty profile", Object.keys(F.reset().topics).length === 0);
+
+// watch time drives ranking
+let pw = F.emptyProfile();
+for (let i = 0; i < 4; i++) pw = F.record(pw, { action: "watch", secs: 45, topics: ["kindness"], creator: "W", now });
+const ow = F.rank([V("e", ["kindness"], "W"), V("g", ["salvation"], "R")], { profile: pw, now }).map((x) => x.id);
+ok("watch time: long-watched topic ranks higher", ow[0] === "e", ow.join(","));
+// cold start: new users get Jesus-centered core topics + community completes first
+const cold = [V("x1", ["heroes"], "H1"), V("x2", ["salvation"], "H2", { verse: "jn316" })];
+const oc = F.rank(cold, { profile: F.emptyProfile(), now, popular: { x1: { views: 0, completes: 0 }, x2: { views: 20, completes: 10 } } }).map((x) => x.id);
+ok("cold start: new user sees core Jesus topic first", oc[0] === "x2", oc.join(","));
+// creator spacing
+const cr = [V("c1", ["prayer"], "SAME"), V("c2", ["kindness"], "SAME"), V("c3", ["courage"], "OTHER"), V("c4", ["faith"], "THIRD")];
+const ocr = F.rank(cr, { profile: F.emptyProfile(), now });
+let adj = 0; for (let i = 1; i < ocr.length; i++) if (ocr[i].creator === ocr[i - 1].creator) adj++;
+ok("creator spacing: same creator not back-to-back", adj === 0, ocr.map((x) => x.id + ":" + x.creator).join(","));
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

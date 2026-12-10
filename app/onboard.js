@@ -21,8 +21,8 @@ var Onboard = {
     var setL=function(l){ lang=l; try{ localStorage.setItem("tampo_lang",l); }catch(e){} applyLang(); draw(); };
     be.addEventListener("click",function(){ setL("en"); }); bt.addEventListener("click",function(){ setL("tl"); });
     var done=function(who){ lsSet("tampo_onb",{ts:Date.now(),who:who}); o.remove(); };
-    y.addEventListener("click",function(){ done("13plus"); Watch.greet=true; switchTab("watch"); });
-    p.addEventListener("click",function(){ done("parent"); switchTab("circle"); });
+    y.addEventListener("click",function(){ done("13plus"); switchTab("watch"); });
+    p.addEventListener("click",function(){ done("parent"); switchTab("watch"); });
     k.addEventListener("click",function(){ km.hidden=false; p.classList.add("fire"); });
     draw(); o.appendChild(box); document.body.appendChild(o);
   },

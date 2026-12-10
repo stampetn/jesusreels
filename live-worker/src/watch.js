@@ -12,6 +12,20 @@ import * as C from "./core.js";
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
 import { REACTION_PROMPT } from "./grok.js";
 import { askChain, availableProviders } from "./providers.js";
+
+/* ---- search-term log helpers ---- */
+const URL_LIKE = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|ph|io|co|tv)\b)/i;
+const EXTRA_BAD = /(?<![a-z])(?:porn\w*|xxx|sex\w*|nude\w*|naked|hentai|rape\w*|kill\w*|murder\w*|suicide|terror\w*|bomb\w*|gun\w*|nazi\w*|hitler|isis|satan\w*|devil worship|hubad|patayin|pumatay)(?![a-z])/i;
+function manilaDay(ts) { return new Date(ts + 8 * 3600000).toISOString().slice(0, 10); }
+function normTerm(s) { return String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\s:'-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60); }
+function isGibberish(t) {
+  const letters = t.replace(/[^\p{L}]/gu, "");
+  if (!letters) return !/\d/.test(t);
+  if (/(.)\1{3,}/u.test(t)) return true;                                   /* aaaaa */
+  if (letters.length >= 5 && !/[aeiouy]/i.test(letters) && !/[\u00C0-\uFFFF]/.test(letters)) return true;  /* no vowels */
+  if (/^[a-z]{8,}$/.test(letters) && new Set(letters).size <= 3) return true;
+  return false;
+}
 export const RX_KINDS = ["amen", "pray", "bless", "heart"];
 export const SOCIAL_CONFIG = { takeawayMax: 140, takeawaysPerDay: 20, takeawaysShown: 40, reportsToHideTakeaway: 2, aiDailyDefault: 50 };
 const LESSON_RE = /^[a-z]+\d{2}$/;
@@ -121,6 +135,30 @@ export class WatchHub {
       const c = (await st.get("pop:" + id)) || { views: 0, completes: 0 };
       if (k === "complete") c.completes = Math.min(1e7, c.completes + 1); else c.views = Math.min(1e7, c.views + 1);
       await st.put("pop:" + id, c); return j({ ok: true });
+    }
+    /* Anonymous search-term log for curation (no user id, no device id, no IP stored).
+     * Key sl:<day>:<term> = { n: distinct-visitor count, z: zero-result count }. Daily buckets, pruned after 30 days.
+     * Dedupe: one count per term per visitor per day, using a salted hash of the IP that lives only 1 day. */
+    if (op === "searchlog") {
+      const day = manilaDay(Date.now());
+      const raw = typeof b.term === "string" ? b.term : "";
+      if (raw.length > 60) return j({ ok: true, logged: false });
+      const term = normTerm(raw);
+      if (!term || term.length < 2 || isGibberish(term) || URL_LIKE.test(raw) || hasBad(term) || EXTRA_BAD.test(term)) return j({ ok: true, logged: false });
+      const ip = String(b.ipk || "");
+      if (ip) { const dk = "sld:" + day + ":" + ip + ":" + term; if (await st.get(dk)) return j({ ok: true, logged: false }); await st.put(dk, 1); }
+      const key = "sl:" + day + ":" + term; const c = (await st.get(key)) || { n: 0, z: 0 };
+      c.n = Math.min(1e6, c.n + 1); if (b.results === false || b.results === 0) c.z = Math.min(1e6, c.z + 1);
+      await st.put(key, c);
+      if (Math.random() < 0.05) { const cut = manilaDay(Date.now() - 30 * 86400000); for (const pre of ["sl:", "sld:"]) for (const [k] of await st.list({ prefix: pre })) { const d = k.split(":")[1]; if (d < cut) await st.delete(k); } }
+      return j({ ok: true, logged: true });
+    }
+    if (op === "admin/searches") {
+      const days = Math.max(1, Math.min(30, (b && b.days) | 0 || 7)); const from = manilaDay(Date.now() - (days - 1) * 86400000);
+      const agg = {};
+      for (const [k, c] of await st.list({ prefix: "sl:" })) { const parts = k.split(":"); const d = parts[1], term = parts.slice(2).join(":"); if (d < from) continue; const a = agg[term] || (agg[term] = { term, count: 0, zero: 0 }); a.count += c.n || 0; a.zero += c.z || 0; }
+      const terms = Object.values(agg).sort((x, y) => y.count - x.count || y.zero - x.zero).slice(0, 100).map((a) => ({ term: a.term, count: a.count, zeroResults: a.zero, noResults: a.zero > 0 && a.zero >= a.count / 2 }));
+      return j({ ok: true, days, from, terms, gaps: terms.filter((x) => x.noResults).map((x) => x.term) });
     }
     if (op === "mine") {
       const list = (await this.all()).filter((v) => v.uid === b.uid).sort((x, y) => y.ts - x.ts).slice(0, 30);

@@ -47,6 +47,7 @@ async function readJson(req, max) { if (Number(req.headers.get("Content-Length")
 const hits = new Map();
 function tooFast(key, cap, ms) { const t = Date.now(); const l = (hits.get(key) || []).filter((x) => t - x < ms); l.push(t); hits.set(key, l); if (hits.size > 5000) hits.clear(); return l.length > cap; }
 
+async function sha256Hex(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -126,6 +127,15 @@ export default {
       if (op === "mine" && req.method === "GET") {
         const did = url.searchParams.get("did") || ""; if (!DID_RE.test(did)) return json({ error: "bad_device" }, 400, h);
         const r = await call(watchStub(env), "/mine", { uid: await uidOf(did) }); return json(r.j, r.status, h);
+      }
+      if (op === "searchlog") {   /* anonymous: body is only { term, results }; no device id accepted or stored */
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, h);
+        const sb = await readJson(req, 1024); if (!sb || typeof sb.term !== "string") return json({ ok: false, error: "bad_request" }, 400, h);
+        const ip = req.headers.get("CF-Connecting-IP") || "0";
+        if (tooFast("sl|" + ip, 30, 600000)) return json({ ok: true, logged: false }, 429, h);
+        const salt = env.ADMIN_TOKEN || "jr"; const ipk = (await sha256Hex(salt + "|" + new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10) + "|" + ip)).slice(0, 16);   /* daily, salted: cannot be linked across days */
+        const r = await call(watchStub(env), "/searchlog", { term: sb.term.slice(0, 200), results: sb.results !== false, ipk });
+        return json(r.j, r.status, h);
       }
       if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, h);
       const b = await readJson(req); if (!b || !DID_RE.test(b.did || "")) return json({ ok: false, error: "bad_device" }, 400, h);

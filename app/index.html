@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#060a1a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://tampo-live.vumda.workers.dev wss://tampo-live.vumda.workers.dev http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; frame-src https://www.tiktok.com https://www.youtube-nocookie.com https://www.facebook.com; media-src https: blob:">
 <title>JesusReels</title>
+<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://www.facebook.com"><link rel="preconnect" href="https://www.tiktok.com">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JesusReels">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JesusReels"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="app.css">
 <script src="config.js"></script>
 </head>
@@ -33,7 +34,7 @@
 
   <main id="views">
     <!-- HOME -->
-    <section class="view on" id="v-home">
+    <section class="view" id="v-home"><div id="meTop"></div>
       <div id="meterWrap"><div id="meter">
         <div class="m-top"><div class="m-q">🧊 <span data-i18n="mq"></span></div><div class="m-num"><span id="lvNum">60</span> <small>/ 120</small></div></div>
         <div class="m-lab"><span id="lvLab"></span><span id="lvEmoji"></span></div>
@@ -55,16 +56,20 @@
     <section class="view" id="v-learn"><div id="learnBody" style="display:flex;flex-direction:column;gap:8px"></div></section>
 
     <!-- WATCH -->
-    <section class="view" id="v-watch">
+    <section class="view on" id="v-watch">
       <div id="wfeed"></div>
-      <div id="wtop"><span class="t" id="wTitle"></span><span class="sp"></span><span class="chip ice" id="wSrc"></span><button class="btn unsafe-only" id="wSubmit">＋</button><button class="btn unsafe-only" id="wMine">📬</button></div>
+      <div id="wtop"><button class="wlogo" id="wLogo" aria-label="JesusReels"><span class="av" id="wLogoAv"></span></button><div class="wchs" id="wChs"></div></div>
+      <div id="wprog" aria-hidden="true"><i></i></div>
     </section>
 
+    <!-- DISCOVER -->
+    <section class="view" id="v-discover"><div id="discoverBody"></div></section>
+
     <!-- CIRCLE -->
-    <section class="view" id="v-circle"><div id="circleBody" style="display:flex;flex-direction:column;gap:8px"></div></section>
+    <section class="view" id="v-circle"><button class="subback" data-back="1">‹ <span data-s="tMe"></span></button><div id="circleBody" style="display:flex;flex-direction:column;gap:8px"></div></section>
 
     <!-- HEALING ROOM (public, 13+) -->
-    <section class="view unsafe-only" id="v-room">
+    <section class="view unsafe-only" id="v-room"><button class="subback" data-back="1">‹ <span data-s="tMe"></span></button>
       <div class="glass" id="roomBox">
         <div id="roomHead"><span class="lbl" id="roomLbl"></span><span class="live" id="livePill"><i></i><span id="liveTxt"></span></span><span class="sp"></span><div id="chipsRow"></div><button class="btn" id="rulesBtn">📜</button></div>
         <div id="presence"><div id="people"></div><div id="typing"></div></div>
@@ -88,11 +93,11 @@
   </main>
 
   <nav id="tabs">
-    <button data-tab="home" class="on"><span class="ic">🏠</span><span data-s="tHome"></span></button>
-    <button data-tab="learn"><span class="ic">📖</span><span data-s="tLearn"></span></button>
-    <button data-tab="watch"><span class="ic">▶️</span><span class="lw" data-s="tWatch"></span><span class="ln" data-s="tWatchS"></span></button>
-    <button data-tab="circle"><span class="ic">👨‍👩‍👧</span><span data-s="tCircle"></span></button>
-    <button data-tab="room" class="unsafe-only"><span class="ic">🕊️</span><span data-s="tRoom"></span></button>
+    <button data-tab="watch"><span class="ic">▶</span><span data-s="tReels"></span></button>
+    <button data-tab="discover"><span class="ic">🔍</span><span data-s="tDiscover"></span></button>
+    <button data-tab="plus" class="plusbtn" aria-label="Share a video"><span class="plusic">+</span></button>
+    <button data-tab="learn"><span class="ic">📖</span><span data-s="tBible"></span></button>
+    <button data-tab="me"><span class="ic">🙂</span><span data-s="tMe"></span></button>
   </nav>
 </div>
 

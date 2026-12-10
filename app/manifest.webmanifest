@@ -4,7 +4,7 @@
  "description": "Buddy Watch: watch with a purpose. Christian videos, the Bible and daily lessons.",
  "start_url": "./index.html",
  "scope": "./",
- "display": "standalone",
+ "display": "fullscreen",
  "orientation": "portrait",
  "background_color": "#060a1a",
  "theme_color": "#060a1a",
@@ -27,5 +27,9 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "display_override": [
+  "fullscreen",
+  "standalone"
  ]
 }

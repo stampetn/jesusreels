@@ -24,7 +24,8 @@ Object.assign(S.tl,{ updAvail:"May bagong test version, i-tap para mag-update" }
   $("#hdrAv").addEventListener("click",function(){ var n=$("#hdrAv"); n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); var v=verseTxt(pick(CHEER)); toast("📖 "+v.ref+" “"+v.text+"”"); });
   $("#shopBtn").addEventListener("click",function(){ Shop.open(); });
   $("#sheet").addEventListener("click",function(e){ if(e.target.id==="sheet") closeSheet(); });
-  wireRoomComposer(); Watch.init(); Safe.apply(); Billing.loadPrices();
+  document.querySelectorAll(".subback").forEach(function(x){ x.addEventListener("click",function(){ switchTab("me"); }); });
+  wireRoomComposer(); Watch.init(); switchTab("watch"); Safe.apply(); Billing.loadPrices();
   var lastFlag=null; setInterval(function(){ var f=Circle.safeFlag(); if(lastFlag!==null&&f!==lastFlag){ Circle.sendMode(); if(curTab==="circle") Circle.render(); } lastFlag=f; }, 15000);
   loadLessons().then(function(){
     applyLang(); checkBadges(); Circle.init(); drawHome();
@@ -32,4 +33,18 @@ Object.assign(S.tl,{ updAvail:"May bagong test version, i-tap para mag-update" }
     ShareIn.init(); setTimeout(Upd.init,2500);
     if(lsGet("tampo_nick",null)&&!Safe.on()){ startRoom(); setTimeout(function(){ Watch.checkMine(); },3000); }
   }).catch(function(e){ console.error(e); applyLang(); });
+})();
+
+/* Browser only: one gentle "Add to Home screen" hint (never in the Android app, never in Family Safe Mode, shown once). */
+(function(){
+  var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()) return;
+  var standalone=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches))||navigator.standalone;
+  return;   /* TikTok-style declutter: the Add-to-Home-screen hint now lives in the Me tab (no banner over the feed) */
+  setTimeout(function(){ if(Onboard.needed()||Safe.on()) return;
+    var n=el("div","a2hs"); n.appendChild(el("span","tx","📲 "+t("a2hs")));
+    var how=el("button","btn ice",t("a2hsBtn")); how.addEventListener("click",function(){ openSheet(function(b){ b.appendChild(el("h3","","📲 "+t("a2hsBtn"))); b.appendChild(el("p","",t("a2hsHow"))); }); });
+    var x=el("button","btn","✕"); x.addEventListener("click",function(){ lsSet("jr_a2hs",true); n.remove(); });
+    n.appendChild(how); n.appendChild(x); document.body.appendChild(n); lsSet("jr_a2hs",true);
+    setTimeout(function(){ if(n.isConnected) n.remove(); },20000);
+  },9000);
 })();

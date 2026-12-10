@@ -22,7 +22,7 @@ if (process.env.OFFLINE) await send("Network.emulateNetworkConditions",{offline:
 await sleep(5000);
 fs.mkdirSync(outDir, { recursive: true });
 for (const s of JSON.parse(fs.readFileSync(stepsFile, "utf8"))) {
-  if (s.js) { const ev = await send("Runtime.evaluate", { expression: s.js, awaitPromise: true, returnByValue: true }); if (ev.result?.exceptionDetails) logs.push("STEP " + s.name + " " + ev.result.exceptionDetails.text + " " + (ev.result.exceptionDetails.exception?.description||"")); }
+  if (s.js) { const ev = await send("Runtime.evaluate", { expression: s.js, awaitPromise: true, returnByValue: true }); if (ev.result?.exceptionDetails) logs.push("STEP " + s.name + " " + ev.result.exceptionDetails.text + " " + (ev.result.exceptionDetails.exception?.description||"")); else if (s.name && s.name[0]==="p") logs.push("RET " + JSON.stringify(ev.result?.result?.value)); }
   await sleep(s.wait || 1500);
   if (s.name) { const shot = await send("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(outDir + "/" + s.name + ".png", Buffer.from(shot.result.data, "base64")); }
 }

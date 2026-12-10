@@ -59,3 +59,13 @@ Provider chain in \`live-worker/src/providers.js\`, free first, paid last: Cloud
 
 ## Working with several AIs
 Only **one AI should edit at a time**. Pull before you start, keep changes small, commit with a clear message, push to \`main\`, and say what you changed so the next AI can pick up. If two AIs need to work together, split by folder (for example app UI vs Worker).
+
+
+## Anonymous search-term log (curation gaps), added build 6
+- App: when a search in Discover settles (1.5 s after typing), it POSTs ONLY { term: lowercase, trimmed, max 60 chars, results: true/false } to POST /watch/api/searchlog. No device id, no user id. The device keeps its own list (jr_slog) so each term is sent once per day.
+- Bad terms (profanity from the moderation.js lists, sexual, violent, hateful; plus URLs, gibberish, very long strings) show a gentle message ("Let's look for something that blesses you...") and are never logged.
+- Worker (live-worker/src/index.js): per-IP limit 30 per 10 min. It builds a daily salted hash of the IP (ipk) only for dedupe; the hash sits in a 1-day bucket and cannot be linked across days.
+- WatchHub DO (live-worker/src/watch.js): daily buckets sl:<YYYY-MM-DD Manila>:<term> = {n, z}; pruned after 30 days.
+- Admin (Bearer ADMIN_TOKEN): GET https://tampo-live.vumda.workers.dev/admin/api/watch/searches (optional ?days=7, max 30).
+  Response: { "ok": true, "days": 7, "from": "YYYY-MM-DD", "terms": [{ "term", "count", "zeroResults", "noResults" }], "gaps": [terms with mostly zero results] }
+- Not shown anywhere in the app UI.
