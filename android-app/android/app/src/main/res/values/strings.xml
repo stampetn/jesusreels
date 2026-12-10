@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JesusReels</string>
+    <string name="title_activity_main">JesusReels</string>
+    <string name="package_name">com.vumda.tampo</string>
+    <string name="custom_url_scheme">com.vumda.tampo</string>
+</resources>

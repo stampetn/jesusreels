@@ -1,0 +1,43 @@
+# ===== JesusReels backup: never commit secrets or build output =====
+# keys and signing material
+keys/
+*.jks
+*.keystore
+keystore.properties
+KEYSTORE-INFO.txt
+ADMIN-TOKEN.txt
+# env / secrets
+.env
+.env.*
+.dev.vars
+*.pem
+# build outputs / binaries
+release/
+*.apk
+*.aab
+*.zip
+*.bin
+node_modules/
+build/
+dist/
+out/
+.gradle/
+# Worker local state + staged download chunks / web preview copy (rebuilt by scripts/ship-test.sh)
+live-worker/.wrangler/
+live-worker/assets-dist/
+live-worker/deploy-bundle/
+# generated copies of app/ (cap sync copies app -> android-app/www -> android assets)
+android-app/www/
+android-app/android/app/src/main/assets/public/
+android-app/android/app/src/main/assets/capacitor.config.json
+android-app/android/app/src/main/assets/capacitor.plugins.json
+# generated Worker copies of app data (node scripts/gen-core.mjs)
+live-worker/src/core.js
+# scratch / large source archives
+biblework/venv/
+biblework/*.zip
+biblework/webvpl/
+uitest/
+shots/
+*.log
+.DS_Store

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<script>/* Saved language, read synchronously before the first render.
+   Every save carries a counter (…=en.7). Headless Chromium on file:// sometimes serves an OLD snapshot of localStorage,
+   window.name or the URL after a reload, so all stores are read and the one with the highest counter wins. */
+(function(){
+var best=null;
+function consider(v){ if(!v) return; var m=String(v).match(/^(en|tl)(?:\.(\d+))?$/); if(!m) return; var n=m[2]?parseInt(m[2],10):0; if(!best||n>best.n) best={l:m[1],n:n}; }
+try{consider(localStorage.getItem("tampo_lang"));}catch(e){}
+try{var m=String(window.name||"").match(/(?:^|;)tampo_lang=((?:en|tl)(?:\.\d+)?)(?:;|$)/);if(m)consider(m[1]);}catch(e){}
+try{var h=String(location.hash||"").match(/lang=((?:en|tl)(?:\.\d+)?)/);if(h)consider(h[1]);}catch(e){}
+window.__TAMPO_LANG=best?best.l:"tl";window.__TAMPO_SEQ=best?best.n:0;window.__TAMPO_LANG_FOUND=!!best;document.documentElement.lang=window.__TAMPO_LANG;
+window.__tampoIdb=function(mode,val){return new Promise(function(res){try{var r=indexedDB.open("tampo",1);
+r.onupgradeneeded=function(){r.result.createObjectStore("kv");};
+r.onsuccess=function(){var db=r.result;try{var tx=db.transaction("kv",mode==="set"?"readwrite":"readonly");var st=tx.objectStore("kv");
+if(mode==="set"){st.put(val,"lang");tx.oncomplete=function(){db.close();res(null);};}else{var g=st.get("lang");g.onsuccess=function(){db.close();res(g.result||null);};}
+tx.onerror=function(){db.close();res(null);};}catch(e){res(null);}};
+r.onerror=function(){res(null);};}catch(e){res(null);}});};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b1c">
+<title>Tampo App - Jesus Perspective Helper</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#eaf1ff;background:radial-gradient(120% 70% at 20% 0%,#10224a 0%,#0a1230 45%,#060a1a 100%);overflow:hidden;font-size:15px}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:480px;height:100dvh;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.glass{background:rgba(18,28,64,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
+/* header */
+#hdr{display:flex;align-items:center;gap:10px;height:44px;flex:none}
+.av{border-radius:50%;background:#fff;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.av svg{width:100%;height:100%;display:block}
+#hdr .av{width:40px;height:40px}
+.hd-t{flex:1;min-width:0}
+.brand{font-size:13px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+.brand .ice{color:#27d9ff}.brand .fire{color:#ff8a1f}
+.sub{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lang{display:flex;border-radius:999px;padding:3px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+#lang button{padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px;opacity:.8}
+#lang button.on{background:linear-gradient(135deg,#ff6a1a,#ff3d2e);color:#fff;opacity:1;box-shadow:0 0 12px rgba(255,100,30,.6)}
+/* meter */
+#meterWrap{flex:none;padding:2px;border-radius:22px;background:linear-gradient(120deg,#19d3ff,#8a5cff 45%,#ff3d2e 80%,#ffb020);box-shadow:0 0 16px rgba(30,200,255,.35),0 0 18px rgba(255,100,40,.3)}
+#meter{border-radius:20px;background:#0b1332;padding:8px 12px 6px}
+.m-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.m-q{font-size:14px;font-weight:600;line-height:1.2}
+.m-num{font-size:34px;font-weight:800;line-height:1;white-space:nowrap}
+.m-num small{font-size:15px;font-weight:500;opacity:.7}
+.m-lab{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-top:2px}
+#range{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:4px 0 0;background:transparent;outline:none;touch-action:pan-y}
+#range::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,#19d3ff,#8a5cff 50%,#ff3d2e 85%,#ff7a1a);box-shadow:0 0 10px rgba(130,100,255,.4)}
+#range::-moz-range-track{height:12px;border-radius:99px;background:linear-gradient(90deg,#19d3ff,#8a5cff 50%,#ff3d2e 85%,#ff7a1a)}
+#range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;border:3px solid #fff;background:linear-gradient(90deg,#19d3ff 50%,#ff5a1f 50%);box-shadow:0 0 12px rgba(255,255,255,.55)}
+#range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:linear-gradient(90deg,#19d3ff 50%,#ff5a1f 50%)}
+#ticks{display:flex;justify-content:space-between;font-size:9.5px;opacity:.6;margin-top:0}
+#ticks span{flex:1;text-align:center;transition:.2s}
+#ticks span.on{opacity:1;color:#ffb36b;font-weight:700;transform:scale(1.1)}
+/* today */
+#today{flex:none;padding:6px 12px}
+#todayBtn{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font-size:12.5px}
+#todayBtn .tt{flex:1;min-width:0;line-height:1.3;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#todayBtn .tl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#streak{font-size:11.5px}
+#todayBtn b{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+.chip.fire{background:rgba(255,110,30,.16);border-color:rgba(255,140,60,.5);color:#ffc08a}
+#todayBody{display:none;padding-top:6px;font-size:13px;line-height:1.4}
+#today.open #todayBody{display:block}
+#today.open #chev{transform:rotate(180deg)}
+#chev{transition:.2s}
+#todayBody .vr{font-weight:700;color:#7fe3ff}
+.btn{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.btn.fire{background:linear-gradient(135deg,#ff7a1a,#ff3d2e);border-color:transparent;color:#fff}
+.btn:active{transform:scale(.96)}
+/* chat */
+#chat{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#chatTools{display:flex;align-items:center;gap:6px;padding:6px 10px 0;flex:none}
+#chatTools .lbl{font-size:16px;font-weight:700;margin-right:2px}
+#chatTools .sp{flex:1}
+.pill-ai{border-color:rgba(40,220,255,.45);color:#9eecff}
+.pill-ai.on{border-color:#3cf08a;color:#aaffcf}
+.pill-ai i{width:7px;height:7px;border-radius:50%;background:#27d9ff;display:inline-block}
+.pill-ai.on i{background:#3cf08a}
+#chatHead{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;border-bottom:1px solid rgba(255,255,255,.08)}
+#chatHead .av{width:32px;height:32px}
+#chatHead .ct{flex:1;min-width:0}
+#chatHead .ct b{display:block;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{font-size:11.5px;opacity:.8;display:flex;align-items:center;gap:5px}
+.status i{width:7px;height:7px;border-radius:50%;background:#8a93b5;display:inline-block}
+.status.on i{background:#3cf08a;box-shadow:0 0 6px #3cf08a}
+#msgsWrap{flex:1;min-height:0;position:relative}
+#msgs{position:absolute;inset:0;overflow-y:auto;padding:10px 10px 34px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth;overscroll-behavior:contain}
+#corner{position:absolute;right:8px;bottom:6px;width:30px;height:30px;z-index:3}
+.row{display:flex;gap:6px;align-items:flex-end;animation:slin .28s ease-out both}
+.row.user{justify-content:flex-end}
+.row .av{width:28px;height:28px}
+.col{max-width:80%;display:flex;flex-direction:column}
+.row.user .col{align-items:flex-end}
+.bubble{padding:9px 13px;border-radius:20px;font-size:15px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.1);border-bottom-left-radius:6px}
+.row.user .bubble{background:linear-gradient(135deg,#ff7a1a,#ff3d2e);border:0;border-bottom-left-radius:20px;border-bottom-right-radius:6px;color:#fff}
+.meta{font-size:10.5px;opacity:.55;margin:2px 6px 0}
+.meta .ck{color:#5ee3ff;letter-spacing:-3px;margin-left:3px}
+.btns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.btns button{text-align:left;padding:8px 12px;border-radius:14px;font-size:14px;font-weight:600;background:rgba(40,200,255,.14);border:1px solid rgba(60,220,255,.4)}
+.btns button:nth-child(2){background:rgba(160,110,255,.16);border-color:rgba(170,130,255,.5)}
+.btns button:nth-child(3){background:rgba(255,120,40,.16);border-color:rgba(255,150,70,.5)}
+.btns button:active{transform:scale(.97)}
+.btns button[disabled]{opacity:.5}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing span{width:7px;height:7px;border-radius:50%;background:#cfe0ff;animation:dot 1s infinite ease-in-out}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@keyframes slin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.welcome{align-self:stretch;text-align:center;padding:12px 12px 10px;border-radius:20px;background:linear-gradient(160deg,rgba(40,200,255,.14),rgba(255,100,40,.12));border:1px solid rgba(255,255,255,.18);animation:slin .4s both}
+.welcome .av{width:56px;height:56px;margin:0 auto 6px}
+.welcome h2{margin:0 0 4px;font-size:17px}
+.welcome .vs{font-size:13px;opacity:.9;line-height:1.35;margin:4px 0 8px}
+.welcome .vs b{color:#7fe3ff}
+.starters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.starters button{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+/* chips + input */
+#chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 4px;flex:none;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+#chips button.warf.on{background:rgba(160,110,255,.3);border-color:#b99cff}
+#inbar{display:flex;align-items:center;gap:6px;padding:2px 8px 4px;flex:none;position:relative}
+#plus{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-size:22px;line-height:1;flex:none}
+#inp{flex:1;min-width:0;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:0 14px;font-size:15px;outline:none}
+#inp:focus{border-color:#27d9ff}
+#inp::placeholder{color:rgba(255,255,255,.5)}
+#send{height:40px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,#ff8a1f,#ff3d2e);opacity:.7;flex:none;transition:box-shadow .2s,opacity .2s}
+#send.hot{opacity:1;box-shadow:0 0 14px rgba(255,110,30,.85),0 0 28px rgba(255,70,30,.4)}
+#send:active{transform:scale(.95)}
+#menu{display:none;position:absolute;left:8px;bottom:48px;z-index:6;padding:6px;flex-direction:column;gap:2px;background:rgba(14,22,52,.96);min-width:150px}
+#menu.open{display:flex}
+#menu button{text-align:left;padding:9px 12px;border-radius:12px;font-size:14px}
+#menu button:active{background:rgba(255,255,255,.12)}
+#trust{font-size:10.5px;text-align:center;opacity:.6;padding:0 8px 6px;flex:none}
+/* toast / modal */
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:20;max-width:340px;padding:10px 14px;border-radius:16px;background:rgba(10,16,40,.95);border:1px solid rgba(255,200,100,.5);font-size:13px;line-height:1.35;text-align:center;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,5,16,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:360px;max-height:92dvh;overflow:auto;border-radius:22px;padding:14px;background:#0c1434;border:1px solid rgba(255,255,255,.2)}
+#shareCard{border-radius:20px;padding:16px;text-align:center;color:#fff;position:relative;overflow:hidden}
+#shareCard .big{font-size:60px;font-weight:900;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+#shareCard .big small{font-size:26px;font-weight:600;opacity:.85}
+#shareCard .sl{font-size:19px;font-weight:700;margin:4px 0 8px}
+#shareCard .sv{font-size:13.5px;line-height:1.4;background:rgba(0,0,0,.28);padding:9px 11px;border-radius:14px;text-align:left}
+#shareCard .av{width:64px;height:64px;margin:10px auto 6px}
+#shareCard .ft{font-size:12px;font-weight:700;letter-spacing:.03em}
+.mrow{display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+#prayBox{text-align:center}
+#prayBox p{font-size:15px;line-height:1.5;margin:8px 0}
+#prayBar{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0}
+#prayBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19d3ff,#ff7a1a)}
+/* mascot animation */
+.anim{transform-origin:50% 80%}
+body.m-low .anim{animation:bounce 1.1s ease-in-out infinite;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 16px rgba(255,240,120,.85)}
+body.m-mid .anim{animation:pulse 3s ease-in-out infinite}
+body.m-high .anim{animation:heart 2.2s ease-in-out infinite;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 18px rgba(255,120,50,.8)}
+body.asleep .anim{animation:none;opacity:.55;filter:saturate(.45) brightness(.8)}
+.av.anim{transition:opacity .9s ease,filter .9s ease,box-shadow .9s ease}
+.anim.tapb{animation:bounce .5s ease-in-out 2 !important}
+.anim.dance{animation:dance .6s ease-in-out 6 !important}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes heart{0%,100%{transform:scale(1)}15%{transform:scale(1.13)}30%{transform:scale(1)}45%{transform:scale(1.13)}70%{transform:scale(1)}}
+@keyframes dance{0%,100%{transform:rotate(0) translateY(0);box-shadow:0 0 0 2px rgba(255,255,255,.3)}20%{transform:rotate(-20deg) translateY(-7px);box-shadow:0 0 18px #ff3d2e}40%{transform:rotate(200deg) translateY(-4px);box-shadow:0 0 18px #ffe600}60%{transform:rotate(360deg) translateY(-7px);box-shadow:0 0 18px #00ee66}80%{transform:rotate(340deg) translateY(-3px);box-shadow:0 0 18px #00d0ff}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+@media (max-height:700px){.m-num{font-size:28px}#chips{padding-top:3px}}
+</style>
+</head>
+<body class="m-mid asleep">
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="tgE1" gradientUnits="userSpaceOnUse" x1="398" y1="92" x2="388" y2="224"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".5" stop-color="#ff7a00"/><stop offset="1" stop-color="#ffd400"/></linearGradient>
+<linearGradient id="tgE2" gradientUnits="userSpaceOnUse" x1="618" y1="66" x2="576" y2="196"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".55" stop-color="#ff7a00"/><stop offset="1" stop-color="#f4f000"/></linearGradient>
+<linearGradient id="tgS" gradientUnits="userSpaceOnUse" x1="222" y1="0" x2="712" y2="0"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".12" stop-color="#ff8a00"/><stop offset=".21" stop-color="#ffe600"/><stop offset=".42" stop-color="#00ee00"/><stop offset=".62" stop-color="#00f0ff"/><stop offset=".8" stop-color="#0090ff"/><stop offset="1" stop-color="#0000ff"/></linearGradient>
+</defs></svg>
+
+<div id="app">
+  <div id="hdr">
+    <div class="av anim" id="hdrAv" data-mascot></div>
+    <div class="hd-t"><div class="brand"><span style="color:#fff">TAMPO APP</span> • <span class="ice">ICE</span> <span style="opacity:.7">×</span> <span class="fire">FIRE</span></div><div class="sub" data-i18n="sub"></div></div>
+    <div id="lang"><button data-l="tl">TL</button><button data-l="en">EN</button></div>
+  </div>
+
+  <div id="meterWrap"><div id="meter">
+    <div class="m-top"><div class="m-q">🧊 <span data-i18n="mq"></span></div><div class="m-num"><span id="lvNum">60</span> <small>/ 120</small></div></div>
+    <div class="m-lab"><span id="lvLab"></span><span id="lvEmoji"></span></div>
+    <input id="range" type="range" min="1" max="120" step="1" value="60" aria-label="Tampo Meter">
+    <div id="ticks"></div>
+  </div></div>
+
+  <div id="today" class="glass"><button id="todayBtn"><span class="tt"><span class="tl1"><b data-i18n="today"></b> · <span data-i18n="todaySub"></span></span><span class="chip fire" id="streak"></span></span><span id="chev">⌄</span></button>
+    <div id="todayBody"><div><span class="vr" id="votdRef"></span> <span id="votdTxt"></span></div><div class="mrow" style="justify-content:flex-start"><button class="btn fire" id="prayBtn" data-i18n="morning"></button></div></div>
+  </div>
+
+  <div id="chat" class="glass">
+    <div id="chatTools"><span class="lbl" data-i18n="chat"></span><span class="chip pill-ai" id="aiPill"><i></i><span id="aiTxt"></span></span><span class="sp"></span><button class="btn" id="shareBtn" data-i18n="share"></button></div>
+    <div id="chatHead"><div class="av anim" data-mascot></div><div class="ct"><b>Tampo Jesus Perspective Helper</b><div class="status" id="status"><i></i><span id="statusTxt"></span></div></div><span class="chip fire" id="lvChip"></span></div>
+    <div id="msgsWrap"><div id="msgs" aria-live="polite"></div><div class="av anim" id="corner" data-mascot></div></div>
+    <div id="chips"></div>
+    <div id="inbar">
+      <div id="menu" class="glass"><button data-a="share"></button><button data-a="prayer"></button><button data-a="verse"></button></div>
+      <button id="plus" aria-label="+">+</button>
+      <input id="inp" type="text" maxlength="400" autocomplete="off" enterkeyhint="send">
+      <button id="send"><span data-i18n="send"></span></button>
+    </div>
+    <div id="trust" data-i18n="trust"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="modal" id="shareModal"><div class="mbox"><div id="shareCard"></div><div class="mrow"><button class="btn fire" id="copyBtn"></button><button class="btn" id="natBtn"></button><button class="btn" data-close></button></div></div></div>
+<div class="modal" id="prayModal"><div class="mbox" id="prayBox"><div class="av" style="width:60px;height:60px;margin:0 auto" data-mascot></div><h3 id="prayTitle" style="margin:8px 0 0"></h3><p id="prayTxt"></p><div id="prayBar"><i></i></div><button class="btn fire" id="amenBtn"></button></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ===== config ===== */
+var TAMPO_AI_URL = ""; /* e.g. https://tampo-ai.YOURNAME.workers.dev  (no API key here, ever) */
+
+/* ===== mascot ===== */
+var MASCOT_PATHS = '<path d="M398 100 C398 148 393 180 388 214" stroke="url(#tgE1)"/><path d="M617 76 C603 112 580 138 577 188" stroke="url(#tgE2)"/><path d="M222 394 C246 424 288 462 332 458 C392 455 448 420 520 405 C566 396 604 398 644 382 C676 370 698 352 710 327" stroke="url(#tgS)"/>';
+var MASCOT = '<svg viewBox="188 44 548 446" role="img" aria-label="Tampo Buddy"><g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">'+MASCOT_PATHS+'</g></svg>';
+function mascotInto(n){ n.innerHTML = MASCOT; }
+var WM_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="0 0 150 130"><defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="398" y1="92" x2="388" y2="224"><stop offset="0" stop-color="#ff1a1a"/><stop offset="1" stop-color="#ffd400"/></linearGradient><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="618" y1="66" x2="576" y2="196"><stop offset="0" stop-color="#ff1a1a"/><stop offset="1" stop-color="#f4f000"/></linearGradient><linearGradient id="c" gradientUnits="userSpaceOnUse" x1="222" y1="0" x2="712" y2="0"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".21" stop-color="#ffe600"/><stop offset=".42" stop-color="#00ee00"/><stop offset=".62" stop-color="#00f0ff"/><stop offset="1" stop-color="#0000ff"/></linearGradient></defs><g opacity=".065" transform="rotate(-10 75 65)"><svg x="30" y="28" width="90" height="73" viewBox="188 44 548 446"><g fill="none" stroke-width="34" stroke-linecap="round"><path d="M398 100 C398 148 393 180 388 214" stroke="url(#a)"/><path d="M617 76 C603 112 580 138 577 188" stroke="url(#b)"/><path d="M222 394 C246 424 288 462 332 458 C392 455 448 420 520 405 C566 396 604 398 644 382 C676 370 698 352 710 327" stroke="url(#c)"/></g></svg></g></svg>';
+
+/* ===== data (from SPEC.md) ===== */
+/* 6 meter bands, 20 levels each */
+var BANDS = [
+ {em:"❄️", lab:["Chill lang","Chill lang"], v:"mt1128"},
+ {em:"🌥️", lab:["Medyo tampo","Medyo tampo"], v:"mt1128"},
+ {em:"🌤️", lab:["Tampo na","Tampo na"], v:"mt1128"},
+ {em:"🔥", lab:["Super tampo","Super tampo"], v:"mt1128"},
+ {em:"🔥🔥", lab:["Galit na","Galit na"], v:"mt1128"},
+ {em:"🌋", lab:["Need Jesus now","Need Jesus now"], v:"mt1128"}
+];
+var GENTLE = ["Let's go gently: take one slow breath, say a short prayer, and take one small forgiveness step. 🤍","Dahan-dahan lang: huminga nang dahan-dahan, magdasal nang maikli, at gumawa ng isang maliit na hakbang ng pagpapatawad. 🤍"];
+/* verse: ref, en, tl (TL is short; check against a Tagalog Bible before publishing) */
+var V = {
+ ps139:["Psalm 139:1-3","O LORD, you have searched me, and you know me. You know my sitting down and my rising up.","Panginoon, sinaliksik mo ako at kilalang-kilala mo ako; alam mo ang aking pag-upo at pagtayo."],
+ heb135:["Hebrews 13:5","I will never leave you, nor will I forsake you.","Hindi kita iiwan ni pababayaan man."],
+ co134:["1 Corinthians 13:4","Love is patient, love is kind, love doesn't envy.","Ang pag-ibig ay matiyaga at magandang-loob; hindi ito nananaghili."],
+ mt523:["Matthew 5:23-24","First be reconciled to your brother, and then come and offer your gift.","Makipagkasundo ka muna sa iyong kapatid, saka ka bumalik at maghandog."],
+ col313:["Colossians 3:13","Bear with one another, and forgive each other, as the Lord forgave you.","Magpasensiyahan kayo at magpatawaran, kung paanong pinatawad kayo ng Panginoon."],
+ eph426:["Ephesians 4:26","Be angry, and don't sin. Don't let the sun go down on your wrath.","Magalit man kayo, huwag kayong magkasala; huwag ninyong hayaang lumubog ang araw na galit pa kayo."],
+ pr151:["Proverbs 15:1","A gentle answer turns away wrath, but a harsh word stirs up anger.","Ang mahinahong sagot ay pumapawi ng galit, ngunit ang masakit na salita ay nagpapaalab nito."],
+ mt1128:["Matthew 11:28","Come to me, all you who labor and are heavily burdened, and I will give you rest.","Lumapit kayo sa akin, kayong lahat na nahihirapan at nabibigatan, at bibigyan ko kayo ng kapahingahan."],
+ isa4031:["Isaiah 40:31","Those who wait for the LORD will renew their strength.","Ang mga umaasa kay Yahweh ay magkakaroon ng panibagong lakas."],
+ eph612:["Ephesians 6:12","Our wrestling is not against flesh and blood, but against the spiritual forces of evil.","Ang ating pakikipaglaban ay hindi laban sa tao, kundi laban sa masasamang espiritu."],
+ co1045:["2 Corinthians 10:4-5","The weapons of our warfare are mighty before God to the throwing down of strongholds.","Ang aming mga sandata ay may kapangyarihan ng Diyos upang gibain ang mga kuta."],
+ jas47:["James 4:7","Be subject therefore to God. Resist the devil, and he will flee from you.","Pasakop kayo sa Diyos. Labanan ninyo ang diyablo at lalayuan niya kayo."],
+ rom1221:["Romans 12:21","Don't be overcome by evil, but overcome evil with good.","Huwag kang padaig sa masama, kundi daigin mo ng mabuti ang masama."],
+ ps305:["Psalm 30:5","Weeping may stay for the night, but joy comes in the morning.","Maaaring may luha sa magdamag, ngunit pagsapit ng umaga ay may kagalakan."],
+ jer313:["Jeremiah 31:3","Yes, I have loved you with an everlasting love.","Inibig kita ng walang hanggang pag-ibig."],
+ ecc31:["Ecclesiastes 3:1","For everything there is a season, and a time for every purpose under heaven.","May kanya-kanyang panahon ang lahat ng bagay sa ilalim ng langit."],
+ ps11824:["Psalm 118:24","This is the day that the LORD has made. We will rejoice and be glad in it!","Ito ang araw na ginawa ni Yahweh; tayo'y magalak at magdiwang!"],
+ eph431:["Ephesians 4:32","Be kind to one another, tender hearted, forgiving each other, just as God in Christ forgave you.","Maging mabait kayo at maawain sa isa't isa, at magpatawaran, gaya ng pagpapatawad sa inyo ng Diyos kay Cristo."],
+ pe48:["1 Peter 4:8","Above all, love one another deeply, for love covers a multitude of sins.","Higit sa lahat, mag-ibigan kayo nang taos, sapagkat tinatakpan ng pag-ibig ang maraming kasalanan."],
+ php48:["Philippians 4:8","Whatever is true, honorable, just, pure, lovely: think about these things.","Anumang totoo, marangal, matuwid, malinis at kaibig-ibig: ito ang inyong isipin."],
+ ps3418:["Psalm 34:18","The LORD is near to the brokenhearted, and saves those who are crushed in spirit.","Malapit si Yahweh sa mga sugatan ang puso, inililigtas niya ang mga nanlulupaypay."],
+ isa4110:["Isaiah 41:10","Don't be afraid, for I am with you. I will strengthen you.","Huwag kang matakot, sapagkat kasama mo ako; palalakasin kita."],
+ php44:["Philippians 4:4","Rejoice in the Lord always! Again I will say, Rejoice!","Magalak kayong lagi sa Panginoon! Inuulit ko, magalak kayo!"],
+ jn1335:["John 13:35","By this everyone will know that you are my disciples, if you have love for one another.","Kung kayo'y nagmamahalan, makikilala ng lahat na kayo'y mga alagad ko."],
+ eph43:["Ephesians 4:3","Be eager to keep the unity of the Spirit in the bond of peace.","Pagsikapan ninyong mapanatili ang pagkakaisang mula sa Espiritu sa pamamagitan ng kapayapaan."],
+ jn316:["John 3:16","For God so loved the world, that he gave his one and only Son.","Gayon na lamang ang pag-ibig ng Diyos sa sanlibutan kaya ibinigay niya ang kanyang kaisa-isang Anak."],
+ jn812:["John 8:12","Jesus said: I am the light of the world. Whoever follows me will have the light of life.","Sinabi ni Jesus: Ako ang ilaw ng sanlibutan; ang sumusunod sa akin ay magkakaroon ng ilaw ng buhay."],
+ mt2820:["Matthew 28:20","I am with you always, even to the end of the age.","Ako'y laging kasama ninyo hanggang sa katapusan ng panahon."],
+ mt69:["Matthew 6:9-13","Our Father in heaven, may your name be kept holy. Your Kingdom come...","Ama namin na nasa langit, sambahin nawa ang pangalan mo. Dumating nawa ang kaharian mo..."],
+ lk128:["Luke 1:28","Rejoice, you highly favored one! The Lord is with you.","Magalak ka, pinagpala! Ang Panginoon ay sumasaiyo."],
+ lk142:["Luke 1:42","Blessed are you among women, and blessed is the fruit of your womb!","Pinagpala ka sa babaing lahat, at pinagpala ang bunga ng iyong sinapupunan!"],
+ lk138:["Luke 1:38","Behold, the servant of the Lord; let it be done to me according to your word.","Ako'y alipin ng Panginoon; mangyari nawa sa akin ang ayon sa sinabi mo."],
+ isa714:["Isaiah 7:14","The virgin will conceive and bear a son, and shall call his name Immanuel.","Maglilihi ang isang dalaga at manganganak ng lalaki, at tatawagin siyang Emmanuel."],
+ mt123:["Matthew 1:23","They shall call his name Immanuel, which means: God with us.","Tatawagin siyang Emmanuel, na ang kahulugan ay: Kasama natin ang Diyos."],
+ isa96:["Isaiah 9:6","For to us a child is born... Wonderful Counselor, Mighty God, Prince of Peace.","Isinilang para sa atin ang isang sanggol... Kahanga-hangang Tagapayo, Makapangyarihang Diyos, Prinsipe ng Kapayapaan."],
+ lk21011:["Luke 2:10-11","I bring you good news of great joy... a Savior is born to you, who is Christ the Lord.","Dala ko ang mabuting balita na magdudulot ng malaking kagalakan... isinilang sa inyo ang Tagapagligtas, si Cristo ang Panginoon."],
+ mic52:["Micah 5:2","But you, Bethlehem... out of you one will come to rule my people.","Ngunit ikaw, Bethlehem... sa iyo magmumula ang mamumuno sa aking bayan."],
+ lk14647:["Luke 1:46-47","My soul magnifies the Lord. My spirit rejoices in God my Savior.","Dinadakila ng aking kaluluwa ang Panginoon; nagagalak ang aking espiritu sa Diyos na aking Tagapagligtas."],
+ jn114:["John 1:14","The Word became flesh, and lived among us.","Naging tao ang Salita at nanirahan sa piling natin."],
+ isa403:["Isaiah 40:3","Prepare the way of the LORD!","Ihanda ninyo ang daraanan ni Yahweh!"],
+ rom58:["Romans 5:8","God shows his love for us in that while we were still sinners, Christ died for us.","Ipinakita ng Diyos ang pag-ibig niya sa atin: namatay si Cristo para sa atin habang tayo'y makasalanan pa."],
+ isa535:["Isaiah 53:5","He was pierced for our transgressions... by his wounds we are healed.","Siya'y sinugatan dahil sa ating mga kasalanan... dahil sa kanyang mga sugat, tayo'y gumaling."],
+ mt286:["Matthew 28:6","He is not here, for he has risen, just like he said.","Wala na siya rito; siya'y muling nabuhay, gaya ng sinabi niya."],
+ jn1125:["John 11:25","Jesus said: I am the resurrection and the life.","Sinabi ni Jesus: Ako ang muling pagkabuhay at ang buhay."],
+ pr35:["Proverbs 3:5","Trust in the LORD with all your heart, and don't lean on your own understanding.","Magtiwala ka kay Yahweh nang buong puso, at huwag kang manalig sa sarili mong karunungan."],
+ ps231:["Psalm 23:1","The LORD is my shepherd: I shall lack nothing.","Si Yahweh ang aking pastol, hindi ako magkukulang."],
+ th518:["1 Thessalonians 5:18","In everything give thanks, for this is the will of God in Christ Jesus for you.","Magpasalamat kayo sa lahat ng pagkakataon, sapagkat ito ang kalooban ng Diyos para sa inyo kay Cristo Jesus."],
+ jas516:["James 5:16","Pray for one another, that you may be healed.","Ipanalangin ninyo ang isa't isa upang kayo'y gumaling."],
+ gal62:["Galatians 6:2","Bear one another's burdens, and so fulfill the law of Christ.","Magtulungan kayo sa pagdadala ng pasanin ng isa't isa, at sa ganitong paraan ay matutupad ninyo ang utos ni Cristo."]
+};
+var CHEER = ["ps305","jer313","ecc31"];
+
+var VOTD = ["ps11824","mt1128","heb135","co134","pr151","ps305","jer313","isa4031","col313","ecc31","eph426","ps139"];
+/* topic: id, label [en,tl] EXACT from spec, keywords, verses, comfort, step, question (each [en,tl]) */
+var TOPICS = [
+ {id:"ignored",lab:["Feeling ignored","Pakiramdam na hindi pinansin"],kw:["ignor","pinansin","pansin","overlook","left out","forgotten","nakalimutan","invisible"],v:["heb135","ps139"],
+  comfort:["Even when no one seems to notice, God sees you fully.","Kahit tila walang nakakapansin, nakikita ka nang buo ng Diyos."],
+  step:["Tell God how it feels, just as it is.","Sabihin mo sa Diyos kung ano ang pakiramdam, kung ano talaga ito."],
+  q:["What would help you feel seen today?","Ano ang makakatulong para maramdaman mong nakikita ka ngayon?"]},
+ {id:"jealous",lab:["Jealousy","Selos"],kw:["jealous","jealousy","envy","selos","naninibugho","nagseselos"],v:["co134"],
+  comfort:["Love that is patient and kind has room for everyone, including you.","Ang pag-ibig na mapagpahinuhod at mabait ay may puwang para sa lahat, kasama ka."],
+  step:["Pause and name one good thing God has already given you.","Huminto at banggitin ang isang mabuting bagay na ibinigay na sa iyo ng Diyos."],
+  q:["What is one good thing you can thank God for today?","Ano ang isang mabuting bagay na maipapasalamat mo sa Diyos ngayon?"]},
+ {id:"makeup",lab:["Making up","Gusto mag-ayos"],kw:["mak","ayos","reconcil","sorry","apolog","forgiv","patawad","bati"],v:["mt523","col313"],
+  comfort:["Jesus puts peace first and invites us to take the first step toward each other.","Inuuna ni Jesus ang kapayapaan at inaanyayahan tayong gumawa ng unang hakbang patungo sa isa't isa."],
+  step:["A kind word or a simple \"kumusta\" to start.","Isang mabait na salita o simpleng \"kumusta\" para magsimula."],
+  q:["What small step toward peace feels possible today?","Anong maliit na hakbang patungo sa kapayapaan ang kaya mo ngayon?"]},
+ {id:"anger",lab:["Anger","Galit"],kw:["angry","anger","mad ","rage","galit","inis","bwisit","suklam"],v:["eph426","pr151"],
+  comfort:["Anger is real, and God gives a way to hold it without letting it rule.","Totoo ang galit, at nagbibigay ang Diyos ng paraan para hawakan ito nang hindi ito ang namamahala."],
+  step:["Before the day ends, bring the anger to God and choose a gentle answer.","Bago matapos ang araw, dalhin ang galit sa Diyos at pumili ng malumanay na sagot."],
+  q:["What would a gentle answer look like right now?","Ano ang magiging malumanay na sagot ngayon?"]},
+ {id:"tired",lab:["Tired","Pagod"],kw:["tired","exhaust","burn","drain","pagod","hapo","pahinga","rest","puyat"],v:["mt1128","isa4031"],
+  comfort:["Jesus invites the weary to come to him and find rest.","Inaanyayahan ni Jesus ang mga pagod na lumapit sa kanya at makahanap ng pahinga."],
+  step:["Set down one thing for a moment and rest in him.","Ibaba muna ang isang bagay sandali at magpahinga sa kanya."],
+  q:["What is one thing you can set down today?","Ano ang isang bagay na puwede mong ibaba muna ngayon?"]}
+];
+var TOPIC_BY_ID = {}; TOPICS.forEach(function(t){TOPIC_BY_ID[t.id]=t;});
+var STARTERS = ["ignored","jealous","makeup"];
+var CHIP_TOPICS = ["ignored","jealous","makeup","anger","tired"];
+
+var PRAYER = {
+ morning:{en:"Lord, thank You for this new day. Hold my heart steady. Give me peace for what I can't control, wisdom for what I can, and kindness for everyone I meet. Amen.",tl:"Panginoon, salamat sa bagong araw. Patatagin Mo ang puso ko. Bigyan Mo ako ng kapayapaan sa hindi ko kontrolado, karunungan sa kaya kong gawin, at kabutihan sa lahat ng makakasalubong ko. Amen."},
+ level:{en:"Lord, thank You for knowing exactly how this heart feels today. Be near, calm what is loud inside, and show one small next step. Amen.",tl:"Panginoon, salamat at alam Mo kung ano ang nararamdaman ng pusong ito ngayon. Lumapit Ka, patahimikin Mo ang maingay sa loob, at ipakita Mo ang isang maliit na susunod na hakbang. Amen."},
+ pray:{en:"Pray: \"Father, this is a spiritual battle, not a battle against a person. Cover me with Your peace. Amen.\"",tl:"Manalangin: \"Ama, espirituwal na laban ito, hindi laban sa isang tao. Balutin Mo ako ng Iyong kapayapaan. Amen.\""},
+ declare:{en:"Declare: \"God's power is stronger than anything that weighs on me. I stand in the Lord.\"",tl:"Ipahayag: \"Mas malakas ang kapangyarihan ng Diyos kaysa anumang bumibigat sa akin. Nakatayo ako sa Panginoon.\""},
+ forgive:{en:"Forgive: \"Lord, help me overcome evil with good, and let go of what hurts.\"",tl:"Magpatawad: \"Panginoon, tulungan Mo akong daigin ng mabuti ang masama, at bumitaw sa masasakit.\""}
+};
+
+var T = {
+ en:{sub:"You're not alone.",mq:"What's your level today?",today:"Today",todaySub:"Verse of the Day • Morning Prayer • 30 sec",chat:"Chat",share:"Share Result",send:"Send",ph:"Tell me what's on your heart…",trust:"Your chats stay on your phone",statusSleep:"Sleeping",statusOn:"Online - Ready",aiSoon:"AI - Coming Soon",aiOn:"AI - Online",
+  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Move the Tampo Meter above, or choose a topic.",cheer:"Cheer Me Up",warf:"Spiritual Warfare",
+  bTalk:"Talk About This Level",bPray:"Prayer",bVerse:"Verse for This Level",mShare:"Share Result",mPrayer:"Prayer",mVerse:"Verse",
+  morning:"Morning Prayer • 30 sec",morningT:"Morning Prayer",amen:"Amen",close:"Close",copy:"Copy text",copied:"Copied!",nat:"Share…",
+  streak:"Day {n} - Check your tampo level today",footer:"Tampo App - 100% Based on the Bible",shareCopy:"I'm {n}/120 Today - {ref} - Tampo App",
+  talkMsg:"Talk About This Level",prayMsg:"Prayer",verseMsg:"Verse for This Level",
+  scan:"Tampo level {n}/120 — {l}. Whatever this level feels like, you are not alone. What would you like to do?",
+  scanCheer:"You're doing great, keep smiling! 🌈",
+  pray:"Pray",declare:"Declare",forgive:"Forgive",warfNote:"⚔️ Spiritual Warfare: tampo can be a spiritual battle, not against a person. Choose: Pray • Declare • Forgive",cheerIntro:"Here's some joy for you! 🌈",
+  verseWord:"Verse",stepWord:"One small step",talkComfort:"God meets you right at this level, wherever it is."},
+ tl:{sub:"Hindi ka nag-iisa.",mq:"Anong level ka ngayon?",today:"Ngayon",todaySub:"Verse Ngayong Araw • Panalangin sa Umaga • 30 seg",chat:"Chat",share:"I-share ang Resulta",send:"Ipadala",ph:"Sabihin mo kung ano ang nasa puso mo…",trust:"Nasa phone mo lang ang chats mo",statusSleep:"Sleeping",statusOn:"Online - Ready",aiSoon:"AI - Coming Soon",aiOn:"AI - Online",
+  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Galawin ang Tampo Meter sa itaas, o pumili ng paksa.",cheer:"Pasayahin Ako",warf:"Spiritual Warfare",
+  bTalk:"Pag-usapan ang Level na Ito",bPray:"Panalangin",bVerse:"Verse para sa Level na Ito",mShare:"I-share ang Resulta",mPrayer:"Panalangin",mVerse:"Verse",
+  morning:"Panalangin sa Umaga • 30 seg",morningT:"Panalangin sa Umaga",amen:"Amen",close:"Isara",copy:"Kopyahin",copied:"Nakopya!",nat:"I-share…",
+  streak:"Araw {n} - I-check ang tampo level mo ngayon",footer:"Tampo App - 100% Based on the Bible",shareCopy:"Ako ay {n}/120 Ngayon - {ref} - Tampo App",
+  talkMsg:"Pag-usapan ang Level na Ito",prayMsg:"Panalangin",verseMsg:"Verse para sa Level na Ito",
+  scan:"Tampo level {n}/120 — {l}. Anuman ang pakiramdam ng level na ito, hindi ka nag-iisa. Ano ang gusto mong gawin?",
+  scanCheer:"Ang galing mo, smile lang! 🌈",
+  pray:"Manalangin",declare:"Ipahayag",forgive:"Magpatawad",warfNote:"⚔️ Spiritual Warfare: puwedeng espirituwal na laban ang tampo, hindi laban sa isang tao. Pumili: Manalangin • Ipahayag • Magpatawad",cheerIntro:"Heto ang kaunting saya para sa iyo! 🌈",
+  verseWord:"Verse",stepWord:"Isang maliit na hakbang",talkComfort:"Sasalubungin ka ng Diyos sa level na ito, nasaan ka man."}
+};
+
+
+/* ===== Healing Room content (Jesus-centered, Scripture-first, ecumenical, Catholic-friendly) ===== */
+var LOVE_V = ["col313","eph431","pe48","rom1221"];
+var NUDGE_V = ["php48","ps3418","isa4110"];
+var PRAISE_V = ["ps11824","ps305","php44","jer313","th518"];
+var MOMENT_V = ["mt1128","isa4031","heb135","ps3418","isa4110","mt2820","jas516","ps231"];
+var UNITY_V = ["jn1335","eph43"];
+var ENCOURAGE_V = ["isa4110","heb135","mt2820","ps231","jer313","gal62","pr35","jn812"];
+var FAV_VERSES = ["jn316","mt1128","ps231","jer313","isa4110","php44","pr35","jn812","mt2820","rom58","co134","ps3418"];
+var QOTD = [
+ ["What is one way Jesus showed you His love this week? (1 John 4:19)","Ano ang isang paraan na ipinakita sa iyo ni Jesus ang pag-ibig Niya ngayong linggo? (1 Juan 4:19)"],
+ ["Which verse has carried you through a hard day? Share it to bless someone.","Anong verse ang tumulong sa iyo sa isang mahirap na araw? I-share para makapagpala."],
+ ["Who can you bless with a kind word today? (Ephesians 4:32)","Sino ang mapagpapala mo ng mabait na salita ngayon? (Efeso 4:32)"],
+ ["What are you thanking God for today? (1 Thessalonians 5:18)","Ano ang ipinagpapasalamat mo sa Diyos ngayon? (1 Tesalonica 5:18)"],
+ ["Where did you see God's goodness today, even in a small thing?","Saan mo nakita ang kabutihan ng Diyos ngayon, kahit sa maliit na bagay?"],
+ ["What does \"Come to me, all who are weary\" (Matthew 11:28) mean for you today?","Ano ang ibig sabihin para sa iyo ng \"Lumapit kayo sa akin\" (Mateo 11:28) ngayon?"],
+ ["Share one answered prayer, big or small. Thank God!","Mag-share ng isang sinagot na panalangin, malaki man o maliit. Salamat sa Diyos!"]
+];
+var STARTER_Q = [
+ ["🤍 Let's pray for one another today (James 5:16). Who would like prayer?","🤍 Magdasal tayo para sa isa't isa ngayon (Santiago 5:16). Sino ang gustong ipagdasal?"],
+ ["🌅 Share one blessing from today, however small.","🌅 Mag-share ng isang biyaya ngayong araw, gaano man kaliit."],
+ ["📖 What verse is in your heart right now?","📖 Anong verse ang nasa puso mo ngayon?"],
+ ["💛 Encourage someone in the room with a verse or a kind word.","💛 Palakasin ang loob ng isang tao rito sa pamamagitan ng verse o mabait na salita."]
+];
+/* Prayer moments, Asia/Manila. Angelus at 12:00 and 18:00 */
+var MOMENTS = [[6,0,"moment"],[12,0,"angelus"],[18,0,"angelus"],[21,0,"moment"]];
+var PRAYERS2 = {
+ ourfather:{en:"Our Father in heaven, holy be your name. Your Kingdom come, your will be done, on earth as in heaven. Give us today our daily bread. Forgive us our sins, as we forgive those who sin against us. Lead us not into temptation, but deliver us from evil. Amen. (Matthew 6:9-13)",tl:"Ama namin, sumasalangit ka, sambahin ang ngalan mo. Mapasaamin ang kaharian mo. Sundin ang loob mo, dito sa lupa para nang sa langit. Bigyan mo kami ngayon ng aming kakanin sa araw-araw. At patawarin mo kami sa aming mga sala, para nang pagpapatawad namin sa nagkakasala sa amin. At huwag mo kaming ipahintulot sa tukso, at iadya mo kami sa lahat ng masama. Amen. (Mateo 6:9-13)"},
+ greeting:{en:"\"Rejoice, highly favored one! The Lord is with you.\" (Luke 1:28) \"Blessed are you among women, and blessed is the fruit of your womb!\" (Luke 1:42) Jesus, Son of God, thank You for coming to be with us. Amen.",tl:"\"Magalak ka, pinagpala! Ang Panginoon ay sumasaiyo.\" (Lucas 1:28) \"Pinagpala ka sa babaing lahat, at pinagpala ang bunga ng iyong sinapupunan!\" (Lucas 1:42) Jesus, Anak ng Diyos, salamat sa pagparito Mo upang makasama kami. Amen."},
+ angelus:{en:"The Angelus: \"The Word became flesh and lived among us\" (John 1:14). Let's pause and pray: Lord Jesus, be with us at this hour. Amen.",tl:"Ang Angelus: \"Naging tao ang Salita at nanirahan sa piling natin\" (Juan 1:14). Huminto tayo at manalangin: Panginoong Jesus, samahan Mo kami sa oras na ito. Amen."}
+};
+/* Simbang Gabi Dec 16-24 (9 dawn Masses). One verse per day */
+var SG_V = ["isa403","isa714","mic52","lk128","lk138","lk142","lk14647","mt123","lk21011"];
+function phParts(ms){ var d=new Date((ms===undefined?Date.now():ms)+8*36e5); return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes(),dow:d.getUTCDay()}; }
+function phDayNum(ms){ return Math.floor(((ms===undefined?Date.now():ms)+8*36e5)/864e5); }
+function easterUTC(y){ var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return Date.UTC(y,mo-1,da); }
+function dayUTC(y,m,d){ return Date.UTC(y,m-1,d); }
+/* Liturgical season for a PH date: advent | christmas | lent | holyweek | easter | ordinary */
+function liturgical(ms){
+  var p=phParts(ms), t=dayUTC(p.y,p.m,p.d), E=easterUTC(p.y), D=864e5;
+  var xmas=dayUTC(p.y,12,25), xdow=new Date(xmas).getUTCDay(), adv1=xmas-((xdow===0?7:xdow)+21)*D;
+  var ash=E-46*D, palm=E-7*D, pent=E+49*D;
+  /* Christmas season to the Baptism of the Lord (Sunday after Jan 6, simplified) */
+  var jan6=dayUTC(p.y,1,6), j6d=new Date(jan6).getUTCDay(), bapt=jan6+((7-j6d)%7||7)*D;
+  if(t<=bapt) return "christmas";
+  if(t>=xmas) return "christmas";
+  if(t>=adv1) return "advent";
+  if(t>=ash&&t<palm) return "lent";
+  if(t>=palm&&t<E) return "holyweek";
+  if(t>=E&&t<=pent) return "easter";
+  return "ordinary";
+}
+var SEASONS = {
+ advent:{lab:["Advent","Adbiyento"],em:"🕯️",v:["isa403","isa714","isa96","lk138"],skin:"advent"},
+ christmas:{lab:["Christmas","Pasko"],em:"⭐",v:["lk21011","jn114","isa96","mt123"],skin:"christmas"},
+ lent:{lab:["Lent","Kuwaresma"],em:"✝️",v:["rom58","isa535","jn316","mt1128"],skin:""},
+ holyweek:{lab:["Holy Week","Semana Santa"],em:"✝️",v:["isa535","rom58","jn316"],skin:""},
+ easter:{lab:["Easter","Pasko ng Pagkabuhay"],em:"🌅",v:["mt286","jn1125","ps11824"],skin:""},
+ ordinary:{lab:["Ordinary Time","Karaniwang Panahon"],em:"🕊️",v:["jn812","ps231","mt2820"],skin:""}
+};
+/* Simbang Gabi: returns {night:1..9} on Dec 16-24, or {inDays:n} before Dec 16 in December */
+function simbangGabi(ms){ var p=phParts(ms); if(p.m!==12) return null; if(p.d>=16&&p.d<=24) return {night:p.d-15}; if(p.d<16) return {inDays:16-p.d}; return null; }
+/* Daily verse: Simbang Gabi verse on Dec 16-24, else a season verse, else the VOTD rotation */
+function dailyVerseId(ms){ var sg=simbangGabi(ms); if(sg&&sg.night) return SG_V[sg.night-1]; var s=SEASONS[liturgical(ms)], n=phDayNum(ms); if(s&&liturgical(ms)!=="ordinary") return s.v[n%s.v.length]; return VOTD[n%VOTD.length]; }
+
+/* ===== state ===== */
+var $ = function(s){return document.querySelector(s);};
+var lang = (window.__TAMPO_LANG==="en")?"en":"tl";
+var level = 60, scanned = false, warfare = false, aiOnline = false, scanTimer = null, msgs = [], busy = false;
+function t(k){ return (T[lang][k]!==undefined?T[lang][k]:T.en[k]); }
+function li(){ return lang==="en"?0:1; }
+function clamp(n){ n=Math.round(+n)||1; return Math.max(1,Math.min(120,n)); }
+function band(n){ return BANDS[Math.min(5,Math.floor((clamp(n)-1)/20))]; }
+function bandLabel(n,l){ var b=band(n); return b.lab[(l||lang)==="en"?0:1]; }
+function fmt(s,o){ return s.replace(/\{(\w+)\}/g,function(_,k){return o[k];}); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function verseTxt(id,l){ var v=V[id]; return {ref:v[0],text:(l||lang)==="en"?v[1]:v[2]}; }
+
+/* ===== Bible-100% fallback ===== */
+function detectTopic(text){
+  var s=(text||"").toLowerCase().trim(), i, k, best=null, bestN=0;
+  for(i=0;i<TOPICS.length;i++){ if(s===TOPICS[i].lab[0].toLowerCase()||s===TOPICS[i].lab[1].toLowerCase()) return TOPICS[i]; }
+  s=" "+s+" ";
+  for(i=0;i<TOPICS.length;i++){ var n=0; for(k=0;k<TOPICS[i].kw.length;k++){ if(s.indexOf(TOPICS[i].kw[k])>-1) n++; } if(n>bestN){best=TOPICS[i];bestN=n;} }
+  return best;
+}
+function vline(id,lg){ var v=V[id]; return T[lg].verseWord+": "+v[0]+" - "+v[lg==="en"?1:2]; }
+function getReply(text, lv, lg, opts){
+  lg = lg==="en"?"en":"tl"; lv = clamp(lv); var j=lg==="en"?0:1; opts=opts||{};
+  var tp = opts.topic ? TOPIC_BY_ID[opts.topic] : detectTopic(text);
+  var vid, comfort, step, q;
+  if(tp){ vid=tp.v[0]; comfort=tp.comfort[j]; step=tp.step[j]; q=tp.q[j]; }
+  else { vid=band(lv).v; comfort=T[lg].talkComfort; step=(lg==="en"?"Come to Jesus just as you are and let him give you rest.":"Lumapit kay Jesus kung ano ka, at hayaan siyang magbigay ng pahinga."); q=(lg==="en"?"What is on your heart right now?":"Ano ang nasa puso mo ngayon?"); }
+  var vl = vline(vid,lg)+(tp && tp.v.length>1 ? "\n"+vline(tp.v[1],lg) : "");
+  var out = comfort+"\n\n"+vl+"\n\n"+T[lg].stepWord+": "+step;
+  if(lv>=80) out += "\n\n"+GENTLE[j];
+  out += "\n\n🙏 "+q;
+  return out;
+}
+function topicOf(text){ var tp=detectTopic(text); return tp?tp.id:""; }
+function callAI(text,cheer){
+  if(!TAMPO_AI_URL) return Promise.resolve(null);
+  var ctl = (typeof AbortController!=="undefined")?new AbortController():null;
+  var to = setTimeout(function(){ if(ctl) ctl.abort(); },12000);
+  return fetch(TAMPO_AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text,level:level,lang:lang,topic:topicOf(text),cheer:!!cheer}),signal:ctl?ctl.signal:undefined})
+   .then(function(r){ if(!r.ok) throw new Error("bad"); return r.json(); })
+   .then(function(d){ clearTimeout(to); var s=d&&(d.reply||d.text); if(typeof s==="string"&&s.trim()){ setAI(true); return s.trim(); } return null; })
+   .catch(function(){ clearTimeout(to); return null; });
+}
+function setAI(on){ aiOnline=!!on; $("#aiTxt").textContent=t(on?"aiOn":"aiSoon"); $("#aiPill").classList.toggle("on",!!on); }
+
+/* ===== UI helpers ===== */
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+function timeStr(d){ return d.toLocaleTimeString(lang==="en"?"en-US":"fil-PH",{hour:"numeric",minute:"2-digit"}); }
+function avatar(extra){ var a=el("div","av"+(extra||"")); mascotInto(a); return a; }
+var toastT; function toast(s){ var n=$("#toast"); n.textContent=s; n.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){n.classList.remove("show");},3600); }
+function scrollDown(){ var m=$("#msgs"); m.scrollTop=m.scrollHeight; }
+
+var BTN_DEF = {talk:"bTalk",pray:"bPray",verse:"bVerse"};
+function buildRow(m,animate){
+  var row=el("div","row "+m.who); if(!animate) row.style.animation="none";
+  if(m.who==="bot") row.appendChild(avatar());
+  var col=el("div","col"), b=el("div","bubble"); b.textContent=m.gen(lang); col.appendChild(b);
+  if(m.buttons&&m.buttons.length){ var bar=el("div","btns"); m.buttons.forEach(function(id){ var x=el("button","",t(m.btnKey?m.btnKey(id):BTN_DEF[id])); x.setAttribute("data-act",id); x.addEventListener("click",function(){ act(id); }); bar.appendChild(x); }); col.appendChild(bar); }
+  var meta=el("div","meta",timeStr(m.time)); if(m.who==="user"){ var ck=el("span","ck","✓✓"); meta.appendChild(ck); }
+  col.appendChild(meta); row.appendChild(col); return row;
+}
+function renderWelcome(){
+  var w=el("div","welcome"); w.id="welcome";
+  var a=avatar(" anim"); a.className="av anim"; w.appendChild(a);
+  w.appendChild(el("h2","",t("welcomeT")));
+  var v=verseTxt("ps11824"), vs=el("div","vs"); var vb=el("b","",v.ref+" "); vs.appendChild(vb); vs.appendChild(document.createTextNode("“"+v.text+"”")); w.appendChild(vs);
+  w.appendChild(el("div","vs",t("welcomeS")));
+  var st=el("div","starters"); STARTERS.forEach(function(id){ var tp=TOPIC_BY_ID[id], x=el("button","",tp.lab[li()]); x.addEventListener("click",function(){ userSend(tp.lab[0],{en:tp.lab[0],tl:tp.lab[1]}); }); st.appendChild(x); }); w.appendChild(st);
+  $("#msgs").appendChild(w);
+}
+function renderAll(){
+  var box=$("#msgs"); box.innerHTML=""; renderWelcome();
+  msgs.forEach(function(m){ box.appendChild(buildRow(m,false)); }); scrollDown();
+}
+function pushMsg(m){ m.time=new Date(); msgs.push(m); $("#msgs").appendChild(buildRow(m,true)); scrollDown(); }
+function botTyping(){ var row=el("div","row bot"); row.appendChild(avatar()); var col=el("div","col"), b=el("div","bubble typing"); b.innerHTML="<span></span><span></span><span></span>"; col.appendChild(b); row.appendChild(col); $("#msgs").appendChild(row); scrollDown(); return row; }
+function botSay(genFn,opts,delay){
+  var ty=botTyping(), t0=Date.now();
+  return Promise.resolve(typeof genFn==="function"&&genFn.async?genFn.async():null).then(function(ai){
+    var wait=Math.max(0,(delay===undefined?600:delay)-(Date.now()-t0));
+    return new Promise(function(res){ setTimeout(function(){ ty.remove(); var m={who:"bot",gen:ai?function(){return ai;}:genFn}; if(opts){ for(var k in opts) m[k]=opts[k]; } pushMsg(m); res(); },wait); });
+  });
+}
+function userSend(text,fixed){
+  text=(text||"").trim(); if(!text) return; if(text.length>400) text=text.slice(0,400);
+  if(fixed) pushMsg({who:"user",gen:function(l){return fixed[l]||text;}}); else pushMsg({who:"user",gen:function(){return text;}});
+  $("#inp").value=""; syncSend();
+  var gen=function(l){ return getReply(text,level,l); };
+  gen.async=function(){ return callAI(text); };
+  botSay(gen, warfare?{buttons:["w_pray","w_declare","w_forgive"],btnKey:function(id){return id.slice(2);}}:null);
+}
+
+/* ===== actions ===== */
+function levelVerseId(){ return band(level).v; }
+function act(id){
+  if(id==="talk"){ pushMsg({who:"user",gen:function(l){return T[l].talkMsg;}}); botSay(function(l){ return getReply("",level,l); }); }
+  else if(id==="pray"){ pushMsg({who:"user",gen:function(l){return T[l].prayMsg;}}); botSay(function(l){ var v=V[levelVerseId()]; return "🙏 "+PRAYER.level[l]+"\n\n"+vline(levelVerseId(),l); }); }
+  else if(id==="verse"){ pushMsg({who:"user",gen:function(l){return T[l].verseMsg;}}); botSay(function(l){ return "📖 "+vline(levelVerseId(),l); }); }
+  else if(id.indexOf("w_")===0){ id=id.slice(2); var vid=id==="pray"?"jas47":id==="declare"?"co1045":"rom1221"; botSay(function(l){ return "⚔️ "+PRAYER[id][l]+"\n\n📖 "+vline(vid,l)+(id==="pray"?"\n"+vline("eph612",l):""); }); }
+}
+function cheer(){
+  danceAll(); var id=pick(CHEER);
+  var gen=function(l){ var q=l==="en"?"What made you smile today?":"Ano ang nagpangiti sa iyo ngayon?"; return T[l].cheerIntro+"\n\n"+vline(id,l)+"\n\n🌈 "+q; };
+  gen.async=function(){ return callAI("Cheer Me Up",true); };
+  botSay(gen,null,400);
+}
+function danceAll(){ document.querySelectorAll(".anim").forEach(function(n){ n.classList.remove("dance"); void n.offsetWidth; n.classList.add("dance"); setTimeout(function(){n.classList.remove("dance");},3800); }); }
+function tapMascot(n){ n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); setTimeout(function(){n.classList.remove("tapb");},1100); toast("📖 "+vline(pick(CHEER),lang)); }
+
+/* ===== meter / scan ===== */
+function updateMeter(){
+  var b=band(level);
+  $("#lvNum").textContent=level; $("#lvLab").textContent=bandLabel(level); $("#lvEmoji").textContent=level>=61?"🔥":b.em;
+  $("#lvChip").textContent="🔥 "+level+"/120"; $("#range").setAttribute("aria-valuetext",level+"/120");
+  var idx=Math.min(5,Math.floor((level-1)/20)); document.querySelectorAll("#ticks span").forEach(function(s,i){ s.classList.toggle("on",i===idx); });
+  document.body.classList.remove("m-low","m-mid","m-high"); document.body.classList.add(level<=30?"m-low":level<=70?"m-mid":"m-high");
+  snowTint();
+}
+function drawTicks(){ var tk=$("#ticks"); tk.innerHTML=""; BANDS.forEach(function(b){ tk.appendChild(el("span","",b.lab[li()])); }); }
+function setStatus(){ var on=scanned; $("#status").classList.toggle("on",on); $("#statusTxt").textContent=t(on?"statusOn":"statusSleep"); document.body.classList.toggle("asleep",!on); }
+function scheduleScan(){ clearTimeout(scanTimer); scanTimer=setTimeout(doScan,5000); }
+function doScan(){
+  scanned=true; setStatus(); var lv=level;
+  botSay(function(l){ var b=band(lv); var s=fmt(T[l].scan,{n:lv,l:bandLabel(lv,l)}); if(lv<=30) s=T[l].scanCheer+" "+s; if(lv>=80) s+="\n\n"+GENTLE[l==="en"?0:1]; return s; },{buttons:["talk","pray","verse"]});
+}
+
+/* ===== language ===== */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(n){ n.textContent=t(n.getAttribute("data-i18n")); });
+  $("#inp").placeholder=t("ph");
+  document.querySelectorAll("#lang button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-l")===lang); });
+  var mm=document.querySelectorAll("#menu button"); mm[0].textContent="🔗 "+t("mShare"); mm[1].textContent="🙏 "+t("mPrayer"); mm[2].textContent="📖 "+t("mVerse");
+  $("#aiTxt").textContent=t(aiOnline?"aiOn":"aiSoon");
+  $("#copyBtn").textContent=t("copy"); $("#natBtn").textContent=t("nat"); document.querySelector("[data-close]").textContent=t("close"); $("#amenBtn").textContent=t("amen"); $("#prayTitle").textContent=t("morningT");
+  drawChips(); drawTicks(); drawToday(); setStatus(); updateMeter(); renderAll();
+  if($("#shareModal").classList.contains("open")) fillShare();
+}
+var langSeq = window.__TAMPO_SEQ||0;
+function persistLang(v,bump){ if(bump) langSeq++; var val=v+"."+langSeq;
+  try{localStorage.setItem("tampo_lang",val);}catch(e){}
+  try{var wn=String(window.name||"").replace(/(?:^|;)tampo_lang=(?:en|tl)(?:\.\d+)?(?=;|$)/g,"").replace(/^;+|;+$/g,""); window.name=(wn?wn+";":"")+"tampo_lang="+val;}catch(e){}
+  try{if(history.replaceState) history.replaceState(null,"","#lang="+val);}catch(e){}
+  try{window.__tampoIdb("set",val);}catch(e){} }
+var userToggledLang=false;
+function setLang(l){ userToggledLang=true; lang=(l==="en")?"en":"tl"; persistLang(lang,true); applyLang(); }
+function drawChips(){
+  var c=$("#chips"); c.innerHTML="";
+  var ch=el("button","",t("cheer")); ch.insertAdjacentText("afterbegin","🌈 "); ch.addEventListener("click",cheer); c.appendChild(ch);
+  CHIP_TOPICS.forEach(function(id){ var b=el("button","",TOPIC_BY_ID[id].lab[li()]); b.addEventListener("click",function(){ var tp=TOPIC_BY_ID[id]; userSend(tp.lab[0],{en:tp.lab[0],tl:tp.lab[1]}); }); c.appendChild(b); });
+  var w=el("button","warf"+(warfare?" on":""),"⚔️ "+t("warf")); w.addEventListener("click",function(){ warfare=!warfare; w.classList.toggle("on",warfare); if(warfare) botSay(function(l){ return T[l].warfNote; },{buttons:["w_pray","w_declare","w_forgive"],btnKey:function(id){return id.slice(2);}},400); }); c.appendChild(w);
+}
+
+/* ===== today / streak / votd ===== */
+function dayKey(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+var streakN = 1;
+function calcStreak(){
+  var now=new Date(), today=dayKey(now), y=new Date(now.getTime()-864e5), s={last:"",n:0};
+  try{ s=JSON.parse(localStorage.getItem("tampo_streak")||"null")||s; }catch(e){}
+  if(s.last!==today){ s.n = (s.last===dayKey(y))?(s.n||0)+1:1; s.last=today; try{localStorage.setItem("tampo_streak",JSON.stringify(s));}catch(e){} }
+  streakN=s.n||1;
+}
+function votdId(){ var d=new Date(), start=new Date(d.getFullYear(),0,0), doy=Math.floor((d-start)/864e5); return VOTD[doy%VOTD.length]; }
+function drawToday(){ var v=verseTxt(votdId()); $("#votdRef").textContent=v.ref; $("#votdTxt").textContent="“"+v.text+"”"; $("#streak").textContent="🔥 "+fmt(t("streak"),{n:streakN}); }
+var prayInt=null;
+function openPray(text){
+  $("#prayTxt").textContent=text; $("#prayModal").classList.add("open"); var bar=$("#prayBar i"), t0=Date.now(); clearInterval(prayInt);
+  prayInt=setInterval(function(){ var p=Math.min(1,(Date.now()-t0)/30000); bar.style.width=(p*100)+"%"; if(p>=1) clearInterval(prayInt); },200);
+}
+function closePray(){ clearInterval(prayInt); $("#prayModal").classList.remove("open"); }
+
+/* ===== share ===== */
+function shareText(){ return fmt(t("shareCopy"),{n:level,ref:V[levelVerseId()][0]}); }
+function fillShare(){
+  var c=$("#shareCard"), p=(level-1)/119, v=verseTxt(levelVerseId());
+  c.style.background="linear-gradient(135deg,#0aa8e6 0%,#3f6ff0 30%,#8a4fe0 50%,#e0436a 72%,#ff6a1a 100%)";
+  c.innerHTML=""; c.appendChild(el("div","big",level+"/120"));
+  c.querySelector(".big").innerHTML=level+"<small>/120</small>"; c.appendChild(el("div","sl",bandLabel(level)+" "+(level>=61?"🔥":band(level).em)));
+  c.appendChild(el("div","sv","📖 "+v.ref+"\n“"+v.text+"”")); c.lastChild.style.whiteSpace="pre-wrap";
+  var a=avatar(); c.appendChild(a); c.appendChild(el("div","ft",t("footer")));
+}
+function openShare(){ fillShare(); $("#shareModal").classList.add("open"); }
+function copyText(s){
+  function fb(){ var ta=document.createElement("textarea"); ta.value=s; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(s).catch(fb); } fb(); return Promise.resolve();
+}
+
+/* ===== snow ===== */
+var snow={cv:null,cx:null,fl:[],w:0,h:0,col:"255,255,255",on:true,last:0,raf:0};
+var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function snowTint(){ var p=Math.max(0,(level-60)/60); var r=Math.round(235+20*p), g=Math.round(245-110*p), b=Math.round(255-200*p); snow.col=r+","+g+","+b; }
+function snowInit(){
+  var cv=$("#snow"); snow.cv=cv; snow.cx=cv.getContext("2d");
+  function size(){ snow.w=cv.width=window.innerWidth; snow.h=cv.height=window.innerHeight; }
+  size(); window.addEventListener("resize",size);
+  var N=REDUCED?30:56;
+  for(var i=0;i<N;i++) snow.fl.push({x:Math.random()*snow.w,y:Math.random()*snow.h,r:Math.random()*2.2+.8,s:Math.random()*.6+.35,d:Math.random()*Math.PI*2,a:Math.random()*.5+.35});
+  function frame(ts){
+    snow.raf=requestAnimationFrame(frame);
+    if(ts-snow.last<33) return; var dt=Math.min(3,(ts-snow.last)/16.7); snow.last=ts;
+    var c=snow.cx; c.clearRect(0,0,snow.w,snow.h);
+    for(var i=0;i<snow.fl.length;i++){ var f=snow.fl[i]; f.d+=.012*dt; f.y+=f.s*dt*1.1; f.x+=Math.sin(f.d)*.35*dt+.12*dt; if(f.y>snow.h+4){f.y=-4;f.x=Math.random()*snow.w;} if(f.x>snow.w+4)f.x=-4;
+      c.beginPath(); c.fillStyle="rgba("+snow.col+","+f.a+")"; c.arc(f.x,f.y,f.r,0,6.283); c.fill(); }
+  }
+  function drawStatic(){ var c=snow.cx; c.clearRect(0,0,snow.w,snow.h); snow.fl.forEach(function(f){ c.beginPath(); c.fillStyle="rgba("+snow.col+","+f.a*.8+")"; c.arc(f.x,f.y,f.r,0,6.283); c.fill(); }); }
+  if(REDUCED){ drawStatic(); window.addEventListener("resize",drawStatic); return; }
+  snow.raf=requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden){ cancelAnimationFrame(snow.raf); } else { snow.last=0; snow.raf=requestAnimationFrame(frame); } });
+}
+
+/* ===== init ===== */
+document.querySelectorAll("[data-mascot]").forEach(mascotInto);
+document.querySelectorAll("[data-mascot]").forEach(function(n){ n.addEventListener("click",function(){ tapMascot(n); }); });
+$("#chat").style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(WM_SVG)+'")';
+calcStreak();
+document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.getAttribute("data-l")); }); });
+var rg=$("#range");
+rg.addEventListener("input",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
+rg.addEventListener("change",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
+$("#send").addEventListener("click",function(){ userSend($("#inp").value); });
+function syncSend(){ $("#send").classList.toggle("hot",$("#inp").value.trim().length>0); }
+$("#inp").addEventListener("input",syncSend);
+$("#inp").addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); userSend($("#inp").value); } });
+$("#todayBtn").addEventListener("click",function(){ $("#today").classList.toggle("open"); });
+$("#prayBtn").addEventListener("click",function(){ openPray(PRAYER.morning[lang]); });
+$("#amenBtn").addEventListener("click",closePray);
+$("#shareBtn").addEventListener("click",openShare);
+$("#plus").addEventListener("click",function(e){ e.stopPropagation(); $("#menu").classList.toggle("open"); });
+document.addEventListener("click",function(e){ if(!e.target.closest("#menu")) $("#menu").classList.remove("open"); });
+document.querySelectorAll("#menu button").forEach(function(b){ b.addEventListener("click",function(){ $("#menu").classList.remove("open"); var a=b.getAttribute("data-a"); if(a==="share") openShare(); else if(a==="prayer") act("pray"); else act("verse"); }); });
+document.querySelector("[data-close]").addEventListener("click",function(){ $("#shareModal").classList.remove("open"); });
+$("#copyBtn").addEventListener("click",function(){ copyText(shareText()).then(function(){ toast(t("copied")); }); });
+/* Share: Capacitor Share plugin inside the Android app, Web Share API in browsers, clipboard as the last resort */
+function nativeShare(){ try{ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Share) return C.Plugins.Share; }catch(e){} return null; }
+$("#natBtn").addEventListener("click",function(){ var txt=shareText(), ns=nativeShare();
+  if(ns){ ns.share({title:"Tampo App",text:txt,dialogTitle:t("share")}).catch(function(){ copyText(txt).then(function(){ toast(t("copied")); }); }); }
+  else if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+  else { copyText(txt).then(function(){ toast(t("copied")); }); } });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ $("#shareModal").classList.remove("open"); closePray(); } });
+[$("#shareModal"),$("#prayModal")].forEach(function(m){ m.addEventListener("click",function(e){ if(e.target===m){ m.classList.remove("open"); if(m.id==="prayModal") closePray(); } }); });
+snowInit();
+if(window.__TAMPO_LANG_FOUND) persistLang(lang,false);
+applyLang(); setAI(false); syncSend();
+if(!window.__TAMPO_LANG_FOUND){ window.__tampoIdb("get").then(function(v){ var m=String(v||"").match(/^(en|tl)(?:\.(\d+))?$/); if(m&&!userToggledLang){ langSeq=Math.max(langSeq,m[2]?parseInt(m[2],10):0); if(m[1]!==lang){ lang=m[1]; applyLang(); } persistLang(lang,false); } }); }
+window.addEventListener("storage",function(e){ if(e.key==="tampo_lang"&&(e.newValue==="en"||e.newValue==="tl")&&e.newValue!==lang){ lang=e.newValue; applyLang(); } });
+if(TAMPO_AI_URL){ fetch(TAMPO_AI_URL,{method:"GET"}).then(function(r){ if(r.ok) setAI(true); }).catch(function(){}); }
+window.__tampo={getReply:getReply,get level(){return level;}};
+})();
+</script>
+
+</body>
+</html>

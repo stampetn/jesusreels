@@ -1,0 +1,68 @@
+PASS welcome has history array + cfg
+PASS no nickname needed to read (nick null on first open)
+PASS presence count is real (>=2 sockets)
+PASS posting requires nickname + rules
+PASS bad nickname rejected
+PASS impersonation nickname rejected
+PASS rules agreement required
+PASS join ok
+PASS B receives A's prayer request
+PASS Buddy answers in thread with verse + step + question
+PASS anonymous prayer hides nick + uid
+PASS author learns which post is theirs
+PASS TL profanity masked
+PASS EN profanity masked (stretched)
+PASS link blocked
+PASS phone blocked
+PASS e-mail blocked
+PASS duplicate guard
+PASS rate limit (5 burst, 1 per 3 s)
+PASS live prayer counter + particle event
+PASS author notified 'someone prayed'
+PASS reaction toggles off
+PASS typing broadcast (real user only)
+PASS @mention notifies Leo
+PASS thread reply count updates
+PASS @Buddy gets a Buddy reply
+PASS unknown @handle loses its @
+PASS thread list returns replies
+PASS Buddy kindly redirects venting with a love/forgiveness verse
+PASS private nudge only to that user
+PASS personal slow mode for heavy posts (60 s)
+PASS uplifting posts still allowed in slow mode
+PASS denominational debate gently redirected (John 13:35 / Eph 4:3)
+PASS check-in line is anonymous and hides level by default
+PASS checker gets private action buttons
+PASS max 3 prayer requests per day
+PASS 3 distinct reports auto-hide a message
+PASS admin lists reports with token
+PASS admin API rejects missing token
+PASS blocked user's posts are not delivered
+PASS profile card (nick, badges, prayedFor, no photo/bio)
+PASS partner request notifies
+PASS partner accepted
+PASS partners exchange preset verse card
+PASS no free-text DMs (text field ignored)
+PASS server verifies purchase tokens (2 ok, 1 rejected)
+PASS a token can't be reused by another device
+PASS name color allowed when entitled
+PASS name color refused without entitlement
+PASS paid sticker visible to others when verified + owned, with color badge
+PASS paid sticker refused when not owned
+PASS tip lights a prayer candle for everyone
+PASS heart badge after a tip
+PASS cheer makes Buddy dance for everyone
+PASS heavy majority triggers Buddy 'Praise moment' (key praise)
+PASS chips boost broadcast
+PASS history on (re)join
+PASS own reactions restored on rejoin
+PASS admin delete
+PASS admin ban by message (device)
+PASS banned device is disconnected
+PASS banned device can't come back
+PASS Watch Together rejects non TikTok/YouTube
+PASS Watch Together: YouTube oEmbed + play now (needs internet)
+PASS video card pinned for everyone
+PASS real 'N watching' count
+
+66 passed, 0 failed

@@ -1,0 +1,12 @@
+# Play Console Data safety answers (draft, check before submitting)
+- Data collected: **Yes**. Shared with third parties: **No** (service providers like Cloudflare don't count as "sharing").
+- Encrypted in transit: **Yes** (HTTPS/WSS). Users can request deletion: **Yes** (email support@vumda.com).
+- **Personal info > Name:** the nickname (optional, user-chosen). Purpose: App functionality. Optional.
+- **Messages > Other in-app messages:** Healing Room posts, takeaways, Family Circle posts and cards. Purpose: App functionality. Optional.
+- **App activity > Other user-generated content:** video submissions (link + note), reactions. Optional.
+- **App activity > App interactions:** reaction counts, circle progress (lessons done, streak). Optional.
+- **Financial info > Purchase history:** product + status when the user buys (Google Play token verified server-side if enabled). Optional.
+- **Device or other IDs:** a random app-generated install ID (stored hashed on the server). Purpose: App functionality, Fraud prevention/security.
+- Not collected: location, contacts, photos, email, phone, advertising ID. No ads SDK, no analytics SDK.
+- Embedded players (YouTube, TikTok, Facebook) load from those providers under their own policies. Disclose them in the privacy policy (done) rather than as "shared".
+- AI (only if XAI_API_KEY is added later): the Buddy chat text the user sends, plus the public video title/caption at approval time, goes to xAI. If you turn it on, update this form to list "Messages" as **shared** with xAI for app functionality.

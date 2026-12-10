@@ -1,0 +1,54 @@
+name = "tampo-live"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# One Durable Object class; each room is one instance (idFromName of the room name). Add names to ROOMS to open more rooms.
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "HealingRoom"
+
+[[durable_objects.bindings]]
+name = "CIRCLE"
+class_name = "FamilyCircle"
+
+[[durable_objects.bindings]]
+name = "WATCH"
+class_name = "WatchHub"
+
+# Free plan: SQLite-backed Durable Objects
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["HealingRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["FamilyCircle", "WatchHub"]
+
+[vars]
+ROOMS = "main"
+GROK_MODEL = "grok-4.7"
+PLAY_PACKAGE = "com.vumda.tampo"
+# Origins allowed to open the WebSocket and call /ai. Capacitor Android serves the app from https://localhost.
+ALLOWED_ORIGINS = "https://localhost,http://localhost,capacitor://localhost,https://tampo-live.vumda.workers.dev"
+ENVIRONMENT = "production"
+# Cost guard: max Grok calls per day for Buddy reactions (one call per approved video, cached)
+AI_DAILY_MAX = "50"
+
+# Secrets (never in this file):
+#   ADMIN_TOKEN   admin page / API          npx wrangler secret put ADMIN_TOKEN
+#   XAI_API_KEY   optional Grok replies     npx wrangler secret put XAI_API_KEY
+#   PLAY_SA_JSON  optional Play purchase verification (service-account JSON)
+
+# Workers AI (free daily allowance on the free plan): first provider in Buddy's reaction chain
+[ai]
+binding = "AI"
+
+# Test-build hosting + web preview (static assets, free plan). Staged by scripts/ship-test.sh into ./assets-dist:
+#   /app/*  the same www bundle as the Android app (web preview)   /_dl/jesusreels.apk + /_dl/version.json  served via /get/*
+[assets]
+directory = "./assets-dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"

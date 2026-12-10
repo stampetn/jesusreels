@@ -1,0 +1,6 @@
+# Copy to .dev.vars for wrangler dev only (never deploy these)
+ADMIN_TOKEN=dev-admin-token-change-me
+ALLOWED_ORIGINS=*
+ENVIRONMENT=dev
+DEV_FAKE_PLAY_VERIFY=1
+DEV_FAKE_OEMBED=1

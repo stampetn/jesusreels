@@ -1,0 +1,12 @@
+name = "tampo-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Model name; see https://docs.grok.com/developers/models
+GROK_MODEL = "grok-4.7"
+# Comma-separated list of origins allowed by CORS. "*" = any (fine for testing from a local file).
+# For production set to your app's origin, e.g. "https://tampo.example.com"
+ALLOWED_ORIGINS = "*"
+
+# Secret (do NOT put in this file):  npx wrangler secret put XAI_API_KEY

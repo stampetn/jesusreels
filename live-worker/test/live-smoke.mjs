@@ -1,0 +1,26 @@
+// Light smoke test against the deployed Worker. Leaves nothing public behind: a private test circle, a reaction that is undone.
+const B = process.argv[2] || "https://tampo-live.vumda.workers.dev"; const H = { "Content-Type": "application/json", Origin: "https://localhost" };
+const hex = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : " -> " + (x || ""))); };
+const post = async (p, b) => { const r = await fetch(B + p, { method: "POST", headers: H, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); j.__s = r.status; return j; };
+const feed = await (await fetch(B + "/watch/api/feed", { headers: H })).json();
+ok("feed has 30+ starter videos, owner's picks first", feed.videos.length >= 30 && feed.videos[0].pinned, feed.videos.length);
+ok("every video has verse + question + Buddy reaction", feed.videos.every((v) => v.verse && v.quiz && v.reaction));
+const did = hex(); const id = feed.videos[0].id;
+const r1 = await post("/watch/api/react", { did, id, k: "pray" }); const r2 = await post("/watch/api/react", { did, id, k: "pray" });
+ok("reaction counts are real and undo works", r1.ok && r2.ok && r2.rx.pray === r1.rx.pray - 1, JSON.stringify([r1, r2]));
+const sub = await post("/watch/api/submit", { did, url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" });
+ok("submissions need a nickname (13+)", sub.__s === 403 && sub.error === "nickname_required", JSON.stringify(sub));
+const tk = await post("/watch/api/takeaway", { did, id, text: "test" });
+ok("takeaways need a nickname", tk.__s === 403);
+const cr = await post("/circle/api/create", { did, nick: "SmokeTest", name: "Smoke test circle" });
+ok("private circle create + share link", cr.ok && /\/c\/[A-Z2-9]{6}$/.test(cr.link), JSON.stringify(cr));
+const ws = new WebSocket(B.replace(/^http/, "ws") + "/circle/" + cr.code + "/ws", { headers: { Origin: "https://localhost" } });
+const w = await new Promise((res) => { ws.onopen = () => ws.send(JSON.stringify({ t: "hello", did, lang: "en" })); ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.t === "welcome") res(d); }; setTimeout(() => res(null), 8000); });
+ok("circle websocket welcome as owner", w && w.you.role === "owner"); if (w) ws.send(JSON.stringify({ t: "leave" })); ws.close();
+const rw = new WebSocket(B.replace(/^http/, "ws") + "/room/main/ws", { headers: { Origin: "https://localhost" } });
+const rr = await new Promise((res) => { rw.onopen = () => rw.send(JSON.stringify({ t: "hello", did: hex(), lang: "en", lv: 60 })); rw.onmessage = (e) => { const d = JSON.parse(e.data); if (d.t === "welcome" || d.t === "state") res(d); }; setTimeout(() => res(null), 8000); });
+ok("Healing Room websocket (read-only hello)", !!rr); rw.close();
+const fbBad = await post("/watch/api/submit", { did, url: "https://www.facebook.com/somepage/posts/1" });
+ok("non-video Facebook link rejected", fbBad.__s === 400 || fbBad.__s === 403);
+console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

@@ -1,0 +1,45 @@
+{
+  "appId": "com.vumda.tampo",
+  "appName": "JesusReels",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0a1230",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a1230",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a1230",
+      "overlaysWebView": false
+    },
+    "CapacitorShareTarget": {
+      "cleanupSharedFiles": true
+    }
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "tampo-live.vumda.workers.dev",
+      "www.tiktok.com",
+      "www.youtube-nocookie.com",
+      "www.youtube.com",
+      "youtube.com",
+      "www.facebook.com",
+      "web.facebook.com"
+    ]
+  }
+}
