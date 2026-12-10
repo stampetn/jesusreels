@@ -16,10 +16,11 @@ h1{margin:0;text-align:center;font-size:26px;letter-spacing:.02em}h1 b{color:#27
 <h1><b>JESUS</b><i>REELS</i></h1><div class="tag">Buddy Watch: watch with a purpose.</div>
 <a class="btn" id="dl" href="/get/jesusreels.apk" download="jesusreels.apk">⬇️ Download JesusReels (test)</a>
 <div class="ver" id="ver"></div>
-<div class="card"><h2>Install in 3 steps</h2><ol>
-<li>Tap <b>Download</b>, then open the file when it finishes (or find <i>jesusreels.apk</i> in your Downloads).</li>
-<li>If Android asks, allow <b>Install unknown apps</b> for your browser, then go back and tap <b>Install</b>.</li>
-<li>Open <b>JesusReels</b>. Updates install right over it, and your progress stays.</li></ol></div>
+<div class="card"><h2>How to install or update</h2><p style="font-size:17px;font-weight:700">Tap Download, open jesusreels.apk, tap Update, then reopen the app.</p><ol>
+<li>Tap <b>Download</b>, then open <b>jesusreels.apk</b> when it finishes (or find it in your Downloads / notification shade).</li>
+<li>If Android asks, allow <b>Install unknown apps</b> for your browser, then go back.</li>
+<li>Tap <b>Update</b> (or <b>Install</b> the first time). Your progress stays.</li>
+<li><b>Reopen the app</b> and check <b>Build N</b> at the bottom of the <b>Me</b> tab.</li></ol></div>
 <a class="btn alt" href="/app/">🌐 Or try it in your browser (no install)</a>
 <p class="note">Test build for the owner and testers. Free, no ads. If your phone says the file might be harmful, that is Android's standard warning for apps installed outside Google Play.</p>
 </main>

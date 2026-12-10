@@ -9,11 +9,11 @@ var Upd = { init: function(){
   var C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
   fetch(APP.BASE+"/get/version.json",{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){
     if(!v||!(v.versionCode>APP.VERSION_CODE)||Safe.on()||sessionStorage.getItem("upd_"+v.versionCode)) return;
-    var bar=el("button","updbar"); bar.textContent="⬆️ "+t("updAvail")+(v.versionName?" ("+v.versionName+")":""); bar.addEventListener("click",function(){ sessionStorage.setItem("upd_"+v.versionCode,"1"); bar.remove(); openExternal(APP.BASE+"/get"); });
+    var bar=el("button","updbar"); bar.textContent="⬆️ "+t("updAvail")+" (Build "+v.versionCode+"). "+t("updHow"); bar.addEventListener("click",function(){ sessionStorage.setItem("upd_"+v.versionCode,"1"); bar.remove(); openExternal(APP.BASE+"/get/jesusreels.apk"); });
     var x=el("span","x","✕"); x.addEventListener("click",function(e){ e.stopPropagation(); sessionStorage.setItem("upd_"+v.versionCode,"1"); bar.remove(); }); bar.appendChild(x);
     var app=document.getElementById("app"); app.insertBefore(bar, app.children[1]||null); }).catch(function(){}); } };
-Object.assign(S.en,{ updAvail:"New test version available, tap to update" });
-Object.assign(S.tl,{ updAvail:"May bagong test version, i-tap para mag-update" });
+Object.assign(S.en,{ updAvail:"New version available, tap to download", updHow:"Then open jesusreels.apk, tap Update, and reopen the app." });
+Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHow:"Tapos buksan ang jesusreels.apk, i-tap ang Update, at buksan ulit ang app." });
 (function(){
   snowInit(); drawTicks();
   if(P.lastLv){ level=clamp(P.lastLv); $("#range").value=level; }

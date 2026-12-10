@@ -41,3 +41,7 @@ uitest/
 shots/
 *.log
 .DS_Store
+
+# Internal curation lists (trusted channels) - never publish
+curation/
+wip/

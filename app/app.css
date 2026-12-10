@@ -655,3 +655,21 @@ body.watching #tabs{background:rgba(3,6,15,.96);border-top:1px solid rgba(255,25
 .slide .snd::before{content:"🔇";font-size:17px}
 .slide .snd.on::before{content:"🔊"}
 .bibleRow .btn{flex:1}
+
+.wstile.nofb{background:radial-gradient(120% 80% at 50% 20%,#2a3f8f 0%,#14204f 45%,#0a1030 100%)}
+.wstile .tfb{position:absolute;inset:0 0 40% 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
+.wstile .tfb .av{width:52px;height:52px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 0 18px rgba(255,200,90,.35)}
+.wstile .tfb .tref{font-size:12px;font-weight:800;color:#ffd166}
+.wstile .tfb .tsrc{font-size:10px;color:rgba(255,255,255,.7)}
+
+.slide .fbtap{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:#fff}
+.slide .fbtap .tri{width:176px;height:176px;background:rgba(6,10,26,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;padding-left:6px;background:rgba(6,10,26,.55);border:2px solid rgba(255,209,102,.9);box-shadow:0 0 28px rgba(255,170,60,.35);backdrop-filter:blur(6px)}
+.slide .fbtap small{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;background:rgba(6,10,26,.6);text-shadow:0 1px 4px #000}
+/* Seamless swipe: poster always behind; the player fades in only once it reports PLAYING */
+#wfeed{scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.slide{scroll-snap-align:start;scroll-snap-stop:always;transform:translateZ(0);contain:layout paint}
+.slide .poster{z-index:0;background-color:#0a1030}
+.slide .poster.thumb{background-size:cover;background-position:center}
+.slide .poster.grad{background:radial-gradient(120% 80% at 50% 30%,#2a3f8f 0%,#14204f 45%,#0a1030 100%)}
+.slide iframe.vf{opacity:0;transition:opacity .25s ease;background:transparent}
+.slide.playing iframe.vf{opacity:1}

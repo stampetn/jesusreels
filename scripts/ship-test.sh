@@ -15,7 +15,9 @@ export PATH="$ANDROID_HOME/jdk/bin:$PATH"
 GRADLE="$ROOT/android-app/android/app/build.gradle"
 CUR=$(grep -E '^\s*versionCode' "$GRADLE" | grep -Eo '[0-9]+' | head -1)
 NEW=$((CUR+1))
-VNAME=$(grep -Eo 'versionName "[^"]+"' "$GRADLE" | head -1 | cut -d'"' -f2)
+VNAME="1.0.$NEW"   # versionName follows the build number so Android app info shows a new version each build
+sed -i -E "s/versionName \"[^\"]+\"/versionName \"$VNAME\"/" "$GRADLE"
+sed -i -E "s/VERSION: \"[^\"]+\"/VERSION: \"$VNAME\"/" "$ROOT/app/config.js"
 echo "== versionCode $CUR -> $NEW (versionName $VNAME)"
 sed -i -E "s/versionCode [0-9]+/versionCode $NEW/" "$GRADLE"
 sed -i -E "s/VERSION_CODE: [0-9]+/VERSION_CODE: $NEW/" "$ROOT/app/config.js"

@@ -55,14 +55,18 @@ Watch.signal = function(action, v){
 Watch.resetFeed = function(){ Watch.profile=FeedAlgo.reset(); lsSet("jesus_feed",Watch.profile); toast(t("feedResetOk")); };
 Watch.build = function(){
   var vids=Watch.sources(), items=[], gap=3, since=0, k=0;
-  vids.forEach(function(v){ items.push({type:"video",v:v}); since++; if(since>=gap){ items.push({type:"card",after:v,k:k++}); since=0; gap=gap===3?2:3; } });
+  vids.forEach(function(v){ items.push({type:"video",v:v}); since++; if(APP.FEED_BUDDY_CARDS && since>=gap){ items.push({type:"card",after:v,k:k++}); since=0; gap=gap===3?2:3; } });
   if(!vids.length) items.push({type:"empty"});
-  if(!vids.length||items[items.length-1].type==="video") items.push({type:"card",after:vids[vids.length-1]||null,k:k++});
+  else if(APP.FEED_BUDDY_CARDS) items.push({type:"card",after:vids[vids.length-1]||null,k:k++});
   Watch.items=items;
 };
 Watch.render = function(){
   var f=$("#wfeed"); if(Watch.obs) Watch.obs.disconnect(); f.innerHTML=""; Watch.active=-1; Watch.build();
-  Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting&&e.intersectionRatio>=0.6) Watch.setActive(+e.target.getAttribute("data-i")); }); },{root:f,threshold:[0.6]});
+  Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){
+      var j=+e.target.getAttribute("data-i");
+      if(e.isIntersecting&&e.intersectionRatio>=0.6){ Watch.setActive(j); return; }
+      if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); } }   /* swipe started: silence the old player right away */
+    }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
   Watch.items.forEach(function(it,i){ var s=el("div","slide"+(it.type!=="video"?" bcard":"")); s.setAttribute("data-i",i); it.node=s; if(it.type==="video") s.setAttribute("data-vid",it.v.id);
     if(it.type==="video") Watch.videoSlide(s,it.v); else if(it.type==="card") Watch.cardSlide(s,it); else Watch.emptySlide(s);
     f.appendChild(s); Watch.obs.observe(s); });
@@ -76,24 +80,38 @@ Watch.sound = false;
 Watch.embedUrl = function(v, auto){
   var muted = !Watch.sound;
   if(v.provider==="facebook") return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(v.url)+"&show_text=false&autoplay="+(auto?"true":"false")+(muted?"&mute=1":"")+"&allowfullscreen=true";
-  if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&force_muted=1":"")+"&music_info=1&description=1&rel=0&controls=1";
+  if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1";
   return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&origin="+encodeURIComponent(location.origin);
 };
-Watch.cmd = function(it, what){ if(!it||it.v.provider==="facebook") return; var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
+Watch.cmd = function(it, what, args){ if(!it||it.v.provider==="facebook") return; var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
   if(it.v.provider==="tiktok") fr.contentWindow.postMessage({type:what,"x-tiktok-player":true},"*");
-  else fr.contentWindow.postMessage(JSON.stringify({event:"command",func:what==="play"?"playVideo":"pauseVideo",args:[]}),"*"); }catch(e){} };
+  else { var w=fr.contentWindow;
+    if(!fr.ytListening){ fr.ytListening=true; w.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }   /* YouTube IFrame API: subscribe so commands are accepted */
+    var func={play:"playVideo",pause:"pauseVideo",mute:"mute",unMute:"unMute",setVolume:"setVolume"}[what]||what;
+    w.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"*"); } }catch(e){} };
+/* Sound on the active YouTube player: unMute + full volume (or mute). Repeated shortly after, in case the player was still loading. */
+Watch.ytSound = function(it, on){
+  if(!it||it.v.provider!=="youtube") return;
+  var send=function(){ if(on){ Watch.cmd(it,"unMute"); Watch.cmd(it,"setVolume",[100]); } else Watch.cmd(it,"mute"); };
+  send(); setTimeout(send,400); setTimeout(send,1200);
+};
 Watch.ensureFrame = function(it, auto){
   if(!it||it.type!=="video") return; var s=it.node; if(s.querySelector("iframe")) return;
   var fr=document.createElement("iframe"); fr.src=Watch.embedUrl(it.v,auto); it.framed={auto:!!auto,sound:!!Watch.sound}; s.classList.add("loading");
   fr.addEventListener("load",function(){ setTimeout(function(){ s.classList.remove("loading"); var pp=s.querySelector(".poster"); if(pp) pp.classList.remove("shimmer"); },1200); });
-  fr.addEventListener("load",function(){ if(auto){ Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ Watch.cmd(it,"play"); },900); } }); fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen",""); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); fr.title=it.v.title||"video"; fr.loading="lazy"; if(it.v.provider==="facebook") fr.className="fbf";
+  fr.addEventListener("load",function(){
+    if(it.v.provider==="youtube"){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); fr.ytListening=true; }catch(e){} }
+    if(auto && Watch.items[Watch.active]===it){ Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ if(Watch.items[Watch.active]===it && !it.playing) Watch.cmd(it,"play"); },900); }
+    else if(it.v.provider!=="facebook"){ Watch.cmd(it,"pause"); }   /* cued neighbour: loaded but paused */
+    if(it.v.provider==="facebook" && it.fbTapped){ setTimeout(function(){ it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },700); }   /* Facebook sends no state: show its player only after the user taps play; before that the poster/gradient stays */   /* Facebook sends no state: fade in shortly after load */
+  }); fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen",""); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); fr.title=it.v.title||"video"; fr.classList.add("vf"); if(it.v.provider==="facebook") fr.classList.add("fbf");
   s.insertBefore(fr, s.firstChild);
   if(it.v.provider==="facebook"){ var loaded=false; fr.addEventListener("load",function(){ loaded=true; }); fr.addEventListener("error",function(){ Watch.fbFallback(it); }); setTimeout(function(){ if(!loaded&&fr.isConnected) Watch.fbFallback(it); },9000); }
 };
 /* Facebook embed failed (blocked in this WebView, removed, or not public): a card that opens Facebook; the Buddy reaction stays visible. */
 Watch.fbFallback = function(it){ var s=it.node; if(!s||s.querySelector(".fbfall")) return; var fr=s.querySelector("iframe"); if(fr) fr.remove(); var p=s.querySelector(".poster"), b=s.querySelector(".play"); if(p) p.style.display="none"; if(b) b.style.display="none";
   var c=el("div","fbfall"); c.appendChild(el("div","ic","📘")); c.appendChild(el("div","",t("fbFail"))); var o=el("button","btn fire big",t("fbOpen")); o.addEventListener("click",function(){ openExternal(it.v.url); }); c.appendChild(o); s.insertBefore(c, s.firstChild); };
-Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr) fr.remove(); it.framed=null; var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
+Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr) fr.remove(); it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
 Watch.setActive = function(i){
   if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video") Watch.cmd(prev,"pause");
   if(prev&&prev.type==="video"&&Watch.activeSince){ var dwell=(Date.now()-Watch.activeSince)/1000;
@@ -105,13 +123,19 @@ Watch.setActive = function(i){
   var pb=document.querySelector("#wprog i"); if(pb&&Watch.items.length){ var nv=Watch.items.filter(function(x){ return x.type==="video"; }).length, seen=Watch.items.slice(0,i+1).filter(function(x){ return x.type==="video"; }).length; pb.style.width=(nv?Math.round(100*seen/nv):0)+"%"; }
   if(cur&&cur.type==="video") Watch.signal("view",cur.v);
   Watch.active=i; var low=document.body.classList.contains("lowfx");
+  /* Player pool: keep the previous video and the next 2 videos' players loaded (cued, paused). Destroy players further away. */
+  var vids=Watch.items.map(function(x,j){ return x.type==="video"?j:-1; }).filter(function(j){ return j>=0; });
+  var pos=vids.indexOf(i); var keep={};
+  if(pos>=0){ [pos-1,pos,pos+1,pos+2].forEach(function(k){ if(k>=0&&k<vids.length) keep[vids[k]]=1; }); } else { keep[i]=1; }
+  var prevVid=-1, nextVids=[];
+  if(pos>=0){ if(pos>0) prevVid=vids[pos-1]; nextVids=vids.slice(pos+1,pos+3); }
   Watch.items.forEach(function(it,j){
     if(it.type!=="video") return;
-    var nx=Watch.items[i+1];
-    if(j===i){ Watch.activateFrame(it); }
-    else if(j===i+1&&nx&&nx.type==="video"&&!low){ Watch.preloadFrame(it); }          /* next card: loaded, not playing */
-    else if(j===i-1 && it.framed && !it.framed.auto) { /* previous card was only preloaded: keep it */ }
-    else Watch.dropFrame(it);                                   /* everything else (incl. the video just swiped away) is unloaded = paused */
+    if(j===i){ Watch.activateFrame(it); return; }
+    if(it.framed){ Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); it.playing=false; it.node.classList.remove("playing"); }   /* never two players playing or audible */
+    if(!keep[j] || (low && j!==prevVid && nextVids.indexOf(j)<0)){ Watch.dropFrame(it); return; }
+    if(low && j!==nextVids[0]) return;
+    if(!it.node.querySelector("iframe")) Watch.preloadFrame(it);
   });
   Watch.syncSoundBtns();
 };
@@ -120,29 +144,35 @@ Watch.activateFrame = function(it){
   var fr=it.node&&it.node.querySelector("iframe");
   var pv=it.v.provider;
   if(fr && it.framed && it.framed.sound===!!Watch.sound && !it.framed.auto && pv!=="facebook" && pv!=="tiktok"){ it.framed.auto=true; Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ Watch.cmd(it,"play"); },700); }   /* YouTube preloaded: reuse the loaded player (fast, no reload) */
-  else if(fr && (!it.framed || !it.framed.auto || it.framed.sound!==!!Watch.sound)) Watch.dropFrame(it,true);   /* preloaded (no autoplay) or built with the other sound setting: rebuild */
+  else if(fr && (!it.framed || (!it.framed.auto && (pv==="facebook")))) Watch.dropFrame(it,true);   /* Facebook preloaded without autoplay: rebuild once */
   fr=it.node&&it.node.querySelector("iframe");
   if(fr){ Watch.applySound(it); Watch.cmd(it,"play"); }
   else Watch.ensureFrame(it,true);
-  var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display="none"; if(b) b.style.display="none";
+  Watch.fbTapOverlay(it);
+  if(it.playing) it.node.classList.add("playing");   /* poster stays visible until the player reports PLAYING */
 };
 Watch.preloadFrame = function(it){
   var fr=it.node&&it.node.querySelector("iframe");
-  if(fr && it.framed && it.framed.auto) Watch.dropFrame(it,true);   /* was playing a moment ago: unload so only the active one plays */
-  if(!it.node.querySelector("iframe")) Watch.ensureFrame(it,false);
+  if(fr){ Watch.cmd(it,"pause"); return; }                           /* keep the loaded player (no re-create); just make sure it is paused */
+  Watch.ensureFrame(it,false);
 };
-Watch.applySound = function(it){ if(!it||it.type!=="video") return; Watch.cmd(it, Watch.sound?"unMute":"mute"); };
+Watch.applySound = function(it){ if(!it||it.type!=="video") return; if(it.v.provider==="youtube") Watch.ytSound(it, !!Watch.sound); else Watch.cmd(it, Watch.sound?"unMute":"mute"); };
 Watch.toggleSound = function(){
   Watch.sound=!Watch.sound; var it=Watch.items[Watch.active];
   if(it&&it.type==="video"){
-    if(it.v.provider==="facebook"||it.v.provider==="tiktok"){ Watch.dropFrame(it,true); Watch.activateFrame(it); }   /* Facebook has no API; TikTok force_muted locks the volume: reload with the right param */
-    else Watch.applySound(it);
+    if(it.v.provider==="facebook"){   /* Facebook has no playback API: rebuild inside this tap (a user gesture) with mute=0 / mute=1 */
+      var keepTap=it.fbTapped; it.fbTapped=true; Watch.dropFrame(it,true); Watch.ensureFrame(it,true); it.fbTapped=true;
+      var fo=it.node.querySelector(".fbtap"); if(fo) fo.remove();
+    }
+    else Watch.applySound(it);   /* YouTube/TikTok: unMute (+ setVolume) inside this user gesture, no reload */
   }
   Watch.syncSoundBtns();
 };
 Watch.syncSoundBtns = function(){ document.querySelectorAll(".snd").forEach(function(b){ b.textContent=(Watch.sound?"🔊 ":"🔇 ")+t(Watch.sound?"sndOn":"sndOff"); b.classList.toggle("on",!!Watch.sound); b.setAttribute("aria-pressed",Watch.sound?"true":"false"); }); };
 Watch.videoSlide = function(s, v){
-  var p=el("div","poster shimmer"); if(v.thumb) p.style.backgroundImage="url('"+String(v.thumb).replace(/'/g,"%27")+"')"; s.appendChild(p);
+  var p=el("div","poster"); var th=v.thumb||(v.provider==="youtube"&&v.vidId?"https://i.ytimg.com/vi/"+encodeURIComponent(v.vidId)+"/hqdefault.jpg":"");
+  if(th){ p.style.backgroundImage="url('"+String(th).replace(/'/g,"%27")+"')"; p.classList.add("thumb"); } else { p.classList.add("grad"); }
+  s.appendChild(p);
   var sb=el("button","snd",(Watch.sound?"🔊 ":"🔇 ")+t(Watch.sound?"sndOn":"sndOff")); sb.addEventListener("click",function(e){ e.stopPropagation(); Watch.toggleSound(); }); s.appendChild(sb);
   /* caption: ONE verse line (tap = reader) above a bold title and a small handle/source line */
   var m=el("div","meta");
@@ -434,7 +464,9 @@ Watch.buildSearch = function(o, page){
     if(!list.length){ var e1=el("div","empty-state"); var a1=el("div","av"); a1.innerHTML=skinSvg(currentSkin()); e1.appendChild(a1); e1.appendChild(el("div","",t("sNone"))); res.appendChild(e1); return; }
     list.forEach(function(v){ res.appendChild(browse?tile(v):row(v)); });
   }
-  function tile(v){ var r=el("button","wstile"); if(v.thumb) r.style.backgroundImage="url('"+String(v.thumb).replace(/'/g,"%27")+"')";
+  function tile(v){ var r=el("button","wstile");
+    if(v.thumb){ r.style.backgroundImage="url('"+String(v.thumb).replace(/'/g,"%27")+"')"; var im=new Image(); im.onerror=function(){ Watch.tileFallback(r,v); }; im.src=v.thumb; }
+    else Watch.tileFallback(r,v);
     var c=el("span","cap",v.title||""); r.appendChild(c); r.addEventListener("click",function(){ Watch.openVideo(v.id); }); return r; }
   inp.addEventListener("input",draw);
   inp.addEventListener("input",function(){ clearTimeout(Watch.logT); Watch.logT=setTimeout(function(){ var q=inp.value.trim(); if(q.length<2) return;
@@ -489,3 +521,65 @@ Watch.syncSearchBtn = function(){ var b=document.getElementById("wSearchBtn"); i
 
 Object.assign(S.en,{ share:"Share", more:"More", reactT:"React to this video", saveV2:"Save", langT:"Language", a2hs:"Add JesusReels to your Home screen for a full-screen experience.", a2hsBtn:"How?", a2hsHow:"On Android Chrome: tap ⋮ then “Add to Home screen” / “Install app”. On iPhone Safari: tap Share then “Add to Home Screen”.", menuT:"Menu" });
 Object.assign(S.tl,{ share:"Ibahagi", more:"Iba pa", reactT:"Mag-react sa video na ito", saveV2:"I-save", langT:"Wika", a2hs:"Idagdag ang JesusReels sa Home screen para sa full-screen na karanasan.", a2hsBtn:"Paano?", a2hsHow:"Sa Android Chrome: i-tap ang ⋮ tapos “Add to Home screen” / “Install app”. Sa iPhone Safari: i-tap ang Share tapos “Add to Home Screen”.", menuT:"Menu" });
+
+/* Discover tile with no thumbnail (e.g. Facebook): navy/gold gradient + Buddy smile + verse reference, never a black tile. */
+Watch.tileFallback = function(r, v){
+  r.classList.add("nofb"); r.style.backgroundImage="";
+  if(r.querySelector(".tfb")) return;
+  var f=el("span","tfb"); var a=el("span","av"); a.innerHTML=skinSvg(currentSkin()); f.appendChild(a);
+  var vs=null; try{ vs=Watch.verseOf(v); }catch(e){}
+  if(vs&&vs.ref) f.appendChild(el("span","tref","📖 "+vs.ref));
+  f.appendChild(el("span","tsrc",v.provider==="facebook"?"📘 Facebook":v.provider==="tiktok"?"🎵 TikTok":"▶ YouTube"));
+  r.insertBefore(f,r.firstChild);
+};
+
+/* Facebook embeds often ignore autoplay: show one clean tap-to-play button on the active Facebook slide only.
+ * The tap is a user gesture, so rebuilding the player with autoplay=true inside it lets Facebook start. */
+Watch.fbTapOverlay = function(it){
+  var s=it.node; if(!s) return; var old=s.querySelector(".fbtap"); if(old) old.remove();
+  if(it.v.provider!=="facebook" || it.fbTapped) return;
+  var b=el("button","fbtap"); b.setAttribute("aria-label",t("fbTap"));
+  b.innerHTML='<span class="tri">▶</span><small></small>'; b.querySelector("small").textContent=t("fbTap");
+  b.addEventListener("click",function(e){ e.stopPropagation(); it.fbTapped=true; b.remove(); Watch.dropFrame(it,true); Watch.ensureFrame(it,true); });
+  s.appendChild(b);
+};
+/* Facebook: no playback API, so our sound button can't reach it. Point to Facebook's own controls and offer the Facebook app/site. */
+Watch.fbSoundHint = function(it){
+  openSheet(function(b){
+    b.appendChild(el("h3","","🔊 "+t("fbSndT")));
+    b.appendChild(el("p","",t("fbSndB")));
+    if(Watch.sound){ var o=el("button","btn fire big","📘 "+t("fbOpen")); o.style.marginTop="8px"; o.addEventListener("click",function(){ closeSheet(); openExternal(it.v.url); }); b.appendChild(o); }
+  });
+};
+Object.assign(S.en,{ fbSndT:"Sound on Facebook videos", fbSndB:"Facebook controls its own sound. Tap the video to show Facebook's controls, then tap the speaker icon there. Or open it on Facebook." });
+Object.assign(S.tl,{ fbSndT:"Tunog sa Facebook videos", fbSndB:"Kontrolado ng Facebook ang tunog nito. I-tap ang video para lumabas ang controls ng Facebook, tapos i-tap ang speaker doon. O buksan ito sa Facebook." });
+Object.assign(S.en,{ fbTap:"Tap to play" });
+Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
+
+/* Player state from the embeds (postMessage). YouTube sends onReady once its API is ready, and info.playerState (1 = playing).
+ * TikTok sends onStateChange (1 = playing).
+ * ONE source of truth for sound: Watch.sound. It is applied to a player when that player is READY (onReady), when it starts
+ * PLAYING, and on every activation. Commands sent before onReady are lost, which is why the first player at boot stayed muted:
+ * we now remember readiness per player and (re)apply the sound state as soon as it reports ready. */
+(function(){
+  window.addEventListener("message", function(e){
+    var d=e.data; if(typeof d==="string"){ try{ d=JSON.parse(d); }catch(x){ return; } }
+    if(!d) return;
+    var host=""; try{ host=new URL(e.origin).hostname; }catch(x){}
+    var isYT=/youtube(-nocookie)?\.com$/.test(host);
+    var it=null; Watch.items.forEach(function(x){ var f=x.node&&x.node.querySelector("iframe"); if(f&&f.contentWindow===e.source) it=x; });
+    if(!it) return;
+    var fr=it.node.querySelector("iframe");
+    if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it) Watch.cmd(it,"play"); return; }
+    var st=null;
+    if(isYT && d.info && typeof d.info.playerState==="number") st=d.info.playerState;
+    else if(d["x-tiktok-player"] && (d.type==="onStateChange"||d.type==="onPlayerReady")) { if(d.type==="onPlayerReady"){ it.ready=true; Watch.applySound(it, true); return; } st=d.value; }
+    if(st===null) return;
+    if(isYT) it.ready=true;
+    if(st===1){
+      it.playing=true;
+      if(Watch.items[Watch.active]===it){ it.node.classList.add("playing"); Watch.applySound(it, true); }
+      else { Watch.cmd(it,"pause"); if(isYT) Watch.cmd(it,"mute"); it.playing=false; }   /* a neighbour started: stop it */
+    } else if(st===2 || st===0){ it.playing=false; }
+  });
+})();

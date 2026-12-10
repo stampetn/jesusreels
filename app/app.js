@@ -365,6 +365,7 @@ function drawMeTop(){
   var lr=el("div","card melang"); lr.appendChild(el("b","","🌐 "+t("langT")));
   ["tl","en"].forEach(function(l){ var x=el("button","btn"+(lang===l?" ice":""),l==="tl"?"Tagalog":"English"); x.addEventListener("click",function(){ var lb=document.querySelector('#lang button[data-l="'+l+'"]'); if(lb) lb.click(); drawMeTop(); }); lr.appendChild(x); });
   m.appendChild(lr);
+  var bl=el("div","mut buildlbl","JesusReels "+APP.VERSION+" · Build "+APP.VERSION_CODE); bl.style.textAlign="center"; bl.style.fontSize="11px"; bl.style.opacity=".6"; m.appendChild(bl);
 }
-Object.assign(S.en,{ tReels:"Reels", tDiscover:"Discover", tBible:"Bible", tMe:"Me", meParent:"Parent Mode", meBell:"Notifications", sAll:"${n} videos to watch", sHidden:"Search is turned off by a parent. Browse by topic:", bibleReader:"Bible reader", bibleMyV:"My Verses", a2hsMe:"Add to Home screen" });
-Object.assign(S.tl,{ tReels:"Reels", tDiscover:"Tuklasin", tBible:"Bibliya", tMe:"Ako", meParent:"Parent Mode", meBell:"Mga abiso", sAll:"${n} video na mapapanood", sHidden:"Naka-off ang search ayon sa magulang. Pumili ng paksa:", bibleReader:"Bible reader", bibleMyV:"Aking mga Talata", a2hsMe:"Idagdag sa Home screen" });
+Object.assign(S.en,{ tReels:"Reels", tDiscover:"Discover", tBible:"Bible", tMe:"Me", meParent:"Parent Mode", meBell:"Notifications", sAll:"{n} videos to watch", sHidden:"Search is turned off by a parent. Browse by topic:", bibleReader:"Bible reader", bibleMyV:"My Verses", a2hsMe:"Add to Home screen" });
+Object.assign(S.tl,{ tReels:"Reels", tDiscover:"Tuklasin", tBible:"Bibliya", tMe:"Ako", meParent:"Parent Mode", meBell:"Mga abiso", sAll:"{n} video na mapapanood", sHidden:"Naka-off ang search ayon sa magulang. Pumili ng paksa:", bibleReader:"Bible reader", bibleMyV:"Aking mga Talata", a2hsMe:"Idagdag sa Home screen" });
