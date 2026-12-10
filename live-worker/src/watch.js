@@ -9,6 +9,8 @@
 import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
 import * as C from "./core.js";
+import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
+const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
 import { REACTION_PROMPT } from "./grok.js";
 import { askChain, availableProviders } from "./providers.js";
@@ -286,6 +288,89 @@ export class WatchHub {
     if (op === "admin/moderator") { const uid = str(b.uid, 32); if (!/^[a-f0-9]{16}$/.test(uid)) return j({ ok: false, error: "bad_uid" }, 400); if (b.on) await st.put("mod:" + uid, { ts: now(), note: str(b.note, 80) }); else await st.delete("mod:" + uid); return j({ ok: true }); }
     if (op === "admin/moderators") { const out = []; for (const [k, v] of await st.list({ prefix: "mod:" })) out.push(Object.assign({ uid: k.slice(4) }, v)); return j({ moderators: out }); }
     if (op === "admin/stats") { const all = await this.all(); const c = {}; for (const v of all) c[v.status] = (c[v.status] || 0) + 1; return j({ counts: c, hidden: all.filter((v) => v.hidden).length, aiToday: (await st.get("aic:" + C.phDayNum())) || 0, aiCap: Number(this.env.AI_DAILY_MAX) || SOCIAL_CONFIG.aiDailyDefault, aiKey: availableProviders(this.env).length > 0, aiProviders: availableProviders(this.env) }); }
+
+    /* ---- Phase 2: trusted channels (INTERNAL config, stored only here, never in git or the app) ---- */
+    if (op === "admin/trusted") {
+      if (Array.isArray(b.channels)) {
+        const list = b.channels.filter((c) => c && /^UC[\w-]{22}$/.test(String(c.id || ""))).slice(0, 200).map((c) => ({ id: String(c.id), name: str(c.name, 80), kids: !!c.kids }));
+        await st.put("cfg:trusted", list); await st.put("cfg:trustedCursor", 0);
+        return j({ ok: true, count: list.length });
+      }
+      const list = (await st.get("cfg:trusted")) || [];
+      return j({ ok: true, count: list.length, channels: list.map((c) => ({ name: c.name, kids: c.kids })) });
+    }
+    if (op === "ingest/plan") {
+      const list = (await st.get("cfg:trusted")) || [];
+      if (!list.length) return j({ channels: [] });
+      let cur = b.reset ? 0 : ((await st.get("cfg:trustedCursor")) || 0);
+      if (cur >= list.length) cur = 0;
+      const n = Math.max(1, Math.min(20, b.channels | 0 || 10));
+      const out = [];
+      for (let i = 0; i < Math.min(n, list.length); i++) out.push(list[(cur + i) % list.length]);
+      await st.put("cfg:trustedCursor", (cur + out.length) % list.length);
+      return j({ channels: out, cursor: (cur + out.length) % list.length, total: list.length });
+    }
+    if (op === "ingest/check") {
+      const seen = [];
+      for (const id of (b.ids || []).slice(0, 400)) { if ((await st.get("k:youtube:" + id)) || (await st.get("ing:" + id))) seen.push(id); }
+      return j({ seen });
+    }
+    if (op === "ingest/commit") {
+      const day = manilaDay(Date.now());
+      const res = { added: [], rejected: [], capped: [], duplicate: [] };
+      for (const d of (b.decisions || []).slice(0, 50)) {
+        const id = String(d.vidId || ""); if (!/^[\w-]{6,20}$/.test(id)) continue;
+        if (await st.get("k:youtube:" + id)) { res.duplicate.push(id); if (!b.dryRun) await st.put("ing:" + id, { s: "dup", t: now() }); continue; }
+        if (!d.pass) { res.rejected.push({ id, title: d.title, creator: d.creator, reason: d.reason }); if (!b.dryRun) await st.put("ing:" + id, { s: "reject", r: d.reason, t: now() }); continue; }
+        const ck = "ingday:" + day + ":" + normTerm(d.creator);
+        const cnt = (await st.get(ck)) || 0;
+        if (cnt >= (b.perCreatorDay || 4)) { res.capped.push({ id, creator: d.creator }); continue; }
+        if (!b.dryRun) {
+          const vid = rid();
+          const v = { id: vid, status: "approved", src: "auto", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: now(), approvedAt: now(), reports: [], provider: "youtube", vidId: id,
+            url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: "", authorUrl: "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+            verse: normVerse(d.verse), quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null };
+          v.reaction = fallbackReaction(v);
+          await st.put("v:" + vid, v); await st.put("k:youtube:" + id, vid);
+          await st.put("ing:" + id, { s: "added", t: now() }); await st.put(ck, cnt + 1);
+        }
+        res.added.push({ id, title: d.title, creator: d.creator, verse: d.verse, topics: d.topics });
+      }
+      const log = (await st.get("inglog")) || [];
+      log.unshift({ t: now(), added: res.added.length, rejected: res.rejected.length, capped: res.capped.length, dry: !!b.dryRun });
+      if (!b.dryRun) await st.put("inglog", log.slice(0, 30));
+      return j(Object.assign({ ok: true }, res));
+    }
+    if (op === "ingest/refresh-ok") { const last = (await st.get("ing:refreshAt")) || 0; if (Date.now() - last < 30 * 60000) return j({ ok: false }); await st.put("ing:refreshAt", Date.now()); return j({ ok: true }); }
+    if (op === "admin/ingestlog") { return j({ ok: true, log: (await st.get("inglog")) || [] }); }
+    if (op === "intent/get") { const x = await st.get("fi:" + str(b.q, 60)); return j({ intent: x && (Date.now() - x.t < 14 * 86400000) ? x.i : null }); }
+    if (op === "intent/put") { if (b.q && b.intent) await st.put("fi:" + str(b.q, 60), { i: b.intent, t: now() }); return j({ ok: true }); }
+
+    /* ---- Phase 2: server search (synonyms + 1-typo tolerance + faith-intent fallback; never empty) ---- */
+    if (op === "search") {
+      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden);
+      const cm = await this.counts();
+      const q = normS2(b.q);
+      const words = q ? q.split(" ").filter((w) => w.length > 1 && !STOP.has(w)) : [];
+      const hay = (v) => { const vs = v.verse && v.verse.vid && C.V[v.verse.vid] ? (C.V[v.verse.vid].ref || "") : (v.verse && v.verse.ref) || ""; return normS2([v.title, v.author, v.handle, v.theme, (v.topics || []).join(" "), vs].join(" ")); };
+      const texts = all.map(hay);
+      const hit = (h, w) => h.includes(w) || h.split(" ").some((t) => edit1s(t, w));
+      const expand = (w) => [w].concat(SYN[w] || []);
+      let direct = [];
+      if (words.length) direct = all.filter((v, i) => words.every((w) => expand(w).some((x) => hit(texts[i], x))));
+      let faith = [];
+      const intent = b.intent || null;
+      if (intent) {
+        const terms = (intent.topics || []).concat((intent.verses || []).map((x) => normS2(x).replace(/\s+\d[\d:\s-]*$/, "")).filter((x) => x.length > 2));
+        faith = all.map((v, i) => ({ v, s: terms.reduce((a, t) => a + (hit(texts[i], t) ? 1 : 0), 0) })).filter((x) => x.s > 0).sort((a, c) => c.s - a.s).map((x) => x.v);
+      }
+      let mode = "direct", out = direct;
+      if (!direct.length && intent) { mode = faith.length ? "faith" : "fallback"; out = faith; }
+      if (!out.length) { mode = "fallback"; out = all.filter((v) => ["salvation", "prayer", "faith", "hope", "worship"].includes(v.theme) || /jesus|god|lord|worship|pray/i.test(v.title)); if (!out.length) out = all; }
+      const dedup = [];
+      for (const v of out) { if (dedup.some((x) => x.id === v.id)) continue; const c = normTerm(v.author); if (c && dedup.filter((x) => normTerm(x.author) === c).length >= 3) continue; dedup.push(v); }
+      return j({ ok: true, mode, directCount: direct.length, results: dedup.slice(0, 30).map((v) => this.pub(v, cm[v.id])), intent: intent ? { label: intent.label, topics: intent.topics, verses: intent.verses } : null });
+    }
     if (op === "ismod") return j({ mod: !!(await st.get("mod:" + str(b.uid, 32))) });
     return j({ error: "unknown_op" }, 404);
   }

@@ -1,0 +1,192 @@
+
+/* ingest.js - Phase 2: auto-ingest Shorts from trusted official YouTube channels + faith-intent search.
+ * The trusted-channel list is INTERNAL: it lives in the WatchHub Durable Object (key "cfg:trusted"), loaded through the
+ * admin API (POST /admin/api/watch/trusted). It is never committed to git and never sent to the app. */
+import { askChain } from "./providers.js";
+import * as C from "./core.js";
+
+/* ---------- text helpers ---------- */
+export function norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9:\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function decodeXml(s) {
+  return String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+}
+
+/* ---------- RSS ---------- */
+export function parseRss(xml, ch) {
+  const out = [];
+  for (const e of String(xml).split("<entry>").slice(1)) {
+    const vid = (e.match(/<yt:videoId>([^<]+)/) || [])[1];
+    if (!vid) continue;
+    const link = (e.match(/<link rel="alternate" href="([^"]+)"/) || [])[1] || "";
+    const title = decodeXml((e.match(/<title>([^<]*)/) || [])[1] || "");
+    const desc = decodeXml((e.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || "");
+    const published = (e.match(/<published>([^<]+)/) || [])[1] || "";
+    out.push({ vidId: vid, short: link.includes("/shorts/"), title: title.slice(0, 160), desc: desc.slice(0, 700), published, creator: ch.name, channelId: ch.id });
+  }
+  return out;
+}
+export async function fetchChannelRss(ch) {
+  const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(ch.id), { headers: { "User-Agent": "Mozilla/5.0 JesusReels" } });
+  if (!r.ok) return { ok: false, status: r.status, items: [] };
+  return { ok: true, items: parseRss(await r.text(), ch) };
+}
+
+/* ---------- Bible-and-Jesus gate ---------- */
+const REJECT_RE = /\b(merch|shop now|store|pre[- ]?order|tickets?|tour dates?|link in bio|giveaway|discount|sale|trump|biden|harris|election|politic\w*|democrat\w*|republican\w*|liberal\w*|conservative\w*|culture war|woke|gossip|drama|dating|girlfriend|boyfriend|romance|sexy|nsfw|onlyfans|prank|reaction to)\b/i;
+const FAITH_RE = /\b(jesus|christ|god|lord|bible|biblical|scripture|gospel|pray\w*|worship|faith|holy spirit|savior|saviour|cross|church|psalm\w*|yahweh|messiah|grace|heaven|praise\w*|hosanna|hallelujah|amen|bless\w*|grateful)\b/i;
+
+function stripCreator(title, creator) {
+  let t = String(title || "").trim();
+  const names = String(creator || "").split("/").map((x) => x.trim().toLowerCase()).filter((x) => x.length > 2);
+  for (const sep of ["|", " - ", "–", "—"]) {
+    const i = t.lastIndexOf(sep);
+    if (i <= 0) continue;
+    const tail = t.slice(i + sep.length).trim().toLowerCase();
+    if (tail && names.some((c) => c === tail || c.startsWith(tail) || tail.startsWith(c))) return t.slice(0, i).trim();
+  }
+  return t;
+}
+export function keywordGate(title, desc, creator) {
+  title = stripCreator(title, creator);
+  const t = title + " " + desc;
+  if (REJECT_RE.test(title)) return { pass: false, reason: "reject_keyword" };
+  if (FAITH_RE.test(t)) return { pass: true, reason: "faith_keyword" };
+  return { pass: null, reason: "unclear" };
+}
+
+const VERSE_IDS = () => Object.keys(C.V || {});
+export function pickVerse(topics) {
+  const map = { prayer: "jas516", worship: "ps305", peace: "php48", anxiety: "mt1128", hope: "jer313", comfort: "ps3418", love: "jn316", leaders: "jn316", nations: "ps139", courage: "isa4110", trust: "pr35", forgiveness: "col313", joy: "ps11824", salvation: "jn316", faith: "jn316", cartoons: "mt1914", kindness: "eph431" };
+  const ids = VERSE_IDS();
+  for (const t of topics || []) { const v = map[t]; if (v && ids.includes(v)) return v; }
+  return ids.includes("jn316") ? "jn316" : ids[0];
+}
+
+const GATE_SYS = "You review YouTube Shorts for JesusReels, a Bible-based, Jesus-centered Christian video app (ecumenical, Catholic-friendly). " +
+  "Decide if the video is CLEARLY about Jesus, the Bible, prayer, worship or Christian faith and uplifting. " +
+  "Reject: promos, merch, ticket/tour ads, link-in-bio, politics or politicians, culture war, gossip, drama, romance/dating, mature themes, negativity, debates attacking others, and anything not clearly Christian. " +
+  "Also choose 1-3 topics from: salvation, prayer, worship, faith, peace, hope, comfort, love, courage, trust, forgiveness, joy, kindness, obedience, bible heroes, cartoons. " +
+  "Reply ONLY JSON: {\"pass\":true|false,\"topics\":[...],\"reason\":\"short\"}";
+
+export async function aiGate(env, item) {
+  const user = "Title: " + item.title + "\nDescription: " + String(item.desc || "").slice(0, 500) + "\nChannel: " + item.creator;
+  const r = await askChain(env, { system: GATE_SYS, user, maxOut: 120, validate: (x) => (x && typeof x.pass === "boolean" ? x : null) });
+  if (r.ok) return { pass: r.value.pass, topics: Array.isArray(r.value.topics) ? r.value.topics.map(norm).filter(Boolean).slice(0, 3) : [], reason: String(r.value.reason || "").slice(0, 80), by: r.provider };
+  const k = keywordGate(item.title, item.desc, item.creator);
+  return { pass: k.pass === true, topics: [], reason: "ai_unavailable_" + k.reason, by: "keywords" };
+}
+
+/* ---------- faith-intent mapper for search ---------- */
+export const FAITH_INTENTS = [
+  { k: "leaders", re: /\b(trump|biden|harris|obama|president|politic\w*|election|government|leader\w*|nation\w*|senator|congress)\b/, label: { en: "Praying for leaders", tl: "Panalangin para sa mga pinuno" }, topics: ["prayer", "faith"], verses: ["1 Timothy 2:1-2", "Romans 13:1", "Daniel 2:21"] },
+  { k: "anxiety", re: /\b(anxiety|anxious|worry|worried|stress\w*|fear|afraid|panic|overthink\w*|takot|alala|kabado)\b/, label: { en: "Peace over worry and fear", tl: "Kapayapaan sa gitna ng pag-aalala" }, topics: ["peace", "trust", "courage"], verses: ["Matthew 11:28", "Philippians 4:6-7", "Isaiah 41:10"] },
+  { k: "sad", re: /\b(sad|depress\w*|depresion|lonely|alone|cry\w*|hurt|pain|hopeless|broken|lungkot|malungkot)\b/, label: { en: "Comfort and hope", tl: "Kaaliwan at pag-asa" }, topics: ["comfort", "hope"], verses: ["Psalm 34:18", "Psalm 23"] },
+  { k: "breakup", re: /\b(breakup|break up|divorce\w*|heartbreak|heartbroken|ex boyfriend|ex girlfriend|rejection)\b/, label: { en: "Healing a broken heart", tl: "Paghilom ng pusong nasaktan" }, topics: ["comfort", "hope", "love"], verses: ["Psalm 147:3", "Psalm 34:18"] },
+  { k: "money", re: /\b(money|rich|wealth|poor|debt|bills|job|work|career|salary|pera|utang)\b/, label: { en: "Trusting God with money and work", tl: "Pagtitiwala sa Diyos sa pera at trabaho" }, topics: ["trust", "giving", "faith"], verses: ["Matthew 6:31-33", "Philippians 4:19"] },
+  { k: "love", re: /\b(love|loving|relationship|marriage|taylorswift|taylor swift|crush)\b/, label: { en: "God's love", tl: "Pag-ibig ng Diyos" }, topics: ["love"], verses: ["John 3:16", "1 Corinthians 13:4-7"] },
+  { k: "sports", re: /\b(basketball|sports?|football|soccer|nba|pba|game|gaming|video game|minecraft|roblox)\b/, label: { en: "Running the race with Jesus", tl: "Takbo ng buhay kasama si Jesus" }, topics: ["courage", "faith", "joy"], verses: ["Hebrews 12:1-2", "1 Corinthians 9:24"] },
+  { k: "identity", re: /\b(gay|lesbian|lgbt\w*|queer|trans\w*|identity|who am i)\b/, label: { en: "God's love for every person", tl: "Pag-ibig ng Diyos sa bawat tao" }, topics: ["love", "salvation"], verses: ["John 3:16", "Psalm 139:14"] },
+  { k: "death", re: /\b(death|died|dying|grief|grieve|funeral|loss|lost someone|heaven|eternity|namatay|kamatayan)\b/, label: { en: "Hope of eternal life", tl: "Pag-asa ng buhay na walang hanggan" }, topics: ["hope", "comfort", "salvation"], verses: ["John 11:25-26", "Revelation 21:4"] },
+  { k: "forgive", re: /\b(forgiv\w*|sorry|guilt|ashamed|patawad)\b/, label: { en: "Forgiveness", tl: "Pagpapatawad" }, topics: ["forgiveness"], verses: ["Colossians 3:13", "1 John 1:9"] },
+  { k: "pray", re: /\b(pray\w*|dasal|panalangin)\b/, label: { en: "Prayer", tl: "Panalangin" }, topics: ["prayer"], verses: ["James 5:16"] },
+  { k: "worship", re: /\b(worship|praise|song|music|sing)\b/, label: { en: "Worship", tl: "Pagsamba" }, topics: ["worship"], verses: ["Psalm 95:1"] }
+];
+export const SYNONYMS = { kids: ["children", "cartoons", "superbook"], children: ["kids", "cartoons"], cartoon: ["cartoons", "animation"], christmas: ["birth", "nativity"], easter: ["resurrection", "risen"], mary: ["mary", "mother"], angel: ["angels"] };
+
+export function staticIntent(q) {
+  const n = norm(q);
+  for (const f of FAITH_INTENTS) if (f.re.test(n)) return { key: f.k, label: f.label, topics: f.topics, verses: f.verses, by: "static" };
+  return null;
+}
+
+const INTENT_SYS = "You map a user's search in JesusReels (a Bible-based, Jesus-centered Christian video app) to a gentle faith intent. " +
+  "The query can be a person, celebrity, politics, money, sports, an emotion, slang or a typo. Never judge the user. " +
+  "Pick 1-3 topics from: salvation, prayer, worship, faith, peace, hope, comfort, love, courage, trust, forgiveness, joy, kindness, obedience, bible heroes, cartoons. " +
+  "Give a short gentle English label (max 6 words) like 'Praying for leaders', and 1-3 Bible verse references. " +
+  "Reply ONLY JSON: {\"label\":\"...\",\"topics\":[...],\"verses\":[...]}";
+
+export async function aiIntent(env, q) {
+  const r = await askChain(env, { system: INTENT_SYS, user: "Search: " + String(q).slice(0, 60), maxOut: 120, validate: (x) => (x && typeof x.label === "string" && Array.isArray(x.topics) ? x : null) });
+  if (!r.ok) return null;
+  return { key: "ai", label: { en: r.value.label.slice(0, 60), tl: r.value.label.slice(0, 60) }, topics: r.value.topics.map(norm).filter(Boolean).slice(0, 3), verses: (r.value.verses || []).map((v) => String(v).slice(0, 40)).slice(0, 3), by: r.provider };
+}
+
+/* fuzzy: small edit distance */
+export function edit1(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false;
+  let i = 0, k = 0, edits = 0;
+  while (i < a.length && k < b.length) {
+    if (a[i] === b[k]) { i++; k++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) k++; else { i++; k++; }
+  }
+  return edits + (a.length - i) + (b.length - k) <= 1;
+}
+
+/* ---------- orchestration (Worker side; cron + admin "run now") ---------- */
+export const KIDS_CHANNELS = ["Superbook", "Saddleback Kids", "Minno Kids"];
+const PER_CREATOR_DAY = 4;
+const MAX_AI_PER_RUN = 12;
+const CHANNELS_PER_RUN = 10;
+
+async function doCall(env, path, body) {
+  const stub = env.WATCH.get(env.WATCH.idFromName("global"));
+  const r = await stub.fetch(new Request("https://do" + path, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined }));
+  try { return await r.json(); } catch { return {}; }
+}
+
+export async function runIngest(env, opts = {}) {
+  const cfg = await doCall(env, "/ingest/plan", { channels: opts.channels || CHANNELS_PER_RUN, reset: !!opts.reset });
+  const chans = cfg.channels || [];
+  if (!chans.length) return { ok: false, error: "no_trusted_channels", hint: "load via admin POST /admin/api/watch/trusted" };
+  const fetched = await Promise.all(chans.map(async (c) => Object.assign({ ch: c }, await fetchChannelRss(c))));
+  const shorts = [];
+  const rss = [];
+  for (const f of fetched) {
+    rss.push({ name: f.ch.name, ok: f.ok, entries: f.items.length, shorts: f.items.filter((x) => x.short).length });
+    for (const it of f.items) if (it.short) shorts.push(Object.assign(it, { kids: !!f.ch.kids }));
+  }
+  const chk = await doCall(env, "/ingest/check", { ids: shorts.map((s) => s.vidId) });
+  const seen = new Set(chk.seen || []);
+  const fresh = shorts.filter((s) => !seen.has(s.vidId));
+  const batch = fresh.slice(0, opts.maxAi || MAX_AI_PER_RUN);
+  const decisions = [];
+  for (const it of batch) {
+    const k = keywordGate(it.title, it.desc);
+    let g;
+    if (k.pass === false) g = { pass: false, topics: [], reason: k.reason, by: "keywords" };
+    else g = await aiGate(env, it);
+    decisions.push({ vidId: it.vidId, title: it.title, creator: it.creator, kids: it.kids, published: it.published, pass: !!g.pass, topics: g.topics, reason: g.reason, by: g.by, verse: pickVerse(g.topics) });
+  }
+  const saved = await doCall(env, "/ingest/commit", { decisions, dryRun: !!opts.dryRun, perCreatorDay: PER_CREATOR_DAY });
+  return { ok: true, channels: chans.map((c) => c.name), rss, shortsFound: shorts.length, unseen: fresh.length, checked: decisions.length, decisions, saved, cursor: cfg.cursor, total: cfg.total };
+}
+
+/* ---------- faith search (Worker side) ---------- */
+export async function faithIntent(env, q) {
+  const n = norm(q);
+  const cached = await doCall(env, "/intent/get", { q: n });
+  if (cached && cached.intent) return Object.assign({}, cached.intent, { cached: true });
+  let st = staticIntent(n);
+  if (!st) { /* typo tolerance: each query word vs intent keywords, up to 1 edit (2 for long words) */
+    const words = n.split(" ").filter((w) => w.length >= 4);
+    outer: for (const f of FAITH_INTENTS) {
+      const keys = (f.re.source.match(/[a-z]{4,}/g) || []).map((k) => k.replace(/w$/, ""));
+      for (const w of words) for (const k of keys) if (editDist(w, k) <= (Math.min(w.length, k.length) >= 6 ? 2 : 1)) { st = { key: f.k, label: f.label, topics: f.topics, verses: f.verses, by: "static_fuzzy" }; break outer; }
+    }
+  }
+  if (st) { await doCall(env, "/intent/put", { q: n, intent: st }); return st; }
+  const ai = await aiIntent(env, n);
+  if (ai) { await doCall(env, "/intent/put", { q: n, intent: ai }); return ai; }
+  return { key: "default", label: { en: "Jesus and the Bible", tl: "Si Jesus at ang Biblia" }, topics: ["salvation", "faith", "hope"], verses: ["John 3:16"], by: "default" };
+}
+
+export function editDist(a, b) {
+  const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}

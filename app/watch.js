@@ -461,6 +461,7 @@ Watch.buildSearch = function(o, page){
     res.innerHTML=""; res.classList.toggle("grid",browse);
     if(!q&&!topic&&!browse){ info.textContent=""; var e0=el("div","empty-state"); var a0=el("div","av"); a0.innerHTML=skinSvg(currentSkin()); e0.appendChild(a0); e0.appendChild(el("div","",t("sTopics")+" ↑")); res.appendChild(e0); return; }
     info.textContent = list.length?fmt(browse?t("sAll"):t("sCount"),{n:list.length}):"";
+    if(Watch.PHASE2_SERVER_SEARCH && !list.length && q.length>=2 && !topic && !Watch.badTerm(q)){ Watch.serverSearch(q, res, info, row); return; }
     if(!list.length){ var e1=el("div","empty-state"); var a1=el("div","av"); a1.innerHTML=skinSvg(currentSkin()); e1.appendChild(a1); e1.appendChild(el("div","",t("sNone"))); res.appendChild(e1); return; }
     list.forEach(function(v){ res.appendChild(browse?tile(v):row(v)); });
   }
@@ -474,6 +475,20 @@ Watch.buildSearch = function(o, page){
       Watch.logSearch(q, Watch.search(q,topic).length>0); }, 1500); });
   draw();
   return inp;
+};
+/* Phase 2: when the on-device search finds nothing, ask the server (synonyms, typos, faith-intent mapper). The server never returns an empty list. */
+Watch.PHASE2_SERVER_SEARCH = false;   /* Phase 2 parked (usage limit): server faith-search fallback OFF */
+Watch.FAITH_ABOUT = { en: "Faith videos about: ", tl: "Mga video tungkol sa pananampalataya: " };
+Watch.serverSearch = function(q, res, info, row){
+  var seq = (Watch.ssSeq = (Watch.ssSeq||0)+1);
+  info.textContent=""; res.innerHTML="";
+  fetch(apiUrl("/watch/api/search?q="+encodeURIComponent(q))).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(seq!==Watch.ssSeq) return;
+    var list = d && Array.isArray(d.results) ? d.results.filter(function(v){ return Parent.allows(v); }) : [];
+    if(d && d.mode!=="direct" && d.intent && d.intent.label){ var lab=d.intent.label; info.textContent = Watch.FAITH_ABOUT[li()?"tl":"en"] + (lab[li()?"tl":"en"]||lab.en||""); }
+    if(!list.length){ var e1=el("div","empty-state"); e1.appendChild(el("div","",t("sNone"))); res.appendChild(e1); return; }
+    list.forEach(function(v){ res.appendChild(row(v)); });
+  }).catch(function(){});
 };
 /* Anonymous search log: sends ONLY the normalized term + had-results, once per term per day per device (dedupe list stays on the device). */
 Watch.BAD_TERM = /(?<![a-z])(?:f+u+c+k+\w*|s+h+i+t+\w*|b+i+t+c+h+\w*|porn\w*|xxx|sex\w*|nude\w*|naked|hentai|rape\w*|kill\w*|murder\w*|suicide|terror\w*|nazi\w*|nigg\w*|fag\w*|putang?\s*ina\w*|tang\s*ina\w*|gago\w*|bobo\w*|kantot\w*|hubad|patayin)(?![a-z])/i;

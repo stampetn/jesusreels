@@ -21,6 +21,8 @@ import { LANDING_HTML, RULES_HTML, inviteHtml } from "./pages/pages.js";
 import { ADMIN_HTML } from "./pages/admin.js";
 import { PRIVACY_HTML } from "./pages/privacy.js";
 import { GET_HTML } from "./pages/get.js";
+import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
+const PHASE2_ENABLED = false;   /* Phase 2 parked (usage limit): trusted-channel auto-ingest + faith-intent search OFF */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
@@ -123,6 +125,20 @@ export default {
     if (path.startsWith("/watch/api/")) {
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
+      if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
+        const q = String(url.searchParams.get("q") || "").slice(0, 60);
+        const nq = normQ(q);
+        const intent = nq ? await faithIntent(env, nq) : null;
+        /* Sensitive / mapped queries (politics, celebrities, identity...) always go through the faith intent, never a literal title match. */
+        if (!(intent && intent.key !== "default")) {
+          const first = await call(watchStub(env), "/search", { q: nq });
+          if (first.j && first.j.mode === "direct") return json(Object.assign(first.j, { q }), 200, h);
+        }
+        const r = await call(watchStub(env), "/search", { q: nq, intent });
+        /* No direct hit: quietly refresh a few trusted feeds in the background (DO throttles this to once per 30 min). */
+        if (r.j && r.j.mode !== "direct") ctx.waitUntil((async () => { const g = await call(watchStub(env), "/ingest/refresh-ok", {}); if (g && g.ok) await runIngest(env, { channels: 5, maxAi: 5 }); })().catch(() => {}));
+        return json(Object.assign(r.j || {}, { q }), 200, h);
+      }
       if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
       if (op === "mine" && req.method === "GET") {
         const did = url.searchParams.get("did") || ""; if (!DID_RE.test(did)) return json({ error: "bad_device" }, 400, h);
@@ -180,6 +196,8 @@ export default {
           if (!meta) return json({ ok: false, error: "oembed_failed (private, removed, or embedding disabled)" }, 422);
           const r = await call(watchStub(env), "/admin/add", Object.assign({}, body, { meta })); return json(r.j, r.status);
         }
+        if (sub === "trusted" && body && Array.isArray(body.channels)) body.channels = body.channels.map((c) => Object.assign({}, c, { kids: c.kids || KIDS_CHANNELS.includes(c.name) }));
+        if (PHASE2_ENABLED && sub === "ingest/run") { const r = await runIngest(env, body || {}); return json(r, 200); }
         const r = await call(watchStub(env), "/admin/" + sub, body);
         if (sub === "approve" && r.j.ok && r.j.uid) { await call(roomStub(env, "main"), "/admin/internal-notify", { uid: r.j.uid, n: { k: "video_ok", title: r.j.title || "" } }); }
         return json(r.j, r.status);
@@ -216,5 +234,10 @@ export default {
       return json({ reply }, 200, h);
     }
     return new Response("Not found", { status: 404 });
+  },
+  /* Phase 2 cron: trusted-channel Shorts ingest. Rotates through the internal trusted list stored in the WatchHub DO. */
+  async scheduled(event, env, ctx) {
+    if (!PHASE2_ENABLED) return;
+    ctx.waitUntil(runIngest(env, {}).catch(() => {}));
   }
 };

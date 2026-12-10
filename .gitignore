@@ -45,3 +45,9 @@ shots/
 # Internal curation lists (trusted channels) - never publish
 curation/
 wip/
+
+# Data backups (private repo stampetn/jesusreels-backup is cloned at /workspace/jesusreels-backup) - never publish
+jesusreels-backup/
+backups/
+*.backup
+trusted-channels.md

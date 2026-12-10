@@ -1,0 +1,7 @@
+{
+  "_comment": "Shape of the INTERNAL trusted-channel list for Phase 2 auto-ingest. The real list is NOT kept in git: it is loaded into the WatchHub Durable Object with POST /admin/api/watch/trusted (Authorization: Bearer ADMIN_TOKEN). Placeholders only below.",
+  "channels": [
+    { "name": "Example Worship Channel", "id": "UCxxxxxxxxxxxxxxxxxxxxxx", "kids": false },
+    { "name": "Example Kids Animation", "id": "UCyyyyyyyyyyyyyyyyyyyyyy", "kids": true }
+  ]
+}

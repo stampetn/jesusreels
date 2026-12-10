@@ -52,3 +52,7 @@ directory = "./assets-dist"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
+
+# Phase 2: auto-ingest Shorts from trusted channels, 4 times a day (UTC) = 10:00, 16:00, 22:00, 04:00 Manila.
+# [triggers]   (Phase 2 parked: cron disabled)
+# crons = ["0 2,8,14,20 * * *"]
