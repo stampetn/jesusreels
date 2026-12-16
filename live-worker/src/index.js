@@ -21,8 +21,10 @@ import { LANDING_HTML, RULES_HTML, inviteHtml } from "./pages/pages.js";
 import { ADMIN_HTML } from "./pages/admin.js";
 import { PRIVACY_HTML } from "./pages/privacy.js";
 import { GET_HTML } from "./pages/get.js";
+import { buildTrending } from "./trending.js";
+const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
-const PHASE2_ENABLED = false;   /* Phase 2 parked (usage limit): trusted-channel auto-ingest + faith-intent search OFF */
+const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
@@ -138,6 +140,23 @@ export default {
         /* No direct hit: quietly refresh a few trusted feeds in the background (DO throttles this to once per 30 min). */
         if (r.j && r.j.mode !== "direct") ctx.waitUntil((async () => { const g = await call(watchStub(env), "/ingest/refresh-ok", {}); if (g && g.ok) await runIngest(env, { channels: 5, maxAi: 5 }); })().catch(() => {}));
         return json(Object.assign(r.j || {}, { q }), 200, h);
+      }
+      /* Build 9: a client that could not play a Facebook/TikTok embed reports it; the item is hidden so it is not served again. Per-IP limited. */
+      if (op === "unplayable" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "0";
+        if (tooFast("up|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const ub = (await readJson(req, 2048)) || {};
+        const r = await call(watchStub(env), "/unplayable", { id: String(ub.id || "").slice(0, 40) });
+        return json(r.j, r.status, h);
+      }
+      if (op === "trending" && req.method === "GET") {
+        const lang = url.searchParams.get("lang") === "en" ? "en" : "tl";
+        const cached = trendCache.get(lang);
+        if (cached && Date.now() - cached.t < 30 * 60000) return json(cached.d, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=900" }));
+        const data = await call(watchStub(env), "/trending/data", {});
+        const out = buildTrending((data && data.j) || {}, new Date(Date.now() + 8 * 3600000));
+        trendCache.set(lang, { t: Date.now(), d: out });
+        return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=900" }));
       }
       if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
       if (op === "mine" && req.method === "GET") {

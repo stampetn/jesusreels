@@ -58,6 +58,7 @@ Watch.build = function(){
   vids.forEach(function(v){ items.push({type:"video",v:v}); since++; if(APP.FEED_BUDDY_CARDS && since>=gap){ items.push({type:"card",after:v,k:k++}); since=0; gap=gap===3?2:3; } });
   if(!vids.length) items.push({type:"empty"});
   else if(APP.FEED_BUDDY_CARDS) items.push({type:"card",after:vids[vids.length-1]||null,k:k++});
+  try{ var badL=JSON.parse(localStorage.getItem("jr_unplayable")||"{}"); items=items.filter(function(x){ return !(x.type==="video"&&badL[x.v.id]); }); }catch(e){}
   Watch.items=items;
 };
 Watch.render = function(){
@@ -80,11 +81,11 @@ Watch.sound = false;
 Watch.embedUrl = function(v, auto){
   var muted = !Watch.sound;
   if(v.provider==="facebook") return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(v.url)+"&show_text=false&autoplay="+(auto?"true":"false")+(muted?"&mute=1":"")+"&allowfullscreen=true";
-  if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1";
+  if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
   return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&origin="+encodeURIComponent(location.origin);
 };
 Watch.cmd = function(it, what, args){ if(!it||it.v.provider==="facebook") return; var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
-  if(it.v.provider==="tiktok") fr.contentWindow.postMessage({type:what,"x-tiktok-player":true},"*");
+  if(it.v.provider==="tiktok") fr.contentWindow.postMessage(what==="seekTo"?{type:"seekTo",value:args,"x-tiktok-player":true}:{type:what,"x-tiktok-player":true},"*");
   else { var w=fr.contentWindow;
     if(!fr.ytListening){ fr.ytListening=true; w.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }   /* YouTube IFrame API: subscribe so commands are accepted */
     var func={play:"playVideo",pause:"pauseVideo",mute:"mute",unMute:"unMute",setVolume:"setVolume"}[what]||what;
@@ -103,25 +104,40 @@ Watch.ensureFrame = function(it, auto){
     if(it.v.provider==="youtube"){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); fr.ytListening=true; }catch(e){} }
     if(auto && Watch.items[Watch.active]===it){ Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ if(Watch.items[Watch.active]===it && !it.playing) Watch.cmd(it,"play"); },900); }
     else if(it.v.provider!=="facebook"){ Watch.cmd(it,"pause"); }   /* cued neighbour: loaded but paused */
-    if(it.v.provider==="facebook" && it.fbTapped){ setTimeout(function(){ it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },700); }   /* Facebook sends no state: show its player only after the user taps play; before that the poster/gradient stays */   /* Facebook sends no state: fade in shortly after load */
+    if(it.v.provider==="facebook" && auto){ setTimeout(function(){ if(!fr.isConnected) return; it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },1500); }   /* Facebook sends no state: reveal the player shortly after it loads */
   }); fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen",""); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); fr.title=it.v.title||"video"; fr.classList.add("vf"); if(it.v.provider==="facebook") fr.classList.add("fbf");
   s.insertBefore(fr, s.firstChild);
-  if(it.v.provider==="facebook"){ var loaded=false; fr.addEventListener("load",function(){ loaded=true; }); fr.addEventListener("error",function(){ Watch.fbFallback(it); }); setTimeout(function(){ if(!loaded&&fr.isConnected) Watch.fbFallback(it); },9000); }
+  if(it.v.provider==="facebook"){ var loaded=false; fr.addEventListener("load",function(){ loaded=true; }); fr.addEventListener("error",function(){ Watch.fbFallback(it); }); setTimeout(function(){ if(!loaded&&fr.isConnected) Watch.unplayable(it,"fb_load_timeout"); },9000); }
 };
-/* Facebook embed failed (blocked in this WebView, removed, or not public): a card that opens Facebook; the Buddy reaction stays visible. */
-Watch.fbFallback = function(it){ var s=it.node; if(!s||s.querySelector(".fbfall")) return; var fr=s.querySelector("iframe"); if(fr) fr.remove(); var p=s.querySelector(".poster"), b=s.querySelector(".play"); if(p) p.style.display="none"; if(b) b.style.display="none";
-  var c=el("div","fbfall"); c.appendChild(el("div","ic","📘")); c.appendChild(el("div","",t("fbFail"))); var o=el("button","btn fire big",t("fbOpen")); o.addEventListener("click",function(){ openExternal(it.v.url); }); c.appendChild(o); s.insertBefore(c, s.firstChild); };
+/* Build 9: a video that can't play inside the app (Facebook blocked / not embeddable, removed, embed error) is never shown as a dead card
+ * and never offers an exit link: it is skipped quietly and reported so the server stops serving it. */
+Watch.unplayable = function(it, why){
+  if(!it||it.type!=="video"||it.unplayable) return; it.unplayable=true;
+  try{ var bad=JSON.parse(localStorage.getItem("jr_unplayable")||"{}"); bad[it.v.id]=Date.now(); localStorage.setItem("jr_unplayable",JSON.stringify(bad)); }catch(e){}
+  try{ fetch(apiUrl("/watch/api/unplayable"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.v.id,why:String(why||"").slice(0,40)})}).catch(function(){}); }catch(e){}
+  if(Watch.items[Watch.active]!==it){ Watch.dropFrame(it); return; }
+  var idx=Watch.items.indexOf(it), next=-1;
+  for(var k=idx+1;k<Watch.items.length;k++){ if(Watch.items[k].type==="video"&&!Watch.items[k].unplayable){ next=k; break; } }
+  if(next<0) for(var k2=idx-1;k2>=0;k2--){ if(Watch.items[k2].type==="video"&&!Watch.items[k2].unplayable){ next=k2; break; } }
+  it.node.style.display="none"; Watch.dropFrame(it);
+  if(next>=0 && Watch.items[next].node){ Watch.items[next].node.scrollIntoView(); Watch.setActive(next); }
+};
+Watch.fbFallback = function(it){ Watch.unplayable(it,"facebook"); };
 Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr) fr.remove(); it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
 Watch.setActive = function(i){
-  if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video") Watch.cmd(prev,"pause");
+  if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video"){ Watch.cmd(prev,"pause"); Watch.savePos(prev); }
   if(prev&&prev.type==="video"&&Watch.activeSince){ var dwell=(Date.now()-Watch.activeSince)/1000;
     if(dwell<3) Watch.signal("skip",prev.v); else if(dwell>=20) Watch.signal("complete",prev.v);
     var sn0=(Watch.profile.seen||{})[prev.v.id]; if(sn0&&sn0.n>1&&dwell>=8) Watch.signal("rewatch",prev.v);
     if(dwell>=3){ Watch.profile=FeedAlgo.record(Watch.profile,{ action:"watch", secs:dwell, topics:tagsOf(prev.v), creator:Watch.creatorOf(prev.v), id:prev.v.id }); clearTimeout(Watch.profT); Watch.profT=setTimeout(function(){ lsSet("jesus_feed",Watch.profile); },800); }
   }
+  if(Watch.pendingFresh && i>0){ Watch.pendingFresh=false; setTimeout(function(){ Watch.render(); var it=Watch.items[i]; if(it&&it.node) it.node.scrollIntoView(); },0); }
   var cur=Watch.items[i]; Watch.activeSince=Date.now();
   var pb=document.querySelector("#wprog i"); if(pb&&Watch.items.length){ var nv=Watch.items.filter(function(x){ return x.type==="video"; }).length, seen=Watch.items.slice(0,i+1).filter(function(x){ return x.type==="video"; }).length; pb.style.width=(nv?Math.round(100*seen/nv):0)+"%"; }
   if(cur&&cur.type==="video") Watch.signal("view",cur.v);
+  clearTimeout(Watch.wdT);
+  if(cur&&cur.type==="video") Watch.wdT=setTimeout(function(){ if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider!=="youtube") Watch.unplayable(cur,"no_playback"); if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider==="youtube" && cur.framed){ Watch.cmd(cur,"play"); } },12000);
+  Watch.scrubBind(cur);
   Watch.active=i; var low=document.body.classList.contains("lowfx");
   /* Player pool: keep the previous video and the next 2 videos' players loaded (cued, paused). Destroy players further away. */
   var vids=Watch.items.map(function(x,j){ return x.type==="video"?j:-1; }).filter(function(j){ return j>=0; });
@@ -144,11 +160,10 @@ Watch.activateFrame = function(it){
   var fr=it.node&&it.node.querySelector("iframe");
   var pv=it.v.provider;
   if(fr && it.framed && it.framed.sound===!!Watch.sound && !it.framed.auto && pv!=="facebook" && pv!=="tiktok"){ it.framed.auto=true; Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ Watch.cmd(it,"play"); },700); }   /* YouTube preloaded: reuse the loaded player (fast, no reload) */
-  else if(fr && (!it.framed || (!it.framed.auto && (pv==="facebook")))) Watch.dropFrame(it,true);   /* Facebook preloaded without autoplay: rebuild once */
+  else if(fr && (!it.framed || (!it.framed.auto && (pv==="facebook")))) Watch.dropFrame(it,true);   /* Facebook preloaded without autoplay: rebuild once with autoplay */
   fr=it.node&&it.node.querySelector("iframe");
-  if(fr){ Watch.applySound(it); Watch.cmd(it,"play"); }
+  if(fr){ Watch.applySound(it); Watch.resumePos(it); Watch.cmd(it,"play"); }
   else Watch.ensureFrame(it,true);
-  Watch.fbTapOverlay(it);
   if(it.playing) it.node.classList.add("playing");   /* poster stays visible until the player reports PLAYING */
 };
 Watch.preloadFrame = function(it){
@@ -156,7 +171,7 @@ Watch.preloadFrame = function(it){
   if(fr){ Watch.cmd(it,"pause"); return; }                           /* keep the loaded player (no re-create); just make sure it is paused */
   Watch.ensureFrame(it,false);
 };
-Watch.applySound = function(it){ if(!it||it.type!=="video") return; if(it.v.provider==="youtube") Watch.ytSound(it, !!Watch.sound); else Watch.cmd(it, Watch.sound?"unMute":"mute"); };
+Watch.applySound = function(it){ if(!it||it.type!=="video") return; if(it.v.provider==="youtube") Watch.ytSound(it, !!Watch.sound); else if(it.v.provider==="tiktok") Watch.cmd(it, Watch.sound?"unMute":"mute"); };
 Watch.toggleSound = function(){
   Watch.sound=!Watch.sound; var it=Watch.items[Watch.active];
   if(it&&it.type==="video"){
@@ -236,7 +251,6 @@ Watch.reactPicker = function(v){
 Watch.moreMenu = function(v){
   openSheet(function(b){ b.appendChild(el("h3","",v.title||""));
     var c=el("button","btn big",("🔗 "+t("credit"))); c.addEventListener("click",function(){ closeSheet(); openExternal(v.url); }); b.appendChild(c);
-    if(v.provider==="facebook"){ var fb=el("button","btn big","📘 "+t("fbOpen")); fb.style.marginTop="8px"; fb.addEventListener("click",function(){ closeSheet(); openExternal(v.url); }); b.appendChild(fb); }
     if(!v.circle){ var r=el("button","btn big unsafe-only","🚩 "+t("report")); r.style.marginTop="8px"; r.addEventListener("click",function(){ closeSheet(); Watch.report(v); }); b.appendChild(r); }
   });
 };
@@ -244,7 +258,6 @@ Watch.moreMenu = function(v){
 Watch.menu = function(){
   openSheet(function(b){ b.appendChild(el("h3","","⋯ "+t("wTitle")));
     var add=function(label, fn, cls){ var x=el("button","btn big "+(cls||"")); x.style.marginTop="8px"; x.textContent=label; x.addEventListener("click",function(){ closeSheet(); fn(); }); b.appendChild(x); };
-    if(!Safe.on()){ add("＋ "+t("subT"),Watch.submit); add("📬 "+t("mineT"),function(){ Watch.checkMine(true); }); }
     add("🛍️ "+t("shopT"),function(){ Shop.open(); });
     var lr=el("div","row2"); lr.style.marginTop="10px"; lr.appendChild(el("b","","🌐 "+t("langT")));
     ["tl","en"].forEach(function(l){ var x=el("button","btn"+(lang===l?" ice":""),l.toUpperCase()); x.addEventListener("click",function(){ var lb=document.querySelector('#lang button[data-l="'+l+'"]'); if(lb) lb.click(); closeSheet(); }); lr.appendChild(x); });
@@ -389,7 +402,12 @@ Watch.relabel = function(){
     b.addEventListener("click",function(){ if((Watch.channel==="cartoons")===(x[0]==="cartoons")) return; Watch.channel=x[0]; lsSet("tampo_wch",Watch.channel); Watch.reload(); }); c.appendChild(b); });
 };
 Watch.enter = function(){
-  if(!Watch.loaded){ Watch.loaded=true; Watch.fetchFeed().then(Watch.render); return; }
+  if(!Watch.loaded){ Watch.loaded=true;
+    /* Build 9: cold start shows the cached first page instantly (poster first), then refreshes in the background. */
+    var cached=null; try{ cached=lsGet("tampo_feed",null); }catch(e){}
+    if(cached&&cached.length){ Watch.feed=cached; Watch.fromCache=true; Watch.render(); Watch.fetchFeed().then(Watch.applyFresh); }
+    else Watch.fetchFeed().then(Watch.render);
+    return; }
   if(Watch.dirty){ Watch.dirty=false; Watch.render(); }
 };
 Watch.leave = function(){ Watch.items.forEach(function(it){ if(it.type==="video"){ Watch.cmd(it,"pause"); Watch.dropFrame(it); } }); };   /* drop = pause for Facebook too */
@@ -446,6 +464,14 @@ Watch.buildSearch = function(o, page){
     b.addEventListener("click",function(){ topic = topic===tp[0] ? null : tp[0]; chips.querySelectorAll(".tchip").forEach(function(c){ c.classList.toggle("on",c.getAttribute("data-t")===topic); }); draw(); });
     chips.appendChild(b); });
   o.appendChild(chips);
+  /* Build 9: Trending searches (server-ranked, cached). Tapping a chip runs that search. */
+  var trL=el("div","mut wsl",li()?"🔥 Mga sikat na hinahanap":"🔥 Trending searches"); var trC=el("div","topics wstrend");
+  o.appendChild(trL); o.appendChild(trC);
+  var drawTrend=function(list){ trC.innerHTML=""; (list||[]).slice(0,8).forEach(function(c){ var label=li()?(c.tl||c.term):c.term; var b=el("button","tchip",label); b.addEventListener("click",function(){ inp.value=label; topic=null; chips.querySelectorAll(".tchip").forEach(function(x){ x.classList.remove("on"); }); draw(); }); trC.appendChild(b); }); };
+  var trendFallback=["Jesus","prayer","worship","Christmas","healing","deliverance","salvation","Bible stories"].map(function(x){ return {term:x}; });
+  var trendCached=null; try{ trendCached=JSON.parse(localStorage.getItem("jr_trend")||"null"); }catch(e){}
+  drawTrend(trendCached&&trendCached.length?trendCached:trendFallback);
+  fetch(apiUrl("/watch/api/trending?lang="+(li()?"tl":"en"))).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.chips&&d.chips.length){ drawTrend(d.chips); try{ localStorage.setItem("jr_trend",JSON.stringify(d.chips)); }catch(e){} } }).catch(function(){});
   var info=el("div","mut wsl"); o.appendChild(info);
   var res=el("div","wsres"); o.appendChild(res);
   function row(v){ var r=el("button","wsrow"); var th=el("div","wsth"); if(v.thumb) th.style.backgroundImage="url('"+String(v.thumb).replace(/'/g,"%27")+"')"; r.appendChild(th);
@@ -477,7 +503,7 @@ Watch.buildSearch = function(o, page){
   return inp;
 };
 /* Phase 2: when the on-device search finds nothing, ask the server (synonyms, typos, faith-intent mapper). The server never returns an empty list. */
-Watch.PHASE2_SERVER_SEARCH = false;   /* Phase 2 parked (usage limit): server faith-search fallback OFF */
+Watch.PHASE2_SERVER_SEARCH = true;    /* Phase 2 ON (Dec 16 2026): server faith-search fallback */
 Watch.FAITH_ABOUT = { en: "Faith videos about: ", tl: "Mga video tungkol sa pananampalataya: " };
 Watch.serverSearch = function(q, res, info, row){
   var seq = (Watch.ssSeq = (Watch.ssSeq||0)+1);
@@ -585,16 +611,68 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
     var it=null; Watch.items.forEach(function(x){ var f=x.node&&x.node.querySelector("iframe"); if(f&&f.contentWindow===e.source) it=x; });
     if(!it) return;
     var fr=it.node.querySelector("iframe");
-    if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it) Watch.cmd(it,"play"); return; }
+    if(isYT && d.event==="onError"){ Watch.unplayable(it,"yt_error_"+d.info); return; }
+    if(isYT && d.info && typeof d.info==="object"){ if(typeof d.info.currentTime==="number") it.cur=d.info.currentTime; if(typeof d.info.duration==="number"&&d.info.duration>0) it.dur=d.info.duration; if(typeof d.info.currentTime==="number") Watch.scrubUpdate(it); }
+    if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it){ Watch.resumePos(it); Watch.cmd(it,"play"); } return; }
     var st=null;
     if(isYT && d.info && typeof d.info.playerState==="number") st=d.info.playerState;
-    else if(d["x-tiktok-player"] && (d.type==="onStateChange"||d.type==="onPlayerReady")) { if(d.type==="onPlayerReady"){ it.ready=true; Watch.applySound(it, true); return; } st=d.value; }
+    else if(d["x-tiktok-player"] && d.type==="onCurrentTime" && d.value){ if(typeof d.value.currentTime==="number") it.cur=d.value.currentTime; if(typeof d.value.duration==="number"&&d.value.duration>0) it.dur=d.value.duration; Watch.scrubUpdate(it); return; }
+    else if(d["x-tiktok-player"] && d.type==="onPlayerError"){ Watch.unplayable(it,"tiktok_error"); return; }
+    else if(d["x-tiktok-player"] && (d.type==="onStateChange"||d.type==="onPlayerReady")) { if(d.type==="onPlayerReady"){ it.ready=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it){ Watch.resumePos(it); Watch.cmd(it,"play"); } return; } st=d.value; }
     if(st===null) return;
     if(isYT) it.ready=true;
     if(st===1){
       it.playing=true;
       if(Watch.items[Watch.active]===it){ it.node.classList.add("playing"); Watch.applySound(it, true); }
       else { Watch.cmd(it,"pause"); if(isYT) Watch.cmd(it,"mute"); it.playing=false; }   /* a neighbour started: stop it */
-    } else if(st===2 || st===0){ it.playing=false; }
+    } else if(st===0){   /* ended: shorts replay by themselves */
+      it.playing=false;
+      if(Watch.items[Watch.active]===it){ if(isYT){ Watch.cmd(it,"seekTo",[0,true]); } else { Watch.cmd(it,"seekTo",0); } Watch.cmd(it,"play"); Watch.applySound(it); it.cur=0; }
+    } else if(st===2){ it.playing=false; }
   });
 })();
+
+/* ===== Build 9: TikTok-style progress / scrub bar (replaces the old feed-position sliver) ===== */
+(function(){
+  var bar=document.getElementById("wprog"); if(!bar) return;
+  bar.removeAttribute("aria-hidden"); bar.setAttribute("role","slider"); bar.setAttribute("aria-label","Video progress");
+  bar.innerHTML='<div class="trk"><i></i><b class="thumb"></b></div><div class="tl"></div>';
+  var fill=bar.querySelector("i"), thumb=bar.querySelector(".thumb"), tl=bar.querySelector(".tl"), dragging=false, pend=null;
+  function fmtT(x){ x=Math.max(0,Math.floor(x||0)); var m=Math.floor(x/60), ss=x%60; return m+":"+(ss<10?"0":"")+ss; }
+  function active(){ var it=Watch.items&&Watch.items[Watch.active]; return it&&it.type==="video"?it:null; }
+  function seekable(it){ return it && (it.v.provider==="youtube" || (it.v.provider==="tiktok" && it.dur)); }
+  Watch.scrubBind=function(it){ bar.style.display=(it&&it.type==="video")?"":"none"; fill.style.width="0%"; thumb.style.left="0%"; };
+  Watch.scrubUpdate=function(it){ if(dragging||!it||Watch.items[Watch.active]!==it) return; var d=it.dur||0, c=it.cur||0; var pc=d?Math.min(100,100*c/d):0; fill.style.width=pc+"%"; thumb.style.left=pc+"%"; bar.style.display=seekable(it)||d?"":"none"; };
+  function frac(e){ var r=bar.getBoundingClientRect(); var x=(e.clientX-r.left)/Math.max(1,r.width); return Math.max(0,Math.min(1,x)); }
+  function show(f,it){ fill.style.width=(f*100)+"%"; thumb.style.left=(f*100)+"%"; if(it&&it.dur) tl.textContent=fmtT(f*it.dur)+" / "+fmtT(it.dur); }
+  var sx=0, sy=0, mode="";
+  bar.addEventListener("pointerdown",function(e){ var it=active(); if(!seekable(it)) return; mode="maybe"; sx=e.clientX; sy=e.clientY; pend=null; });
+  bar.addEventListener("pointermove",function(e){ if(mode==="maybe"){ var dx=Math.abs(e.clientX-sx), dy=Math.abs(e.clientY-sy); if(dy>8&&dy>=dx){ mode=""; return; } if(dx>6){ mode="drag"; dragging=true; bar.classList.add("drag"); try{ bar.setPointerCapture(e.pointerId); }catch(x){} } }
+    if(mode==="drag"){ pend=frac(e); show(pend,active()); } });
+  function end(e){ if(mode==="maybe" && e && e.type==="pointerup"){ pend=frac(e); dragging=true; }   /* a tap seeks to that spot */ mode="";
+    if(!dragging) return; dragging=false; bar.classList.remove("drag"); var it=active();
+    if(it&&it.dur&&pend!==null){ var to=pend*it.dur; if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to,true]); else if(it.v.provider==="tiktok") Watch.cmd(it,"seekTo",to); Watch.cmd(it,"play"); it.cur=to; }
+    pend=null; if(e) e.stopPropagation(); }
+  bar.addEventListener("pointerup",end); bar.addEventListener("pointercancel",end);
+})();
+
+/* Background refresh after a cached cold start: never interrupt what the user is watching.
+ * If the first reel is unchanged, keep it and swap in the fresh list behind it; otherwise apply when the user next leaves the first reel. */
+Watch.applyFresh = function(){
+  if(!Watch.fromCache) return; Watch.fromCache=false;
+  if(!Watch.feed || !Watch.feed.length) return;
+  if(Watch.active<=0 || curTab!=="watch"){ Watch.pendingFresh=true; return; }   /* user still on the first reel: apply once they swipe on */
+  Watch.render();
+};
+
+/* Build 9: remember each reel's position for this session; swiping back resumes where you left off. */
+Watch.pos = {};
+Watch.savePos = function(it){ if(!it||it.type!=="video") return; var c=it.cur||0, d=it.dur||0; if(d && c>=d-1) c=0; Watch.pos[it.v.id]=c; };
+Watch.resumePos = function(it){
+  if(!it||it.type!=="video") return; var p=Watch.pos[it.v.id]; if(!p || p<1) return;
+  var d=it.dur||0; if(d && p>=d-1){ p=0; }
+  if(it.v.provider==="youtube"){ if(!it.ready) return; Watch.cmd(it,"seekTo",[p,true]); }
+  else if(it.v.provider==="tiktok"){ if(!it.ready) return; Watch.cmd(it,"seekTo",p); }
+  else return;
+  it.cur=p;
+};

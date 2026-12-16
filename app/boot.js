@@ -3,7 +3,7 @@
 var ShareIn = { init: function(){ var C=window.Capacitor, P_=C&&C.Plugins&&C.Plugins.CapacitorShareTarget; if(!P_||!P_.addListener) return;
   P_.addListener("shareReceived", function(e){ var all=[e&&e.title||""].concat((e&&e.texts)||[]).join(" "); var m=all.match(/https?:\/\/[^\s"'<>]+/i); if(!m){ toast(t("e_unsupported_link")); return; }
     if(Onboard.needed()){ lsSet("tampo_onb",{ts:Date.now(),who:"share"}); var o=document.getElementById("onb"); if(o) o.remove(); }
-    switchTab("watch"); setTimeout(function(){ Watch.submit(m[0]); }, 300); }); } };
+    switchTab("watch"); }); } };   /* Build 9: shared links no longer open the removed submit sheet */
 /* Test builds: gentle "new version" banner. Android app only (the web preview always runs the newest files). Never shown in Family Safe Mode. */
 var Upd = { init: function(){
   var C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
@@ -29,9 +29,9 @@ Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHo
   var lastFlag=null; setInterval(function(){ var f=Circle.safeFlag(); if(lastFlag!==null&&f!==lastFlag){ Circle.sendMode(); if(curTab==="circle") Circle.render(); } lastFlag=f; }, 15000);
   loadLessons().then(function(){
     applyLang(); checkBadges(); Circle.init(); drawHome();
-    if(Onboard.needed()) Onboard.show();
+    if(Onboard.needed()) lsSet("tampo_onb",{ts:Date.now(),who:"auto"});   /* Build 9: no intro/age wall; the app opens straight into the reels */
     ShareIn.init(); setTimeout(Upd.init,2500);
-    if(lsGet("tampo_nick",null)&&!Safe.on()){ startRoom(); setTimeout(function(){ Watch.checkMine(); },3000); }
+  
   }).catch(function(e){ console.error(e); applyLang(); });
 })();
 

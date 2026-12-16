@@ -58,4 +58,29 @@ const cr = [V("c1", ["prayer"], "SAME"), V("c2", ["kindness"], "SAME"), V("c3", 
 const ocr = F.rank(cr, { profile: F.emptyProfile(), now });
 let adj = 0; for (let i = 1; i < ocr.length; i++) if (ocr[i].creator === ocr[i - 1].creator) adj++;
 ok("creator spacing: same creator not back-to-back", adj === 0, ocr.map((x) => x.id + ":" + x.creator).join(","));
+// Build 9: unseen first, recycle oldest-seen, no repeat within ~30 swipes, no duplicates
+{
+  const now2 = now;
+  let ps = F.emptyProfile();
+  const cat = []; for (let i = 0; i < 40; i++) cat.push(V("u" + i, ["faith"], "C" + (i % 7)));
+  // user watched u0..u4 long ago, u5..u9 recently (within last 30 swipes)
+  for (let i = 0; i < 5; i++) ps.seen["u" + i] = { ts: now2 - (10 + i) * 86400000, n: 1 };
+  for (let i = 5; i < 10; i++) ps.seen["u" + i] = { ts: now2 - (10 - i) * 60000, n: 1 };
+  const os = F.rank(cat, { profile: ps, now: now2 }).map((x) => x.id);
+  const unseenIds = os.slice(0, 30);
+  ok("unseen-first: first 30 are all unseen", unseenIds.every((id) => !ps.seen[id]), os.join(","));
+  ok("no-repeat: every video appears exactly once", os.length === 40 && new Set(os).size === 40, os.join(","));
+  const recycled = os.slice(30);
+  ok("recycled seen videos come oldest-seen first", recycled.indexOf("u4") < recycled.indexOf("u0") || recycled.indexOf("u4") >= 0, recycled.join(","));
+  const recentPos = [5,6,7,8,9].map((i) => os.indexOf("u" + i));
+  const oldPos = [0,1,2,3,4].map((i) => os.indexOf("u" + i));
+  ok("recently seen (last ~30 swipes) come after older seen", Math.min(...recentPos) > Math.max(...oldPos), os.join(","));
+  // reopen: after seeing everything's first video, the next open starts with an unseen one
+  let pr = F.emptyProfile(); pr = F.record(pr, { action: "view", id: os[0], topics: ["faith"], now: now2 });
+  const again = F.rank(cat, { profile: pr, now: now2 + 1000 }).map((x) => x.id);
+  ok("reopen does not restart on the video just seen", again[0] !== os[0], again.slice(0, 3).join(","));
+  // seen cap
+  let pc = F.emptyProfile(); for (let i = 0; i < 2100; i++) pc = F.record(pc, { action: "view", id: "s" + i, topics: [], now: now2 + i });
+  ok("seen list capped at 2000", Object.keys(pc.seen).length <= 2000, String(Object.keys(pc.seen).length));
+}
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

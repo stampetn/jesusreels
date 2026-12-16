@@ -16,6 +16,7 @@ h1{margin:0;text-align:center;font-size:26px;letter-spacing:.02em}h1 b{color:#27
 <h1><b>JESUS</b><i>REELS</i></h1><div class="tag">Buddy Watch: watch with a purpose.</div>
 <a class="btn" id="dl" href="/get/jesusreels.apk" download="jesusreels.apk">⬇️ Download JesusReels (test)</a>
 <div class="ver" id="ver"></div>
+<div class="card" style="border:2px solid #ffb36b"><p style="font-size:17px;font-weight:800;margin:0">New version: if the update won't install, uninstall the old JesusReels first, then install</p></div>
 <div class="card"><h2>How to install or update</h2><p style="font-size:17px;font-weight:700">Tap Download, open jesusreels.apk, tap Update, then reopen the app.</p><ol>
 <li>Tap <b>Download</b>, then open <b>jesusreels.apk</b> when it finishes (or find it in your Downloads / notification shade).</li>
 <li>If Android asks, allow <b>Install unknown apps</b> for your browser, then go back.</li>

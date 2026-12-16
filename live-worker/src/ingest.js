@@ -34,7 +34,9 @@ export async function fetchChannelRss(ch) {
 }
 
 /* ---------- Bible-and-Jesus gate ---------- */
-const REJECT_RE = /\b(merch|shop now|store|pre[- ]?order|tickets?|tour dates?|link in bio|giveaway|discount|sale|trump|biden|harris|election|politic\w*|democrat\w*|republican\w*|liberal\w*|conservative\w*|culture war|woke|gossip|drama|dating|girlfriend|boyfriend|romance|sexy|nsfw|onlyfans|prank|reaction to)\b/i;
+const REJECT_RE = /\b(merch|shop now|store|pre[- ]?order|tickets?|tour dates?|link in bio|giveaway|discount|sale|trump|biden|harris|election|politic\w*|democrat\w*|republican\w*|liberal\w*|conservative\w*|culture war|woke|gossip|drama|dating|girlfriend|boyfriend|romance|sexy|nsfw|onlyfans|prank|reaction to|nephilim|diddy|satanic|satanism|illuminati|psychics?|witchcraft|witch|occult|horror|scary|terrifying|creepy|exposed|celebrity|celebrities|hollywood|kardashian|gambl\w*|casino|betting|party|parties|drugs?|weed|drunk|vape|vaping)\b/i;
+/* Sensational / fear-bait / celebrity-gossip titles are skipped even from trusted channels. Judge the CLIP, not the channel. */
+export const SENSATIONAL_RE = /\b(nephilim|diddy|satanic|satanism|illuminati|psychics?|witchcraft|occult|horror|scary|terrifying|creepy|exposed|gossip)\b/i;
 const FAITH_RE = /\b(jesus|christ|god|lord|bible|biblical|scripture|gospel|pray\w*|worship|faith|holy spirit|savior|saviour|cross|church|psalm\w*|yahweh|messiah|grace|heaven|praise\w*|hosanna|hallelujah|amen|bless\w*|grateful)\b/i;
 
 function stripCreator(title, creator) {
@@ -64,9 +66,11 @@ export function pickVerse(topics) {
   return ids.includes("jn316") ? "jn316" : ids[0];
 }
 
-const GATE_SYS = "You review YouTube Shorts for JesusReels, a Bible-based, Jesus-centered Christian video app (ecumenical, Catholic-friendly). " +
+const GATE_SYS = "TOP CRITERION: pass ONLY clips that lead viewers TOWARD Jesus and strengthen faith. Judge what the CLIP ITSELF says and its overall message, not the poster\'s caption, title framing or the person\'s later mood. Honest doubt or struggle is OK when the clip as a whole points toward Jesus (for example a clip saying \"if I have nothing but I have God, I have everything\" passes even if it was reposted with a caption saying the faith is lukewarm). Skip only clips whose overall message pulls people away from faith (for example deconversion, mocking faith, or despair without hope), even from trusted or popular people. A testimony of struggle is fine when it points back to Jesus. " + "You review YouTube Shorts for JesusReels, a Bible-based, Jesus-centered Christian video app (ecumenical, Catholic-friendly). " +
   "Decide if the video is CLEARLY about Jesus, the Bible, prayer, worship or Christian faith and uplifting. " +
-  "Reject: promos, merch, ticket/tour ads, link-in-bio, politics or politicians, culture war, gossip, drama, romance/dating, mature themes, negativity, debates attacking others, and anything not clearly Christian. " +
+  "Reject: promos, merch, ticket/tour ads, link-in-bio, politics or politicians, culture war, gossip, celebrity gossip, drama, romance/dating, mature or sexual content, explicit lyrics, mockery or parody of faith, sensational or scary fear-bait (e.g. Nephilim, satanic, psychic, horror-style exorcism), negativity, debates attacking others, and anything not clearly Christian. " +
+  "Judge the CLIP, not the channel: a mainstream or secular artist's genuine Christian moment (a famous singer performing a hymn or gospel song, a celebrity sharing faith in Jesus, a testimony on a talk show) PASSES if the clip itself is clearly about Jesus, God or faith and is clean. Their non-faith content does not pass. " +
+  "Deliverance and spiritual-freedom clips pass only when they are hopeful and Jesus-centered (Jesus setting people free, prayer, freedom from addiction or fear, baptism, testimony); skip frightening or sensational ones. " +
   "Also choose 1-3 topics from: salvation, prayer, worship, faith, peace, hope, comfort, love, courage, trust, forgiveness, joy, kindness, obedience, bible heroes, cartoons. " +
   "Reply ONLY JSON: {\"pass\":true|false,\"topics\":[...],\"reason\":\"short\"}";
 
@@ -91,6 +95,7 @@ export const FAITH_INTENTS = [
   { k: "death", re: /\b(death|died|dying|grief|grieve|funeral|loss|lost someone|heaven|eternity|namatay|kamatayan)\b/, label: { en: "Hope of eternal life", tl: "Pag-asa ng buhay na walang hanggan" }, topics: ["hope", "comfort", "salvation"], verses: ["John 11:25-26", "Revelation 21:4"] },
   { k: "forgive", re: /\b(forgiv\w*|sorry|guilt|ashamed|patawad)\b/, label: { en: "Forgiveness", tl: "Pagpapatawad" }, topics: ["forgiveness"], verses: ["Colossians 3:13", "1 John 1:9"] },
   { k: "pray", re: /\b(pray\w*|dasal|panalangin)\b/, label: { en: "Prayer", tl: "Panalangin" }, topics: ["prayer"], verses: ["James 5:16"] },
+  { k: "deliverance", re: /\b(deliver\w*|freedom|free from|addict\w*|bondage|stronghold\w*|set free)\b/, label: { en: "Jesus sets people free", tl: "Si Jesus ang nagpapalaya" }, topics: ["salvation", "freedom", "prayer", "hope"], verses: ["John 8:36", "Luke 4:18", "Mark 5"] },
   { k: "worship", re: /\b(worship|praise|song|music|sing)\b/, label: { en: "Worship", tl: "Pagsamba" }, topics: ["worship"], verses: ["Psalm 95:1"] }
 ];
 export const SYNONYMS = { kids: ["children", "cartoons", "superbook"], children: ["kids", "cartoons"], cartoon: ["cartoons", "animation"], christmas: ["birth", "nativity"], easter: ["resurrection", "risen"], mary: ["mary", "mother"], angel: ["angels"] };

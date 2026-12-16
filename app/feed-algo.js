@@ -25,6 +25,7 @@
   function record(p, ev) {
     p = p || emptyProfile(); var now = ev.now || Date.now(); var act = ev.action;
     if (ev.id && (act === "view" || act === "complete" || act === "skip")) { p.seen[ev.id] = { ts: now, n: ((p.seen[ev.id] || {}).n || 0) + 1, done: act === "complete" || !!(p.seen[ev.id] || {}).done }; }
+    if (ev.id && (act === "view" || act === "complete" || act === "skip")) pruneSeen(p);
     if (act === "watch") {   /* ev.secs = seconds watched on this video; capped so one long video can't dominate */
       var frac = Math.max(0, Math.min(1, (ev.secs || 0) / WATCH_FULL_SECS)); if (frac <= 0) return p;
       (ev.topics || []).forEach(function (t) { var b = bucket(p.topics, t); decayBucket(b, now); b.n += frac; b.a.watch = (b.a.watch || 0) + frac; });
@@ -35,7 +36,7 @@
     var w = act === "skip" ? 0.5 : 1;
     (ev.topics || []).forEach(function (t) { var b = bucket(p.topics, t); decayBucket(b, now); b.n += w; b.a[act] = (b.a[act] || 0) + 1; });
     if (ev.creator) { var c = bucket(p.creators, ev.creator); decayBucket(c, now); c.n += w; c.a[act] = (c.a[act] || 0) + 1; }
-    p.signals++; p.updated = now; return p;
+    p.signals++; p.updated = now; return pruneSeen(p);
   }
   /* Smoothed probability of an action in one bucket (Laplace-style prior). */
   function prob(b, act, now) {
@@ -132,10 +133,36 @@
       if (wantGrowth && take(growthList)) continue;
       if (!take(personalized)) break;
     }
-    return first.concat(diversify(out));
+    return unseenFirst(first.concat(diversify(out)), p, now, assigned);
+  }
+  /* Build 9: unseen-first ordering, applied to For You, Kingdom Swipe and Discover (all use rank()).
+   * Unseen videos keep their ranked order. Seen videos are recycled only after all unseen ones, oldest-seen first.
+   * A video seen within the last ~30 swipes is pushed to the very end. No duplicates. Parent assignments stay first. */
+  var RECENT_SWIPES = 30, SEEN_CAP = 2000;
+  function unseenFirst(list, p, now, assigned) {
+    p = p || emptyProfile(); var seen = p.seen || {};
+    var recent = Object.keys(seen).map(function (id) { return { id: id, ts: seen[id].ts || 0 }; }).sort(function (a, b) { return b.ts - a.ts; }).slice(0, RECENT_SWIPES);
+    var recentSet = {}; recent.forEach(function (x) { recentSet[x.id] = 1; });
+    var head = [], unseen = [], old = [], late = [], dup = {};
+    list.forEach(function (it) {
+      if (dup[it.id]) return; dup[it.id] = 1;
+      if (assigned && assigned.indexOf(it.id) >= 0) { head.push(it); return; }
+      var sn = seen[it.id];
+      if (!sn) unseen.push(it);
+      else if (recentSet[it.id]) late.push(it);
+      else old.push(it);
+    });
+    var byOld = function (a, b) { return ((seen[a.id] || {}).ts || 0) - ((seen[b.id] || {}).ts || 0); };
+    old.sort(byOld); late.sort(byOld);
+    return head.concat(unseen, old, late);
+  }
+  function pruneSeen(p) {
+    if (!p || !p.seen) return p; var ids = Object.keys(p.seen);
+    if (ids.length > SEEN_CAP) { ids.sort(function (a, b) { return (p.seen[b].ts || 0) - (p.seen[a].ts || 0); }); ids.slice(SEEN_CAP).forEach(function (id) { delete p.seen[id]; }); }
+    return p;
   }
   function reset() { return emptyProfile(); }
-  var api = { WEIGHTS: WEIGHTS, MIX: MIX, emptyProfile: emptyProfile, record: record, predict: predict, score: score, filterCandidates: filterCandidates, diversify: diversify, growthTopics: growthTopics, rank: rank, reset: reset };
+  var api = { WEIGHTS: WEIGHTS, MIX: MIX, emptyProfile: emptyProfile, record: record, predict: predict, score: score, filterCandidates: filterCandidates, diversify: diversify, unseenFirst: unseenFirst, pruneSeen: pruneSeen, growthTopics: growthTopics, rank: rank, reset: reset };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.FeedAlgo = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

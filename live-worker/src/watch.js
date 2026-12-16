@@ -184,6 +184,13 @@ export class WatchHub {
       await st.put("v:" + v.id, v); await st.put("k:" + key, v.id); await st.put(dk, n + 1);
       return j({ ok: true, id: v.id, status: "pending", left: WATCH_CONFIG.submitPerDay - n - 1 });
     }
+    if (op === "unplayable") {
+      const v = await st.get("v:" + str(b.id, 40));
+      if (!v || v.status !== "approved") return j({ ok: false, error: "not_found" }, 404);
+      if (v.provider !== "facebook" && v.provider !== "tiktok") return j({ ok: false, error: "not_applicable" });
+      if (!v.hidden) { v.hidden = 1; v.hiddenAt = now(); v.hiddenWhy = "unplayable"; await st.put("v:" + v.id, v); }
+      return j({ ok: true, hidden: true });
+    }
     if (op === "report") {
       const v = await st.get("v:" + str(b.id, 40)); const uid = str(b.uid, 32);
       if (!v || v.status !== "approved" || !uid) return j({ ok: false, error: "not_found" }, 404);
@@ -343,6 +350,31 @@ export class WatchHub {
     }
     if (op === "ingest/refresh-ok") { const last = (await st.get("ing:refreshAt")) || 0; if (Date.now() - last < 30 * 60000) return j({ ok: false }); await st.put("ing:refreshAt", Date.now()); return j({ ok: true }); }
     if (op === "admin/ingestlog") { return j({ ok: true, log: (await st.get("inglog")) || [] }); }
+    /* Build 9: trending searches. Search log (7 days, recent days weighted higher) + most-watched themes/creators. Cached 30 min in the DO. */
+    if (op === "trending/data") {
+      const c = await st.get("trending:data");
+      if (c && Date.now() - c.t < 30 * 60000 && !b.fresh) return j(c.d);
+      const now = Date.now(); const terms = {};
+      for (const [k, v] of await st.list({ prefix: "sl:" })) {
+        const parts = k.split(":"); const day = parts[1], term = parts.slice(2).join(":");
+        const age = (now - Date.parse(day + "T00:00:00+08:00")) / 86400000;
+        if (!(age < 7) || !term) continue;
+        const w = Math.pow(0.7, Math.max(0, age));
+        const good = Math.max(0, (v.n || 0) - (v.z || 0) * 0.5);
+        terms[term] = (terms[term] || 0) + good * w;
+      }
+      const pop = {}; for (const [k, v] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = v;
+      const themes = {}, creators = {};
+      for (const v of (await this.all())) {
+        if (v.status !== "approved" || v.hidden) continue;
+        const p = pop[v.id] || {}; const score = (p.views || 0) + 2 * (p.completes || 0);
+        if (v.theme) themes[v.theme] = (themes[v.theme] || 0) + score;
+      }
+      const d = { terms: Object.entries(terms).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([term, score]) => ({ term, score })),
+        themes: Object.entries(themes).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([theme, score]) => ({ theme, score })) };
+      await st.put("trending:data", { t: now, d });
+      return j(d);
+    }
     if (op === "intent/get") { const x = await st.get("fi:" + str(b.q, 60)); return j({ intent: x && (Date.now() - x.t < 14 * 86400000) ? x.i : null }); }
     if (op === "intent/put") { if (b.q && b.intent) await st.put("fi:" + str(b.q, 60), { i: b.intent, t: now() }); return j({ ok: true }); }
 

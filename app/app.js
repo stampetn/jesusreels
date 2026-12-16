@@ -148,7 +148,7 @@ function drawHeader(){
   mascotInto($("#hdrAv"));
 }
 function switchTab(id){
-  if(id==="plus"){ if(window.Watch) Watch.submit(); return; }
+  if(id==="plus") return;   /* Build 9: "Share a video that blessed you" removed (broken) */
   if(id==="me") id="home";
   if(id==="room"&&Safe.on()) id="home";
   var prev=curTab; curTab=id;
@@ -356,7 +356,6 @@ function drawMeTop(){
   item("📔",t("journalT").replace(/\s*\(.*\)$/,""),function(){ if(window.Walk) openSheet(function(b){ Walk.journalList(b,"prayers"); }); });
   item("🛡️",t("meParent"),function(){ switchTab("circle"); });
   item("🛍️",t("shopT"),function(){ Shop.open(); });
-  if(!Safe.on()) item("📬",t("mineT"),function(){ Watch.checkMine(true); });
   if(!Safe.on()) item("🔔",t("meBell"),function(){ startRoom(); Room.openBell(); });
   item("ℹ️",t("aboutT"),function(){ Onboard.about(); });
   (function(){ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()) return; var sa=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches))||navigator.standalone; if(sa) return;

@@ -576,8 +576,16 @@ body.watching #tabs{background:rgba(3,6,15,.96);border-top:1px solid rgba(255,25
 .wch.on{color:#fff}
 .wch.on::after{content:"";position:absolute;left:28%;right:28%;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd166,#ff7a1a)}
 .wico{flex:none;width:36px;height:36px;border-radius:50%;font-size:18px;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
-#wprog{position:absolute;left:0;right:0;bottom:0;height:2.5px;z-index:8;background:rgba(255,255,255,.14)}
-#wprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff7a1a);transition:width .25s linear}
+/* Build 9: TikTok-style scrub bar. 32px tall hit area at the bottom of the feed, 3px white track, grows while touched. */
+#wprog{position:absolute;left:0;right:0;bottom:0;height:32px;z-index:8;touch-action:pan-y;cursor:pointer}
+#wprog .trk{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28);box-shadow:0 -1px 3px rgba(0,0,0,.65);transition:height .12s ease}
+#wprog i{display:block;height:100%;width:0;background:rgba(255,255,255,.72);box-shadow:0 0 3px rgba(0,0,0,.8)}
+#wprog .thumb{display:none;position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.8)}
+#wprog .tl{display:none;position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
+#wprog.drag .trk{height:8px}
+#wprog.drag i{background:#fff}
+#wprog.drag .thumb{display:block}
+#wprog.drag .tl{display:block}
 /* slides */
 .slide .poster{filter:none;background-color:#05070f}
 .slide .poster.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
