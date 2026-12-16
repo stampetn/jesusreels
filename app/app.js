@@ -158,6 +158,8 @@ function switchTab(id){
   document.body.classList.toggle("watching", id==="watch");
   if(prev==="watch"&&id!=="watch"&&window.Watch) Watch.leave();
   if(id==="watch"&&window.Watch) Watch.enter();
+  if(prev==="series"&&id!=="series"&&window.Series) Series.leave();
+  if(id==="series"&&window.Series) Series.enter();
   if(id==="learn"&&window.Learn) Learn.render();
   if(id==="circle"&&window.Circle) Circle.render();
   if(id==="home"){ drawHome(); drawMeTop(); }

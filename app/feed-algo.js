@@ -67,6 +67,15 @@
       var core = (item.topics || []).some(function (t) { return COLD_TOPICS.indexOf(t) >= 0; }); if (core) s += cold * 0.25;
       if (item.verse || item.vid) s += cold * 0.1;
     }
+    /* Learning feed: blend the on-device interest score with the anonymous global quality (completion, share, replay minus fast skips).
+     * Global weight ~30%; new clips with few global views get an exploration bonus (about 70/30 explore), shrinking as views grow. */
+    if (item.gq && typeof item.gq[0] === "number") {
+      var gq = Math.max(0, Math.min(1, item.gq[0])), gn = Math.max(0, +item.gq[1] || 0);
+      s = 0.7 * s + 0.3 * (gq - 0.4) * 2;
+      s += 0.25 * Math.sqrt(Math.log(2 + gn * 0 + 20) / (1 + gn)) * 0.6;
+    } else if (item.gq === null && popular) {
+      s += 0.08;   /* never measured globally: small fair-test boost */
+    }
     var pop = popular && popular[item.id]; if (pop) s += (0.15 + cold * 0.45) * Math.min(1, Math.log(1 + (pop.completes || 0) + 0.5 * (pop.views || 0)) / Math.log(50));
     return s;
   }

@@ -89,3 +89,9 @@ Only **one AI should edit at a time**. Pull before you start, keep changes small
 - Diagnostics: POST https://jr.vumda.workers.dev/api/diag (anonymous, batched). Read: GET https://jr.vumda.workers.dev/admin/api/diag with Authorization: Bearer ADMIN_TOKEN (jr forwards internally to tampo-live, which holds the secret). Last ~500 events kept ~2 days in WatchHub.
 - jr worker has no assets of its own; it serves /app from tampo-live via OLD. Do not upload a jr version with the ASSETS binding (error 10305). Without ASSETS, the old fallback fetched /app/index.html, which 307s to /app/ (redirect loop). Fixed: on redirect, refetch the directory path /app/.
 - APK 1.0.11 SHA-256 7c35838f50fc40e2b51730174aaec18497cfe39b70620cd4584222d12ef09bb5.
+
+## Series tab + learning feed (Dec 17)
+- Series tab merged from /workspace/jr-series/series.patch (index.html and watch.js merged by hand). The Stranger is hidden (seed hidden flag + admin block). /watch/api/series: 56 general series, kids excluded (7 in ?audience=kids).
+- Endless Stories by Eve (UCHf0eefFgbqvCOQo7M6-eXA) added to the private trusted Shorts ingest list (57 channels). Other vertical-drama channels not added (not verified).
+- Learning feed: app batches anonymous events to POST /watch/api/signals (view, watch %, complete, skip <2 s, replay, share, like, series episode start/complete). WatchHub stores decayed per-video counters lq:<id> and per-series ls:<id> (14-day half-life), one batched write per flush. Feed response includes lq {id: [quality, views]}. Client blend: 70% on-device score + 30% global quality, plus an exploration bonus that shrinks with views. Series rows/hero are reordered by series completion. Admin stats: GET /admin/api/learn (Bearer ADMIN_TOKEN; jr forwards to tampo-live).
+- Cron schedules: GET schedules for tampo-live returns none, and adding crons fails with the account Free limit of 5 cron triggers. Check before relying on the daily ingest / series cron.

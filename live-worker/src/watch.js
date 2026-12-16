@@ -151,10 +151,59 @@ export class WatchHub {
       for (let k = Math.max(0, n - 10); k <= n; k++) { const c = (await st.get("diag:" + String(k).padStart(6, "0"))) || []; out = out.concat(c); }
       return j({ ok: true, count: out.length, events: out.slice(-500) });
     }
+    /* Series screen storage (series.js): plain values under "ser:" keys, read and written in batches */
+    if (op === "series/get") { const keys = Array.isArray(b.keys) ? b.keys.slice(0, 64).map((k) => "ser:" + String(k).slice(0, 80)) : []; const out = {}; if (keys.length) for (const [k, v] of await st.get(keys)) out[k.slice(4)] = v; return j({ ok: true, values: out }); }
+    if (op === "series/put") { const e = b.entries && typeof b.entries === "object" ? b.entries : {}; const w = {}; const del = []; for (const k of Object.keys(e).slice(0, 64)) { const key = "ser:" + String(k).slice(0, 80); if (e[k] === null) del.push(key); else w[key] = e[k]; } if (Object.keys(w).length) await st.put(w); if (del.length) await st.delete(del); return j({ ok: true }); }
+
+    /* ===== Learning feed (anonymous aggregate signals, no ids/IP stored) =====
+     * lq:<videoId> = { v, c, k, r, h, l, d, ts } decayed counts: views, completes, fast skips (<2 s), replays, shares, likes, watch-% sum.
+     * ls:<seriesId> = { v, c, ts } episode starts / completions. Half-life 14 days. One batched write per client flush. */
+    if (op === "learn/put") {
+      const evs = Array.isArray(b.events) ? b.events.slice(0, 50) : [];
+      const now = Date.now(), HL = 14 * 86400000;
+      const dec = (c) => { const f = c.ts ? Math.pow(0.5, Math.max(0, now - c.ts) / HL) : 1; const o = {}; for (const k of Object.keys(c)) if (k !== "ts") o[k] = (+c[k] || 0) * f; o.ts = now; return o; };
+      const vids = {}, sers = {};
+      for (const e of evs) {
+        const t = String(e && e.t || ""); const id = String(e && e.id || "").slice(0, 40);
+        if (!/^[A-Za-z0-9_:.-]{2,40}$/.test(id)) continue;
+        if (t === "series") { const sid = String(e.s || "").slice(0, 60); if (!/^[a-z0-9-]{2,60}$/.test(sid)) continue; const c = sers[sid] || (sers[sid] = { v: 0, c: 0 }); if (e.done) c.c++; else c.v++; continue; }
+        const c = vids[id] || (vids[id] = { v: 0, c: 0, k: 0, r: 0, h: 0, l: 0, d: 0 });
+        if (t === "view") c.v++;
+        else if (t === "complete") c.c++;
+        else if (t === "skip") c.k++;
+        else if (t === "replay") c.r++;
+        else if (t === "share") c.h++;
+        else if (t === "like") c.l++;
+        if (typeof e.p === "number" && isFinite(e.p) && t !== "view") c.d += Math.max(0, Math.min(1, e.p));
+      }
+      const vk = Object.keys(vids), sk = Object.keys(sers);
+      if (!vk.length && !sk.length) return j({ ok: true, n: 0 });
+      const w = {};
+      if (vk.length) { const got = await st.get(vk.map((id) => "lq:" + id)); for (const id of vk) { const c = dec(got.get("lq:" + id) || {}); for (const f of Object.keys(vids[id])) c[f] = (c[f] || 0) + vids[id][f]; for (const f of Object.keys(c)) if (f !== "ts") c[f] = Math.round(c[f] * 1000) / 1000; w["lq:" + id] = c; } }
+      if (sk.length) { const got = await st.get(sk.map((id) => "ls:" + id)); for (const id of sk) { const c = dec(got.get("ls:" + id) || { v: 0, c: 0 }); c.v = Math.round(((c.v || 0) + sers[id].v) * 1000) / 1000; c.c = Math.round(((c.c || 0) + sers[id].c) * 1000) / 1000; w["ls:" + id] = c; } }
+      await st.put(w);
+      return j({ ok: true, n: vk.length + sk.length });
+    }
+    if (op === "learn/get" || op === "learn/stats") {
+      const now = Date.now(), HL = 14 * 86400000;
+      const f = (ts) => ts ? Math.pow(0.5, Math.max(0, now - ts) / HL) : 1;
+      /* quality: Wilson-free Bayesian smoothing toward the prior. completion & share & replay up, fast-skip down. 0..1 */
+      const qual = (c, ff) => { const v = (c.v || 0) * ff, co = (c.c || 0) * ff, k = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff;
+        const comp = (co + 1.2) / (v + 3), skip = (k + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3);
+        const q = Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20)));
+        return { q: Math.round(q * 1000) / 1000, n: Math.round(v * 10) / 10 }; };
+      const lq = {}; for (const [key, c] of await st.list({ prefix: "lq:" })) { const x = qual(c, f(c.ts)); lq[key.slice(3)] = [x.q, x.n]; }
+      const ls = {}; for (const [key, c] of await st.list({ prefix: "ls:" })) { const ff = f(c.ts); const v = (c.v || 0) * ff, co = (c.c || 0) * ff; ls[key.slice(3)] = [Math.round(((co + 1) / (v + 3)) * 1000) / 1000, Math.round(v * 10) / 10, Math.round(co * 10) / 10]; }
+      if (op === "learn/get") return j({ ok: true, q: lq, s: ls });
+      const rows = Object.entries(lq).map(([id, x]) => ({ id, q: x[0], n: x[1] })).sort((a, b) => b.q - a.q);
+      return j({ ok: true, videos: rows.length, top: rows.slice(0, 25), bottom: rows.slice(-10).reverse(), series: Object.entries(ls).map(([id, x]) => ({ id, completion: x[0], starts: x[1], completes: x[2] })).sort((a, b) => b.completion - a.completion) });
+    }
+
     if (op === "feed") {
       const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop });
+      const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
+      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq });
     }
     /* Anonymous aggregate counts per video (views / completes) for the small "Popular" boost in the on-device feed ranking. No user id is stored. */
     if (op === "pop") {

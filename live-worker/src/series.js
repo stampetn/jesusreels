@@ -1,0 +1,312 @@
+/* series.js - Netflix-style "Series" screen backend for JesusReels.
+ *
+ * Public (read-only, CORS like the rest of /watch/api/):
+ *   GET /watch/api/series            -> { ok, v, updatedAt, rows:[{key,title,ids}], series:[card] }   (no episode lists; small)
+ *   GET /watch/api/series/<id>       -> { ok, series:{ ...card, episodes:[{v,t,d}] } }                 (ordered for viewing)
+ *   ?audience=kids on either returns the kids-only catalog kept for the future kids' app (never shown in JesusReels, 13+).
+ *
+ * Admin (Bearer ADMIN_TOKEN, through /admin/api/watch/series/...):
+ *   POST series/refresh {n}          check the newest uploads of N series (playlist RSS) and add gated episodes
+ *   POST series/discover {}          look for new series on trusted channels and in YouTube search, gate and add them
+ *   POST series/set {id, row?, ages?, audience?, order?, hidden?}   curate one series
+ *   POST series/channels {add?:[UC..], remove?:[UC..]}               trusted channels to scan for new series
+ *   GET  series/list                 everything, including hidden, kids and rejected candidates
+ *
+ * Sources: official, embeddable YouTube playlists only, read with public pages/RSS (no API key, no accounts), played with the
+ * official YouTube embed player in the app. Every new episode passes the same faith gate as the Shorts ingest (keyword
+ * reject list + Workers AI/askChain judge + oEmbed embeddable check). Every new series also passes a series-level judge
+ * (Jesus-centred, Bible-accurate, clean, not sensational, not low-effort AI junk; kids-only shows are tagged audience:"kids").
+ * Episodes are ordered automatically by orderEpisodes() (episode numbers, else Bible order, else the playlist owner's order).
+ *
+ * Storage: WatchHub Durable Object keys under "ser:" (ops series/get and series/put). Seed: series-seed.js (verified).
+ * Free-plan friendly: regex parsing (no big JSON.parse), a subrequest budget per run, and a cached catalog. */
+import { SERIES_SEED } from "./series-seed.js";
+import { orderEpisodes, parsePlaylistHtml, parsePlaylistRss, parseChannelPlaylistsHtml, ROWS, ROW_KEYS, card, slug, thumb } from "./series-lib.js";
+import { aiGate, keywordGate, SENSATIONAL_RE } from "./ingest.js";
+import { askChain } from "./providers.js";
+
+const UA = { "User-Agent": "Mozilla/5.0 JesusReels", "Accept-Language": "en-US,en;q=0.9" };
+const CATALOG_TTL = 600;               /* edge cache seconds for the public catalog */
+const REFRESH_PER_RUN = 8;             /* series checked per cron run (RSS = 1 subrequest each) */
+const MAX_AI_PER_RUN = 10;
+const MAX_NEW_SERIES_PER_RUN = 2;
+const MIN_EPISODES = 3;
+const MAX_EPISODES = 150;
+const NEW_DAYS = 7;
+const SEARCH_QUERIES = ["christian drama series episode 1", "faith short drama series", "christian web series season 1", "animated bible series", "bible story animation series episode 1", "life of jesus animated series", "new testament animated series", "old testament animated series", "AI bible story series", "christian testimony series", "saints animated series"];
+/* Other-language editions of the same films (LUMO, JESUS Film, Superbook...): English only. */
+const LANG_RE = /\b(tagalog|filipino|cebuano|ilocano|spanish|espa[nñ]ol|portugu[eê]s|french|fran[cç]ais|german|italian|japanese|korean|chinese|mandarin|cantonese|hindi|tamil|telugu|malayalam|bengali|urdu|punjabi|arabic|farsi|persian|swahili|amharic|zulu|yoruba|igbo|hausa|luganda|wolof|tigrinya|tsonga|russian|ukrainian|polish|indonesian|bahasa|thai|vietnamese|burmese|khmer|haitian|creole|dutch|romanian|turkish|hebrew|greek|asl|sign language)\b/i;
+const EP_SKIP_RE = /\b(trailer|teaser|promo|coming soon|announcement|announcing|behind the scenes|bloopers?|now streaming|merch|giveaway|livestream replay|reaction)\b|#shorts?\b/i;
+/* Low-effort AI content signals in titles: these send a candidate to "rejected" unless the judge rates it high-quality. */
+const JUNK_RE = /\b(you won'?t believe|shocking|banned|hidden truth|they don'?t want you|secret|end times? (?:is|are) here|prophecy (?:revealed|fulfilled)|mark of the beast|giants?|nephilim|aliens?|ai (?:generated|art)\b.*\b(?:4k|8k)|\d+\s*hours?\s*of)\b/i;
+
+/* ---------- storage ---------- */
+async function doCall(env, path, body) {
+  const stub = env.WATCH.get(env.WATCH.idFromName("global"));
+  const r = await stub.fetch(new Request("https://do/" + path, { method: "POST", body: JSON.stringify(body || {}) }));
+  try { return await r.json(); } catch { return {}; }
+}
+async function sget(env, keys) { const r = await doCall(env, "series/get", { keys }); return (r && r.values) || {}; }
+async function sput(env, entries) { return doCall(env, "series/put", { entries }); }
+
+/** Budget of outbound fetches per invocation (free plan: 50 subrequests, DO calls included). */
+function budget(n) { return { left: n, take(k = 1) { if (this.left < k) return false; this.left -= k; return true; } }; }
+
+/* ---------- state: seed + stored overrides/additions ---------- */
+/* ser:idx = { ids:[...], blocked:{id:1}, rejected:{list:reason}, cursor, dcursor, qcursor, channels:[UC..] }
+ * ser:s:<id> = full series object (only for series that changed from the seed or were discovered) */
+async function loadIndex(env) {
+  const v = await sget(env, ["idx"]);
+  const idx = v.idx || {};
+  idx.ids = Array.isArray(idx.ids) ? idx.ids : [];
+  idx.blocked = idx.blocked || {}; idx.rejected = idx.rejected || {}; idx.channels = Array.isArray(idx.channels) ? idx.channels : [];
+  idx.cursor = idx.cursor | 0; idx.dcursor = idx.dcursor | 0; idx.qcursor = idx.qcursor | 0;
+  return idx;
+}
+const seedById = () => { const m = {}; for (const s of SERIES_SEED.series) m[s.id] = s; return m; };
+async function loadAll(env, idx) {
+  const base = seedById();
+  const ids = idx.ids;
+  const stored = {};
+  for (let i = 0; i < ids.length; i += 60) Object.assign(stored, await sget(env, ids.slice(i, i + 60).map((id) => "s:" + id)));
+  const all = Object.assign({}, base);
+  for (const [k, v] of Object.entries(stored)) if (v && v.id) all[k.slice(2)] = v;
+  return all;
+}
+async function saveSeries(env, idx, list) {
+  const entries = {};
+  for (const s of list) { entries["s:" + s.id] = s; if (!idx.ids.includes(s.id)) idx.ids.push(s.id); }
+  entries.idx = idx; entries.catalog = null;   /* drop the cached catalogs; next GET rebuilds */
+  entries["catalog:kids"] = null;
+  await sput(env, entries);
+}
+
+/* Learning feed: anonymous per-series episode starts/completions (ls:<id>) nudge row order and hero picks.
+ * Score = smoothed completion; series with few signals stay near the prior, so new series are not buried. Stable within ties (seed order kept). */
+async function rankByLearning(env, body) {
+  try {
+    const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get"));
+    const d = await lg.json(); const ls = (d && d.s) || {};
+    if (!Object.keys(ls).length || !body || !Array.isArray(body.rows)) return body;
+    const sc = (id) => (ls[id] ? ls[id][0] : 1 / 3);
+    const rows = body.rows.map((r) => Object.assign({}, r, { ids: (r.ids || []).map((id, i) => ({ id, i })).sort((a, b) => (sc(b.id) - sc(a.id)) || (a.i - b.i)).map((x) => x.id) }));
+    const hero = Array.isArray(body.hero) ? body.hero.slice() : [];
+    const pool = [...new Set(rows.flatMap((r) => r.ids || []))];
+    const top = pool.filter((id) => ls[id]).sort((a, b) => sc(b) - sc(a)).slice(0, 3);
+    const heroOut = [...top, ...hero.filter((id) => !top.includes(id))].slice(0, Math.max(5, hero.length));
+    return Object.assign({}, body, { rows, hero: heroOut });
+  } catch { return body; }
+}
+
+/* ---------- catalog ---------- */
+function buildCatalog(all, idx, audience) {
+  const now = Date.now();
+  const list = Object.values(all).filter((s) => !s.hidden && !idx.blocked[s.id] && (s.episodes || []).length >= MIN_EPISODES && (audience === "kids" ? s.audience === "kids" : s.audience !== "kids"));
+  const cards = list.map(card);
+  const rows = [];
+  const fresh = list.filter((s) => (s.source !== "seed" && now - (s.addedAt || 0) < NEW_DAYS * 86400000) || now - (s.newEpAt || 0) < NEW_DAYS * 86400000)
+    .sort((a, b) => Math.max(b.addedAt || 0, b.newEpAt || 0) - Math.max(a.addedAt || 0, a.newEpAt || 0)).slice(0, 20);
+  if (fresh.length) rows.push({ key: "new", title: "New This Week", ids: fresh.map((s) => s.id) });
+  for (const r of ROWS) if (ROW_KEYS.includes(r.key)) { const ids = list.filter((s) => s.row === r.key).map((s) => s.id); if (ids.length) rows.push({ key: r.key, title: r.title, ids }); }
+  /* hero: a few strong, all-ages-friendly picks, rotated daily */
+  const heroPool = list.filter((s) => s.hero || ["dramas", "jesus", "stories", "animated"].includes(s.row)).map((s) => s.id);
+  const day = Math.floor(now / 86400000);
+  const hero = heroPool.length ? [0, 1, 2, 3, 4].map((i) => heroPool[(day * 3 + i * 7) % heroPool.length]).filter((x, i, a) => a.indexOf(x) === i) : [];
+  return { ok: true, v: 1, updatedAt: now, hero, rows, series: cards };
+}
+
+/** Router for /watch/api/series and /watch/api/series/<id>. Returns a Response. */
+export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
+  if (req.method !== "GET") return json({ error: "method" }, 405, h);
+  const audience = url.searchParams.get("audience") === "kids" ? "kids" : "general";
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const ck = new Request(url.origin + "/__series_cache/" + op + "?a=" + audience);
+  if (cache) { const hit = await cache.match(ck); if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(h || {})) r.headers.set(k, v); return r; } }
+  let body, status = 200;
+  if (op === "series") {
+    const key = audience === "kids" ? "catalog:kids" : "catalog";
+    const got = await sget(env, [key]);
+    body = got[key];
+    if (!body) { const idx = await loadIndex(env); body = buildCatalog(await loadAll(env, idx), idx, audience); await sput(env, { [key]: body }); }
+    body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
+  } else {
+    const id = op.slice("series/".length);
+    if (!/^[a-z0-9-]{2,48}$/.test(id)) return json({ ok: false, error: "bad_id" }, 400, h);
+    const idx = await loadIndex(env);
+    const stored = (await sget(env, ["s:" + id]))["s:" + id];
+    const s = stored || seedById()[id];
+    if (!s || s.hidden || idx.blocked[id] || (audience === "kids") !== (s.audience === "kids")) { body = { ok: false, error: "not_found" }; status = 404; }
+    else body = { ok: true, series: Object.assign(card(s), { episodes: s.episodes }) };
+  }
+  const res = new Response(JSON.stringify(body), { status, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (status === 200 ? CATALOG_TTL : 60) }, h || {}) });
+  if (cache && status === 200) { const put = cache.put(ck, res.clone()); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
+  return res;
+}
+
+/* ---------- gates ---------- */
+async function embeddable(v, B) {
+  if (!B.take()) return null;
+  try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), { headers: UA }); return r.status === 200; } catch { return null; }
+}
+/** Episode gate: same rules as the Shorts ingest (keyword reject, then the AI judge), plus series-specific skips. */
+async function gateEpisode(env, s, ep, B, ai) {
+  const t = s.vertical ? ep.t.replace(/#shorts?\b/gi, "") : ep.t;   /* vertical micro-dramas are Shorts by design */
+  if (EP_SKIP_RE.test(t) || SENSATIONAL_RE.test(t) || JUNK_RE.test(t)) return { pass: false, reason: "skip_keyword" };
+  if (!s.vertical && ep.d && ep.d < 45) return { pass: false, reason: "short_clip" };
+  const k = keywordGate(ep.t, ep.desc || "", s.channel);
+  if (k.pass === false) return { pass: false, reason: k.reason };
+  /* Episodes of an already-approved series from its official channel: the AI judge is used while the per-run allowance lasts;
+   * when it runs out, a clean title from the series' own channel passes on the keyword gate (the series itself was judged). */
+  if (ai.left > 0 && B.take()) { ai.left--; const g = await aiGate(env, { title: ep.t, desc: ep.desc || "", creator: s.channel }); return { pass: g.pass, reason: g.reason, by: g.by }; }
+  return { pass: true, reason: "series_trusted_keyword", by: "keywords" };
+}
+const SERIES_GATE_SYS = "You review a YouTube PLAYLIST to add as a series in JesusReels, a free Bible-based, Jesus-centred Christian video app for ages 13+ (ecumenical, Catholic-friendly). " +
+  "PASS only if the series clearly points people toward Jesus and strengthens faith, is Bible-accurate (no invented doctrine, no distortion of Scripture), clean, hopeful and not sensational. " +
+  "REJECT: fear-bait or conspiracy (end-times hype, giants, Nephilim, aliens, secret codes), prosperity-gospel promises, politics, attacks on other Christians, mockery, mature content, " +
+  "clickbait, reuploads of other creators' work, and LOW-EFFORT AI content (AI slideshows with robotic narration, mass-produced AI clips with no story, wrong or invented Bible details). " +
+  "High-quality AI-assisted animation that tells Bible stories accurately is fine. " +
+  "Classify: row = one of dramas (scripted faith dramas, web series, vertical micro-dramas with redemption and faith in Jesus), jesus (life of Jesus, Gospels), animated (animated Bible series), stories (Bible stories, book-by-book), worship (worship nights, live worship), testimonies, saints (saints and heroes of the faith), teaching (Bible teaching, catechesis). " +
+  "audience = kids if it is made for young children (preschool to about age 9), else general. ages = all or 13. english = true only if the series is in English. quality = 1-10 (production and accuracy). " +
+  'Reply ONLY JSON: {"pass":true|false,"row":"...","audience":"general|kids","ages":"all|13","english":true|false,"quality":7,"reason":"short"}';
+async function gateSeries(env, cand, B, ai) {
+  const t = cand.title + " " + cand.desc;
+  if (SENSATIONAL_RE.test(t) || JUNK_RE.test(cand.title)) return { pass: false, reason: "sensational_or_junk" };
+  if (/[^\x00-\x7F\u2018-\u201F\u2022\u2026\u00C0-\u017F]/.test(cand.title)) return { pass: false, reason: "not_english" };
+  if (ai.left <= 0 || !B.take()) return { pass: null, reason: "ai_budget" };
+  ai.left--;
+  const user = "Playlist: " + cand.title + "\nChannel: " + cand.owner + "\nDescription: " + String(cand.desc || "").slice(0, 400) + "\nEpisodes: " + cand.items.slice(0, 12).map((x) => x.t).join(" | ").slice(0, 900);
+  const r = await askChain(env, { system: SERIES_GATE_SYS, user, maxOut: 140, validate: (x) => (x && typeof x.pass === "boolean" ? x : null) });
+  if (!r.ok) return { pass: null, reason: "ai_unavailable" };
+  const v = r.value;
+  return { pass: !!v.pass && v.english !== false && (Number(v.quality) || 0) >= (cand.fromSearch ? 8 : 6), row: ROW_KEYS.includes(v.row) ? v.row : "teaching", audience: v.audience === "kids" ? "kids" : "general", ages: v.ages === "all" ? "all" : "13", quality: Number(v.quality) || 0, reason: String(v.reason || "").slice(0, 80), by: r.provider };
+}
+
+/* ---------- refresh: new episodes for known series (cron) ---------- */
+export async function runSeriesRefresh(env, opts = {}) {
+  const B = budget(opts.budget || 40); const ai = { left: MAX_AI_PER_RUN };
+  if (!B.take(2)) return { ok: false };
+  const idx = await loadIndex(env); const all = await loadAll(env, idx);
+  const ids = Object.keys(all).filter((id) => !idx.blocked[id] && !all[id].hidden).sort();
+  const n = Math.min(opts.n || REFRESH_PER_RUN, ids.length);
+  const pick = []; for (let i = 0; i < n; i++) pick.push(ids[(idx.cursor + i) % ids.length]);
+  idx.cursor = (idx.cursor + n) % Math.max(1, ids.length);
+  const changed = []; const log = [];
+  for (const id of pick) {
+    const s = all[id]; if (!B.take()) break;
+    let items = [];
+    try { const r = await fetch("https://www.youtube.com/feeds/videos.xml?playlist_id=" + encodeURIComponent(s.list), { headers: UA }); if (r.ok) items = parsePlaylistRss(await r.text()); } catch {}
+    const have = new Set((s.episodes || []).map((e) => e.v)); const skipped = new Set(s.skipped || []);
+    const fresh = items.filter((x) => !have.has(x.v) && !skipped.has(x.v));
+    if (!fresh.length) { log.push({ id, rss: items.length, added: 0 }); continue; }
+    const added = [];
+    for (const ep of fresh.slice(0, 5)) {
+      const g = await gateEpisode(env, s, ep, B, ai);
+      if (!g.pass) { skipped.add(ep.v); continue; }
+      const em = await embeddable(ep.v, B); if (em === null) break; if (!em) { skipped.add(ep.v); continue; }
+      added.push({ v: ep.v, t: ep.t.slice(0, 120), d: 0, pos: 10000 + Date.parse(ep.published || 0) / 1000 });
+    }
+    const next = Object.assign({}, s, { skipped: [...skipped].slice(-300) });
+    if (added.length) {
+      const eps = (s.episodes || []).map((e, i) => Object.assign({}, e, { pos: i })).concat(added);
+      const ord = orderEpisodes(eps, s.order || "auto");
+      next.episodes = ord.episodes.slice(0, MAX_EPISODES).map((e) => ({ v: e.v, t: e.t, d: e.d || 0 })); next.orderBy = ord.by; next.newEpAt = Date.now(); next.updatedAt = Date.now();
+    }
+    changed.push(next); log.push({ id, rss: items.length, added: added.length });
+  }
+  await saveSeries(env, idx, changed);
+  return { ok: true, checked: pick.length, log, budgetLeft: B.left };
+}
+
+/* ---------- discover: new series from trusted channels and search (cron) ---------- */
+async function fetchPlaylist(list, B) {
+  if (!B.take()) return null;
+  try { const r = await fetch("https://www.youtube.com/playlist?list=" + encodeURIComponent(list), { headers: UA }); if (!r.ok) return null; return parsePlaylistHtml(await r.text()); } catch { return null; }
+}
+function searchPlaylists(html) {
+  /* results page: playlist lockups carry the channel name in metadata rows */
+  const out = []; const seen = new Set();
+  for (const seg of String(html || "").split('"lockupViewModel":{').slice(1)) {
+    const id = seg.match(/"contentId":"(PL[\w-]{16,40})","contentType":"LOCKUP_CONTENT_TYPE_PLAYLIST"/); if (!id || seen.has(id[1])) continue; seen.add(id[1]);
+    const t = seg.match(/"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"/);
+    out.push({ list: id[1], title: t ? JSON.parse('"' + t[1] + '"') : "" });
+  }
+  return out;
+}
+export async function runSeriesDiscover(env, opts = {}) {
+  const B = budget(opts.budget || 40); const ai = { left: MAX_AI_PER_RUN };
+  if (!B.take(2)) return { ok: false };
+  const idx = await loadIndex(env); const all = await loadAll(env, idx);
+  const knownLists = new Set(Object.values(all).map((s) => s.list));
+  const channels = [...new Set(SERIES_SEED.series.map((s) => s.channelId).filter(Boolean).concat(idx.channels))];
+  const cands = [];
+  /* 1) trusted official channels, two per run */
+  for (let i = 0; i < 2 && channels.length; i++) {
+    const ch = channels[(idx.dcursor + i) % channels.length]; if (!B.take()) break;
+    try { const r = await fetch("https://www.youtube.com/channel/" + ch + "/playlists", { headers: UA }); if (r.ok) for (const p of parseChannelPlaylistsHtml(await r.text())) if (!knownLists.has(p.list) && !idx.rejected[p.list] && p.count >= MIN_EPISODES) cands.push({ list: p.list, title: p.title, fromSearch: false }); } catch {}
+  }
+  idx.dcursor = (idx.dcursor + 2) % Math.max(1, channels.length);
+  /* 2) YouTube search (playlists filter) for new Bible series, one query per run, stricter judge */
+  if (opts.search !== false && B.take()) {
+    const q = SEARCH_QUERIES[idx.qcursor % SEARCH_QUERIES.length]; idx.qcursor++;
+    try { const r = await fetch("https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&sp=EgIQAw%253D%253D", { headers: UA }); if (r.ok) for (const p of searchPlaylists(await r.text()).slice(0, 6)) if (!knownLists.has(p.list) && !idx.rejected[p.list]) cands.push({ list: p.list, title: p.title, fromSearch: true }); } catch {}
+  }
+  const added = []; const log = []; let tried = 0;
+  for (const c of cands) {
+    if (added.length >= MAX_NEW_SERIES_PER_RUN || B.left < 6) break;
+    if (JUNK_RE.test(c.title) || SENSATIONAL_RE.test(c.title)) { idx.rejected[c.list] = "junk_title"; continue; }
+    if (LANG_RE.test(c.title)) { idx.rejected[c.list] = "not_english"; continue; }
+    if (++tried > 4) break;   /* at most 4 playlist pages per run */
+    const p = await fetchPlaylist(c.list, B); if (!p) continue;
+    const items = p.items.filter((x) => x.playable && !EP_SKIP_RE.test(x.t) && !(x.d && x.d < 45));
+    const cand = { list: c.list, title: p.title || c.title, desc: p.desc, owner: p.owner, ownerId: p.ownerId, items, fromSearch: c.fromSearch };
+    if (items.length < (c.fromSearch ? 5 : MIN_EPISODES)) { idx.rejected[c.list] = "too_few_episodes"; continue; }
+    /* reuploads: a search-found playlist must be one channel's own videos */
+    if (c.fromSearch && items.some((x) => x.chId && x.chId !== p.ownerId)) { idx.rejected[c.list] = "mixed_channels"; continue; }
+    const g = await gateSeries(env, cand, B, ai);
+    if (g.pass === null) { log.push({ list: c.list, wait: g.reason }); break; }   /* judge unavailable: stop, try again next run */
+    if (!g.pass) { idx.rejected[c.list] = g.reason || "gate"; log.push({ list: c.list, rejected: g.reason }); continue; }
+    /* search-found series: also judge the first episodes one by one with the Shorts gate */
+    if (c.fromSearch) { let bad = 0; for (const ep of items.slice(0, 3)) { const eg = await gateEpisode(env, { channel: p.owner }, ep, B, ai); if (!eg.pass) bad++; } if (bad) { idx.rejected[c.list] = "episode_gate"; continue; } }
+    const okEmbed = await embeddable(items[0].v, B); if (!okEmbed) { if (okEmbed === false) idx.rejected[c.list] = "not_embeddable"; continue; }
+    const ord = orderEpisodes(items.map((x) => ({ v: x.v, t: x.t, d: x.d, pos: x.pos })), "auto");
+    let id = slug(cand.title) || c.list.toLowerCase(); if (all[id]) id = (id.slice(0, 40) + "-" + c.list.slice(-6)).toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const s = { id, list: c.list, title: cand.title.slice(0, 80), channel: p.owner, channelId: p.ownerId, row: g.row, ages: g.ages, audience: g.audience, lang: "en", desc: String(p.desc || "").replace(/\s+/g, " ").slice(0, 400),
+      poster: thumb(ord.episodes[0].v), order: "auto", orderBy: ord.by, episodes: ord.episodes.slice(0, MAX_EPISODES).map((e) => ({ v: e.v, t: e.t.slice(0, 120), d: e.d || 0 })),
+      source: c.fromSearch ? "search" : "channel", gate: { pass: true, by: g.by, quality: g.quality, reason: g.reason, checkedAt: new Date().toISOString().slice(0, 10) }, addedAt: Date.now(), updatedAt: Date.now() };
+    added.push(s); all[id] = s; knownLists.add(c.list); log.push({ list: c.list, added: id, row: s.row, audience: s.audience });
+  }
+  await saveSeries(env, idx, added);
+  return { ok: true, candidates: cands.length, added: added.map((s) => s.id), log, budgetLeft: B.left };
+}
+
+/** Cron entry: refresh runs every time; discovery on alternate runs (keeps each run under the free-plan subrequest cap). */
+export async function runSeriesCron(env, event) {
+  const hour = new Date((event && event.scheduledTime) || Date.now()).getUTCHours();
+  return hour % 12 < 6 ? runSeriesRefresh(env, {}) : runSeriesDiscover(env, {});
+}
+
+/** Admin ops under /admin/api/watch/series/... (auth already checked by the caller). */
+export async function seriesAdmin(env, sub, body, method) {
+  const idx = await loadIndex(env);
+  if (sub === "refresh") return runSeriesRefresh(env, body || {});
+  if (sub === "discover") return runSeriesDiscover(env, body || {});
+  if (sub === "list") { const all = await loadAll(env, idx); return { ok: true, series: Object.values(all).map((s) => Object.assign(card(s), { audience: s.audience, hidden: !!s.hidden, blocked: !!idx.blocked[s.id], source: s.source, gate: s.gate })), rejected: idx.rejected, channels: idx.channels }; }
+  if (sub === "set" && method === "POST") {
+    const all = await loadAll(env, idx); const s = all[String(body.id || "")]; if (!s) return { ok: false, error: "not_found" };
+    const n = Object.assign({}, s);
+    if (ROW_KEYS.includes(body.row)) n.row = body.row;
+    if (["all", "13"].includes(body.ages)) n.ages = body.ages;
+    if (["general", "kids"].includes(body.audience)) n.audience = body.audience;
+    if (typeof body.hero === "boolean") n.hero = body.hero;
+    if (["auto", "episode", "bible", "part", "playlist", "reverse"].includes(body.order)) { n.order = body.order; const o = orderEpisodes(n.episodes.map((e, i) => Object.assign({}, e, { pos: i })), body.order); n.episodes = o.episodes.map((e) => ({ v: e.v, t: e.t, d: e.d || 0 })); n.orderBy = o.by; }
+    if (typeof body.hidden === "boolean") { if (body.hidden) idx.blocked[n.id] = 1; else delete idx.blocked[n.id]; }
+    n.updatedAt = Date.now(); await saveSeries(env, idx, [n]); return { ok: true, series: card(n) };
+  }
+  if (sub === "channels" && method === "POST") {
+    const ok = (x) => /^UC[\w-]{22}$/.test(x);
+    for (const c of (body.add || []).filter(ok)) if (!idx.channels.includes(c)) idx.channels.push(c);
+    idx.channels = idx.channels.filter((c) => !(body.remove || []).includes(c)).slice(0, 100);
+    await saveSeries(env, idx, []); return { ok: true, channels: idx.channels };
+  }
+  return { ok: false, error: "unknown_op" };
+}

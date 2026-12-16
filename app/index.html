@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JesusReels"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="series.css">
 <script src="config.js"></script>
 </head>
 <body>
@@ -47,6 +48,9 @@
       <div id="wprog" aria-hidden="true"><i></i></div>
     </section>
 
+    <!-- SERIES (Netflix-style; series.js) -->
+    <section class="view" id="v-series"><div id="seriesBody"></div></section>
+
     <!-- DISCOVER -->
     <section class="view" id="v-discover"><div id="discoverBody"></div></section>
 
@@ -79,6 +83,7 @@
 
   <nav id="tabs">
     <button data-tab="watch"><span class="ic">▶</span><span data-s="tReels"></span></button>
+    <button data-tab="series"><span class="ic">&#127916;</span><span data-s="tSeries"></span></button>
     <button data-tab="discover"><span class="ic">🔍</span><span data-s="tDiscover"></span></button>
     <button data-tab="learn"><span class="ic">📖</span><span data-s="tBible"></span></button>
     <button data-tab="me"><span class="ic">🙂</span><span data-s="tMe"></span></button>
@@ -97,6 +102,7 @@
 <script src="feed-algo.js"></script>
 <script src="topics.js"></script>
 <script src="watch.js"></script>
+<script src="series.js"></script>
 <script src="circle.js"></script>
 <script src="shop.js"></script>
 <script src="room.js"></script>

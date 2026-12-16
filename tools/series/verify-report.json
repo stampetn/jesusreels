@@ -1,0 +1,1457 @@
+[
+ {
+  "id": "jesus-film",
+  "list": "PL717ECB12EF6E4119",
+  "status": 200,
+  "owner": "Jesus Film",
+  "found": 62,
+  "ok": true,
+  "notes": [],
+  "kept": 62,
+  "orderBy": "playlist",
+  "first": [
+   "JESUS, (English), The Beginning",
+   "JESUS, (English), The Birth of Jesus",
+   "JESUS, (English), The Childhood of Jesus"
+  ],
+  "last": [
+   "✝️How to start a personal relationship with Jesus Christ",
+   "JESUS | The JESUS Film 🎬 English | Official Full Movie"
+  ]
+ },
+ {
+  "id": "life-of-jesus-john",
+  "list": "PLHvce-kc-easxSsuJw6M-FCzwG34CiJN6",
+  "status": 200,
+  "owner": "Jesus Film",
+  "found": 51,
+  "ok": true,
+  "notes": [],
+  "kept": 51,
+  "orderBy": "bible",
+  "first": [
+   "Life of Jesus (Gospel of John), (English), God's Word Becomes Flesh",
+   "Life of Jesus (Gospel of John), (English), Testimony of John the Baptist",
+   "Life of Jesus (Gospel of John), (English), Jesus Gathers Disciples"
+  ],
+  "last": [
+   "Life of Jesus | English | (Gospel of John) Official Full HD Movie (HD)(CC)",
+   "✝️The Life of Jesus (📜Gospel of John) Full Movie [4K ULTRA HD]"
+  ]
+ },
+ {
+  "id": "lumo-matthew",
+  "list": "PLcJVIuhI8isJJgv2R7PgPTFK5hpZSwckj",
+  "status": 200,
+  "owner": "Lumo Project Films",
+  "found": 50,
+  "ok": true,
+  "notes": [],
+  "kept": 50,
+  "orderBy": "bible",
+  "first": [
+   "LUMO-GOSPEL OF MATTHEW CHAPTER 1:1-17",
+   "LUMO-GOSPEL OF MATTHEW CHAPTER 1:18-25 2:1-12",
+   "LUMO-GOSPEL OF MATTHEW CHAPTER 2:13-23"
+  ],
+  "last": [
+   "LUMO-GOSPEL OF MATTHEW CHAPTER 27:32-56",
+   "LUMO-GOSPEL OF MATTHEW CHAPTER 27:57-66 28:1-20"
+  ]
+ },
+ {
+  "id": "lumo-mark",
+  "list": "PLcJVIuhI8isJgL4CXmsscGGuXaDpUkpV_",
+  "status": 200,
+  "owner": "Lumo Project Films",
+  "found": 17,
+  "ok": true,
+  "notes": [],
+  "kept": 17,
+  "orderBy": "bible",
+  "first": [
+   "English ESV | Mark 1:1–45",
+   "English ESV | Mark 2:1–28",
+   "English ESV | Mark 3:1–35"
+  ],
+  "last": [
+   "English ESV | Mark 15:1–47",
+   "English ESV | Mark 16:1–20"
+  ]
+ },
+ {
+  "id": "lumo-luke",
+  "list": "PLcJVIuhI8isJOKcvkIMhwj7Gv5769FqEJ",
+  "status": 200,
+  "owner": "Lumo Project Films",
+  "found": 60,
+  "ok": true,
+  "notes": [
+   "dropped 1: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: The Gospel of Luke: UK trailer"
+  ],
+  "kept": 59,
+  "orderBy": "bible",
+  "first": [
+   "LUMO-GOSPEL OF LUKE CHAPTER 1:1-4",
+   "LUMO-GOSPEL OF LUKE CHAPTER 1:5-25",
+   "LUMO-GOSPEL OF LUKE CHAPTER 1:26-56"
+  ],
+  "last": [
+   "Lumo Project Gospel Of Luke Chapter 24:13-35",
+   "LUMO Project Gospel Of Luke Chapter 24:36-53"
+  ]
+ },
+ {
+  "id": "lumo-john",
+  "list": "PLcJVIuhI8isK1RYcLxY0L929cnN3vALi8",
+  "status": 200,
+  "owner": "Lumo Project Films",
+  "found": 46,
+  "ok": true,
+  "notes": [],
+  "kept": 46,
+  "orderBy": "bible",
+  "first": [
+   "LUMO-GOSPEL OF JOHN CHAPTER 1:1-18",
+   "LUMO-GOSPEL OF JOHN CHAPTER 1:19-34",
+   "LUMO-GOSPEL OF JOHN CHAPTER 1:35-51"
+  ],
+  "last": [
+   "LUMO-GOSPEL OF JOHN CHAPTER 21:1-14",
+   "LUMO-GOSPEL OF JOHN CHAPTER 21:15-25"
+  ]
+ },
+ {
+  "id": "the-chosen-season-1",
+  "list": "PLwjoqDa8kUBL2NM9OvXyNefrHf6bofxh7",
+  "status": 200,
+  "owner": "The Chosen",
+  "found": 12,
+  "ok": true,
+  "notes": [
+   "dropped 7: not_in_series"
+  ],
+  "droppedTitles": [],
+  "kept": 5,
+  "orderBy": "episode",
+  "first": [
+   "The Chosen: Season One, Episodes 1 & 2",
+   "The Chosen: Season One, Episodes 3 & 4",
+   "The Chosen: Season One, Episodes 5 & 6"
+  ],
+  "last": [
+   "The Chosen: Season One, Episodes 7 & 8",
+   "The Shepherd: A Story of the First Christmas"
+  ]
+ },
+ {
+  "id": "the-chosen-s2-scenes",
+  "list": "PLwjoqDa8kUBLtgNT-ujMhc0sGPlRlkCSO",
+  "status": 200,
+  "owner": "The Chosen",
+  "found": 19,
+  "ok": true,
+  "notes": [
+   "dropped 4: not_in_series,reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: The Chosen Season 2 Bloopers"
+  ],
+  "kept": 15,
+  "orderBy": "playlist",
+  "first": [
+   "What Would I Do Without You? (The Chosen Scene)",
+   "Jesus Helps the Bad Samaritan (The Chosen Scene)",
+   "The Sons of Thunder are Born (The Chosen Scene)"
+  ],
+  "last": [
+   "The Sermon on the Mount (Matthew 5-7)",
+   "All the Times Jesus Called Disciples (The Chosen Seasons 1-2)"
+  ]
+ },
+ {
+  "id": "bp-sermon-on-the-mount",
+  "list": "PLH0Szn1yYNefD9pHcnyRivKRGpYGc2yfB",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 10,
+  "ok": true,
+  "notes": [],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "Jesus Said 2,000 Words That Changed Human History",
+   "“Blessed are the Poor in Spirit”: Explore the Meaning of the Beatitudes",
+   "How Can You Know What’s Right? Here’s What Jesus Thought."
+  ],
+  "last": [
+   "Why Sharing Your Wisdom Isn’t Always Wise",
+   "Jesus Explains What the Path to True Life is Like"
+  ]
+ },
+ {
+  "id": "bp-old-testament",
+  "list": "PLH0Szn1yYNeeVFodkI9J_WEATHQCwRZ0u",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 41,
+  "ok": true,
+  "notes": [],
+  "kept": 41,
+  "orderBy": "bible",
+  "first": [
+   "Old Testament Summary: A Complete Animated Overview",
+   "Book of Genesis Summary: A Complete Animated Overview (Part 1)",
+   "Book of Genesis Summary: A Complete Animated Overview (Part 2)"
+  ],
+  "last": [
+   "Book of Zechariah Summary: A Complete Animated Overview",
+   "Book of Malachi Summary: A Complete Animated Overview"
+  ]
+ },
+ {
+  "id": "bp-new-testament",
+  "list": "PLH0Szn1yYNecanpQqdixWAm3zHdhY2kPR",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 32,
+  "ok": true,
+  "notes": [],
+  "kept": 32,
+  "orderBy": "bible",
+  "first": [
+   "New Testament Summary: A Complete Animated Overview",
+   "Gospel of Matthew Summary: A Complete Animated Overview (Part 1)",
+   "Gospel of Matthew Summary: A Complete Animated Overview (Part 2)"
+  ],
+  "last": [
+   "Book of Revelation Summary: A Complete Animated Overview (Part 1)",
+   "Book of Revelation Summary: A Complete Animated Overview (Part 2)"
+  ]
+ },
+ {
+  "id": "bp-torah",
+  "list": "PLH0Szn1yYNee8aedW_5aCpnzkxnV7VQ3K",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 7,
+  "ok": true,
+  "notes": [],
+  "kept": 7,
+  "orderBy": "episode",
+  "first": [
+   "The Main Message of the Book of Genesis • Part 1 • Torah Series (Episode 1)",
+   "The Main Message of the Book of Genesis • Part 2 • Torah Series (Episode 2)",
+   "The Book of Exodus - Part 1"
+  ],
+  "last": [
+   "What Happened on Israel's Journey to the Promised Land • Torah Series (Episode 6)",
+   "The Book of Deuteronomy • These Were Moses' Final Words (Torah Series Episode 7)"
+  ]
+ },
+ {
+  "id": "bp-luke-acts",
+  "list": "PLH0Szn1yYNec6O3ZOZzAMb2WW2abJwzZ-",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 9,
+  "ok": true,
+  "notes": [],
+  "kept": 9,
+  "orderBy": "bible",
+  "first": [
+   "The Birth of Jesus: Luke 1-2",
+   "The Baptism of Jesus: Luke 3-9",
+   "The Prodigal Son: Luke 9-19"
+  ],
+  "last": [
+   "Paul's Missionary Journeys: Acts 13-20",
+   "Bound for Rome: Acts 21-28"
+  ]
+ },
+ {
+  "id": "bible-timeline-show",
+  "list": "PL0QzUlsjD3k2H3o8TjHHSLrEJKg3ZPAM7",
+  "status": 200,
+  "owner": "The Bible in a Year & More: Fr. Mike & Jeff Cavins",
+  "found": 25,
+  "ok": true,
+  "notes": [
+   "dropped 1: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: Announcing \"The Bible Timeline Show\" with Jeff Cavins [COMING SEPTEMBE"
+  ],
+  "kept": 24,
+  "orderBy": "reverse",
+  "first": [
+   "The Impact of God’s Word w/ Fr. Mike Schmitz — The Bible Timeline Show w/ Jeff Cavins",
+   "Genesis and Human Relationship w/ Ryan O’Hara — The Bible Timeline Show w/ Jeff Cavins",
+   "Old Testament Patriarchs Explained w/ Dr. Mary Healy – The Bible Timeline Show w/ Jeff Cavins"
+  ],
+  "last": [
+   "Biblical Evidence for the Authority of the Catholic Church w/ Jeff Cavins and Fr. Pablo Gadenz",
+   "Belonging in the Catholic Church w/ Dr. Scott Sollom - The Bible Timeline Show w/ Jeff Cavins"
+  ]
+ },
+ {
+  "id": "bp-wilderness",
+  "list": "PLH0Szn1yYNedZ6mhGetiNsnc0sK_ELRxL",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 10,
+  "ok": true,
+  "notes": [],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "This May Change How We Think About Struggles in Life",
+   "This Place Is the Opposite of the Garden",
+   "Biblical Settings and the Wilderness"
+  ],
+  "last": [
+   "Jesus Feeds People in the Wilderness",
+   "Inside the studio with our Wilderness artists"
+  ]
+ },
+ {
+  "id": "bp-themes",
+  "list": "PLH0Szn1yYNec-HZjVHooeb4BSDSeHhEoh",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 33,
+  "ok": true,
+  "notes": [],
+  "kept": 33,
+  "orderBy": "playlist",
+  "first": [
+   "The Difference Between God’s Tests and the Enemy’s Traps",
+   "We Studied the Tree of Life in the Bible (Here’s What We Found)",
+   "This Lie Can Keep You From Living Generously"
+  ],
+  "last": [
+   "This May Change How We Think About Struggles in Life",
+   "What (or Who) Is the Spirit of God?"
+  ]
+ },
+ {
+  "id": "bp-spiritual-beings",
+  "list": "PLH0Szn1yYNeef2AIszbltRK15dgoxA_57",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 7,
+  "ok": true,
+  "notes": [],
+  "kept": 7,
+  "orderBy": "episode",
+  "first": [
+   "Who Spiritual Beings Are and What They're Like • Spiritual Beings Series (Episode 1)",
+   "Yahweh Is a Name. “Elohim” Is Something Else.",
+   "Learn About the Hidden Forces Guiding the World • Spiritual Beings (Ep. 3)"
+  ],
+  "last": [
+   "Who the Angel of the Lord Is (and What the Angel Does) • Spiritual Beings Ep. 5",
+   "The New Humanity • The New Kind of Existence We're Invited To (Spiritual Beings Series Episode 7)"
+  ]
+ },
+ {
+  "id": "bp-shema",
+  "list": "PLH0Szn1yYNefi38u7gAh_vAn1OuqIJrlD",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 6,
+  "ok": true,
+  "notes": [],
+  "kept": 6,
+  "orderBy": "playlist",
+  "first": [
+   "Shema - Listen",
+   "God's Name Has Changed?! (Learn Its Interesting Biblical History)",
+   "What It Means to \"Love\" God (With All Your Heart, Soul and Strength)"
+  ],
+  "last": [
+   "When the Bible Says “Soul,” What Is It Talking About?",
+   "What It Means to Love God With \"All Your Strength\""
+  ]
+ },
+ {
+  "id": "bp-ten-commandments",
+  "list": "PLH0Szn1yYNedhbJcKSQbpwGmmk7fhwTyL",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 30,
+  "ok": true,
+  "notes": [
+   "dropped 3: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: Coming Soon: The 10 Commandments",
+   "reject_kw: Behind the Scenes of the 10 Commandments: Sound",
+   "reject_kw: The 10 Commandments Behind the Scenes"
+  ],
+  "kept": 27,
+  "orderBy": "playlist",
+  "first": [
+   "Why God’s Commands Are Like Blessings",
+   "“No Other Gods” - What’s the 1st Commandment Really Asking Us To Do?",
+   "Wisdom in the 1st Commandment"
+  ],
+  "last": [
+   "Explore the 10 Commandments with Your Group",
+   "Start a 10 Commandments Reading Plan"
+  ]
+ },
+ {
+  "id": "bp-spirit-of-god",
+  "list": "PLMMu_mkOafEQ",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 8,
+  "ok": true,
+  "notes": [
+   "dropped 2: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: Coming Soon: Spirit of God",
+   "reject_kw: Spirit of God: Behind the Scenes"
+  ],
+  "kept": 6,
+  "orderBy": "playlist",
+  "first": [
+   "What (or Who) Is the Spirit of God?",
+   "A New, Old thing",
+   "Isaiah 61 and the Spirit of God"
+  ],
+  "last": [
+   "What Did the Prophets Remind the People?",
+   "Meaning of Ruakh"
+  ]
+ },
+ {
+  "id": "bp-royal-priest",
+  "list": "PLH0Szn1yYNeex8AmAgAYdXQxz5YWB3y1O",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 8,
+  "ok": true,
+  "notes": [],
+  "kept": 8,
+  "orderBy": "playlist",
+  "first": [
+   "Royal Priests of Eden",
+   "How Abraham and Melchizedek Point Forward to Jesus • The Royal Priest Series (Episode 2)",
+   "Royal Priests of Eden Question and Response"
+  ],
+  "last": [
+   "Abraham and Melchizedek Q+R",
+   "The Royal Priesthood"
+  ]
+ },
+ {
+  "id": "torchlighters",
+  "list": "PL9cJRl8EYnLc15z86vJUVQdPcgzj09rTv",
+  "status": 200,
+  "owner": "Vision Video",
+  "found": 24,
+  "ok": true,
+  "notes": [],
+  "kept": 24,
+  "orderBy": "episode",
+  "first": [
+   "The Torchlighters: The Jim Elliot Story (2005) | Episode 1 | Stephen Larriva | Robert Fernandez",
+   "The Torchlighters: The William Tyndale Story (2005) | Episode 2 | Russell Boulter",
+   "The Torchlighters: The John Bunyan Story (2006) | Episode 3 | David Thorpe | Robert Fernandez"
+  ],
+  "last": [
+   "The Torchlighters | The William Carey Story",
+   "Torchlighters: The End of an Era"
+  ]
+ },
+ {
+  "id": "ascension-saints",
+  "list": "PLeXS0cAkuTPpQUzDPzfSKljKONB7_qJlL",
+  "status": 200,
+  "owner": "Ascension Presents",
+  "found": 25,
+  "ok": true,
+  "notes": [],
+  "kept": 25,
+  "orderBy": "playlist",
+  "first": [
+   "The Do’s and Don’ts of Devotion to the Saints",
+   "Grow Closer to Our Mother Mary, the Reed of God",
+   "This Polish Saint Did More in 25 Years than Most Do in a Lifetime (St. Casimir)"
+  ],
+  "last": [
+   "The Real Santa: What You Didn’t Know About Saint Nicholas",
+   "Fr. Mark-Mary’s Top Fulton Sheen Book Recommendations"
+  ]
+ },
+ {
+  "id": "ewtn-saints",
+  "list": "PL0VIBzUq4jC5vCl_9LCjWR95ZZDxWWLAk",
+  "status": 200,
+  "owner": "EWTN Great Britain",
+  "found": 20,
+  "ok": true,
+  "notes": [
+   "dropped 8: not_in_series"
+  ],
+  "droppedTitles": [],
+  "kept": 12,
+  "orderBy": "playlist",
+  "first": [
+   "Saints and Holy People: Feast of Our Lady of Walsingham (24th September)",
+   "Saints and Holy People: St Wenceslaus & St Ruiz (28th September)",
+   "Saints and Holy People: The Archangels (29th September)"
+  ],
+  "last": [
+   "Saints and Holy People: St Edward the Confessor (13th October)",
+   "Saints and Holy People: St Teresa of Avila (15th October)"
+  ]
+ },
+ {
+  "id": "i-am-second-anxiety",
+  "list": "PLXTVgPUVBO2_NyvVUkCsRtOh6HBpLXXiK",
+  "status": 200,
+  "owner": "I Am Second",
+  "found": 11,
+  "ok": true,
+  "notes": [],
+  "kept": 11,
+  "orderBy": "playlist",
+  "first": [
+   "Shawn Johnson - The weight of perfection",
+   "Danny Gokey - Pushing through fear",
+   "Darrin Ray - Better, Not Bitter"
+  ],
+  "last": [
+   "DJ Hernandez - Breaking The Surface",
+   "The Big Stage"
+  ]
+ },
+ {
+  "id": "i-am-second-fatherless",
+  "list": "PLXTVgPUVBO29570d6FGItslfOkF7eMo43",
+  "status": 200,
+  "owner": "I Am Second",
+  "found": 7,
+  "ok": true,
+  "notes": [],
+  "kept": 7,
+  "orderBy": "playlist",
+  "first": [
+   "Duche Bradley - Hope for A Drugrunner",
+   "David and Tamela Mann - We Put the Fun in DysFUNctional",
+   "Remi Adeleke - Transformed"
+  ],
+  "last": [
+   "Tyrone Flowers - Why Me?",
+   "Gabe Salazar - I Am UNwanted"
+  ]
+ },
+ {
+  "id": "i-am-second-football",
+  "list": "PLXTVgPUVBO28Y1jnSiFjvF4gZob3tdHZu",
+  "status": 200,
+  "owner": "I Am Second",
+  "found": 13,
+  "ok": true,
+  "notes": [],
+  "kept": 13,
+  "orderBy": "playlist",
+  "first": [
+   "Tony Dungy - Is Winning Enough?",
+   "Kurt Warner - From Underdog to Best in Show",
+   "Jonathan Evans - Changing the Playbook"
+  ],
+  "last": [
+   "Matt Barkley - Power Play",
+   "Bigger Than Football"
+  ]
+ },
+ {
+  "id": "i-am-second-media",
+  "list": "PLXTVgPUVBO28sCqpKpNRhlfvzaLcTP6dM",
+  "status": 200,
+  "owner": "I Am Second",
+  "found": 10,
+  "ok": true,
+  "notes": [],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "Meghan Patrick - Life in a Different Key",
+   "Kathie Lee Gifford - YOUnique",
+   "David and Tamela Mann - We Put the Fun in DysFUNctional"
+  ],
+  "last": [
+   "Nicole C. Mullen - Songs in the Night",
+   "A Tale of Two Lives: Lacy Abercrombie Chooses Freedom Over Viral Fame"
+  ]
+ },
+ {
+  "id": "700-club-healing",
+  "list": "PLg2gWMJDF4FaGv8EIXIE7L0xoma7Smi9c",
+  "status": 200,
+  "owner": "The 700 Club",
+  "found": 100,
+  "ok": true,
+  "notes": [
+   "dropped 1: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: My Father's Dark Secret: Surviving Witchcraft and Abuse"
+  ],
+  "kept": 99,
+  "orderBy": "playlist",
+  "first": [
+   "His Wife Was Dying. Then God Told Him Something That Would Save Her",
+   "Can You Trust God With Your Child No Matter What?",
+   "She Got A Call Saying “Get To The ER Immediately”"
+  ],
+  "last": [
+   "Pray with CBN: Share your request and pray for others",
+   "Pray with CBN: For the Lord is good!"
+  ]
+ },
+ {
+  "id": "cbn-asia-testimonies",
+  "list": "PLonuX9vzqIDNGS1po4urstIkD6kXJKso_",
+  "status": 200,
+  "owner": "CBN Asia",
+  "found": 23,
+  "ok": true,
+  "notes": [],
+  "kept": 23,
+  "orderBy": "playlist",
+  "first": [
+   "The Love that Never Runs Out: Mazy Anne Dizon Story | #The700ClubAsiaTestimonies | CBN Asia",
+   "When Life Seemed Hopeless, God Gave Me a New Beginning: Andrei Gineta STRY | #TSCATestimonies | CBNA",
+   "From Pain to Peace with God: Myla Lim Story | #The700ClubAsiaTestimonies | CBN Asia"
+  ],
+  "last": [
+   "How God Healed a Broken Marriage: Hazel Ann Zaragoza Story | #The700ClubAsiaTestimonies | CBN Asia",
+   "A Father’s Story of Overcoming Grief: Bong Gualberto Story | #The700ClubAsiaTestimonies | CBN Asia"
+  ]
+ },
+ {
+  "id": "elevation-ballantyne",
+  "list": "PLGvkktFFaDONi17qYp8Sh-gp_n1usVMbY",
+  "status": 200,
+  "owner": "Elevation Worship",
+  "found": 12,
+  "ok": true,
+  "notes": [],
+  "kept": 12,
+  "orderBy": "playlist",
+  "first": [
+   "Here Again & Worthy | Live From Praise Party 2020 | Elevation Worship",
+   "RATTLE! | Live From Praise Party 2020 | Elevation Worship",
+   "The Blessing (Global Choir) | Live From Elevation Ballantyne | Elevation Worship"
+  ],
+  "last": [
+   "There Is A King feat. Brandon Lake | Live From Elevation Ballantyne | Elevation Worship",
+   "Here Again | Live From Elevation Ballantyne | Elevation Worship"
+  ]
+ },
+ {
+  "id": "elevation-lion",
+  "list": "PLGvkktFFaDOPj6IPyY4EMOvZwFddttiGg",
+  "status": 200,
+  "owner": "Elevation Worship",
+  "found": 10,
+  "ok": true,
+  "notes": [],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "LION (Live From The Loft) | feat. Chris Brown & Brandon Lake | Elevation Worship",
+   "What I See (Live From The Loft) | feat. Chris Brown & Pat Barrett | Elevation Worship",
+   "Same God (Live From The Loft) | feat. Jonsal Barrientes & Brandon Lake | Elevation Worship"
+  ],
+  "last": [
+   "Here Now With You (Live From The Loft) | feat. Pat Barrett | Elevation Worship",
+   "Sing Praises (Live From The Loft) | Elevation Worship"
+  ]
+ },
+ {
+  "id": "hillsong-united-miami",
+  "list": "PL3deMd8-p5lcCpCBRG0UlABfdt_I7Cvy3",
+  "status": 200,
+  "owner": "Hillsong UNITED",
+  "found": 20,
+  "ok": true,
+  "notes": [],
+  "kept": 20,
+  "orderBy": "playlist",
+  "first": [
+   "GO - LIVE IN MIAMI - Hillsong UNITED",
+   "BREAK FREE - LIVE IN MIAMI - Hillsong UNITED",
+   "YOU - LIVE IN MIAMI - Hillsong UNITED"
+  ],
+  "last": [
+   "YOURS FOREVER - LIVE IN MIAMI - Hillsong UNITED",
+   "TAKE HEART - LIVE IN MIAMI - Hillsong UNITED"
+  ]
+ },
+ {
+  "id": "hillsong-cornerstone",
+  "list": "PLTnuUe-aRkQ43oC0uovtfLgrK4ONZhU8m",
+  "status": 200,
+  "owner": "Hillsong Worship",
+  "found": 12,
+  "ok": true,
+  "notes": [],
+  "kept": 12,
+  "orderBy": "playlist",
+  "first": [
+   "Endless Light - Hillsong Worship",
+   "Beneath The Waters (I Will Rise) - Hillsong Worship",
+   "Cornerstone - Live | Hillsong Worship"
+  ],
+  "last": [
+   "Love Knows No End - Hillsong Worship",
+   "Greater Than All - Hillsong Worship"
+  ]
+ },
+ {
+  "id": "hillsong-no-other-name",
+  "list": "PLTnuUe-aRkQ7S2yWWhRoH3VIMTBr1Fa1c",
+  "status": 200,
+  "owner": "Hillsong Worship",
+  "found": 11,
+  "ok": true,
+  "notes": [],
+  "kept": 11,
+  "orderBy": "playlist",
+  "first": [
+   "This I Believe (The Creed) - Hillsong Worship",
+   "Broken Vessels (Amazing Grace) - Hillsong Worship",
+   "Thank You Jesus - Hillsong Worship"
+  ],
+  "last": [
+   "Heaven and Earth - Hillsong Worship",
+   "My Story - Hillsong Worship"
+  ]
+ },
+ {
+  "id": "bethel-peace",
+  "list": "PLUmTiGOxKUOj2YS3fssLX5RT_GcsOEBQd",
+  "status": 200,
+  "owner": "Bethel Music",
+  "found": 25,
+  "ok": true,
+  "notes": [],
+  "kept": 25,
+  "orderBy": "playlist",
+  "first": [
+   "You're Gonna Be Ok - Bethel Music, Jenn Johnson | Peace, Vol II",
+   "You Came (Lazarus) - Bethel Music, Jonathan David Helser, Melissa Helser | Peace, Vol II",
+   "Rescue - Bethel Music feat. Lauren Daigle | Peace, Vol II"
+  ],
+  "last": [
+   "Peace (Official Lyric Video) - Bethel Music feat. We The Kingdom | Peace",
+   "Heart of the Album | Peace"
+  ]
+ },
+ {
+  "id": "phil-wickham-worship-nights",
+  "list": "PLnH2GFAdA-37ILtWKQdmuzV7_RP2hSa0A",
+  "status": 200,
+  "owner": "Phil Wickham",
+  "found": 12,
+  "ok": true,
+  "notes": [
+   "dropped 2: reject_kw",
+   "9 episodes from other channels: BrandonLakeVEVO,PhilWickhamVEVO"
+  ],
+  "droppedTitles": [
+   "reject_kw: Official Tour Trailer // Summer Worship Nights 2025",
+   "reject_kw: Official Tour Trailer // Summer Worship Nights 2024"
+  ],
+  "uploaders": [
+   "BrandonLakeVEVO",
+   "PhilWickhamVEVO"
+  ],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "Brandon Lake, Phil Wickham - Love Of God (Live) (Music Video)",
+   "When the Light Shines the Brightest | SWN Tour Recap (Part 1)",
+   "Phil Wickham - House Of The Lord (Live From Summer Worship Nights)"
+  ],
+  "last": [
+   "Phil Wickham, Brandon Lake, Elevation Worship - So So Good (Live) [Official Lyric Video]",
+   "Phil Wickham - Running To A Runaway (Live From Summer Worship Nights)"
+  ]
+ },
+ {
+  "id": "cityalight-one-gospel",
+  "list": "PLGmESOwbFkMWI7qEhtENmFRUwNJKQvIT0",
+  "status": 200,
+  "owner": "CityAlight",
+  "found": 8,
+  "ok": true,
+  "notes": [],
+  "kept": 8,
+  "orderBy": "playlist",
+  "first": [
+   "CityAlight - Every Step (Live)",
+   "CityAlight - There is One Gospel (Live)",
+   "CityAlight - This is the Day"
+  ],
+  "last": [
+   "CityAlight - Your Will Be Done (Live)",
+   "CityAlight - There is Hope (Live) Lyric video"
+  ]
+ },
+ {
+  "id": "getty-classic-hymns",
+  "list": "PL0ONU3wVC9D2E6RmCThw4NfhmEuqVu-dD",
+  "status": 200,
+  "owner": "KeithandKristyn Getty",
+  "found": 10,
+  "ok": true,
+  "notes": [],
+  "kept": 10,
+  "orderBy": "playlist",
+  "first": [
+   "Be Thou My Vision (Official Music Video) - Keith & Kristyn Getty",
+   "“His Eye Is on the Sparrow” by Keith and Kristyn",
+   "When I Survey The Wondrous Cross Lyric Video - Keith & Kristyn Getty"
+  ],
+  "last": [
+   "\"Softly and Tenderly / Ashokan Farewell\" by Keith & Kristyn Getty",
+   "Amazing Grace (Live from Sing! 2021) - Keith & Kristyn Getty Ft. Dana Masters & Kirk Whalum"
+  ]
+ },
+ {
+  "id": "passion-just-that-good",
+  "list": "PLDDBZ5xALkdkJZMWEwvbLzMuorWHJjVVA",
+  "status": 200,
+  "owner": "Passion Music",
+  "found": 15,
+  "ok": true,
+  "notes": [],
+  "kept": 15,
+  "orderBy": "playlist",
+  "first": [
+   "Passion, Melodie Malone - Holy And Pleasing (Live From Passion 2026)",
+   "Passion, Kristian Stanfill, KB - Glorious Day (Live From Passion 2026)",
+   "Passion, Crowder - It Really Is Amazing Grace (Live From Passion 2026)"
+  ],
+  "last": [
+   "Passion, Kari Jobe - Center (Live From Passion 2026) (Official Audio)",
+   "Passion, Kristian Stanfill, KB - Glorious Day (Live From Passion 2026) (Official Audio)"
+  ]
+ },
+ {
+  "id": "planetshakers-greater",
+  "list": "PL0kqYcuVaf646BUz9DahhrD38s9PGZ0pa",
+  "status": 200,
+  "owner": "planetshakerstv",
+  "found": 9,
+  "ok": true,
+  "notes": [],
+  "kept": 9,
+  "orderBy": "playlist",
+  "first": [
+   "GREATER - Live At Chapel | Planetshakers YouTube Premiere",
+   "Beauty For Ashes | GREATER - Live At Chapel | Planetshakers Official Music Video",
+   "Greater | GREATER - Live At Chapel | Planetshakers Official Music Video"
+  ],
+  "last": [
+   "Heaven Is My Home | GREATER - Live At Chapel | Planetshakers Official Music Video",
+   "It Is Done | GREATER - Live At Chapel | Planetshakers Official Music Video"
+  ]
+ },
+ {
+  "id": "bp-how-to-read",
+  "list": "PLH0Szn1yYNedn4FbBMMtOlGN-BPLQ54IH",
+  "status": 200,
+  "owner": "BibleProject",
+  "found": 20,
+  "ok": true,
+  "notes": [],
+  "kept": 20,
+  "orderBy": "playlist",
+  "first": [
+   "How to Read the Bible Overview",
+   "What is the Bible? [Animated Explainer]",
+   "The Story of the Bible • What It's About From Beginning to End"
+  ],
+  "last": [
+   "New Testament Letters: Literary Context",
+   "How to Read the Bible: Apocalyptic Literature"
+  ]
+ },
+ {
+  "id": "fr-mike-confession",
+  "list": "PLeXS0cAkuTPqg0eITF6A6X7ooYP0qmVjE",
+  "status": 200,
+  "owner": "Ascension Presents",
+  "found": 17,
+  "ok": true,
+  "notes": [],
+  "kept": 17,
+  "orderBy": "playlist",
+  "first": [
+   "Making a Good Confession",
+   "Going to Confession for the First Time in a Long Time",
+   "Do I Need to Go to Confession?"
+  ],
+  "last": [
+   "A Friar Goes to Confession",
+   "Helping Kids Feel Confident about Confession"
+  ]
+ },
+ {
+  "id": "rosary-101",
+  "list": "PLeXS0cAkuTPo13wOsJTHbZxJVWeh_ZTrO",
+  "status": 200,
+  "owner": "Ascension Presents",
+  "found": 15,
+  "ok": true,
+  "notes": [],
+  "kept": 15,
+  "orderBy": "playlist",
+  "first": [
+   "How to Pray a Better Rosary",
+   "The Rosary in A Year: Grow in Love with Our Lady",
+   "How to Pray the Rosary as a Family"
+  ],
+  "last": [
+   "The Power of Praying the Rosary",
+   "What Saints Say About the Rosary"
+  ]
+ },
+ {
+  "id": "pray-with-us",
+  "list": "PLeXS0cAkuTPqD-yBuBDJ206NDyWwRii3B",
+  "status": 200,
+  "owner": "Ascension Presents",
+  "found": 28,
+  "ok": true,
+  "notes": [],
+  "kept": 28,
+  "orderBy": "playlist",
+  "first": [
+   "Pray with Us: The Chaplet of Divine Mercy",
+   "Pray with Us: The Holy Rosary",
+   "Pray with Us: The Sorrowful Mysteries of the Rosary with Fr. Mike Schmitz (Tuesdays & Fridays)"
+  ],
+  "last": [
+   "Pray with Us: A Scriptural Rosary (w/ Dr. Edward and Beth Sri)",
+   "Pray with Us: The Feminine Genius Rosary"
+  ]
+ },
+ {
+  "id": "holiness-of-god",
+  "list": "PL30acyfm60fVpGc7Eo--3S6w1kdhXY9Cb",
+  "status": 200,
+  "owner": "Ligonier Ministries",
+  "found": 6,
+  "ok": true,
+  "notes": [],
+  "kept": 6,
+  "orderBy": "playlist",
+  "first": [
+   "The Importance of Holiness: The Holiness of God with R.C. Sproul",
+   "The Trauma of Holiness: The Holiness of God with R.C. Sproul",
+   "Holiness and Justice: The Holiness of God with R.C. Sproul"
+  ],
+  "last": [
+   "The Meaning of Holiness: The Holiness of God with R.C. Sproul",
+   "The Holiness of Christ: The Holiness of God with R.C. Sproul"
+  ]
+ },
+ {
+  "id": "sproul-john",
+  "list": "PL30acyfm60fWVM7vFCcb9Ba0HY0gytPKz",
+  "status": 200,
+  "owner": "Ligonier Ministries",
+  "found": 37,
+  "ok": true,
+  "notes": [],
+  "kept": 37,
+  "orderBy": "bible",
+  "first": [
+   "The Prologue of John’s Gospel (John 1:1–18) — A Sermon by R.C. Sproul",
+   "Jesus and John the Baptist (John 3:22–36) — A Sermon by R.C. Sproul",
+   "Who Are You? (John 1:19–28) — A Sermon by R.C. Sproul"
+  ],
+  "last": [
+   "A Place for You (John 14:1–6) — A Sermon by R.C. Sproul",
+   "The Only Way (John 14:6–11) — A Sermon by R.C. Sproul"
+  ]
+ },
+ {
+  "id": "superbook",
+  "list": "PL0zvCDP_0LjCpNejEZmCRhf5sG8heMtS2",
+  "status": 200,
+  "owner": "Superbook",
+  "found": 40,
+  "ok": true,
+  "notes": [],
+  "kept": 40,
+  "orderBy": "episode",
+  "first": [
+   "Discover How You Can Know God!",
+   "Superbook - In The Beginning - Season 1 Episode 1 - Full Episode (Official HD Version)",
+   "Superbook - The Test: Abraham And Isaac - Season 1 Episode 2 - Full Episode (Official HD Version)"
+  ],
+  "last": [
+   "Superbook - Daniel & Nebuchadnezzar's Dream - Season 3 Episode 12 - Full Episode Official HD Version",
+   "Superbook - The Good Samaritan - Season 3 Episode 13 - Full Episode (Official HD Version)"
+  ]
+ },
+ {
+  "id": "superbook-classic",
+  "list": "PL0zvCDP_0LjDzjfZ2jKEP6lZB22s2AHwN",
+  "status": 200,
+  "owner": "Superbook",
+  "found": 52,
+  "ok": true,
+  "notes": [],
+  "kept": 52,
+  "orderBy": "episode",
+  "first": [
+   "Superbook Classic - How It All Began - Season 1 Episode 1",
+   "Superbook Classic - My Brother's Keeper - Season 1 Episode 2",
+   "Superbook Classic - The Flood - Season 1 Episode 3"
+  ],
+  "last": [
+   "Superbook Classic - The Wicked Queen - Season 2 Episode 25",
+   "Superbook Classic - A Matter of Time - Season 2 Episode 26"
+  ]
+ },
+ {
+  "id": "saddleback-stories-jr",
+  "list": "PL5aPdmniG3y-_qvFOcrjT81gwbbF3htd0",
+  "status": 200,
+  "owner": "Saddleback Kids",
+  "found": 21,
+  "ok": true,
+  "notes": [],
+  "kept": 21,
+  "orderBy": "playlist",
+  "first": [
+   "Creation + More Stories of the Bible Jr.",
+   "Stories of the Bible Jr. | David",
+   "Stories of the Bible Jr. | Zacchaeus"
+  ],
+  "last": [
+   "Bible Stories for Toddlers (The Parable of the Farmer and the Seeds)",
+   "Bible Stories for Toddlers (The Baptism of Jesus)"
+  ]
+ },
+ {
+  "id": "bible-app-for-kids",
+  "list": "PLS9ALelRI92LJ2YHcNAk0UBV3RBCOOxGC",
+  "status": 200,
+  "owner": "The Bible App for Kids",
+  "found": 26,
+  "ok": true,
+  "notes": [],
+  "kept": 26,
+  "orderBy": "playlist",
+  "first": [
+   "In the Beginning - The Bible App for Kids",
+   "The First Sin - The Bible App for Kids",
+   "Two By Two - The Bible App for Kids"
+  ],
+  "last": [
+   "God's Good News - The Bible App for Kids",
+   "Bible App for Kids"
+  ]
+ },
+ {
+  "id": "crossroads-gods-story-ot",
+  "list": "PLactllEFMk_J8P8Cf9FxVIKlp9YK8Ha1t",
+  "status": 200,
+  "owner": "Crossroads Kids' Club",
+  "found": 47,
+  "ok": true,
+  "notes": [],
+  "kept": 47,
+  "orderBy": "playlist",
+  "first": [
+   "God's Story: Creation",
+   "God Made People l God's Story",
+   "God's Story: The Fall"
+  ],
+  "last": [
+   "God's Story: Joshua Crosses River Jordan",
+   "God's Story: Joshua and the battle of Jericho"
+  ]
+ },
+ {
+  "id": "chosen-adventures",
+  "list": "PLwjoqDa8kUBJUVArRC1AEuHLIDheclIRg",
+  "status": 200,
+  "owner": "The Chosen",
+  "found": 40,
+  "ok": true,
+  "notes": [
+   "dropped 3: reject_kw"
+  ],
+  "droppedTitles": [
+   "reject_kw: The Chosen Adventures - Now Streaming Trailer",
+   "reject_kw: The Chosen Adventures Official Trailer",
+   "reject_kw: The Chosen Adventures Official Teaser"
+  ],
+  "kept": 37,
+  "orderBy": "playlist",
+  "first": [
+   "The Chosen Adventures Episode 1: Jesus Loves the Little Children (and Their Parents, Too)",
+   "The Chosen Adventures Episode 2: Give It A Rest",
+   "The Chosen Adventures Episode 3: Why, God?!"
+  ],
+  "last": [
+   "Which version is your favorite? Yeah, they're tied for first place for us, too. 😉",
+   "The Chosen Adventures First Look"
+  ]
+ },
+ {
+  "id": "my-time-with-jesus",
+  "list": "PL9CQlldupc58MHxgDoMRRVXkdjsCVCUh4",
+  "status": 200,
+  "owner": "EWTN",
+  "found": 47,
+  "ok": true,
+  "notes": [],
+  "kept": 47,
+  "orderBy": "playlist",
+  "first": [
+   "My Time with Jesus   Ep  39   Trust in God",
+   "My Time with Jesus   Ep  40   The Holy Mass Origin and History",
+   "My Time with Jesus   Ep  41   The Holy Mass   Pt  2 Liturgical Vestments"
+  ],
+  "last": [
+   "My Time with Jesus - Fatima Special: Francisco and Consoling Jesus",
+   "My Time with Jesus - Fatima Special: Jacinta and the Conversion of Sinners"
+  ]
+ },
+ {
+  "id": "the-stranger",
+  "list": "PLwL6xFC1XzQRltPGmbpCunx3fg9OPNJqq",
+  "status": 200,
+  "owner": "Free Faith Films",
+  "found": 7,
+  "ok": true,
+  "notes": [
+   "7 episodes from other channels: Christian Movies"
+  ],
+  "uploaders": [
+   "Christian Movies"
+  ],
+  "kept": 7,
+  "orderBy": "episode",
+  "first": [
+   "The Stranger | Season 1 | Episode 1 | The Woman at the Well | Jefferson Moore | Pattie Crawford",
+   "The Stranger | Season 1 | Episode 2 | The Prodigal Sun | Jefferson Moore | Pattie Crawford",
+   "The Stranger | Season 1 | Episode 3 | Mary and Martha | Jefferson Moore | Pattie Crawford"
+  ],
+  "last": [
+   "The Stranger | Season 1 | Episode 6 | Mary Magdalene | Jefferson Moore | Pattie Crawford",
+   "The Stranger | Season 1 | Episode 7 | Walk on Water | Jefferson Moore | Pattie Crawford"
+  ]
+ },
+ {
+  "id": "vindication",
+  "list": "PLwL6xFC1XzQRjIXw0rL5gdebWCNX-MPzK",
+  "status": 200,
+  "owner": "Free Faith Films",
+  "found": 20,
+  "ok": true,
+  "notes": [
+   "20 episodes from other channels: Vision Video"
+  ],
+  "uploaders": [
+   "Vision Video"
+  ],
+  "kept": 20,
+  "orderBy": "episode",
+  "first": [
+   "Vindication | Season 1 | Episode 1 | Alibi | Todd Terry | Ben Davies | Kat Steffens",
+   "Vindication | Season 1 | Episode 2 | A Name and Numbers | Todd Terry | Masey Mclain | Chuck Huber",
+   "Vindication | Season 1 | Episode 3 | Without a Trace | Todd Terry | Peggy Schott | Emma Elle Roberts"
+  ],
+  "last": [
+   "Vindication | Season 2 | Episode 9 | Fallout",
+   "Vindication | Season 2 | Episode 10 | The Chief"
+  ]
+ },
+ {
+  "id": "real-stories-with-christ",
+  "list": "PLwL6xFC1XzQQfI-bY-LcncKEwnUAGbh3t",
+  "status": 200,
+  "owner": "Free Faith Films",
+  "found": 14,
+  "ok": true,
+  "notes": [
+   "dropped 1: reject_kw",
+   "13 episodes from other channels: EncourageTV"
+  ],
+  "droppedTitles": [
+   "reject_kw: Real Stories with Christ Series | Trailer | Josiah David Warren | Tayl"
+  ],
+  "uploaders": [
+   "EncourageTV"
+  ],
+  "kept": 13,
+  "orderBy": "episode",
+  "first": [
+   "Real Stories with Christ | Season 1 | Episode 1 | London & Danny | Josiah David Warren",
+   "Real Stories with Christ | Season 1 | Episode 2 | Mary | Josiah David Warren | Taylor Murphy",
+   "Real Stories with Christ | Season 1 | Episode 3 | Anna and Eddie | Josiah David Warren"
+  ],
+  "last": [
+   "Real Stories With Christ | Season 2 | Episode 6 | Sandy",
+   "Real Stories With Christ | Season 2 | Episode 7 | Dean"
+  ]
+ },
+ {
+  "id": "7th-street-theater",
+  "list": "PLwL6xFC1XzQQKtmq8m4OlilWp1eDyWvk-",
+  "status": 200,
+  "owner": "Free Faith Films",
+  "found": 64,
+  "ok": false,
+  "notes": [
+   "dropped 63: oembed_401",
+   "1 episodes from other channels: Christian Movies"
+  ],
+  "droppedTitles": [
+   "oembed_401: 7th Street Theater | Season 1 | Episode 1 | \"The Commercial\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 2 | \"Surprise!\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 3 | \"A Christian Practical Jok",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 4 | \"A Christian Practical Jok",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 5 | \"Jamie's Earrings\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 6 | \"The Student\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 7 | \"One Lucky Lady\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 8 | \"The Vanish of New Jersey\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 9 | \"Shelley\" (Part 1)",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 10 | \"Shelley\" (Part 2)",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 11 | \"The Word\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 12 | \"The Heckler\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 13 | \"The Game\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 14 | \"Movie Star\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 15 | \"No Lights\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 16 | \"Andi\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 17 | \"An Actor's Big Chance\" (",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 18 | \"An Actor's Big Chance\" (",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 20 | \"An Actor's Big Chance\" (",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 21 | Jamie's Brother (Part 1)",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 22 | Jamie's Brother (Part 2)",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 23 | \"Switched Identities\"",
+   "oembed_401: 7th Street Theater | Season 1 | Episode 24 | \"Going and Coming\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 1 | \"A New Look\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 2 | \"The Other Side\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 3 | \"The Ticket\"",
+   "oembed_401: 7th Street Theater  | Season 2 | Episode 4 | \"Star Mission\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 5  | \"A Million Roads To Take\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 6 | \"The Bus Stop\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 7 | \"A Day Ahead'\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 8 | \"Executive Gates\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 9 | \"The Letter\" (Part 1)",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 10 | \"The Letter\" (Part 2)",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 11 | \"The Letter\" (Part 3)",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 12 | \"The Letter\" (Part 4)",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 13 | \"A Sudden Change\" (Part 1",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 14 | \"A Sudden Change\" (Part 2",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 15 | \"On The Air\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 16 | \"Black and White\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 17 | \"A Postcard From Florida\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 18 | \"The Almighty\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 19 | \"The Man Of My Dreams\"",
+   "oembed_401: 7th Street Theater | Season 2 | Episode 20 | \"Ye Must\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 1 | \"Bobby's Girl\" (Part 1)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 2 | \"Bobby's Girl\" (Part 2)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 3 | \"The Name\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 4 | \"Death Row\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 5 | \"Two Gates\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 6 | \"The Box\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 7 | \"Through the Years\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 8 | \"Evolution Solution\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 9 | \"Coach Gates\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 10 | \"Didn't Get The Chance\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 11 | \"Batteries Are Included\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 12 | \"Mayday\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 13 | \"Closed\" (Part 1)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 14 | \"Closed\" (Part 2)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 15 | \"Closed\" (Part 3)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 16 | \"Closed\" (Part 4)",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 17 | \"No Gates\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 18 | \"Just Say Hello\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 19 | \"Pop Goes The Question\"",
+   "oembed_401: 7th Street Theater | Season 3 | Episode 20 | \"The Gift\""
+  ],
+  "uploaders": [
+   "Christian Movies"
+  ],
+  "kept": 1,
+  "orderBy": "playlist",
+  "first": [
+   "7th Street Theater | Season 1 | Episode 19 | \"An Actor's Big Chance\" (Part 3)"
+  ],
+  "last": [
+   "7th Street Theater | Season 1 | Episode 19 | \"An Actor's Big Chance\" (Part 3)"
+  ]
+ },
+ {
+  "id": "mecca-the-series",
+  "list": "PL1lFFGX6vjizYsyYc3T7bpJ0ngfaNldk2",
+  "status": 200,
+  "owner": "MECCA: The Series",
+  "found": 8,
+  "ok": true,
+  "notes": [
+   "dropped 1: not_in_series"
+  ],
+  "droppedTitles": [],
+  "kept": 7,
+  "orderBy": "episode",
+  "first": [
+   "MECCA: The Series | S1E1 | The Pilot | Web Series",
+   "MECCA: The Series | S1E2 | Decisions Decisions | Web Series",
+   "MECCA: The Series | S1E3 | Welcome Back | Web Series"
+  ],
+  "last": [
+   "MECCA: The Series | S1E6 | Bobby's Back | Web Series",
+   "MECCA: The Series | S1E7 | The Renaissance | Web Series"
+  ]
+ },
+ {
+  "id": "olowoporokus-s1",
+  "list": "PLsQ7kiK_JT9BE55Le1MgEYPflAanPfceO",
+  "status": 200,
+  "owner": "madebyofresh - Christian Movies",
+  "found": 12,
+  "ok": true,
+  "notes": [],
+  "kept": 12,
+  "orderBy": "episode",
+  "first": [
+   "The Olowoporokus (Christian Series) MEET THE OLOWOPOROKUS EP. 1 MADEBYOFRESH",
+   "The Olowoporokus (Christian Series) THE NEEDY EP. 2 MADEBYOFRESH",
+   "The Olowoporokus (Christian Series) THE MONEY MAN EP. 3 MADEBYOFRESH"
+  ],
+  "last": [
+   "The Olowoporokus (Christian Series) BEST DAD IN THE WORLD EP. 11 MADEBYOFRESH",
+   "The Olowoporokus (Christian Series)  NO TURNING BACK  | EP. 12 | MADEBYOFRESH"
+  ]
+ },
+ {
+  "id": "olowoporokus-s2",
+  "list": "PLsQ7kiK_JT9DLgdYSAl8vO0hy4V7KyOwb",
+  "status": 200,
+  "owner": "madebyofresh - Christian Movies",
+  "found": 6,
+  "ok": true,
+  "notes": [],
+  "kept": 6,
+  "orderBy": "episode",
+  "first": [
+   "The Olowoporokus (Christian Series) | THE BIGGER THE BETTER | S2 - EPISODE 1.",
+   "The Olowoporokus (Christian Series) | GOD WITH US | S2 - EPISODE 2.",
+   "The Olowoporokus (Christian Series) | GOD WITH US | S2 - EPISODE 3."
+  ],
+  "last": [
+   "The Olowoporokus (Christian Series) | SOCIAL MEDIA MADNESS | S2 - EPISODE 5.",
+   "The Olowoporokus (Christian Series) | TOGETHER AS A FAMILY | S2 - EPISODE 6."
+  ]
+ },
+ {
+  "id": "god-is-my-therapist",
+  "list": "PLP2rxYMhAxwHgx9OCGfWUdI49ZHHgMftP",
+  "status": 200,
+  "owner": "Benji BangBang",
+  "found": 7,
+  "ok": true,
+  "notes": [],
+  "kept": 7,
+  "orderBy": "episode",
+  "first": [
+   "God is my Therapist (Faith is my Co-Pay) Episode 1- The Waiting Room",
+   "God is my Therapist (Faith is my Co-pay) Episode 2 Intake Process",
+   "God is my Therapist (Faith is my Co-pay) Episode 3 Building a Rapport"
+  ],
+  "last": [
+   "God is my therapist (and faith is my co-pay) Episode 6 Re-evaluation",
+   "God is my therapist (Faith is my co-pay) episode 7 Maintenance "
+  ]
+ },
+ {
+  "id": "the-help-jos",
+  "list": "PLKNzzUjIwPAyKuAHE1-EOateioHqVHCWR",
+  "status": 200,
+  "owner": "JoS Family TV  (Sacredhill Gospel Film Ministry)",
+  "found": 16,
+  "ok": true,
+  "notes": [
+   "dropped 6: not_in_series"
+  ],
+  "droppedTitles": [],
+  "kept": 10,
+  "orderBy": "episode",
+  "first": [
+   "THE HELP",
+   "THE HELP (Episode 2)",
+   "THE HELP Episode 3"
+  ],
+  "last": [
+   "THE HELP (Episode 9 of 10)",
+   "THE HELP (Episode 10, the End)"
+  ]
+ },
+ {
+  "id": "yimas-faith",
+  "list": "PLacnTI51Ldlc",
+  "status": 200,
+  "owner": "Endless Stories by Eve",
+  "found": 8,
+  "ok": true,
+  "notes": [],
+  "kept": 8,
+  "orderBy": "episode",
+  "first": [
+   "YIMA’S FAITH EPISODE 1. #africandrama #emotionaldrama #nigeriandrama #aishortfilm #faithbaseddrama",
+   "YIMA'S FAITH | Episode 2 — Dreams vs Family Expectations | Nigerian Drama",
+   "YIMA'S FAITH EP 3"
+  ],
+  "last": [
+   "YIMA'S FAITH | EPISODE 7 💔 He Spoils His Side Chick but Neglects His Wife!",
+   "YIMA’S FAITH | EPISODE 8 😭💔 The Truth Finally Comes Out! | African Drama"
+  ]
+ },
+ {
+  "id": "the-listening-road",
+  "list": "PLwL6xFC1XzQRT9tgtC9tx5eaMz_dhzzJ1",
+  "status": 200,
+  "owner": "Free Faith Films",
+  "found": 8,
+  "ok": true,
+  "notes": [
+   "8 episodes from other channels: Vision Video"
+  ],
+  "uploaders": [
+   "Vision Video"
+  ],
+  "kept": 8,
+  "orderBy": "episode",
+  "first": [
+   "The Listening Road | Episode 1",
+   "The Listening Road | Episode 2",
+   "The Listening Road | Episode 3"
+  ],
+  "last": [
+   "The Listening Road | Episode 7",
+   "The Listening Road | Episode 8"
+  ]
+ }
+]

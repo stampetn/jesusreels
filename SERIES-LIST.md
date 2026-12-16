@@ -1,0 +1,70 @@
+# Seeded series (verified 2026-12-16)
+
+Every playlist below was read from its public YouTube page, its owner checked against the official channel, and every episode checked as embeddable (oEmbed 200). Kids-only series are kept for the future kids' app and are never shown in JesusReels.
+
+| Row | Title | Channel | Episodes | Order | Ages | Audience | Playlist |
+|---|---|---|---|---|---|---|---|
+| jesus | The JESUS Film | Jesus Film | 62 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PL717ECB12EF6E4119 |
+| jesus | Life of Jesus: The Gospel of John | Jesus Film | 51 | bible | 13+ | general | https://www.youtube.com/playlist?list=PLHvce-kc-easxSsuJw6M-FCzwG34CiJN6 |
+| jesus | The Gospel of Matthew (LUMO) | Lumo Project Films | 50 | bible | 13+ | general | https://www.youtube.com/playlist?list=PLcJVIuhI8isJJgv2R7PgPTFK5hpZSwckj |
+| jesus | The Gospel of Mark (LUMO) | Lumo Project Films | 17 | bible | 13+ | general | https://www.youtube.com/playlist?list=PLcJVIuhI8isJgL4CXmsscGGuXaDpUkpV_ |
+| jesus | The Gospel of Luke (LUMO) | Lumo Project Films | 59 | bible | 13+ | general | https://www.youtube.com/playlist?list=PLcJVIuhI8isJOKcvkIMhwj7Gv5769FqEJ |
+| jesus | The Gospel of John (LUMO) | Lumo Project Films | 46 | bible | 13+ | general | https://www.youtube.com/playlist?list=PLcJVIuhI8isK1RYcLxY0L929cnN3vALi8 |
+| jesus | The Chosen: Season One | The Chosen | 5 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLwjoqDa8kUBL2NM9OvXyNefrHf6bofxh7 |
+| jesus | The Chosen: Season 2 Scenes | The Chosen | 15 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLwjoqDa8kUBLtgNT-ujMhc0sGPlRlkCSO |
+| jesus | The Sermon on the Mount | BibleProject | 10 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNefD9pHcnyRivKRGpYGc2yfB |
+| stories | The Old Testament, Book by Book | BibleProject | 41 | bible | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNeeVFodkI9J_WEATHQCwRZ0u |
+| stories | The New Testament, Book by Book | BibleProject | 32 | bible | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNecanpQqdixWAm3zHdhY2kPR |
+| stories | The Torah | BibleProject | 7 | episode | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNee8aedW_5aCpnzkxnV7VQ3K |
+| stories | Luke and Acts | BibleProject | 9 | bible | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNec6O3ZOZzAMb2WW2abJwzZ- |
+| teaching | The Bible Timeline Show with Jeff Cavins | The Bible in a Year & More: Fr. Mike & Jeff Cavins | 24 | reverse | All ages | general | https://www.youtube.com/playlist?list=PL0QzUlsjD3k2H3o8TjHHSLrEJKg3ZPAM7 |
+| stories | The Wilderness | BibleProject | 10 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNedZ6mhGetiNsnc0sK_ELRxL |
+| animated | Big Themes of the Bible | BibleProject | 33 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNec-HZjVHooeb4BSDSeHhEoh |
+| animated | Angels and Spiritual Beings | BibleProject | 7 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNeef2AIszbltRK15dgoxA_57 |
+| animated | The Shema: Word Studies | BibleProject | 6 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNefi38u7gAh_vAn1OuqIJrlD |
+| animated | The Ten Commandments | BibleProject | 27 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNedhbJcKSQbpwGmmk7fhwTyL |
+| animated | Spirit of God | BibleProject | 6 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLMMu_mkOafEQ |
+| animated | The Royal Priest | BibleProject | 8 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNeex8AmAgAYdXQxz5YWB3y1O |
+| saints | The Torchlighters: Heroes of the Faith | Vision Video | 24 | episode | All ages | general | https://www.youtube.com/playlist?list=PL9cJRl8EYnLc15z86vJUVQdPcgzj09rTv |
+| saints | Saints with Ascension Presents | Ascension Presents | 25 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLeXS0cAkuTPpQUzDPzfSKljKONB7_qJlL |
+| saints | Saints and Holy People | EWTN Great Britain | 12 | playlist | All ages | general | https://www.youtube.com/playlist?list=PL0VIBzUq4jC5vCl_9LCjWR95ZZDxWWLAk |
+| testimonies | I Am Second: Anxiety and Depression | I Am Second | 11 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLXTVgPUVBO2_NyvVUkCsRtOh6HBpLXXiK |
+| testimonies | I Am Second: Fatherlessness | I Am Second | 7 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLXTVgPUVBO29570d6FGItslfOkF7eMo43 |
+| testimonies | I Am Second: Football | I Am Second | 13 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLXTVgPUVBO28Y1jnSiFjvF4gZob3tdHZu |
+| testimonies | I Am Second: Media and Entertainment | I Am Second | 10 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLXTVgPUVBO28sCqpKpNRhlfvzaLcTP6dM |
+| testimonies | Prayer and Healing Stories | The 700 Club | 99 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLg2gWMJDF4FaGv8EIXIE7L0xoma7Smi9c |
+| testimonies | The 700 Club Asia: Testimonies | CBN Asia | 23 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLonuX9vzqIDNGS1po4urstIkD6kXJKso_ |
+| worship | Elevation Worship: Live from Ballantyne | Elevation Worship | 12 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLGvkktFFaDONi17qYp8Sh-gp_n1usVMbY |
+| worship | Elevation Worship: LION Live | Elevation Worship | 10 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLGvkktFFaDOPj6IPyY4EMOvZwFddttiGg |
+| worship | Hillsong UNITED: Live in Miami | Hillsong UNITED | 20 | playlist | All ages | general | https://www.youtube.com/playlist?list=PL3deMd8-p5lcCpCBRG0UlABfdt_I7Cvy3 |
+| worship | Hillsong Worship: Cornerstone Live | Hillsong Worship | 12 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLTnuUe-aRkQ43oC0uovtfLgrK4ONZhU8m |
+| worship | Hillsong Worship: No Other Name Live | Hillsong Worship | 11 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLTnuUe-aRkQ7S2yWWhRoH3VIMTBr1Fa1c |
+| worship | Bethel Music: Peace | Bethel Music | 25 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLUmTiGOxKUOj2YS3fssLX5RT_GcsOEBQd |
+| worship | Phil Wickham: Summer Worship Nights | Phil Wickham | 10 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLnH2GFAdA-37ILtWKQdmuzV7_RP2hSa0A |
+| worship | CityAlight: There Is One Gospel | CityAlight | 8 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLGmESOwbFkMWI7qEhtENmFRUwNJKQvIT0 |
+| worship | Classic Hymns with Kristyn Getty | KeithandKristyn Getty | 10 | playlist | All ages | general | https://www.youtube.com/playlist?list=PL0ONU3wVC9D2E6RmCThw4NfhmEuqVu-dD |
+| worship | Passion: Just That Good | PassionVEVO | 15 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLDDBZ5xALkdkJZMWEwvbLzMuorWHJjVVA |
+| worship | Planetshakers: Greater Live | planetshakerstv | 9 | playlist | All ages | general | https://www.youtube.com/playlist?list=PL0kqYcuVaf646BUz9DahhrD38s9PGZ0pa |
+| teaching | How to Read the Bible | BibleProject | 20 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLH0Szn1yYNedn4FbBMMtOlGN-BPLQ54IH |
+| teaching | Confession with Fr. Mike | Ascension Presents | 17 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PLeXS0cAkuTPqg0eITF6A6X7ooYP0qmVjE |
+| teaching | The Holy Rosary: Catholic 101 | Ascension Presents | 15 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLeXS0cAkuTPo13wOsJTHbZxJVWeh_ZTrO |
+| teaching | Pray with Us | Ascension Presents | 28 | playlist | All ages | general | https://www.youtube.com/playlist?list=PLeXS0cAkuTPqD-yBuBDJ206NDyWwRii3B |
+| teaching | The Holiness of God (R.C. Sproul) | Ligonier Ministries | 6 | playlist | 13+ | general | https://www.youtube.com/playlist?list=PL30acyfm60fVpGc7Eo--3S6w1kdhXY9Cb |
+| teaching | The Gospel of John (R.C. Sproul) | Ligonier Ministries | 37 | bible | 13+ | general | https://www.youtube.com/playlist?list=PL30acyfm60fWVM7vFCcb9Ba0HY0gytPKz |
+| animated | Superbook | Superbook | 40 | episode | All ages | kids | https://www.youtube.com/playlist?list=PL0zvCDP_0LjCpNejEZmCRhf5sG8heMtS2 |
+| animated | Superbook Classic | Superbook | 52 | episode | All ages | kids | https://www.youtube.com/playlist?list=PL0zvCDP_0LjDzjfZ2jKEP6lZB22s2AHwN |
+| stories | Stories of the Bible Jr. | Saddleback Kids | 21 | playlist | All ages | kids | https://www.youtube.com/playlist?list=PL5aPdmniG3y-_qvFOcrjT81gwbbF3htd0 |
+| stories | Bible App for Kids | The Bible App for Kids | 26 | playlist | All ages | kids | https://www.youtube.com/playlist?list=PLS9ALelRI92LJ2YHcNAk0UBV3RBCOOxGC |
+| stories | God's Story: Old Testament | Crossroads Kids' Club | 47 | playlist | All ages | kids | https://www.youtube.com/playlist?list=PLactllEFMk_J8P8Cf9FxVIKlp9YK8Ha1t |
+| animated | The Chosen Adventures | The Chosen | 37 | playlist | All ages | kids | https://www.youtube.com/playlist?list=PLwjoqDa8kUBJUVArRC1AEuHLIDheclIRg |
+| teaching | My Time with Jesus | EWTN | 47 | playlist | All ages | kids | https://www.youtube.com/playlist?list=PL9CQlldupc58MHxgDoMRRVXkdjsCVCUh4 |
+| dramas | The Stranger | Christian Movies | 7 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLwL6xFC1XzQRltPGmbpCunx3fg9OPNJqq |
+| dramas | Vindication | Vision Video | 20 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLwL6xFC1XzQRjIXw0rL5gdebWCNX-MPzK |
+| dramas | Real Stories with Christ | EncourageTV | 13 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLwL6xFC1XzQQfI-bY-LcncKEwnUAGbh3t |
+| dramas | MECCA: The Series | MECCA: The Series | 7 | episode | 13+ | general | https://www.youtube.com/playlist?list=PL1lFFGX6vjizYsyYc3T7bpJ0ngfaNldk2 |
+| dramas | The Olowoporokus: Season 1 | madebyofresh - Christian Movies | 12 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLsQ7kiK_JT9BE55Le1MgEYPflAanPfceO |
+| dramas | The Olowoporokus: Season 2 | madebyofresh - Christian Movies | 6 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLsQ7kiK_JT9DLgdYSAl8vO0hy4V7KyOwb |
+| dramas | God Is My Therapist | Benji BangBang | 7 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLP2rxYMhAxwHgx9OCGfWUdI49ZHHgMftP |
+| dramas | The Help | JoS Family TV  (Sacredhill Gospel Film Ministry) | 10 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLKNzzUjIwPAyKuAHE1-EOateioHqVHCWR |
+| dramas | Yima's Faith | Endless Stories by Eve | 8 | episode | 13+ | general (vertical) | https://www.youtube.com/playlist?list=PLacnTI51Ldlc |
+| dramas | The Listening Road | Vision Video | 8 | episode | 13+ | general | https://www.youtube.com/playlist?list=PLwL6xFC1XzQRT9tgtC9tx5eaMz_dhzzJ1 |

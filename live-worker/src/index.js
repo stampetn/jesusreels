@@ -25,6 +25,8 @@ import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
 import { ingestForSearch } from "./searchlive.js";
+import { handleSeriesApi, runSeriesCron, seriesAdmin } from "./series.js";
+const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
@@ -60,9 +62,9 @@ async function assetFetch(env, req) {
   if (env.ASSETS) { const a = await env.ASSETS.fetch(r.clone()); if (a.status !== 404 || !env.OLD) return a; }
   if (env.OLD) {
     const u = new URL(r.url); let pth = u.pathname;
-    if (pth === "/app" || pth === "/app/") pth = "/app/index.html";
+    /* 1.0.11: /app/ and /app/index.html are served by the assets layer as /app/ (index.html 307s to /app/), so request the path as-is. */
     const a = await env.OLD.fetch(new Request("https://jr-internal.assets" + pth + u.search, { method: "GET", redirect: "manual", headers: { "X-JR-Internal": "1" } }));
-    if (a.status >= 300 && a.status < 400 && pth.endsWith("/")) return env.OLD.fetch(new Request("https://jr-internal.assets" + pth + "index.html", { method: "GET", headers: { "X-JR-Internal": "1" } }));
+    if (a.status >= 300 && a.status < 400 && (pth.endsWith("/") || pth.endsWith("/index.html"))) return env.OLD.fetch(new Request("https://jr-internal.assets" + (pth.endsWith("/index.html") ? pth.slice(0, -10) : pth) + u.search, { method: "GET", headers: { "X-JR-Internal": "1" } }));   /* 1.0.11: refetch the directory path, never index.html (that looped) */
     return a;
   }
   return new Response("not found", { status: 404 });
@@ -188,6 +190,7 @@ export default {
     if (path.startsWith("/watch/api/")) {
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
+      if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
         const nq = normQ(q);
@@ -230,6 +233,13 @@ export default {
         const out = buildTrending((data && data.j) || {}, new Date(Date.now() + 8 * 3600000));
         trendCache.set(lang, { t: Date.now(), d: out });
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=900" }));
+      }
+      if (op === "signals" && req.method === "POST") {   /* learning feed: anonymous batched events { events: [{ t, id, p?, s?, done? }] } */
+        if (tooFast("sig|" + (req.headers.get("CF-Connecting-IP") || "local"), 60, 600000)) return json({ ok: false }, 429, h);
+        const sb = await readJson(req, 8192); if (!sb || !Array.isArray(sb.events)) return json({ ok: false }, 400, h);
+        const evs = sb.events.slice(0, 50).map((e) => ({ t: String(e && e.t || "").slice(0, 10), id: String(e && e.id || "").slice(0, 40), p: typeof (e && e.p) === "number" ? e.p : undefined, s: e && e.s ? String(e.s).slice(0, 60) : undefined, done: !!(e && e.done) }));
+        const r = await call(watchStub(env), "/learn/put", { events: evs });
+        return json({ ok: !!(r.j && r.j.ok) }, 200, h);
       }
       if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
       if (op === "mine" && req.method === "GET") {
@@ -288,11 +298,14 @@ export default {
       return json({ ok: true }, 200, h);
     }
     /* ---------- Admin API ---------- */
+    /* jr has no ADMIN_TOKEN: forward the diagnostics read to tampo-live (which holds the secret) over the internal service binding. */
+    if ((path === "/admin/api/diag" || path === "/admin/api/learn") && req.method === "GET" && !env.ADMIN_TOKEN && env.OLD) return env.OLD.fetch(new Request("https://jr-internal.assets" + path, { method: "GET", headers: { "X-JR-Internal": "1", Authorization: req.headers.get("Authorization") || "" } }));
     if (path.startsWith("/admin/api/")) {
       if (!env.ADMIN_TOKEN) return json({ error: "admin_disabled" }, 503);
       const auth = req.headers.get("Authorization") || "";
       if (!safeEq(auth, "Bearer " + env.ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
       const op = path.slice("/admin/api/".length);
+      if (op === "learn") { const r = await call(watchStub(env), "/learn/stats", {}); return json(r.j, 200, { "Cache-Control": "no-store" }); }
       if (op === "diag") { const r = await call(watchStub(env), "/diag/get", {}); return json(r.j, 200, { "Cache-Control": "no-store" }); }
       if (op.startsWith("watch/")) {
         const sub = op.slice(6); const body = req.method === "POST" ? (await readJson(req, 16384)) || {} : null;
@@ -303,6 +316,7 @@ export default {
           const r = await call(watchStub(env), "/admin/add", Object.assign({}, body, { meta })); return json(r.j, r.status);
         }
         if (sub === "trusted" && body && Array.isArray(body.channels)) body.channels = body.channels.map((c) => Object.assign({}, c, { kids: c.kids || KIDS_CHANNELS.includes(c.name) }));
+        if (sub.startsWith("series/")) return json(await seriesAdmin(env, sub.slice(7), body || {}, req.method), 200);
         if (PHASE2_ENABLED && sub === "ingest/run") { const r = await runIngest(env, body || {}); return json(r, 200); }
         const r = await call(watchStub(env), "/admin/" + sub, body);
         if (sub === "approve" && r.j.ok && r.j.uid) { await call(roomStub(env, "main"), "/admin/internal-notify", { uid: r.j.uid, n: { k: "video_ok", title: r.j.title || "" } }); }
@@ -356,6 +370,7 @@ export default {
   },
   /* Phase 2 cron: trusted-channel Shorts ingest. Rotates through the internal trusted list stored in the WatchHub DO. */
   async scheduled(event, env, ctx) {
+    if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); return; }   /* own cron: own subrequest budget */
     if (!PHASE2_ENABLED) return;
     ctx.waitUntil(runIngest(env, {}).catch(() => {}));
   }

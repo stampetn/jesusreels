@@ -26,7 +26,7 @@ var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel:
 Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" : "family"; return Watch.channel==="cartoons" ? "cartoons" : "all"; };
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
-  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; if(d.popular) Watch.popular=d.popular; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
+  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
   return Promise.all([local, remote]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); });
 };
 Watch.sources = function(){
@@ -42,14 +42,29 @@ Watch.sources = function(){
 Watch.profile = lsGet("jesus_feed",null) || FeedAlgo.emptyProfile();
 Watch.creatorOf = function(v){ return v.handle || v.author || v.authorUrl || ""; };
 Watch.rankFeed = function(list){
-  var items=list.filter(function(v){ return Parent.allows(v); }).map(function(v){ return { id:v.id, v:v, topics:tagsOf(v), creator:Watch.creatorOf(v), pinned:!!v.pinned, pinOrder:v.pinOrder, ts:v.ts||0, channel:v.channel }; });
+  var items=list.filter(function(v){ return Parent.allows(v); }).map(function(v){ return { id:v.id, v:v, topics:tagsOf(v), creator:Watch.creatorOf(v), pinned:!!v.pinned, pinOrder:v.pinOrder, ts:v.ts||0, channel:v.channel, gq:(Watch.lq&&Watch.lq[v.id])||null }; });
   var lesson=null; try{ if(LS.ready){ var nl=nextLesson(P.path||"jesus"); lesson=nl?tagsOf(nl):null; } }catch(e){}
   var ranked=FeedAlgo.rank(items,{ profile:Watch.profile, parentTopics:Parent.active()?Parent.topics():null, assignedIds:Parent.assign().videos||[], popular:Watch.popular||{}, lessonTopics:lesson||[], allTopics:TOPIC_IDS });
   return ranked.map(function(x){ return x.v; });
 };
+/* ===== Learning feed: anonymous batched signals to POST /watch/api/signals (no device id, no account) ===== */
+Watch.learnQ = [];
+Watch.learnPush = function(t, v, extra){
+  if(!v || v.circle) return;
+  var e = { t:t, id:String(v.id).slice(0,40) }; if(extra) for(var k in extra) e[k]=extra[k];
+  Watch.learnQ.push(e); if(Watch.learnQ.length>50) Watch.learnQ.splice(0, Watch.learnQ.length-50);
+  if(!Watch.learnT) Watch.learnT=setTimeout(Watch.learnFlush, 15000);
+};
+Watch.learnFlush = function(){
+  Watch.learnT=null; var q=Watch.learnQ.splice(0,50); if(!q.length) return;
+  try{ fetch(apiUrl("/watch/api/signals"), { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ events:q }), keepalive:true }).catch(function(){}); }catch(e){}
+};
+document.addEventListener("visibilitychange", function(){ if(document.hidden) Watch.learnFlush(); });
+window.addEventListener("pagehide", function(){ Watch.learnFlush(); });
 Watch.signal = function(action, v){
   if(!v) return; Watch.profile=FeedAlgo.record(Watch.profile,{ action:action, topics:tagsOf(v), creator:Watch.creatorOf(v), id:v.id });
   clearTimeout(Watch.profT); Watch.profT=setTimeout(function(){ lsSet("jesus_feed",Watch.profile); },800);
+  if(action==="view"||action==="complete"||action==="rewatch"||action==="share"||action==="like") Watch.learnPush(action==="rewatch"?"replay":action, v);
   if((action==="view"||action==="complete") && !v.circle && !v.bundled) fetch(apiUrl("/watch/api/pop"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:action})}).catch(function(){});
 };
 Watch.resetFeed = function(){ Watch.profile=FeedAlgo.reset(); lsSet("jesus_feed",Watch.profile); toast(t("feedResetOk")); };
@@ -185,6 +200,7 @@ Watch.setActive = function(i){
   if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video"){ Watch.cmd(prev,"pause"); Watch.savePos(prev); }
   if(prev&&prev.type==="video"&&Watch.activeSince){ var dwell=(Date.now()-Watch.activeSince)/1000;
     if(dwell<3) Watch.signal("skip",prev.v); else if(dwell>=20) Watch.signal("complete",prev.v);
+    try{ var pct=Math.min(1, dwell/(prev.dur>5?prev.dur:45)); if(dwell<2) Watch.learnPush("skip", prev.v, {p:pct}); else if(dwell<20) Watch.learnPush("watch", prev.v, {p:pct}); else Watch.learnPush("watch", prev.v, {p:pct}); }catch(e){}
     try{ var frac=Math.min(1,dwell/45); Watch.sessSignal(prev.v, dwell<2 ? -1.5 : (dwell<3 ? -0.6 : (dwell>=20 ? 1.2 : 0.2+frac))); }catch(e){}
     var sn0=(Watch.profile.seen||{})[prev.v.id]; if(sn0&&sn0.n>1&&dwell>=8) Watch.signal("rewatch",prev.v);
     if(dwell>=3){ Watch.profile=FeedAlgo.record(Watch.profile,{ action:"watch", secs:dwell, topics:tagsOf(prev.v), creator:Watch.creatorOf(prev.v), id:prev.v.id }); clearTimeout(Watch.profT); Watch.profT=setTimeout(function(){ lsSet("jesus_feed",Watch.profile); },800); }
