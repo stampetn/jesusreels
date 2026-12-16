@@ -1,8 +1,8 @@
 /* ===== Tampo core: state, i18n, progress (XP/levels/streak/badges), Home (meter + Buddy), tabs, Safe Mode ===== */
 var $ = function(s){ return document.querySelector(s); };
-var lang = window.__TAMPO_LANG === "en" ? "en" : "tl";
+var lang = "en";   /* English only */
 var level = 60, scanned = false, scanTimer = null, curTab = "watch", roomStarted = false;
-function li(){ return lang === "en" ? 0 : 1; }
+function li(){ return 0; }
 /* Child profiles (JesusReels+): progress, feed learning, walk journal, parent settings, saved videos and the weekly log are stored per profile.
  * The main profile uses the plain keys (so existing installs keep their data); other profiles use key@profileId. */
 var PROFILE_KEYS = { tampo_prog:1, jesus_feed:1, jesus_walk:1, tampo_rx:1, jr_parent:1, jr_log:1, jr_saved:1 };
@@ -142,6 +142,7 @@ function openExternal(url){
 
 /* ===== header + tabs ===== */
 function drawHeader(){
+  if(!document.getElementById("brand")) return;
   var n=APP.NAME, h=Math.ceil(n.length/2), b=$("#brand"); b.innerHTML=""; b.appendChild(el("span","ice",n.slice(0,h).toUpperCase())); b.appendChild(el("span","fire",n.slice(h).toUpperCase()));
   $("#hdrSub").textContent = Safe.on() ? "🛡️ "+t("safeOn") : t("lvl")+" "+levelOf(P.xp)+" · "+P.xp+" "+t("xp");
   $("#hdrStreak").textContent = "🔥 "+streakNow();
@@ -167,13 +168,15 @@ function startRoom(){ if(roomStarted||Safe.on()) return; roomStarted=true; Room.
 
 /* ===== Home: meter + Buddy ===== */
 function updateMeter(){
+  if(!document.getElementById("lvNum")) return;
   var b=band(level);
   $("#lvNum").textContent=level; $("#lvLab").textContent=bandLabel(level); $("#lvEmoji").textContent=level>=61?"🔥":b.em;
   $("#range").setAttribute("aria-valuetext",level+"/120");
   var idx=Math.min(5,Math.floor((level-1)/20)); document.querySelectorAll("#ticks span").forEach(function(s,i){ s.classList.toggle("on",i===idx); });
   snowTint();
 }
-function drawTicks(){ var tk=$("#ticks"); tk.innerHTML=""; BANDS.forEach(function(b){ tk.appendChild(el("span","",b.lab[li()])); }); }
+function drawTicks(){
+  if(!document.getElementById("ticks")) return;   /* old Tampo home removed */ var tk=$("#ticks"); tk.innerHTML=""; BANDS.forEach(function(b){ tk.appendChild(el("span","",b.lab[li()])); }); }
 function scheduleScan(){ clearTimeout(scanTimer); var sb=$("#scanBar"); sb.classList.remove("run"); void sb.offsetWidth; sb.classList.add("run"); $("#buddySay").textContent=t("scanning"); scanTimer=setTimeout(doScan,5000); }
 var recTopic=null;
 function topicForLevel(lv){ return lv>=81?"anger":lv>=61?"makeup":lv>=41?"ignored":lv>=21?"tired":null; }
@@ -186,6 +189,7 @@ function doScan(){
   if(window.Circle) Circle.checkin(level);
 }
 function drawBuddy(){
+  if(!document.getElementById("buddySay")) return;   /* old Tampo home removed */
   var say=$("#buddySay"), row=$("#topicRow"), acts=$("#buddyActs"); say.innerHTML=""; row.innerHTML=""; acts.innerHTML="";
   mascotInto($("#buddyAv"));
   if(!scanned){ say.textContent=t("hello"); return; }
@@ -209,6 +213,7 @@ function drawBuddy(){
 }
 function nextLesson(pathId){ var p=pathById(pathId); if(!p) return null; for(var i=0;i<p.lessons.length;i++) if(!P.done[p.lessons[i]]) return LS.byId[p.lessons[i]]; return LS.byId[p.lessons[p.lessons.length-1]]; }
 function drawHome(){
+  if(!document.getElementById("todayCard")) return;   /* old Tampo home cards removed */
   var hw=$("#homeWalk"); if(!hw){ hw=el("div"); hw.id="homeWalk"; var vh=$("#v-home"), tc0=$("#todayCard"); vh.insertBefore(hw, tc0); }
   hw.innerHTML="";
   if(window.Parent){ var asg=Parent.assign(), av=(asg.videos||[]), al=(asg.lessons||[]);
@@ -326,7 +331,7 @@ function snowInit(){
 
 /* ===== language ===== */
 function applyLang(){
-  document.documentElement.lang = lang==="en"?"en":"fil";
+  lang = "en"; document.documentElement.lang = "en";
   document.querySelectorAll("[data-i18n]").forEach(function(n){ n.textContent=t(n.getAttribute("data-i18n")); });
   document.querySelectorAll("[data-s]").forEach(function(n){ n.textContent=t(n.getAttribute("data-s")); });
   document.querySelectorAll("#lang button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-l")===lang); });
@@ -341,30 +346,21 @@ function applyLang(){
 
 /* ===== Me tab: profile + the things that used to crowd the header and the feed (relocated, not removed) ===== */
 function drawMeTop(){
+  /* Dec 16 cleanup: the Me tab keeps only JesusReels items. Removed: Buddy profile + streak/level/XP, Circle, Room,
+   * prayer journal, Parent Mode, Buddy Shop, Notifications, and the old Tampo mood meter with the Buddy coach card. */
   var m=$("#meTop"); if(!m) return; m.innerHTML="";
-  var prof=el("div","card meprof"); var row=el("div","merow");
-  var a=el("div","av anim"); a.innerHTML=skinSvg(currentSkin()); row.appendChild(a);
-  var tx=el("div","tx"); var nick=lsGet("tampo_nick",null);
-  tx.appendChild(el("b","",nick||"Buddy"));
-  var st=el("div","mestats"); st.appendChild(el("span","chip fire","🔥 "+streakNow())); st.appendChild(el("span","chip ice","⭐ "+t("lvl")+" "+levelOf(P.xp))); st.appendChild(el("span","chip gold",P.xp+" "+t("xp")));
-  if(Safe.on()) st.appendChild(el("span","chip","🛡️ "+t("safeOn")));
-  tx.appendChild(st); row.appendChild(tx); prof.appendChild(row); m.appendChild(prof);
-  var grid=el("div","megrid");
-  var item=function(ic,label,fn,cls){ var b=el("button","mecell "+(cls||"")); b.appendChild(el("span","ic",ic)); b.appendChild(el("span","lb",label)); b.addEventListener("click",fn); grid.appendChild(b); };
-  item("👨‍👩‍👧",t("tCircle"),function(){ switchTab("circle"); });
-  if(!Safe.on()) item("🕊️",t("tRoom"),function(){ switchTab("room"); });
-  item("📔",t("journalT").replace(/\s*\(.*\)$/,""),function(){ if(window.Walk) openSheet(function(b){ Walk.journalList(b,"prayers"); }); });
-  item("🛡️",t("meParent"),function(){ switchTab("circle"); });
-  item("🛍️",t("shopT"),function(){ Shop.open(); });
-  if(!Safe.on()) item("🔔",t("meBell"),function(){ startRoom(); Room.openBell(); });
-  item("ℹ️",t("aboutT"),function(){ Onboard.about(); });
+  var prof=el("div","card meprof jrprof"); var row=el("div","merow");
+  var a=el("img","jrlogo"); a.src="icons/icon-192.png"; a.alt="JesusReels"; row.appendChild(a);
+  var tx=el("div","tx"); tx.appendChild(el("b","","JesusReels")); tx.appendChild(el("div","mut","Watch with a purpose. Christian videos with a Bible verse."));
+  row.appendChild(tx); prof.appendChild(row); m.appendChild(prof);
+  var list=el("div","card melist");
+  var item=function(ic,label,fn){ var b=el("button","merowbtn"); b.appendChild(el("span","ic",ic)); b.appendChild(el("span","lb",label)); b.appendChild(el("span","ch","›")); b.addEventListener("click",fn); list.appendChild(b); };
+  item("\ud83d\udcd6","Saved verses",function(){ switchTab("learn"); setTimeout(function(){ var b=document.querySelector("#learnBody .myverses, #learnBody [data-myv]"); if(b) b.scrollIntoView({behavior:"smooth"}); },300); });
+  item("\u2139\ufe0f",t("aboutT"),function(){ Onboard.about(); });
   (function(){ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()) return; var sa=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches))||navigator.standalone; if(sa) return;
-    item("📲",t("a2hsMe"),function(){ openSheet(function(b){ b.appendChild(el("h3","","📲 "+t("a2hsBtn"))); b.appendChild(el("p","",t("a2hsHow"))); }); }); })();
-  m.appendChild(grid);
-  var lr=el("div","card melang"); lr.appendChild(el("b","","🌐 "+t("langT")));
-  ["tl","en"].forEach(function(l){ var x=el("button","btn"+(lang===l?" ice":""),l==="tl"?"Tagalog":"English"); x.addEventListener("click",function(){ var lb=document.querySelector('#lang button[data-l="'+l+'"]'); if(lb) lb.click(); drawMeTop(); }); lr.appendChild(x); });
-  m.appendChild(lr);
-  var bl=el("div","mut buildlbl","JesusReels "+APP.VERSION+" · Build "+APP.VERSION_CODE); bl.style.textAlign="center"; bl.style.fontSize="11px"; bl.style.opacity=".6"; m.appendChild(bl);
+    item("\ud83d\udcf2",t("a2hsMe"),function(){ openSheet(function(b){ b.appendChild(el("h3","",t("a2hsBtn"))); b.appendChild(el("p","",t("a2hsHow"))); }); }); })();
+  m.appendChild(list);
+  var bl=el("div","mut buildlbl","JesusReels "+APP.VERSION+" \u00b7 Build "+APP.VERSION_CODE); bl.style.textAlign="center"; bl.style.fontSize="11px"; bl.style.opacity=".6"; m.appendChild(bl);
 }
 Object.assign(S.en,{ tReels:"Reels", tDiscover:"Discover", tBible:"Bible", tMe:"Me", meParent:"Parent Mode", meBell:"Notifications", sAll:"{n} videos to watch", sHidden:"Search is turned off by a parent. Browse by topic:", bibleReader:"Bible reader", bibleMyV:"My Verses", a2hsMe:"Add to Home screen" });
 Object.assign(S.tl,{ tReels:"Reels", tDiscover:"Tuklasin", tBible:"Bibliya", tMe:"Ako", meParent:"Parent Mode", meBell:"Mga abiso", sAll:"{n} video na mapapanood", sHidden:"Naka-off ang search ayon sa magulang. Pumili ng paksa:", bibleReader:"Bible reader", bibleMyV:"Aking mga Talata", a2hsMe:"Idagdag sa Home screen" });

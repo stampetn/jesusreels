@@ -37,7 +37,7 @@ export async function verifyPurchase(env, { productId, token, type }) {
     if (!token.startsWith("test-ok-")) return { ok: false, reason: "invalid" };
     return type === "subs" ? { ok: true, productId, kind: "subs", expiresAt: Date.now() + 30 * 864e5 } : { ok: true, productId, kind: "inapp" };
   }
-  const pkg = env.PLAY_PACKAGE || "com.vumda.tampo";
+  const pkg = env.PLAY_PACKAGE || "com.vumda.jr";
   const base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + encodeURIComponent(pkg) + "/purchases/";
   const at = await accessToken(env);
   if (type === "subs") {

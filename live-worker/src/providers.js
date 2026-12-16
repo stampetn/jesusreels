@@ -45,7 +45,7 @@ async function callWorkersAI(env, p, system, user, maxOut) {
 async function callOpenAICompat(env, p, system, user, maxOut) {
   const models = (p.models || [p.name === "grok" ? (env.GROK_MODEL || p.model) : p.model]).filter((m) => p.name !== "openrouter" || /:free$/.test(m));
   const headers = { "content-type": "application/json", authorization: "Bearer " + env[p.secret] };
-  if (p.name === "openrouter") { headers["HTTP-Referer"] = "https://tampo-live.vumda.workers.dev/"; headers["X-Title"] = "JesusReels"; }
+  if (p.name === "openrouter") { headers["HTTP-Referer"] = "https://jr.vumda.workers.dev/"; headers["X-Title"] = "JesusReels"; }
   let last = { ok: false };
   for (const model of models) {
     let res;

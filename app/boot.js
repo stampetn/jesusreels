@@ -16,13 +16,13 @@ Object.assign(S.en,{ updAvail:"New version available, tap to download", updHow:"
 Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHow:"Tapos buksan ang jesusreels.apk, i-tap ang Update, at buksan ulit ang app." });
 (function(){
   snowInit(); drawTicks();
-  if(P.lastLv){ level=clamp(P.lastLv); $("#range").value=level; }
+  if(P.lastLv){ level=clamp(P.lastLv); if($("#range")) $("#range").value=level; }
   updateMeter(); drawHeader(); drawBuddy();
-  var rg=$("#range"); rg.addEventListener("input",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
-  document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ lang=b.getAttribute("data-l")==="en"?"en":"tl"; try{ localStorage.setItem("tampo_lang",lang); }catch(e){} applyLang(); }); });
+  var rg=$("#range"); if(rg) rg.addEventListener("input",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
+  document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ lang="en"; try{ localStorage.setItem("tampo_lang",lang); }catch(e){} applyLang(); }); });
   document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); }); });
-  $("#hdrAv").addEventListener("click",function(){ var n=$("#hdrAv"); n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); var v=verseTxt(pick(CHEER)); toast("📖 "+v.ref+" “"+v.text+"”"); });
-  $("#shopBtn").addEventListener("click",function(){ Shop.open(); });
+  if($("#hdrAv")) $("#hdrAv").addEventListener("click",function(){ var n=$("#hdrAv"); n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); var v=verseTxt(pick(CHEER)); toast("📖 "+v.ref+" “"+v.text+"”"); });
+  if($("#shopBtn")) $("#shopBtn").addEventListener("click",function(){ Shop.open(); });
   $("#sheet").addEventListener("click",function(e){ if(e.target.id==="sheet") closeSheet(); });
   document.querySelectorAll(".subback").forEach(function(x){ x.addEventListener("click",function(){ switchTab("me"); }); });
   wireRoomComposer(); Watch.init(); switchTab("watch"); Safe.apply(); Billing.loadPrices();
@@ -48,3 +48,34 @@ Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHo
     setTimeout(function(){ if(n.isConnected) n.remove(); },20000);
   },9000);
 })();
+
+/* Build 9: deep links. /v/<id> opens the app (App Links) or the web app with ?v=<id>; jump straight to that video. */
+window.JRDeepLink = { open: function(id){
+  if(!id || !/^[\w-]{4,40}$/.test(id)) return;
+  var tries=0;
+  var go=function(){
+    tries++;
+    if(window.Watch && Watch.items && Watch.items.length){
+      switchTab("watch");
+      if(Watch.openVideo(id)) return;
+      fetch(apiUrl("/watch/api/video?id="+encodeURIComponent(id))).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+        if(!d||!d.video) return;
+        var at=Math.max(0,Watch.active);
+        Watch.feed=(Watch.feed||[]); if(!Watch.feed.some(function(x){ return x.id===d.video.id; })) Watch.feed.unshift(d.video);
+        Watch.items.splice(at,0,{type:"video",v:d.video});
+        var keep=Watch.items.slice(); Watch.render=Watch.render;
+        var f=document.getElementById("wfeed");
+        if(Watch.obs) Watch.obs.disconnect(); f.innerHTML=""; Watch.active=-1; Watch.items=keep;
+        Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){ var j=+e.target.getAttribute("data-i"); if(e.isIntersecting&&e.intersectionRatio>=0.6) Watch.setActive(j); }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
+        Watch.items.forEach(function(it,i){ var sl=el("div","slide"+(it.type!=="video"?" bcard":"")); sl.setAttribute("data-i",i); it.node=sl; if(it.type==="video") sl.setAttribute("data-vid",it.v.id);
+          if(it.type==="video") Watch.videoSlide(sl,it.v); else Watch.emptySlide(sl); f.appendChild(sl); Watch.obs.observe(sl); });
+        var idx=-1; Watch.items.forEach(function(x,i){ if(idx<0 && x.type==="video" && x.v.id===id) idx=i; });
+        if(idx>=0 && Watch.items[idx].node){ Watch.items[idx].node.scrollIntoView(); Watch.setActive(idx); }
+      }).catch(function(){});
+      return;
+    }
+    if(tries<40) setTimeout(go,250);
+  };
+  go();
+} };
+(function(){ try{ var q=new URLSearchParams(location.search); var id=q.get("v"); if(!id){ var m=location.pathname.match(/\/v\/([\w-]{4,40})/); if(m) id=m[1]; } if(id) JRDeepLink.open(id); }catch(e){} })();

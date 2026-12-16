@@ -69,3 +69,23 @@ Only **one AI should edit at a time**. Pull before you start, keep changes small
 - Admin (Bearer ADMIN_TOKEN): GET https://tampo-live.vumda.workers.dev/admin/api/watch/searches (optional ?days=7, max 30).
   Response: { "ok": true, "days": 7, "from": "YYYY-MM-DD", "terms": [{ "term", "count", "zeroResults", "noResults" }], "gaps": [terms with mostly zero results] }
 - Not shown anywhere in the app UI.
+
+## Current names (Dec 17, 2026)
+- Android package / applicationId: `com.vumda.jr` (was `com.vumda.tampo`). New upload key from build 9 on.
+- Live Worker: **jr** at https://jr.vumda.workers.dev (web app `/app/`, download `/get`, share links `/v/<id>`). `tampo-live.vumda.workers.dev` stays up and redirects (301) to the same path on jr.
+- Releases: https://github.com/stampetn/jesusreels/releases
+
+## Build 10 (1.0.10) sound and feed fixes
+- Cause of "no sound" in 1.0.9: the sound fallback treated "not reported playing yet after 3.5 s" as blocked autoplay, muted the video and turned sound off for the session. Also, a shared-link video that had been preloaded without autoplay and never became ready stayed frozen, then hit the same fallback.
+- New sound design: no top-left sound icon. Sound on by default in the app. Tap the video = pause/play. Mute/unmute is in the ... menu. Volume-up unmutes. A small muted badge (top left) shows only while muted; tapping it unmutes.
+- **YouTube API compliance:** do NOT put an overlay or tap layer over the YouTube iframe, and do not set `pointer-events:none` on it. YouTube's rules forbid covering or blocking the embedded player, its logo/branding, or its ads. Taps on the video go to the player itself; our controls sit outside the player chrome. If a layer is ever needed, limit it to areas outside the player chrome and disable it whenever an ad is playing.
+- YouTube embed uses `controls=0&disablekb=1` (the YouTube logo watermark still shows).
+- Feed stability: viewed history is immutable. Re-rank only touches slides after max(active+3, last viewed+1). The background refresh only appends new videos and never re-renders the feed.
+
+## Build 11 (1.0.11) installed-app sound
+- Owner: in installed 1.0.10 sound failed / played ~1 s then cut; mobile browser OK (muted start + badge tap).
+- App now starts muted with the "Tap for sound" badge; badge tap = unlock (unMute + setVolume 100 + playVideo inside the gesture). Sound stays on for the session.
+- MainActivity.onResume no longer calls requestFocus(): the activity's own audio-focus request could make the WebView's media focus request report AUDIOFOCUS_LOSS, and JRAudio.focusLost pauses + mutes. Calls/background still pause via onPause/onStop.
+- Diagnostics: POST https://jr.vumda.workers.dev/api/diag (anonymous, batched). Read: GET https://jr.vumda.workers.dev/admin/api/diag with Authorization: Bearer ADMIN_TOKEN (jr forwards internally to tampo-live, which holds the secret). Last ~500 events kept ~2 days in WatchHub.
+- jr worker has no assets of its own; it serves /app from tampo-live via OLD. Do not upload a jr version with the ASSETS binding (error 10305). Without ASSETS, the old fallback fetched /app/index.html, which 307s to /app/ (redirect loop). Fixed: on redirect, refetch the directory path /app/.
+- APK 1.0.11 SHA-256 7c35838f50fc40e2b51730174aaec18497cfe39b70620cd4584222d12ef09bb5.

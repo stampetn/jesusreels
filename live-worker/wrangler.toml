@@ -29,7 +29,7 @@ new_sqlite_classes = ["FamilyCircle", "WatchHub"]
 [vars]
 ROOMS = "main"
 GROK_MODEL = "grok-4.7"
-PLAY_PACKAGE = "com.vumda.tampo"
+PLAY_PACKAGE = "com.vumda.jr"
 # Origins allowed to open the WebSocket and call /ai. Capacitor Android serves the app from https://localhost.
 ALLOWED_ORIGINS = "https://localhost,http://localhost,capacitor://localhost,https://tampo-live.vumda.workers.dev"
 ENVIRONMENT = "production"

@@ -1,5 +1,5 @@
 /* ===== Learn: paths, lesson player (cartoon look), quizzes, memory verse games, spaced review ===== */
-Object.assign(S.en,{ learnT:"Learn with Buddy", paths:"Paths", myVerses:"My verses", practice:"Practice", lessonsDone:"{n}/{m} lessons", locked:"Finish the one before first", badgesT:"Badges",
+Object.assign(S.en,{ learnT:"Bible", paths:"Paths", myVerses:"My verses", practice:"Practice", lessonsDone:"{n}/{m} lessons", locked:"Finish the one before first", badgesT:"Badges",
   kRead:"Read", kExplain:"Buddy explains", kReflect:"Think about it", kAction:"Your small step", kQuiz:"Quiz {n}/3", kMem:"Memory verse", next:"Next", finish:"Finish", iWill:"I'll do it! 💪",
   jrPh:"Write a thought (stays on this phone)…", right:"Yes! That's right 🎉", wrong:"Not quite. The answer is: {a}", doneT:"Lesson complete!", earned:"You earned", correctN:"{n}/3 correct", nextLesson:"Next lesson ▶", backLearn:"Back",
   gFill:"Fill in the blank", gOrder:"Tap the words in order", gFirst:"First-letter hints", gFirstHow:"Say the verse using the first letters, then check.", reveal:"Show verse", gotIt:"I got it ✓", notYet:"Not yet", reviewT:"Verse review", reviewDone:"Review done! Your verses are growing roots. 🌳", box:"Box {n}/5", addedDeck:"Added to My verses for review" });
@@ -20,10 +20,7 @@ Learn.dueList = function(){ var d=phDayNum(); return Object.keys(P.mem).filter(f
 Learn.render = function(){
   var b=$("#learnBody"); if(!b) return; b.innerHTML="";
   if(!LS.ready){ b.appendChild(el("div","card mut","…")); return; }
-  var top=el("div","card toon"); var bd=el("div","buddy"); var a=avatar(" anim"); a.style.width="64px"; a.style.height="64px"; bd.appendChild(a);
-  var lv=levelOf(P.xp), z=xpForLevel(lv+1), x0=xpForLevel(lv);
-  var sy=el("div","say"); sy.appendChild(el("b","",t("learnT"))); sy.appendChild(document.createTextNode("\n⭐ "+t("lvl")+" "+lv+" · "+P.xp+" "+t("xp")+" · 🔥 "+streakNow())); bd.appendChild(sy); top.appendChild(bd);
-  var xb=el("div","bar"); xb.style.marginTop="8px"; var xi=el("i"); xi.style.width=Math.round(100*(P.xp-x0)/(z-x0))+"%"; xb.appendChild(xi); top.appendChild(xb); b.appendChild(top);
+  b.appendChild(el("h2","pagetitle",t("learnT")));   /* cleanup: Buddy avatar, level, XP and streak removed */
   var brow=el("div","row2 bibleRow"); var br=el("button","btn ice big","📖 "+t("bibleReader")); br.addEventListener("click",function(){ var v=verseTxt(dailyVerseId()); Bible.open(v.ref); }); brow.appendChild(br); b.appendChild(brow);
   var due=Learn.dueList().length, rc=el("div","card toon"); var rh=el("div","hrow"); rh.appendChild(el("h3","","🧠 "+t("myVerses")+" ("+Object.keys(P.mem).length+")")); rh.appendChild(el("span","sp"));
   var rb=el("button","btn"+(due?" ice":""),due?fmt(t("review"),{n:due}):t("reviewNone")); rb.disabled=!due; rb.addEventListener("click",Learn.review); rh.appendChild(rb); rc.appendChild(rh);

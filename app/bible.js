@@ -15,7 +15,7 @@ Bible.parse = function(ref){
   var v1=m[3]?+m[3]:0, v2=m[4]?+m[4]:(m[5]?+m[5]:v1);
   return { b:code, c:+m[2], v1:v1, v2:Math.max(v1,v2) };
 };
-Bible.trLang = function(){ return Bible.lang||(lang==="en"?"en":"tl"); };
+Bible.trLang = function(){ return "en"; };   /* English only */
 Bible.load = function(l, b){
   var k=l+"/"+b; if(Bible.cache[k]) return Promise.resolve(Bible.cache[k]);
   return fetch("bible/"+k+".json").then(function(r){ if(!r.ok) throw new Error("nf"); return r.json(); }).then(function(d){ Bible.cache[k]=d; Bible.order.push(k); while(Bible.order.length>3){ delete Bible.cache[Bible.order.shift()]; } return d; });
@@ -43,7 +43,7 @@ Bible.open = function(ref){
   var draw=function(){ var l=Bible.trLang(); o.innerHTML="";
     var top=el("div","bhd"); var x=el("button","btn","✕"); x.addEventListener("click",function(){ o.hidden=true; o.innerHTML=""; }); top.appendChild(x);
     top.appendChild(el("b","",Bible.bookName(p.b,l)+" "+p.c)); top.appendChild(el("span","sp"));
-    var tg=el("div","seg"); [["en","EN"],["tl","TL"]].forEach(function(z){ var b=el("button",l===z[0]?"on":"",z[1]); b.addEventListener("click",function(){ Bible.lang=z[0]; draw(); }); tg.appendChild(b); }); top.appendChild(tg); o.appendChild(top);
+    /* English only: EN/TL switch removed */
     var body=el("div","bbody"); body.textContent="…"; o.appendChild(body);
     var foot=el("div","bft"); var pv=el("button","btn",t("prevCh")), nx=el("button","btn",t("nextCh")); foot.appendChild(pv); foot.appendChild(el("span","mut",l==="en"?t("trEN"):t("trTL"))); foot.appendChild(nx); o.appendChild(foot);
     Bible.load(l,p.b).then(function(d){ body.innerHTML=""; var ch=d.c[p.c-1]||[]; var first=null;

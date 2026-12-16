@@ -24,6 +24,7 @@ import { GET_HTML } from "./pages/get.js";
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
+import { ingestForSearch } from "./searchlive.js";
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
@@ -52,9 +53,33 @@ const hits = new Map();
 function tooFast(key, cap, ms) { const t = Date.now(); const l = (hits.get(key) || []).filter((x) => t - x < ms); l.push(t); hits.set(key, l); if (hits.size > 5000) hits.clear(); return l.length > cap; }
 
 async function sha256Hex(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+/* Static files: served from this worker's own assets when present; otherwise (the "jr" worker) read from the
+ * tampo-live worker through the OLD service binding, so both hosts serve the same files without copying them. */
+async function assetFetch(env, req) {
+  const r = typeof req === "string" ? new Request(req) : req;
+  if (env.ASSETS) { const a = await env.ASSETS.fetch(r.clone()); if (a.status !== 404 || !env.OLD) return a; }
+  if (env.OLD) {
+    const u = new URL(r.url); let pth = u.pathname;
+    if (pth === "/app" || pth === "/app/") pth = "/app/index.html";
+    const a = await env.OLD.fetch(new Request("https://jr-internal.assets" + pth + u.search, { method: "GET", redirect: "manual", headers: { "X-JR-Internal": "1" } }));
+    if (a.status >= 300 && a.status < 400 && pth.endsWith("/")) return env.OLD.fetch(new Request("https://jr-internal.assets" + pth + "index.html", { method: "GET", headers: { "X-JR-Internal": "1" } }));
+    return a;
+  }
+  return new Response("not found", { status: 404 });
+}
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const path = url.pathname.replace(/\/+$/, "") || "/";
+    /* Old address: tampo-live.vumda.workers.dev permanently moves to jr.vumda.workers.dev (same path + query).
+     * GET/HEAD -> 301. Other methods -> 308 so old installs keep POST bodies. WebSockets are proxied (they cannot follow redirects).
+     * /.well-known/assetlinks.json is served here too, so old shared links can still verify App Links.
+     * Internal reads from the jr worker (service binding, host jr-internal.assets) are not redirected. */
+    if (url.hostname === "tampo-live.vumda.workers.dev" && req.headers.get("X-JR-Internal") !== "1" && url.hostname !== "jr-internal.assets" && url.pathname !== "/.well-known/assetlinks.json" && !url.pathname.startsWith("/_dl/")) {
+      const loc = "https://jr.vumda.workers.dev" + url.pathname + url.search;
+      if ((req.headers.get("Upgrade") || "").toLowerCase() === "websocket" && env.JR) return env.JR.fetch(new Request(loc, req));
+      const m = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
+      return new Response(null, { status: m, headers: { Location: loc, "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" } });
+    }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req, env) });
     if (path === "/") return html(LANDING_HTML);
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
@@ -62,8 +87,8 @@ export default {
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
     if (path === "/get") return html(GET_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'" });
     if (path === "/get/jesusreels.apk" || path === "/get/version.json") {
-      if (!env.ASSETS) return json({ error: "not_available" }, 404);
-      const vr = await env.ASSETS.fetch(new Request(url.origin + "/_dl/version.json"));
+      if (!env.ASSETS && !env.OLD) return json({ error: "not_available" }, 404);
+      const vr = await assetFetch(env, new Request(url.origin + "/_dl/version.json"));
       if (!vr.ok) return json({ error: "not_found" }, 404);
       if (path.endsWith(".json")) return new Response(vr.body, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, max-age=0", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
       /* The APK is stored as small static-asset parts (apk.partNN.bin) and streamed back as one file, always the latest build. */
@@ -76,7 +101,7 @@ export default {
         const w = fl.writable.getWriter();
         try {
           for (let i = 0; i < n; i++) {
-            const p = await env.ASSETS.fetch(new Request(url.origin + "/_dl/apk.part" + String(i).padStart(2, "0") + ".bin"));
+            const p = await assetFetch(env, new Request(url.origin + "/_dl/apk.part" + String(i).padStart(v.partPad || 2, "0") + ".bin"));
             if (!p.ok) throw new Error("part " + i);
             const rd = p.body.getReader();
             for (;;) { const { done, value } = await rd.read(); if (done) break; await w.write(value); }
@@ -87,6 +112,42 @@ export default {
       return new Response(fl.readable, { status: 200, headers: h });
     }
     if (path === "/rules") return html(RULES_HTML);
+    if (path === "/.well-known/assetlinks.json") {
+      return new Response(JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.vumda.jr", sha256_cert_fingerprints: ["19:6D:77:10:BA:A5:6E:4B:08:AB:C3:2A:BF:9A:16:10:BF:DA:BE:F4:FB:91:65:0D:40:73:A1:ED:E7:95:A8:19"] } }]), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+    }
+    if (path.startsWith("/v/")) {
+      const id = decodeURIComponent(path.slice(3)).slice(0, 40);
+      const r = /^[\w-]{4,40}$/.test(id) ? await call(watchStub(env), "/video", { id }) : { j: null };
+      const v = r.j && r.j.ok ? r.j.video : null;
+      const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const origin = url.origin;
+      const title = v ? (v.title || "JesusReels") : "JesusReels";
+      let verse = "";
+      if (v && v.reaction && v.reaction.ref) verse = v.reaction.ref + (v.reaction.quote && v.reaction.quote.en ? ' "' + v.reaction.quote.en + '"' : "");
+      const img = v && v.thumb ? v.thumb : origin + "/app/icons/icon-512.png";
+      const play = v && v.provider === "youtube" ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.vidId) + "?playsinline=1&rel=0" : "";
+      const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>' + esc(title) + ' · JesusReels</title>' +
+        '<meta property="og:site_name" content="JesusReels"><meta property="og:type" content="video.other"><meta property="og:title" content="' + esc(title) + '">' +
+        '<meta property="og:description" content="' + esc(verse || "Watch faith-filled videos on JesusReels.") + '"><meta property="og:image" content="' + esc(img) + '">' +
+        '<meta property="og:url" content="' + esc(origin + "/v/" + id) + '"><meta name="twitter:card" content="summary_large_image">' +
+        '<link rel="icon" href="/app/icons/icon-192.png">' +
+        '<style>body{margin:0;background:#0d1f45;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}' +
+        '.brand{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-weight:800;letter-spacing:.3px}.brand img{width:34px;height:34px;border-radius:50%}' +
+        '.card{width:min(420px,92vw);background:rgba(255,255,255,.05);border:1px solid rgba(232,190,97,.35);border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}' +
+        '.media{position:relative;aspect-ratio:9/16;max-height:62vh;background:#000 center/cover no-repeat}.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+        '.info{padding:14px 16px}.info h1{font-size:18px;margin:0 0 8px;line-height:1.3}.verse{color:#f1c86b;font-weight:600;font-size:15px;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,.5)}' +
+        '.btn{display:block;text-align:center;margin:14px 16px 18px;padding:14px;border-radius:999px;background:linear-gradient(135deg,#f3cf7a,#d9a441);color:#0d1f45;font-weight:800;text-decoration:none;font-size:17px}' +
+        '.sub{color:rgba(255,255,255,.7);font-size:13px;margin:0 0 24px;text-align:center}</style></head><body>' +
+        '<div class="brand"><img src="/app/icons/icon-192.png" alt=""><span>JesusReels</span></div>' +
+        '<div class="card"><div class="media" style="background-image:url(\'' + esc(img) + '\')">' + (play ? '<iframe src="' + esc(play) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' : "") + '</div>' +
+        '<div class="info"><h1>' + esc(v ? title : "This video is no longer available") + '</h1>' + (verse ? '<div class="verse">📖 ' + esc(verse) + '</div>' : "") + '</div>' +
+        '<a class="btn" href="/get">Get JesusReels</a></div>' +
+        '<p class="sub">Watch with a purpose. Christian videos, the Bible and daily encouragement.</p>' +
+        (v ? '<p class="sub"><a style="color:#f1c86b" href="/app/index.html?v=' + encodeURIComponent(id) + '">Watch in your browser</a></p>' : "") +
+        '</body></html>';
+      return new Response(page, { status: v ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" } });
+    }
     if (path === "/health") return json({ ok: true, ai: !!env.XAI_API_KEY, verify: !!env.PLAY_SA_JSON });
     if (path === "/admin") return html(ADMIN_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src 'self'" });
     const ci = path.match(/^\/c\/([A-Za-z0-9]{6})$/);
@@ -130,18 +191,30 @@ export default {
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
         const nq = normQ(q);
-        const intent = nq ? await faithIntent(env, nq) : null;
-        /* Sensitive / mapped queries (politics, celebrities, identity...) always go through the faith intent, never a literal title match. */
-        if (!(intent && intent.key !== "default")) {
-          const first = await call(watchStub(env), "/search", { q: nq });
-          if (first.j && first.j.mode === "direct") return json(Object.assign(first.j, { q }), 200, h);
+        if (!nq) return json({ ok: true, results: [], mode: "empty", q }, 200, h);
+        const intent = await faithIntent(env, nq);
+        const mapped = intent && intent.key !== "default" && ["leaders", "identity"].includes(intent.key);
+        let r = await call(watchStub(env), "/search", { q: nq, intent });
+        let ing = null;
+        const direct = (r.j && r.j.directCount) || 0;
+        const stale = !r.j || !r.j.lastIngest || Date.now() - r.j.lastIngest > 6 * 3600000;
+        const plan = r.j && r.j.plan;
+        const want = plan ? 8 : 6;
+        if (!mapped && direct < want && stale && url.searchParams.get("nofill") !== "1") {
+          try { ing = await ingestForSearch(env, (r.j && r.j.q) || nq, {}); } catch (e) { ing = { error: String(e && e.message || e).slice(0, 80) }; }
+          r = await call(watchStub(env), "/search", { q: nq, intent });
         }
-        const r = await call(watchStub(env), "/search", { q: nq, intent });
-        /* No direct hit: quietly refresh a few trusted feeds in the background (DO throttles this to once per 30 min). */
-        if (r.j && r.j.mode !== "direct") ctx.waitUntil((async () => { const g = await call(watchStub(env), "/ingest/refresh-ok", {}); if (g && g.ok) await runIngest(env, { channels: 5, maxAi: 5 }); })().catch(() => {}));
-        return json(Object.assign(r.j || {}, { q }), 200, h);
+        const out = Object.assign(r.j || {}, { q });
+        if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
+        return json(out, 200, h);
+      }
+      if (PHASE2_ENABLED && op === "suggest" && req.method === "GET") {
+        const q = normQ(String(url.searchParams.get("q") || "").slice(0, 60));
+        const data = await call(watchStub(env), "/suggest", { q });
+        return json(data.j || { ok: true, suggestions: [] }, 200, h);
       }
       /* Build 9: a client that could not play a Facebook/TikTok embed reports it; the item is hidden so it is not served again. Per-IP limited. */
+      if (op === "video" && req.method === "GET") { const r = await call(watchStub(env), "/video", { id: String(url.searchParams.get("id") || "").slice(0, 40) }); return json(r.j, r.status, h); }
       if (op === "unplayable" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "0";
         if (tooFast("up|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
@@ -201,12 +274,26 @@ export default {
       return json({ error: "unknown_op" }, 404, h);
     }
 
+    /* ---------- 1.0.11 remote diagnostics (anonymous player events) ---------- */
+    if (path === "/api/diag" && req.method === "POST") {
+      const h = cors(req, env);
+      const ip = req.headers.get("CF-Connecting-IP") || "local";
+      if (tooFast("diag|" + ip, 40, 600000)) return json({ ok: false }, 429, h);
+      const b = await readJson(req, 16384);
+      if (!b || !Array.isArray(b.events)) return json({ ok: false }, 400, h);
+      const sid = String(b.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
+      const evs = b.events.slice(0, 60).map((e) => ({ sid, t: +e.t || Date.now(), ev: String(e.ev || "").slice(0, 24), d: e.d == null ? undefined : String(e.d).slice(0, 80), who: e.who ? String(e.who).slice(0, 24) : undefined,
+        nat: !!e.nat, ver: String(e.ver || "").slice(0, 12), snd: !!e.snd, blk: !!e.blk, unl: !!e.unl, vid: e.vid ? String(e.vid).slice(0, 40) : undefined, muted: typeof e.muted === "boolean" ? e.muted : undefined, playing: !!e.playing, vis: String(e.vis || "").slice(0, 10) }));
+      await call(watchStub(env), "/diag/put", { events: evs });
+      return json({ ok: true }, 200, h);
+    }
     /* ---------- Admin API ---------- */
     if (path.startsWith("/admin/api/")) {
       if (!env.ADMIN_TOKEN) return json({ error: "admin_disabled" }, 503);
       const auth = req.headers.get("Authorization") || "";
       if (!safeEq(auth, "Bearer " + env.ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
       const op = path.slice("/admin/api/".length);
+      if (op === "diag") { const r = await call(watchStub(env), "/diag/get", {}); return json(r.j, 200, { "Cache-Control": "no-store" }); }
       if (op.startsWith("watch/")) {
         const sub = op.slice(6); const body = req.method === "POST" ? (await readJson(req, 16384)) || {} : null;
         if (sub === "add") {
@@ -251,6 +338,19 @@ export default {
       const reply = await askGrok(env, { text, level: b.level, lang: b.lang, topic: b.topic, cheer: b.cheer === true });
       if (!reply) return json({ error: "upstream_error" }, 502, h);
       return json({ reply }, 200, h);
+    }
+    /* Static app files: some uploads were stored as application/octet-stream. Serve them with the right type
+     * (scripts, styles, manifest) so browsers and the installed app always load them correctly. */
+    if ((env.ASSETS || env.OLD) && req.method === "GET" && (url.pathname === "/app" || url.pathname.startsWith("/app/"))) {
+      const r = await assetFetch(env, req);
+      const p = url.pathname.toLowerCase();
+      const MIME = [[/\.m?js$/, "application/javascript; charset=utf-8"], [/\.css$/, "text/css; charset=utf-8"], [/\.html$/, "text/html; charset=utf-8"], [/\.json$/, "application/json; charset=utf-8"], [/\.webmanifest$/, "application/manifest+json"], [/\.png$/, "image/png"], [/\.jpe?g$/, "image/jpeg"], [/\.svg$/, "image/svg+xml"], [/\.ico$/, "image/x-icon"], [/\.webp$/, "image/webp"], [/\.txt$/, "text/plain; charset=utf-8"]];
+      let type = null;
+      for (const [re, t] of MIME) if (re.test(p)) { type = t; break; }
+      if (!type && (p === "/app" || p.endsWith("/"))) type = "text/html; charset=utf-8";
+      if (!type || r.status >= 300 && r.status < 400) return r;
+      const h = new Headers(r.headers); h.set("Content-Type", type);
+      return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
     }
     return new Response("Not found", { status: 404 });
   },

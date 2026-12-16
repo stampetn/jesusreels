@@ -14,11 +14,11 @@ var Onboard = {
     var a=el("div","av anim big"); a.innerHTML=skinSvg(currentSkin()); box.appendChild(a);
     var h=el("h2",""), tg=el("p","mut"); box.appendChild(h); box.appendChild(tg);
     var vbox=el("div"); box.appendChild(vbox);
-    var lr=el("div","obl"); var ll=el("span","mut"); lr.appendChild(ll); var be=el("button","btn","English"), bt=el("button","btn","Tagalog"); lr.appendChild(be); lr.appendChild(bt); box.appendChild(lr);
+    var lr=el("div","obl"); var ll=el("span","mut"); lr.appendChild(ll); var be=el("button","btn","English"), bt=el("button","btn","Tagalog"); lr.appendChild(be); lr.appendChild(bt); lr.hidden=true; box.appendChild(lr); /* English only */
     var ages=el("div","obages"); var y=el("button","btn fire big"), p=el("button","btn"), k=el("button","btn"); ages.appendChild(y); ages.appendChild(p); ages.appendChild(k); box.appendChild(ages);
     var km=el("div","note"); km.hidden=true; box.appendChild(km);
     var draw=function(){ h.textContent=t("obHi"); tg.textContent=t("obTag"); vbox.innerHTML=""; vbox.appendChild(themeVerseNode(THEME_VERSE,"theme")); ll.textContent=t("obLang")+":"; be.classList.toggle("fire",lang==="en"); bt.classList.toggle("fire",lang!=="en"); y.textContent="✅ "+t("obAge")+" · "+t("obGo"); p.textContent="👨‍👩‍👧 "+t("obParent"); k.textContent=t("obKid"); km.textContent=t("obKidMsg"); };
-    var setL=function(l){ lang=l; try{ localStorage.setItem("tampo_lang",l); }catch(e){} applyLang(); draw(); };
+    var setL=function(l){ lang="en"; try{ localStorage.setItem("tampo_lang",l); }catch(e){} applyLang(); draw(); };
     be.addEventListener("click",function(){ setL("en"); }); bt.addEventListener("click",function(){ setL("tl"); });
     var done=function(who){ lsSet("tampo_onb",{ts:Date.now(),who:who}); o.remove(); };
     y.addEventListener("click",function(){ done("13plus"); switchTab("watch"); });

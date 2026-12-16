@@ -1,0 +1,158 @@
+/* searchlive.js - Build 9 search upgrade (Dec 16 2026).
+ * Ranking helpers + on-demand ingest: when the stored library has few good matches for a search, look up YouTube Shorts
+ * for that search, run every candidate through the per-clip gate (keyword rules + AI gate), store the passing ones with
+ * search keys, and return. Searches never end empty: related faith videos fill the rest. */
+import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE } from "./ingest.js";
+
+/* ---------- text ---------- */
+export function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      let c = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c = Math.min(c, prev[j - 1] + 1); /* transposition */
+      cur.push(c);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+/* Distinct real words that are close in spelling must never be treated as typos of each other. */
+const DISTINCT = [[/^christians?$|^christianity$/, /^christmas$|^xmas$/], [/^easter$/, /^eastern$|^easters$/], [/^angel$/, /^angle$/]];
+export function distinctWords(a, b) { return DISTINCT.some(([x, y]) => (x.test(a) && y.test(b)) || (y.test(a) && x.test(b))); }
+export function fuzzyEq(a, b) {
+  if (a === b) return true;
+  if (distinctWords(a, b)) return false;
+  const L = Math.min(a.length, b.length);
+  if (L < 4) return false;
+  const d = lev(a, b);
+  return d <= 1 || (L >= 7 && d <= 2);
+}
+const stem = (w) => w.replace(/(ies)$/, "y").replace(/(es|s)$/, "");
+
+/* Query plans: how to look for a search on YouTube, and which candidates may belong to it. */
+export const PLANS = {
+  togi: { yt: ["togi jesus testimony", "togi baptism bryce crawford", "togi gives his life to jesus"], need: /\btogi\b/i,
+    block: /\b(gambl\w*|bet|bets|betting|casino|funny|prank|edit|motivation|expose[sd]?|devil|hell|overdose|drake|gym|money)\b/i },
+  enoch: { yt: ["enoch walked with god bible", "enoch bible story genesis 5", "enoch hebrews 11"], need: /\benoch\b/i,
+    block: /\b(book of enoch|lost book|banned|hidden|secret\w*|nephilim|giants?|watchers|fallen angels?|7 heavens|seven heavens|10 heavens|non[- ]human|gnostic|conspiracy|end times|mystery|never died secret)\b/i },
+  animated: { yt: ["animated bible story shorts", "superbook bible story shorts", "bibleproject animation shorts", "king of kings animated shorts"],
+    need: /\b(animat\w*|cartoon\w*|bible stor\w*|bible|superbook|veggietales|bibleproject|king of kings)\b/i,
+    block: /\b(anime|pokemon|ranking|tier list|reaction|scary|terrifying|horror|evil|giants?|dragon|removed from the bible|ai generated|seedance|sora)\b/i },
+  noah: { yt: ["noah's ark bible story animated shorts", "noah bible story shorts"], need: /\bnoah\b/i, block: /\b(nephilim|giants?|conspiracy|scary)\b/i },
+  david: { yt: ["david and goliath bible story animated shorts", "david and goliath shorts"], need: /\b(david|goliath)\b/i, block: /\b(scary|conspiracy)\b/i },
+  prayer: { yt: ["prayer jesus shorts", "how to pray christian shorts", "praying to god shorts"], need: /\b(pray\w*|prayer)\b/i },
+  christmas: { yt: ["christmas jesus birth shorts", "christmas christian shorts"], need: /\b(christmas|birth|nativity|manger|born)\b/i },
+  worship: { yt: ["worship jesus shorts", "christian worship song shorts"], need: /\b(worship|praise|hallelujah)\b/i },
+  deliverance: { yt: ["jesus sets free testimony shorts", "freedom in christ deliverance shorts", "baptism new life jesus shorts"], need: /\b(deliver\w*|free\w*|addict\w*|baptis\w*|testimon\w*|jesus)\b/i,
+    block: /\b(demonic|possession|possessed|horror|scary|exorcis\w*|terrifying)\b/i },
+  baptism: { yt: ["baptism jesus shorts", "baptized testimony shorts"], need: /\bbaptis\w*/i },
+  jesus: { yt: ["jesus shorts", "who is jesus shorts"], need: /\b(jesus|christ)\b/i },
+};
+const ANIM_Q = /\b(animated?|animation|cartoon\w*|bible stor(y|ies)|bible stories for kids)\b/;
+export function planFor(q) {
+  const n = norm(q);
+  if (/\btogi\b/.test(n)) return "togi";
+  if (/\benoch\b/.test(n)) return "enoch";
+  if (ANIM_Q.test(n)) return "animated";
+  if (/\bnoah\b/.test(n)) return "noah";
+  if (/\b(david and goliath|goliath)\b/.test(n)) return "david";
+  if (/\bdeliver\w*/.test(n)) return "deliverance";
+  if (/\bbaptis\w*/.test(n)) return "baptism";
+  if (/\bpray\w*/.test(n)) return "prayer";
+  if (/\bchristmas\b/.test(n)) return "christmas";
+  if (/\bworship\b/.test(n)) return "worship";
+  if (/^jesus( christ)?$/.test(n)) return "jesus";
+  return null;
+}
+export const SENSATIONAL_EXTRA = /\b(banned|hidden secrets?|they don't want you to know|exposed|shocking|terrifying|scary|horror|demonic possession|nephilim|giants conspiracy)\b/i;
+export const AI_JUNK = /\b(ai[- ]generated|made with ai|seedance|sora|midjourney|#ai\b|a\.i\.)\b/i;
+
+/* ---------- YouTube Shorts search (public results page, Shorts filter) ---------- */
+function decodeEntities(s) { return String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); }
+export async function ytShortsSearch(q) {
+  const u = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&sp=EgIQCQ%253D%253D&hl=en";
+  const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } });
+  if (!r.ok) return [];
+  const s = await r.text();
+  const m = s.match(/var ytInitialData = (\{.*?\});<\/script>/);
+  if (!m) return [];
+  let d; try { d = JSON.parse(m[1]); } catch { return []; }
+  const out = [], seen = new Set();
+  const txt = (x) => !x ? "" : (x.simpleText || (x.runs || []).map((r) => r.text || "").join(""));
+  const walk = (o) => {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) { for (const x of o) walk(x); return; }
+    if (o.shortsLockupViewModel) {
+      const v = o.shortsLockupViewModel;
+      const vid = v?.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId || String(v.entityId || "").slice(-11);
+      const title = decodeEntities(v?.overlayMetadata?.primaryText?.content || v?.accessibilityText || "");
+      if (/^[\w-]{11}$/.test(vid) && !seen.has(vid)) { seen.add(vid); out.push({ vidId: vid, title: title.slice(0, 160) }); }
+    }
+    if (o.videoRenderer) {
+      const v = o.videoRenderer; const len = txt(v.lengthText);
+      const secs = len.split(":").reduce((a, x) => a * 60 + (+x || 0), 0);
+      if (v.videoId && secs && secs <= 180 && !seen.has(v.videoId)) { seen.add(v.videoId); out.push({ vidId: v.videoId, title: decodeEntities(txt(v.title)).slice(0, 160), creator: txt(v.ownerText) }); }
+    }
+    for (const k in o) walk(o[k]);
+  };
+  walk(d);
+  return out;
+}
+async function oembedOf(id) {
+  try {
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/shorts/" + id));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return { title: String(j.title || ""), creator: String(j.author_name || ""), authorUrl: String(j.author_url || "") };
+  } catch { return null; }
+}
+
+async function doCall(env, path, body) {
+  const stub = env.WATCH.get(env.WATCH.idFromName("global"));
+  const r = await stub.fetch(new Request("https://do" + path, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined }));
+  try { return await r.json(); } catch { return {}; }
+}
+
+/* On-demand ingest for one search. Returns counts. Throttled per query by the DO (sq:<q>). */
+export async function ingestForSearch(env, q, opts = {}) {
+  const key = planFor(q);
+  const n = norm(q);
+  const plan = key ? PLANS[key] : null;
+  const queries = plan ? plan.yt : [n + " jesus christian shorts", n + " bible shorts"];
+  const lists = await Promise.all(queries.map((x) => ytShortsSearch(x).catch(() => [])));
+  const cands = [], seen = new Set();
+  const maxLen = Math.max(...lists.map((l) => l.length), 0);
+  for (let i = 0; i < maxLen; i++) for (const l of lists) { const c = l[i]; if (c && !seen.has(c.vidId)) { seen.add(c.vidId); cands.push(c); } }
+  const chk = await doCall(env, "/ingest/check", { ids: cands.map((c) => c.vidId) });
+  const known = new Set(chk.seen || []);
+  const fresh = cands.filter((c) => !known.has(c.vidId)).slice(0, opts.maxCheck || 14);
+  /* fill channel + clean title via oEmbed (also confirms the video is embeddable) */
+  const metas = await Promise.all(fresh.map((c) => oembedOf(c.vidId)));
+  const decisions = [];
+  const todo = [];
+  fresh.forEach((c, i) => {
+    const m = metas[i];
+    if (!m) { decisions.push({ vidId: c.vidId, title: c.title, creator: c.creator || "", pass: false, reason: "not_embeddable", topics: [] }); return; }
+    const it = { vidId: c.vidId, title: m.title || c.title, desc: "", creator: m.creator || c.creator || "" };
+    const hay = it.title;
+    if (plan && plan.need && !plan.need.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "off_topic_for_search", topics: [], skipMark: true })); return; }
+    if (plan && plan.block && plan.block.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_offtopic", topics: [] })); return; }
+    if (SENSATIONAL_RE.test(hay) || SENSATIONAL_EXTRA.test(hay) || AI_JUNK.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_ai", topics: [] })); return; }
+    const k = keywordGate(it.title, it.desc, it.creator);
+    if (k.pass === false) { decisions.push(Object.assign({}, it, { pass: false, reason: k.reason, topics: [] })); return; }
+    todo.push(it);
+  });
+  const gated = await Promise.all(todo.map(async (it) => {
+    const g = await aiGate(env, it);
+    return Object.assign({}, it, { pass: !!g.pass, topics: g.topics || [], reason: g.reason, by: g.by });
+  }));
+  for (const g of gated) { g.verse = pickVerse(g.topics); decisions.push(g); }
+  const keys = [n].concat(key ? [key] : []);
+  const kids = key === "animated" || key === "noah" || key === "david";
+  const saved = await doCall(env, "/ingest/commit", { decisions: decisions.filter((d) => !d.skipMark).map((d) => Object.assign({}, d, { kids: kids && /superbook|bible ?project|saddleback|minno|veggie|gizmo|king of kings|angel/i.test(d.creator + " " + d.title) ? true : kids, searchKeys: keys })), perCreatorDay: 25, searchIngest: true });
+  await doCall(env, "/search/mark", { q: n, found: cands.length, added: (saved.added || []).length });
+  return { key, candidates: cands.length, checked: decisions.length, saved };
+}

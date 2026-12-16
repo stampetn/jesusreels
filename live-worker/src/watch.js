@@ -10,6 +10,8 @@ import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
 import * as C from "./core.js";
 import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
+import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "./searchlive.js";
+import { SENSATIONAL_RE } from "./ingest.js";
 const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
 import { REACTION_PROMPT } from "./grok.js";
@@ -125,6 +127,30 @@ export class WatchHub {
     await this.seed();
     const chan = (b, m) => { const c = b.channel === "cartoons" ? "cartoons" : "main"; if (c === "cartoons" && !CARTOON_OFFICIAL.includes(String(m.authorUrl || "").replace(/\/$/, ""))) return null; return c; };
 
+    /* 1.0.11 diagnostics: keep the last ~500 anonymous player events for ~2 days, in chunks of 50 (few writes). */
+    if (op === "diag/put") {
+      const evs = Array.isArray(b.events) ? b.events.slice(0, 60) : [];
+      if (!evs.length) return j({ ok: true });
+      const meta = (await st.get("diag:meta")) || { n: 0 };
+      let n = meta.n | 0;
+      let key = "diag:" + String(n).padStart(6, "0");
+      let chunk = (await st.get(key)) || [];
+      for (const e of evs) {
+        if (chunk.length >= 50) { await st.put(key, chunk); n++; key = "diag:" + String(n).padStart(6, "0"); chunk = []; }
+        chunk.push(e);
+      }
+      await st.put(key, chunk);
+      const cutoff = Date.now() - 2 * 86400000;
+      for (let k = Math.max(0, n - 10); k < n; k++) { const kk = "diag:" + String(k).padStart(6, "0"); if (k < n - 9) { await st.delete(kk); continue; } }
+      await st.put("diag:meta", { n });
+      return j({ ok: true });
+    }
+    if (op === "diag/get") {
+      const meta = (await st.get("diag:meta")) || { n: 0 };
+      const n = meta.n | 0; let out = [];
+      for (let k = Math.max(0, n - 10); k <= n; k++) { const c = (await st.get("diag:" + String(k).padStart(6, "0"))) || []; out = out.concat(c); }
+      return j({ ok: true, count: out.length, events: out.slice(-500) });
+    }
     if (op === "feed") {
       const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
@@ -336,7 +362,7 @@ export class WatchHub {
           const vid = rid();
           const v = { id: vid, status: "approved", src: "auto", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: now(), approvedAt: now(), reports: [], provider: "youtube", vidId: id,
             url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: "", authorUrl: "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
-            verse: normVerse(d.verse), quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null };
+            verse: normVerse(d.verse), searchKeys: Array.isArray(d.searchKeys) ? d.searchKeys.map((x) => str(x, 40)).slice(0, 4) : undefined, quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null };
           v.reaction = fallbackReaction(v);
           await st.put("v:" + vid, v); await st.put("k:youtube:" + id, vid);
           await st.put("ing:" + id, { s: "added", t: now() }); await st.put(ck, cnt + 1);
@@ -378,31 +404,90 @@ export class WatchHub {
     if (op === "intent/get") { const x = await st.get("fi:" + str(b.q, 60)); return j({ intent: x && (Date.now() - x.t < 14 * 86400000) ? x.i : null }); }
     if (op === "intent/put") { if (b.q && b.intent) await st.put("fi:" + str(b.q, 60), { i: b.intent, t: now() }); return j({ ok: true }); }
 
-    /* ---- Phase 2: server search (synonyms + 1-typo tolerance + faith-intent fallback; never empty) ---- */
+    /* ---- Build 9 search (Dec 16 upgrade): ranked matches (title > creator > topics/verse, synonyms, typo tolerance),
+     * query plans (togi, enoch, animated bible...), sensational filter, related faith videos fill the rest; never empty. ---- */
     if (op === "search") {
       const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden);
       const cm = await this.counts();
-      const q = normS2(b.q);
-      const words = q ? q.split(" ").filter((w) => w.length > 1 && !STOP.has(w)) : [];
-      const hay = (v) => { const vs = v.verse && v.verse.vid && C.V[v.verse.vid] ? (C.V[v.verse.vid].ref || "") : (v.verse && v.verse.ref) || ""; return normS2([v.title, v.author, v.handle, v.theme, (v.topics || []).join(" "), vs].join(" ")); };
-      const texts = all.map(hay);
-      const hit = (h, w) => h.includes(w) || h.split(" ").some((t) => edit1s(t, w));
-      const expand = (w) => [w].concat(SYN[w] || []);
-      let direct = [];
-      if (words.length) direct = all.filter((v, i) => words.every((w) => expand(w).some((x) => hit(texts[i], x))));
-      let faith = [];
-      const intent = b.intent || null;
-      if (intent) {
-        const terms = (intent.topics || []).concat((intent.verses || []).map((x) => normS2(x).replace(/\s+\d[\d:\s-]*$/, "")).filter((x) => x.length > 2));
-        faith = all.map((v, i) => ({ v, s: terms.reduce((a, t) => a + (hit(texts[i], t) ? 1 : 0), 0) })).filter((x) => x.s > 0).sort((a, c) => c.s - a.s).map((x) => x.v);
+      let q = normS2(b.q);
+      const CORR = { jesis: "jesus", juses: "jesus", jebus: "jesus", hesus: "jesus", iesus: "jesus", crhistmas: "christmas", xtmas: "christmas", xmas: "christmas", prair: "prayer", prayer: "prayer", wroship: "worship", worshp: "worship", delivrance: "deliverance", enoc: "enoch", baptizm: "baptism", bapatism: "baptism" };
+      q = q.split(" ").map((w) => CORR[w] || w).join(" ");
+      const VOCAB = ["jesus", "christian", "christians", "christmas", "prayer", "worship", "deliverance", "baptism", "enoch", "noah", "goliath", "david", "salvation", "healing", "forgiveness", "animated", "bible", "stories", "story", "easter", "advent", "faith", "hope", "peace", "testimony"];
+      q = q.split(" ").map((w) => { if (w.length < 4 || VOCAB.includes(w)) return w; let best = null, bd = 9; for (const x of VOCAB) { if (!fuzzyEq(w, x)) continue; const dd = lev(w, x); if (dd < bd) { bd = dd; best = x; } } return best || w; }).join(" ");   /* closest vocab word wins (christmass -> christmas, not christians) */
+      const plan = planFor(q);
+      const SYNQ = { christmas: ["birth", "nativity", "manger"], animated: ["animation", "cartoon", "cartoons", "animated"], story: ["stories"], stories: ["story"], kids: ["children", "cartoons"], prayer: ["pray", "praying"], worship: ["praise"], baptism: ["baptize", "baptized", "baptizes"] };
+      const words = q ? q.split(" ").filter((w) => w.length > 1 && !STOP.has(w) && !["bible"].includes(w) || (w === "bible" && q.split(" ").length === 1)) : [];
+      const titleOf = (v) => normS2(String(v.title || "").split("#")[0]); /* hashtags are not the title */
+      const tagsOf = (v) => normS2(String(v.title || "").split("#").slice(1).join(" "));
+      const metaOf = (v) => normS2([v.author, v.handle, v.theme, (v.topics || []).join(" "), (v.searchKeys || []).join(" "), v.verse && v.verse.vid && C.V[v.verse.vid] ? C.V[v.verse.vid].ref : (v.verse && v.verse.ref) || ""].join(" "));
+      const tokHit = (text, x) => { const toks = text.split(" "); return toks.some((t) => t === x || t.startsWith(x) && x.length >= 4 || (fuzzyEq(t, x) && !(x === "christmas" && /^christ(?!mas)/.test(t)) && !(x === "jesus" && /^jesu$/.test(t)))); };
+      const scoreOf = (v) => {
+        if (!words.length) return 0;
+        const ti = titleOf(v), me = metaOf(v); let s = 0, matched = 0;
+        for (const w of words) {
+          const ex = [w].concat(SYN[w] || [], SYNQ[w] || []);
+          if (ex.some((x) => tokHit(ti, x))) { s += 3; matched++; }
+          else if (ex.some((x) => tokHit(me, x))) { s += 2; matched++; }
+          else if (ex.some((x) => tokHit(tagsOf(v), x))) { s += 1; matched++; } /* matched only by a hashtag: weakest */
+        }
+        if (matched < words.length) return 0;
+        if (ti.includes(q)) s += 2;
+        if (ti.split(" ").slice(0, 3).some((t) => words.some((w) => t === w || (t.startsWith(w) && w.length >= 4)))) s += 1; /* query near the start of the title */
+        return s;
+      };
+      const bad = (v) => { const t = String(v.title || ""); if (SENSATIONAL_RE.test(t) || SENSATIONAL_EXTRA.test(t)) return true; const P = plan && PLANS[plan]; return !!(P && P.block && P.block.test(t)); };
+      let direct = all.map((v) => ({ v, s: scoreOf(v) })).filter((x) => x.s > 0 && !bad(x.v));
+      if (plan === "animated") {
+        for (const v of all) { if (direct.some((x) => x.v.id === v.id) || bad(v)) continue; if (v.channel === "cartoons" || /\b(animat\w*|cartoon|bible stor)/i.test(v.title || "")) direct.push({ v, s: 2 }); }
       }
-      let mode = "direct", out = direct;
-      if (!direct.length && intent) { mode = faith.length ? "faith" : "fallback"; out = faith; }
-      if (!out.length) { mode = "fallback"; out = all.filter((v) => ["salvation", "prayer", "faith", "hope", "worship"].includes(v.theme) || /jesus|god|lord|worship|pray/i.test(v.title)); if (!out.length) out = all; }
-      const dedup = [];
-      for (const v of out) { if (dedup.some((x) => x.id === v.id)) continue; const c = normTerm(v.author); if (c && dedup.filter((x) => normTerm(x.author) === c).length >= 3) continue; dedup.push(v); }
-      return j({ ok: true, mode, directCount: direct.length, results: dedup.slice(0, 30).map((v) => this.pub(v, cm[v.id])), intent: intent ? { label: intent.label, topics: intent.topics, verses: intent.verses } : null });
+      if (plan && PLANS[plan].need) {
+        const need = PLANS[plan].need;
+        if (plan === "togi" || plan === "enoch") direct = direct.filter((x) => need.test(String(x.v.title || "") + " " + (x.v.searchKeys || []).join(" ")));
+      }
+      direct.sort((a, c) => c.s - a.s || ((c.v.approvedAt || 0) - (a.v.approvedAt || 0)));
+      direct = direct.map((x) => x.v);
+      const intent = b.intent || null;
+      let related = [];
+      {
+        const terms = intent ? (intent.topics || []).concat((intent.verses || []).map((x) => normS2(x).replace(/\s+\d[\d:\s-]*$/, "")).filter((x) => x.length > 2)) : ["jesus", "faith", "hope"];
+        related = all.filter((v) => !bad(v)).map((v) => { const h = titleOf(v) + " " + metaOf(v); return { v, s: terms.reduce((a, t) => a + (tokHit(h, t) ? 1 : 0), 0) + (/\bjesus\b/.test(titleOf(v)) ? 0.5 : 0) }; }).filter((x) => x.s > 0).sort((a, c) => c.s - a.s).map((x) => x.v);
+        if (plan === "enoch") { const gen = all.filter((v) => /genesis|noah|creation|abraham/i.test(v.title || "") && !bad(v)); related = gen.concat(related); }
+      }
+      const mode = direct.length ? "direct" : "faith";
+      const out = direct.slice();
+      const target = 20;
+      if (out.length < target) for (const v of related) { if (out.length >= target) break; if (!out.some((x) => x.id === v.id)) out.push(v); }
+      if (out.length < 8) for (const v of all) { if (out.length >= 12) break; if (!bad(v) && !out.some((x) => x.id === v.id)) out.push(v); }
+      const dedup = [], seenT = new Set();
+      for (const v of out) { if (dedup.some((x) => x.id === v.id)) continue; const tk = normS2(v.title).slice(0, 60); if (tk && seenT.has(tk)) continue; seenT.add(tk); const c = normTerm(v.author); if (c && dedup.filter((x) => normTerm(x.author) === c).length >= 4) continue; dedup.push(v); }
+      const sq = (await st.get("sq:" + q)) || null;
+      return j({ ok: true, mode, plan, q, directCount: direct.length, directIds: direct.slice(0, 30).map((v) => v.id), results: dedup.slice(0, 30).map((v) => Object.assign(this.pub(v, cm[v.id]), { match: direct.some((d) => d.id === v.id) })), intent: intent ? { label: intent.label, topics: intent.topics, verses: intent.verses } : null, lastIngest: sq ? sq.t : 0 });
     }
+    if (op === "suggest") {
+      const q = normS2(b.q); if (!q) return j({ ok: true, suggestions: [] });
+      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden);
+      const pool = new Map();
+      const bump = (term, w, kind) => { term = String(term || "").trim(); if (!term || term.length > 48) return; const k = term.toLowerCase(); const e = pool.get(k) || { term, w: 0, kind }; e.w += w; pool.set(k, e); };
+      ["Jesus", "prayer", "worship", "Christmas", "baptism", "deliverance", "healing", "salvation", "faith", "hope", "Bible stories", "animated Bible", "Noah", "David and Goliath", "Enoch", "testimony", "forgiveness", "love", "peace", "Easter", "Advent"].forEach((x) => bump(x, 3, "topic"));
+      for (const [k, e] of await st.list({ prefix: "sl:" })) { const term = k.split(":").slice(2).join(":"); if (term) bump(term, 1 + ((e && e.n) || 0), "search"); }
+      all.forEach((v) => { if (v.author) bump(v.author, 1, "creator"); });
+      const out = [];
+      for (const [, e] of pool) {
+        const k = e.term.toLowerCase();
+        let sc = 0;
+        if (k.startsWith(q)) sc = 10;
+        else if (k.split(/\s+/).some((w) => w.startsWith(q))) sc = 7;
+        else if (k.includes(q)) sc = 4;
+        else if (q.length >= 4 && k.split(/\s+/).some((w) => fuzzyEq(w, q))) sc = 3;
+        if (sc) out.push({ term: e.term, kind: e.kind, s: sc + Math.min(5, e.w / 3) });
+      }
+      const titles = [];
+      all.forEach((v) => { const t = normS2(v.title); if (t.startsWith(q) || t.split(" ").some((w) => w.startsWith(q))) titles.push(v); });
+      out.sort((a, c) => c.s - a.s);
+      return j({ ok: true, suggestions: out.slice(0, 8).map((x) => ({ term: x.term, kind: x.kind })), titles: titles.slice(0, 3).map((v) => ({ id: v.id, title: v.title })) });
+    }
+    if (op === "search/mark") { await st.put("sq:" + str(b.q, 60), { t: now(), found: b.found | 0, added: b.added | 0 }); return j({ ok: true }); }
+    if (op === "video") { const v = await st.get("v:" + str(b.id, 40)); if (!v || v.status !== "approved") return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
     if (op === "ismod") return j({ mod: !!(await st.get("mod:" + str(b.uid, 32))) });
     return j({ error: "unknown_op" }, 404);
   }

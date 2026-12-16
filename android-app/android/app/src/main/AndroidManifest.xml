@@ -20,7 +20,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Share target: Tampo appears in the Share menu (Facebook, TikTok, YouTube); a shared link opens Submit video, prefilled -->
+            <!-- App Links: shared video links https://jr.vumda.workers.dev/v/<id> open the app on that video (verified via /.well-known/assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="jr.vumda.workers.dev" android:pathPrefix="/v/" />
+                <data android:scheme="https" android:host="tampo-live.vumda.workers.dev" android:pathPrefix="/v/" />
+            </intent-filter>
+            <!-- Share target: JesusReels appears in the Share menu (Facebook, TikTok, YouTube); a shared link opens Submit video, prefilled -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

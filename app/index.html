@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fil">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a1a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://tampo-live.vumda.workers.dev wss://tampo-live.vumda.workers.dev http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; frame-src https://www.tiktok.com https://www.youtube-nocookie.com https://www.facebook.com; media-src https: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://jr.vumda.workers.dev wss://jr.vumda.workers.dev http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; frame-src https://www.tiktok.com https://www.youtube-nocookie.com https://www.facebook.com; media-src https: blob:">
 <title>JesusReels</title>
 <link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://www.facebook.com"><link rel="preconnect" href="https://www.tiktok.com">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,28 +29,13 @@
     <span class="chip fire" id="hdrStreak"></span>
     <button class="hb unsafe-only" id="bellBtn" aria-label="Notifications" hidden>🔔<span class="dot" id="bellDot"></span></button>
     <button class="hb" id="shopBtn" aria-label="Buddy Shop">🛍️</button>
-    <div id="lang"><button data-l="tl">TL</button><button data-l="en">EN</button></div>
+    <div id="lang" hidden><button data-l="tl">TL</button><button data-l="en">EN</button></div>
   </header>
 
   <main id="views">
     <!-- HOME -->
     <section class="view" id="v-home"><div id="meTop"></div>
-      <div id="meterWrap"><div id="meter">
-        <div class="m-top"><div class="m-q">🧊 <span data-i18n="mq"></span></div><div class="m-num"><span id="lvNum">60</span> <small>/ 120</small></div></div>
-        <div class="m-lab"><span id="lvLab"></span><span id="lvEmoji"></span></div>
-        <input id="range" type="range" min="1" max="120" step="1" value="60" aria-label="Tampo Meter">
-        <div id="ticks"></div>
-        <div id="scanBar"><i></i></div>
-      </div></div>
-      <div class="card" id="buddyCard">
-        <div class="buddy"><div class="av anim" id="buddyAv"></div><div class="say" id="buddySay"></div></div>
-        <div class="topics" id="topicRow"></div>
-        <div class="row2" id="buddyActs" style="margin-top:8px"></div>
-      </div>
-      <div class="card" id="todayCard"></div>
-      <div class="card" id="statsCard"></div>
-      <div class="card" id="votdCard"></div>
-    </section>
+          </section>
 
     <!-- LEARN -->
     <section class="view" id="v-learn"><div id="learnBody" style="display:flex;flex-direction:column;gap:8px"></div></section>
@@ -58,7 +43,7 @@
     <!-- WATCH -->
     <section class="view on" id="v-watch">
       <div id="wfeed"></div>
-      <div id="wtop"><button class="wlogo" id="wLogo" aria-label="JesusReels"><span class="av" id="wLogoAv"></span></button><div class="wchs" id="wChs"></div></div>
+      <div id="wtop"><div class="jrmark" id="jrMark" aria-label="JesusReels"><img src="icons/icon-192.png" alt=""><span>JesusReels</span></div><div class="wchs" id="wChs" hidden></div><button class="wsearch" id="wSearchBtn" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
       <div id="wprog" aria-hidden="true"><i></i></div>
     </section>
 

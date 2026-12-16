@@ -1,5 +1,5 @@
 {
-  "appId": "com.vumda.tampo",
+  "appId": "com.vumda.jr",
   "appName": "JesusReels",
   "webDir": "www",
   "android": {
@@ -33,7 +33,7 @@
   "server": {
     "androidScheme": "https",
     "allowNavigation": [
-      "tampo-live.vumda.workers.dev",
+      "jr.vumda.workers.dev",
       "www.tiktok.com",
       "www.youtube-nocookie.com",
       "www.youtube.com",

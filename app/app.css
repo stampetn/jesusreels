@@ -681,3 +681,99 @@ body.watching #tabs{background:rgba(3,6,15,.96);border-top:1px solid rgba(255,25
 .slide .poster.grad{background:radial-gradient(120% 80% at 50% 30%,#2a3f8f 0%,#14204f 45%,#0a1030 100%)}
 .slide iframe.vf{opacity:0;transition:opacity .25s ease;background:transparent}
 .slide.playing iframe.vf{opacity:1}
+
+/* ===== Build 9 polish (Dec 16 2026): navy + gold signature look, minimal feed overlay, search overlay ===== */
+:root{--jr-navy:#0d1f45;--jr-gold:#f1c86b;--jr-gold2:#d9a441}
+.jrmark{display:flex;align-items:center;gap:6px;pointer-events:none;opacity:.92}
+.jrmark img{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(241,200,107,.75),0 2px 8px rgba(0,0,0,.5)}
+.jrmark span{font-weight:800;font-size:14px;letter-spacing:.2px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#wtop .wsearch{margin-left:auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(13,31,69,.45);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0}
+#wtop .wsearch:active{transform:scale(.92)}
+#wtop.results .jrmark,#wtop.results .wsearch{visibility:hidden}
+#wresbar{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;pointer-events:auto}
+#wresbar .wrx,#wresbar .wrg{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:20px;background:rgba(13,31,69,.55);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+#wresbar .wrq{flex:1;min-width:0;height:40px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#fff;background:rgba(13,31,69,.6);border:1px solid rgba(241,200,107,.45);font-weight:700;font-size:15px;text-align:left}
+#wresbar .wrq .qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wresnote{position:absolute;left:12px;right:64px;top:calc(56px + env(safe-area-inset-top,0px));z-index:8;font-size:12.5px;font-weight:600;color:var(--jr-gold);text-shadow:0 1px 5px rgba(0,0,0,.85);transition:opacity .6s ease;pointer-events:none}
+#wresnote.fade{opacity:0}
+#wgrid{position:absolute;inset:0;z-index:9;background:var(--jr-navy);overflow-y:auto;padding:calc(60px + env(safe-area-inset-top,0px)) 8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+/* signature gold verse caption */
+.slide .meta .vline{color:var(--jr-gold)}
+.slide .meta .vline .vref{color:#ffd980}
+.slide .meta.compact .vtitle{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1}
+.slide .meta.compact .vline .vtxt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1}
+.slide .meta.compact .vhandle,.slide .meta.compact .sb{display:none}
+.slide .meta{transition:opacity .2s ease}
+.slide .snd{top:calc(58px + env(safe-area-inset-top,0px));left:12px;width:36px;height:36px;padding:0;justify-content:center;font-size:16px}
+.slide .side button.rb .ri svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.slide .pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;background:rgba(13,31,69,.55);border:1px solid rgba(255,255,255,.3);pointer-events:none;animation:ppIn .18s ease}
+@keyframes ppIn{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* gold scrub bar */
+#wprog .trk{background:rgba(255,255,255,.22)}
+#wprog i{background:linear-gradient(90deg,var(--jr-gold2),var(--jr-gold))}
+#wprog .thumb{background:var(--jr-gold)}
+#wprog.drag i{background:var(--jr-gold)}
+/* search overlay */
+#wfind{position:absolute;inset:0;z-index:20;background:rgba(5,10,26,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 12px;animation:wfIn .16s ease}
+@keyframes wfIn{from{opacity:0}to{opacity:1}}
+.wfbar{display:flex;align-items:center;gap:8px}
+.wfback{flex:none;width:40px;height:40px;border-radius:50%;font-size:26px;color:#fff;background:rgba(255,255,255,.08)}
+.wfinp{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid rgba(241,200,107,.5);background:rgba(13,31,69,.85);color:#fff;padding:0 16px;font-size:16px;outline:none}
+.wfclr{flex:none;width:32px;height:32px;margin-left:-44px;border-radius:50%;color:rgba(255,255,255,.8);background:transparent}
+.wfgo{flex:none;height:40px;padding:0 12px;border-radius:999px;color:var(--jr-navy);font-weight:800;background:linear-gradient(135deg,#f3cf7a,#d9a441)}
+.wfbody{flex:1;overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.wfh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.75);margin:8px 2px 2px}
+.wfclear{font-size:12px;color:var(--jr-gold);background:none}
+.wfchips{display:flex;flex-wrap:wrap;gap:8px}
+.wfchip{max-width:100%;padding:8px 13px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfchip.gold{border-color:rgba(241,200,107,.4);color:#ffe6ad}
+.wfsug{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border-radius:12px;color:#fff;text-align:left;font-size:15.5px;background:transparent}
+.wfsug:active{background:rgba(255,255,255,.08)}
+.wfsug .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfsug .go{color:rgba(255,255,255,.5)}
+.wfnote{padding:16px 8px;color:rgba(255,255,255,.85)}
+/* skeleton */
+.wskeleton{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 16px 40px;background:linear-gradient(180deg,#0a1736,#0d1f45)}
+.wskeleton .sk{border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.1s linear infinite}
+.wskeleton .skv{position:absolute;inset:0;border-radius:0}
+.wskeleton .skl{position:relative;height:14px;width:70%}
+.wskeleton .skl.short{width:45%}
+.wskeleton .skload{position:absolute;left:0;right:0;top:45%;text-align:center;color:var(--jr-gold);font-weight:700}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+/* declutter: icon-only sound + heart (no labels) */
+.slide .snd{font-size:0 !important;width:36px;height:36px;padding:0;border-radius:50%}
+.slide .side button.rb small{display:none}
+.slide .side{gap:12px}
+#wgrid{z-index:7}
+.wsloading .skrow{pointer-events:none}
+.wsloading .sk,.wsloading .wsth.sk{background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.1s linear infinite;border-radius:8px}
+.wsloading .skl{height:12px;width:80%;margin:4px 0}.wsloading .skl.short{width:45%}
+
+/* Build 9 audio: one small "Tap for sound" pill, only when a player refused unmuted autoplay */
+.slide .snd.needs{width:auto !important;padding:0 12px 0 8px !important;border-radius:999px !important;gap:6px;background:rgba(13,31,69,.82);border-color:rgba(232,190,96,.8)}
+.slide .snd.needs::before{content:"🔇" !important}
+.slide .snd.needs::after{content:"Tap for sound";font-size:12.5px;font-weight:700;color:#f3d38a;white-space:nowrap}
+
+/* Dec 16 cleanup: simple Me tab + page titles */
+.pagetitle{font-size:24px;font-weight:800;margin:6px 4px 10px;color:#fff}
+.jrprof .jrlogo{width:52px;height:52px;border-radius:14px;flex:none;object-fit:cover}
+.jrprof .merow{display:flex;gap:12px;align-items:center}
+.jrprof b{font-size:19px}
+.melist{padding:4px 0;display:flex;flex-direction:column}
+.merowbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 14px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;text-align:left}
+.merowbtn:last-child{border-bottom:0}
+.merowbtn .ic{font-size:20px;width:26px;text-align:center}
+.merowbtn .lb{flex:1;min-width:0}
+.merowbtn .ch{opacity:.5;font-size:20px}
+#v-home #meterWrap,#v-home #buddyCard,#v-home #todayCard,#v-home #statsCard,#v-home #votdCard,#v-home #homeWalk{display:none!important}
+
+/* Search continuation label */
+.slide .morelike{position:absolute;z-index:7;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(13,31,69,.78);border:1px solid rgba(232,190,96,.7);color:#f3d38a;font-size:12.5px;font-weight:700;pointer-events:none;white-space:nowrap}
+
+/* 1.0.10 sound redesign: no top-left sound icon; small muted badge only while muted; no overlay on the YouTube player */
+.slide .sndbadge{display:none;position:absolute;z-index:7;top:calc(58px + env(safe-area-inset-top,0px));left:12px;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-size:14px;background:rgba(0,0,0,.45);pointer-events:auto}
+body.jr-muted .slide .sndbadge{display:flex}
+body.jr-needsunmute .slide.playing .sndbadge{display:flex;width:auto;border-radius:999px;padding:0 10px;gap:6px}
+body.jr-needsunmute .slide.playing .sndbadge::after{content:"Tap for sound";font-size:12px;font-weight:700;color:#fff}
+.slide .pp.flash{animation:ppFlash .7s ease forwards}
+@keyframes ppFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
