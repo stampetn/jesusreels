@@ -334,6 +334,32 @@ export class WatchHub {
       if (add || ds || raw) await st.put("sb:" + id, c);
       return j({ ok: true, amen: c.a || 0, saves: c.s || 0, taps: Math.max(c.t || 0, c.a || 0) });
     }
+    /* TA-25: community Upvote / Downvote. vv:<id>:<voter> = 1 | -1 (one vote per voter key = hashed did[:profile]); vt:<id> = { up, down, ts }.
+     * Hidden when down >= 3, or down >= 2 with a negative net. Upvotes add a capped lift to the 24h/7d Trends buckets; downvotes take it back. */
+    if (op === "vote") {
+      const id = str(b.id, 60), voter = str(b.voter, 32), d = Number(b.dir), dir = d === 1 || d === -1 || d === 0 ? d : null;
+      if (!voter || dir === null || !/^[\w:.-]{3,60}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
+      const vk = "vv:" + id + ":" + voter, tk = "vt:" + id;
+      const got = await st.get([vk, tk]); const prev = got.get(vk) || 0; const t = got.get(tk) || { up: 0, down: 0 };
+      if (prev !== dir) {
+        if (prev === 1) t.up = Math.max(0, t.up - 1); if (prev === -1) t.down = Math.max(0, t.down - 1);
+        if (dir === 1) t.up++; if (dir === -1) t.down++;
+        t.ts = now();
+        const w = { [tk]: t }; if (dir) w[vk] = dir; await st.put(w); if (!dir) await st.delete(vk);
+        const lift = (dir === 1 && t.up <= 25 ? 1 : 0) - (prev === 1 ? 1 : 0) - (dir === -1 ? 1 : 0);   /* capped: only the first 25 upvotes lift Trends */
+        if (lift) try { await this.trBump({ [id]: [lift, 0, 0] }); } catch {}
+      }
+      const hidden = t.down >= 3 || (t.down >= 2 && t.up - t.down < 0);
+      return j({ ok: true, id, dir, up: t.up, down: t.down, net: t.up - t.down, hidden });
+    }
+    if (op === "votes") {
+      const scores = {}, hidden = [];
+      for (const [k, t] of await st.list({ prefix: "vt:", limit: 3000 })) {
+        if (!t || (!t.up && !t.down)) continue; const id = k.slice(3); scores[id] = { up: t.up | 0, down: t.down | 0 };
+        if (t.down >= 3 || (t.down >= 2 && t.up - t.down < 0)) hidden.push(id);
+      }
+      return j({ ok: true, scores, hidden });
+    }
     if (op === "boost") {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
       const n = Math.max(1, Math.min(60, Math.floor(Number(b.n) || 1)));   /* TA-23: raw joyful taps per ~1.2 s batch (unlimited total) */

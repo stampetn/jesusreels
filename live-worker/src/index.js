@@ -7,6 +7,7 @@
  *   POST /circle/api/create                     create a private family circle         -> FamilyCircle DO
  *   GET  /circle/<CODE>/ws                      circle WebSocket (members only)
  *   GET  /watch/api/feed | POST submit | POST report | GET mine   curated Watch feed  -> WatchHub DO
+ *   POST /watch/api/vote {did[:profile],id,dir} | GET /watch/api/votes   TA-25 community Upvote/Downvote
  *   POST /watch/api/social|react|takeaway|treport   Buddy reaction counts (real) + short takeaways
  *   GET|POST /ai                                optional Grok proxy (503 until XAI_API_KEY exists)
  *   GET  /health
@@ -314,6 +315,16 @@ export default {
         if (tooFast("sl|" + ip, 30, 600000)) return json({ ok: true, logged: false }, 429, h);
         const salt = env.ADMIN_TOKEN || "jr"; const ipk = (await sha256Hex(salt + "|" + new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10) + "|" + ip)).slice(0, 16);   /* daily, salted: cannot be linked across days */
         const r = await call(watchStub(env), "/searchlog", { term: sb.term.slice(0, 200), results: sb.results !== false, ipk });
+        return json(r.j, r.status, h);
+      }
+      /* TA-25: community votes. did may carry ":profileId" so each family profile votes on its own. */
+      if (op === "votes" && req.method === "GET") { const r = await call(watchStub(env), "/votes", {}); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=20" })); }
+      if (op === "vote" && req.method === "POST") {
+        const vb = await readJson(req, 1024); const vd = String((vb && vb.did) || "");
+        if (!/^[a-f0-9]{32,64}(:[a-z0-9_-]{1,24})?$/.test(vd)) return json({ ok: false, error: "bad_device" }, 400, h);
+        const voter = await uidOf(vd);
+        if (tooFast("wv|" + voter, 600, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const r = await call(watchStub(env), "/vote", { voter, id: String(vb.id || "").slice(0, 60), dir: Number(vb.dir) });
         return json(r.j, r.status, h);
       }
       if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, h);
