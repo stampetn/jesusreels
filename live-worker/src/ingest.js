@@ -50,10 +50,24 @@ function stripCreator(title, creator) {
   }
   return t;
 }
+/* Dec 17f: Shorts spam-farm gate. Rejects hashtag-stuffed titles, #viral/#trending/#fyp, ALL-CAPS emoji-spam titles and generic farm channel names. */
+export const SPAM_PURGE = new Set(["8ca5ecef30a0", "105ce5688f49", "514f43a2a97d", "aed128764c04"]);
+const FARM_CHANNEL_RE = /\b(usa shorts|crazy vip|yt shorts|shorts usa|all in one shorts|fact shorts|viral shorts)\b/i;
+export function shortsFarmSpam(title, author) {
+  const t = String(title || "");
+  if ((t.match(/#\S+/g) || []).length >= 4) return true;
+  if (/#(viral|trending|fyp)\b/i.test(t)) return true;
+  if (FARM_CHANNEL_RE.test(String(author || ""))) return true;
+  const letters = t.replace(/[^A-Za-z]/g, "");
+  const emoji = (t.match(/\p{Extended_Pictographic}/gu) || []).length;
+  if (letters.length >= 6 && letters === letters.toUpperCase() && emoji >= 1 && /#/.test(t)) return true;
+  return false;
+}
 export function keywordGate(title, desc, creator) {
   title = stripCreator(title, creator);
   const t = title + " " + desc;
   if (REJECT_RE.test(title)) return { pass: false, reason: "reject_keyword" };
+  if (shortsFarmSpam(title, creator)) return { pass: false, reason: "shorts_farm_spam" };
   if (FAITH_RE.test(t)) return { pass: true, reason: "faith_keyword" };
   return { pass: null, reason: "unclear" };
 }

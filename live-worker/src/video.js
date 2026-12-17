@@ -9,6 +9,10 @@ export function parseVideoUrl(u) {
     return null;
   }
   if (FB_HOSTS.includes(h)) return parseFacebook(url, h);
+  /* Dec 17f: Vimeo, Dailymotion (incl. dai.ly) and Rumble official links */
+  if (h === "vimeo.com" || h === "player.vimeo.com") { const m = url.pathname.match(/(?:^\/|\/video\/|\/videos\/)(\d{6,12})(?:\/|$)/); if (m) return { provider: "vimeo", vidId: m[1], url: "https://vimeo.com/" + m[1] }; return null; }
+  if (h === "dailymotion.com" || h === "geo.dailymotion.com" || h === "dai.ly") { let m = h === "dai.ly" ? url.pathname.match(/^\/([a-z0-9]{5,10})/i) : url.pathname.match(/\/video\/([a-z0-9]{5,10})/i); const q = url.searchParams.get("video"); if (!m && q && /^[a-z0-9]{5,10}$/i.test(q)) m = [0, q]; if (m) return { provider: "dailymotion", vidId: m[1], url: "https://www.dailymotion.com/video/" + m[1] }; return null; }
+  if (h === "rumble.com") { const m = url.pathname.match(/^\/(embed\/)?(v[a-z0-9]{4,12})(?:-|\/|$)/i); if (m) return { provider: "rumble", vidId: m[1] ? m[2] : "", page: m[1] ? "" : url.toString().split("#")[0], url: url.toString().split("#")[0] }; return null; }
   if (h === "youtube.com" || h === "youtu.be" || h === "youtube-nocookie.com") {
     const id = h === "youtu.be" ? url.pathname.slice(1).split("/")[0] : (url.searchParams.get("v") || (url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1]);
     if (id && /^[\w-]{11}$/.test(id)) return { provider: "youtube", vidId: id, url: "https://www.youtube.com/watch?v=" + id };
@@ -30,6 +34,17 @@ export async function oembed(p, env) {
     let title = "Facebook video";
     try { const r = await fetch(fbEmbed(q.url), { headers: { "User-Agent": "Mozilla/5.0 JesusReelsApp/1.0" } }); if (r.status >= 400) return null; const t = (await r.text()).slice(0, 60000); const m = t.match(/<title>([^<]{1,160})<\/title>/i); if (m && !/facebook|log in|error/i.test(m[1])) title = m[1].trim(); } catch { return null; }
     return { provider: "facebook", vidId: q.vidId, url: q.url, title: title.slice(0, 160), author: "", handle: "", authorUrl: "", thumb: "" };
+  }
+  if (p.provider === "vimeo" || p.provider === "dailymotion" || p.provider === "rumble") {
+    const api = p.provider === "vimeo" ? "https://vimeo.com/api/oembed.json?url=" : p.provider === "dailymotion" ? "https://www.dailymotion.com/services/oembed?url=" : "https://rumble.com/api/Media/oembed.json?url=";
+    const r = await fetch(api + encodeURIComponent(p.provider === "vimeo" ? p.url : p.url), { headers: { "User-Agent": "JesusReelsApp/1.0 (+curated-watch)" } });
+    if (!r.ok) return null;
+    const d = await r.json();
+    let vidId = p.vidId;
+    if (p.provider === "rumble" && !vidId) { const m = String(d.html || "").match(/rumble\.com\/embed\/([a-z0-9]{5,12})/i); if (!m) return null; vidId = m[1]; }
+    if (!vidId) return null;
+    const safe = (x) => (typeof x === "string" && /^https:\/\//.test(x) ? x.slice(0, 400) : "");
+    return { provider: p.provider, vidId, url: p.provider === "rumble" ? "https://rumble.com/embed/" + vidId + "/" : p.url, title: String(d.title || "").slice(0, 160), author: String(d.author_name || "").slice(0, 80), handle: "", authorUrl: safe(d.author_url), thumb: safe(d.thumbnail_url) };
   }
   const api = p.provider === "tiktok" ? "https://www.tiktok.com/oembed?url=" + encodeURIComponent(p.url) : "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(p.url);
   const r = await fetch(api, { headers: { "User-Agent": "JesusReelsApp/1.0 (+curated-watch)" } });

@@ -36,7 +36,7 @@ Watch.sources = function(){
   if(!toons.length) toons=(Watch.toons||[]).filter(function(v){ return v.channel==="cartoons"; });
   if(m==="cartoons") return Watch.rankFeed(toons);
   if(m==="family") return Watch.rankFeed((window.Circle?Circle.okVideos():[]).map(function(v){ return Object.assign({circle:true},v); }));
-  var pool=all.slice(), extra=window.Circle?Circle.okVideos().map(function(v){ return Object.assign({circle:true},v); }):[];
+  var pool=all.filter(function(v){ return !(window.JRMulti && v && JRMulti.spam(v)); }).slice(); if(window.JRMulti) JRMulti.mixFeed(pool); var extra=window.Circle?Circle.okVideos().map(function(v){ return Object.assign({circle:true},v); }):[];
   extra.forEach(function(v){ if(!pool.some(function(x){ return x.id===v.id; })) pool.push(v); });
   return Watch.rankFeed(pool);
 };
@@ -111,7 +111,7 @@ Watch.render = function(){
   Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){
       var j=+e.target.getAttribute("data-i");
       if(e.isIntersecting&&e.intersectionRatio>=0.6){ if(jrReelsOff()) return; Watch.setActive(j); return; }
-      if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); } }   /* swipe started: silence the old player right away */
+      if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ if(window.JRMulti && JRMulti.native(it.v.provider)) Watch.dropFrame(it); Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); } }   /* swipe started: silence the old player right away */
     }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
   Watch.items.forEach(function(it,i){ var s=el("div","slide"+(it.type!=="video"?" bcard":"")); s.setAttribute("data-i",i); it.node=s; if(it.type==="video") s.setAttribute("data-vid",it.v.id);
     if(it.type==="video") Watch.videoSlide(s,it.v); else if(it.type==="card") Watch.cardSlide(s,it); else Watch.emptySlide(s);
@@ -172,10 +172,12 @@ Watch.soundFallback = function(it){
 Watch.embedUrl = function(v, auto){
   var muted = !Watch.sound;
   if(v.provider==="facebook") return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(v.url)+"&show_text=false&autoplay="+(auto?"true":"false")+(muted?"&mute=1":"")+"&allowfullscreen=true";
+  if(window.JRMulti && JRMulti.has(v.provider)) return JRMulti.embed(v, auto, muted);
   if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
   return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
 };
 Watch.cmd = function(it, what, args, who){ if((what==="play"||what==="playVideo"||what==="unMute") && jrReelsOff()) return; if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
+  if(window.JRMulti && JRMulti.has(it.v.provider)){ JRMulti.cmd(fr, it.v.provider, what, args); return; }
   if(it.v.provider==="tiktok") fr.contentWindow.postMessage(what==="seekTo"?{type:"seekTo",value:args,"x-tiktok-player":true}:{type:what,"x-tiktok-player":true},"*");
   else { var w=fr.contentWindow;
     if(!fr.ytListening){ fr.ytListening=true; w.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }   /* YouTube IFrame API: subscribe so commands are accepted */
@@ -202,9 +204,11 @@ Watch.ensureFrame = function(it, auto){ if(jrReelsOff()) return;
   var fr=document.createElement("iframe"); fr.src=Watch.embedUrl(it.v,auto); it.framed={auto:!!auto,sound:!!Watch.sound}; s.classList.add("loading");
   fr.addEventListener("load",function(){ setTimeout(function(){ s.classList.remove("loading"); var pp=s.querySelector(".poster"); if(pp) pp.classList.remove("shimmer"); },1200); });
   fr.addEventListener("load",function(){
+    if(it.v.provider==="vimeo" && window.JRMulti) JRMulti.vimeoListen(fr);
     if(it.v.provider==="youtube"){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); fr.ytListening=true; }catch(e){} setTimeout(function(){ Watch.ytQuality(it); },600); }
     if(auto && Watch.items[Watch.active]===it){ Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ if(Watch.items[Watch.active]===it && !it.playing) Watch.cmd(it,"play"); },900); }
     else if(it.v.provider!=="facebook"){ Watch.cmd(it,"pause"); }   /* cued neighbour: loaded but paused */
+    if(window.JRMulti && JRMulti.native(it.v.provider) && auto){ setTimeout(function(){ if(!fr.isConnected) return; it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },1500); }   /* Dailymotion/Rumble send no state: reveal shortly after load */
     if(it.v.provider==="facebook" && auto){ setTimeout(function(){ if(!fr.isConnected) return; it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },1500); }   /* Facebook sends no state: reveal the player shortly after it loads */
   }); fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen",""); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); fr.title=it.v.title||"video"; fr.classList.add("vf"); if(it.v.provider==="facebook") fr.classList.add("fbf");
   s.insertBefore(fr, s.firstChild);
@@ -251,7 +255,7 @@ Watch.setActive = function(i){
   Watch.items.forEach(function(it,j){
     if(it.type!=="video") return;
     if(j===i){ Watch.activateFrame(it); return; }
-    if(it.framed){ Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); it.playing=false; it.node.classList.remove("playing"); }   /* never two players playing or audible */
+    if(it.framed){ if(window.JRMulti && JRMulti.native(it.v.provider)){ Watch.dropFrame(it); return; } Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); it.playing=false; it.node.classList.remove("playing"); }   /* never two players playing or audible */
     if(!keep[j] || (low && j!==prevVid && nextVids.indexOf(j)<0)){ Watch.dropFrame(it); return; }
     if(low && j!==nextVids[0]) return;
     if(!it.node.querySelector("iframe")) Watch.preloadFrame(it);
@@ -277,7 +281,7 @@ Watch.preloadFrame = function(it){ if(jrReelsOff()) return;
   Watch.ensureFrame(it,false);
 };
 Watch.applySound = function(it){ if(!it||it.type!=="video") return; var on=!!Watch.sound && Watch.items[Watch.active]===it && !Watch.bgPaused;   /* only the active, visible player may make sound */
-  if(it.v.provider==="youtube") Watch.ytSound(it, on); else if(it.v.provider==="tiktok") Watch.cmd(it, on?"unMute":"mute"); };
+  if(it.v.provider==="youtube") Watch.ytSound(it, on); else if(it.v.provider==="vimeo") Watch.cmd(it,"setVolume", on?1:0); else if(it.v.provider==="tiktok") Watch.cmd(it, on?"unMute":"mute"); };
 Watch.toggleSound = function(){
   Watch.sound=!Watch.sound; Watch.soundBlocked=false; Watch.webUnlocked=true; Watch.saveSoundPref(); var it=Watch.items[Watch.active];
   if(it&&it.type==="video"){
@@ -303,7 +307,7 @@ Watch.videoSlide = function(s, v){
   if(vs&&vs.ref){ var vl=el("button","vline"); vl.appendChild(el("span","vref","📖 "+vs.ref)); vl.appendChild(el("span","vtxt","“"+vs.text+"”"));
     vl.addEventListener("click",function(e){ e.stopPropagation(); if(Bible.parse(vs.ref)) Bible.open(vs.ref); }); m.appendChild(vl); }
   m.appendChild(el("b","vtitle",v.title||""));
-  var src=(v.provider==="tiktok"?"TikTok":v.provider==="facebook"?"Facebook":"YouTube");
+  var src=(v.provider==="tiktok"?"TikTok":v.provider==="facebook"?"Facebook":(window.JRMulti&&JRMulti.label(v.provider))||"YouTube");
   var nm=function(x){ return String(x||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9]/g,""); };
   var who=(v.handle&&v.author&&nm(v.handle)===nm(v.author))?(v.handle.charAt(0)==="@"?v.handle:"@"+v.handle):(v.handle||"")+(v.author&&v.author!==v.handle?(v.handle?" · ":"")+v.author:"");
   var hl=el("div","vhandle",(who?who+" · ":"")+src);
@@ -746,7 +750,7 @@ Watch.tileFallback = function(r, v){
   var f=el("span","tfb"); var a=el("span","av"); a.innerHTML=skinSvg(currentSkin()); f.appendChild(a);
   var vs=null; try{ vs=Watch.verseOf(v); }catch(e){}
   if(vs&&vs.ref) f.appendChild(el("span","tref","📖 "+vs.ref));
-  f.appendChild(el("span","tsrc",v.provider==="facebook"?"📘 Facebook":v.provider==="tiktok"?"🎵 TikTok":"▶ YouTube"));
+  f.appendChild(el("span","tsrc",v.provider==="facebook"?"📘 Facebook":v.provider==="tiktok"?"🎵 TikTok":(window.JRMulti&&JRMulti.label(v.provider)?"▶ "+JRMulti.label(v.provider):"▶ YouTube")));
   r.insertBefore(f,r.firstChild);
 };
 
@@ -828,14 +832,14 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
       fill=rail.querySelector("i"), knob=rail.querySelector(".srp-knob"), tip=tr.querySelector(".srp-tip"), tl=bar.querySelector(".wc-time"), dragging=false, pf=null, ppState=null;
   function fmtT(x){ x=Math.max(0,Math.floor(x||0)); var m=Math.floor(x/60), ss=x%60; return m+":"+(ss<10?"0":"")+ss; }
   function active(){ var it=Watch.items&&Watch.items[Watch.active]; return it&&it.type==="video"?it:null; }
-  function seekable(it){ return !!(it && it.dur && (it.v.provider==="youtube" || it.v.provider==="tiktok")); }
+  function seekable(it){ return !!(it && it.dur && (it.v.provider==="youtube" || it.v.provider==="tiktok" || it.v.provider==="vimeo")); }
   function paint(f,it){ var pc=(Math.max(0,Math.min(1,f))*100)+"%"; fill.style.width=pc; knob.style.left=pc; tip.style.left=pc; var d=(it&&it.dur)||0; tip.textContent=fmtT(f*d); tl.textContent=fmtT(f*d)+(d?" / "+fmtT(d):""); }
   function seek(it,to){ if(!seekable(it)) return; to=Math.max(0,Math.min(Math.max(0,it.dur-0.5),to));
-    if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to+Watch.clipOff(it),true]); else Watch.cmd(it,"seekTo",to);
+    if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to+Watch.clipOff(it),true]); else if(it.v.provider==="vimeo") Watch.cmd(it,"setCurrentTime",to); else Watch.cmd(it,"seekTo",to);
     if(!it.userPaused) Watch.cmd(it,"play"); it.cur=to; paint(to/it.dur,it); }
   Watch.ctlSync=function(it){ it=it||active(); var on=!!(it&&!it.userPaused&&it.playing);
     if(ppState!==on){ ppState=on; pp.innerHTML=on?PAUSE:PLAY; pp.setAttribute("aria-label",on?"Pause":"Play"); }
-    bar.classList.toggle("off",!seekable(it)); pp.disabled=!it||it.v.provider==="facebook"; };
+    bar.classList.toggle("off",!seekable(it)); pp.disabled=!it||it.v.provider==="facebook"||!!(window.JRMulti&&JRMulti.native(it.v.provider)); };
   Watch.scrubBind=function(it){ dragging=false; tr.classList.remove("drag"); paint(0,it&&it.type==="video"?it:null); Watch.ctlSync(it&&it.type==="video"?it:null); };
   Watch.scrubUpdate=function(it){ if(dragging||!it||Watch.items[Watch.active]!==it) return; var d=it.dur||0, c=it.cur||0; paint(d?Math.min(1,c/d):0,it); Watch.ctlSync(it); };
   bk.addEventListener("click",function(){ var it=active(); if(it) seek(it,(it.cur||0)-10); });
@@ -880,6 +884,7 @@ Watch.resumePos = function(it){
   var d=it.dur||0; if(d && p>=d-1){ p=0; }
   if(it.v.provider==="youtube"){ if(!it.ready) return; Watch.cmd(it,"seekTo",[p+Watch.clipOff(it),true]); }
   else if(it.v.provider==="tiktok"){ if(!it.ready) return; Watch.cmd(it,"seekTo",p); }
+  else if(it.v.provider==="vimeo"){ if(!it.ready) return; Watch.cmd(it,"setCurrentTime",p); }
   else return;
   it.cur=p;
 };
@@ -1035,7 +1040,7 @@ Watch.showResultFeed = function(q, list, d, partial){
   if(!Watch.items.length) Watch.items=[{type:"empty"}];
   Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){ var j=+e.target.getAttribute("data-i");
       if(e.isIntersecting&&e.intersectionRatio>=0.6){ if(jrReelsOff()) return; Watch.setActive(j); return; }
-      if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ Watch.cmd(it,"pause"); } } }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
+      if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ if(window.JRMulti && JRMulti.native(it.v.provider)) Watch.dropFrame(it); Watch.cmd(it,"pause"); } } }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
   Watch.items.forEach(function(it,i){ var s=el("div","slide"+(it.type!=="video"?" bcard":"")); s.setAttribute("data-i",i); it.node=s; if(it.type==="video") s.setAttribute("data-vid",it.v.id);
     if(it.type==="video"){ Watch.videoSlide(s,it.v); if(it.sec==="more"&&it.first) s.appendChild(el("div","morelike","More like this")); } else Watch.emptySlide(s); f.appendChild(s); Watch.obs.observe(s); });
   f.scrollTop=0;
@@ -1112,7 +1117,7 @@ window.addEventListener("popstate", function(){
 Watch.bgPaused = false;
 Watch.pauseForBackground = function(why){
   if(Watch.bgPaused) return; Watch.bgPaused = true; Watch.diag("background", why||"");
-  Watch.items.forEach(function(it){ if(it.type!=="video"||!it.framed) return; Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); if(it.v.provider==="facebook") Watch.dropFrame(it); it.playing=false; if(it.node) it.node.classList.remove("playing"); });
+  Watch.items.forEach(function(it){ if(it.type!=="video"||!it.framed) return; Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); if(it.v.provider==="facebook" || (window.JRMulti && JRMulti.native(it.v.provider))) Watch.dropFrame(it); it.playing=false; if(it.node) it.node.classList.remove("playing"); });
 };
 Watch.resumeFromBackground = function(why){
   if(!Watch.bgPaused) return; Watch.bgPaused = false; Watch.diag("foreground", why||"");

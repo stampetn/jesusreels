@@ -2,12 +2,13 @@
  * WatchHub - one Durable Object (name "global") holding the curated Watch feed.
  *  - approved: shown in the app's Watch tab (admin-added or approved community submissions)
  *  - pending: community submissions; NEVER public until an admin approves
- *  - reports: 3 distinct reporters hide a video pending admin review
+ *  - reports: 1 report (Dec 17f, was 3) hide a video pending admin review
  *  - moderators: role flag the admin can grant (stored only; nothing auto-approves)
  * Internal API only (the Worker validates devices, nicknames and oEmbed before calling it).
  */
 import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
+import { shortsFarmSpam, SPAM_PURGE } from "./ingest.js";
 import * as C from "./core.js";
 import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
 import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "./searchlive.js";
@@ -35,7 +36,7 @@ export const SOCIAL_CONFIG = { takeawayMax: 140, takeawaysPerDay: 20, takeawaysS
 const LESSON_RE = /^[a-z]+\d{2}$/;
 function normStory(s) { if (!s) return null; const en = str(s.en || s, 80), tl = str(s.tl || s.en || s, 80); return en ? { en, tl } : null; }
 
-export const WATCH_CONFIG = { submitPerDay: 3, reportsToHide: 3, noteMax: 140, verseRefMax: 60, feedMax: 300, themes: ["love", "hope", "peace", "courage", "joy", "forgive", "prayer", "trust", "comfort", "worship", "family", "kids"] };
+export const WATCH_CONFIG = { submitPerDay: 3, reportsToHide: 1, noteMax: 140, verseRefMax: 60, feedMax: 300, themes: ["love", "hope", "peace", "courage", "joy", "forgive", "prayer", "trust", "comfort", "worship", "family", "kids"] };
 const THEME_VERSE = { love: "jn316", hope: "jer313", peace: "mt1128", courage: "isa4110", joy: "ps11824", forgive: "col313", prayer: "jas516", trust: "pr35", comfort: "ps231", worship: "ps305", family: "jn1335", kids: "jn812" };
 const now = () => Date.now();
 const rid = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -200,7 +201,7 @@ export class WatchHub {
     }
 
     if (op === "feed") {
-      const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
+      const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
       const boosts = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }

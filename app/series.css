@@ -222,3 +222,8 @@ body.srtab #hdr{display:none}
 .srp-promo-ch.has-more{cursor:pointer}
 .srp-promo-more{margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:850;color:#ffe7a8;background:rgba(255,196,92,.12);border:1px solid rgba(255,211,107,.5)}
 .srp-promo-ch{display:flex;align-items:center;gap:6px}
+.pv-cardwrap{flex:none;display:flex;width:clamp(132px,38vw,168px);scroll-snap-align:start}
+.pv-cardwrap>.sr-card{width:100%}
+.srp-native .srp-touch{pointer-events:none}
+.pv-cardwrap{position:relative}
+.pv-cardwrap>iframe.pv-lift{position:absolute;z-index:4;border-radius:10px}
