@@ -187,7 +187,7 @@ function switchTab(id){
   if(id==="me") id="home";
   if(id==="discover") id="watch";   /* v1.0.14: Discover tab removed (search lives in the Reels top bar) */
   /* v1.0.14: only ONE player may ever make sound: a tab switch always closes the Series player first */
-  if(window.Series&&Series.player) Series.closePlayer(true);
+  if(window.Series&&Series.player){ try{ Series.closePlayer(true); }catch(e){} }
   if(id==="room"&&!APP.HEALING_ROOM) id="watch";   /* TA-22: Healing Room hidden for now -> old links / calls land on Reels */
   if(id==="room"&&Safe.on()) id="home";
   var prev=curTab; curTab=id;
@@ -197,6 +197,8 @@ function switchTab(id){
   if(id!=="watch") window.__jrKillMedia(id==="series"?"series-preview":"none");
   else if(prev!=="watch") window.__jrKillMedia("reels");
   if(prev==="watch"&&id!=="watch"&&window.Watch) Watch.leave();
+  /* TA-24: arriving on Reels clears any Series overlay / detail / sheet / scroll lock left behind, so swipes always work */
+  if(id==="watch"&&window.Series&&Series.releaseReels) Series.releaseReels(prev!=="watch");
   if(id==="watch"&&window.Watch) Watch.enter();
   if(prev==="series"&&id!=="series"&&window.Series) Series.leave();
   if(id==="series"&&window.Series) Series.enter();

@@ -203,7 +203,7 @@ Series.play = function(id, i, from){
   return Series.get(id).then(function(s){ if(!s||!s.episodes.length){ toast(t("srErr")); return; } Series.openPlayer(s, Math.max(0,Math.min(i|0,s.episodes.length-1)), from); });
 };
 Series.openPlayer = function(s, start, from){
-  Series.closePlayer(true);
+  Series.closePlayer(true, true);   /* TA-24: replacing a player keeps its history entry (no async history.back race) */
   if(window.Watch && from==="feed"){ Series.feedActive=Watch.active; Watch.leave(); }
   var P=Series.player={ s:s, i:-1, from:from||"series", cur:0, dur:0, playing:false, fr:null, saveAt:0, cd:null };
   var ov=el("div","srp"+(s.vertical?" vert":"")); ov.id="srPlayer"; document.body.appendChild(ov); P.ov=ov;
@@ -248,7 +248,7 @@ Series.openPlayer = function(s, start, from){
   P.obs=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting&&en.intersectionRatio>=0.6) Series.activate(+en.target.getAttribute("data-i")); }); },{root:feed,threshold:[0.6]});
   Array.prototype.forEach.call(feed.children,function(c){ P.obs.observe(c); });
   requestAnimationFrame(function(){ ov.classList.add("on"); feed.scrollTop=start*feed.clientHeight; Series.activate(start); });
-  try{ history.pushState({srp:1},""); }catch(e){}
+  if(!(history.state && history.state.srp)){ try{ history.pushState({srp:1},""); }catch(e){} } Series.srpHist=true;   /* TA-24: one entry per player, even when replacing */
 };
 Series.activate = function(i){
   var P=Series.player; if(!P||i===P.i) return; var s=P.s; Series.cancelCountdown();
@@ -314,14 +314,52 @@ Series.countdown = function(){
   if(P.i+1 < P.s.episodes.length) Series.next();
 };
 Series.cancelCountdown = function(){ var P=Series.player; if(!P||!P.cd) return; clearInterval(P.cd.tick); P.cd.box.remove(); P.cd=null; };
-Series.next = function(){ var P=Series.player; if(!P) return; Series.cancelCountdown(); var n=P.i+1; if(n>=P.s.episodes.length) return; P.feed.scrollTo({top:n*P.feed.clientHeight,behavior:"smooth"}); setTimeout(function(){ if(Series.player===P) Series.activate(n); },450); };
-Series.closePlayer = function(silent){
+Series.next = function(){ var P=Series.player; if(!P) return; Series.cancelCountdown(); var n=P.i+1; if(n>=P.s.episodes.length) return; /* TA-24: snappy auto-advance. Start the next part right away (no 450 ms wait for the smooth scroll); the feed still glides to it. */
+  Series.activate(n); try{ P.feed.scrollTo({top:n*P.feed.clientHeight,behavior:"smooth"}); }catch(e){ P.feed.scrollTop=n*P.feed.clientHeight; } };
+Series.closePlayer = function(silent, fromPop){
   if(window.JRFull&&JRFull.on) JRFull.exit(true);
-  var P=Series.player; if(!P) return; if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.leavePart(P); Series.cancelCountdown(); if(P.obs) P.obs.disconnect(); if(P.fr){ if(window.__jrSoftKill) window.__jrSoftKill(P.fr,100); else { try{ P.fr.src="about:blank"; }catch(x){} P.fr.remove(); } } Array.prototype.forEach.call(P.ov.querySelectorAll("iframe"),function(f){ if(window.__jrSoftKill) window.__jrSoftKill(f,100); else { try{ f.src="about:blank"; }catch(x){} f.remove(); } });
-  var ov=P.ov; Series.player=null; ov.classList.remove("on"); setTimeout(function(){ ov.remove(); },200);
+  var P=Series.player;
+  /* TA-24: defensive cleanup. Even if saving/teardown throws halfway, the overlay, observers and player state are always cleared,
+     and any stray #srPlayer left in the DOM is removed so nothing invisible can sit over Reels and eat swipes. */
+  try{
+    if(P){ if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.leavePart(P); Series.cancelCountdown(); if(P.obs) P.obs.disconnect();
+      if(P.fr){ if(window.__jrSoftKill) window.__jrSoftKill(P.fr,100); else { try{ P.fr.src="about:blank"; }catch(x){} P.fr.remove(); } }
+      Array.prototype.forEach.call(P.ov.querySelectorAll("iframe"),function(f){ if(window.__jrSoftKill) window.__jrSoftKill(f,100); else { try{ f.src="about:blank"; }catch(x){} f.remove(); } }); }
+  }catch(err){ try{ console.warn("closePlayer", err); }catch(x){} }
+  Series.player=null;
+  var ovs=[]; if(P&&P.ov) ovs.push(P.ov); Array.prototype.forEach.call(document.querySelectorAll("#srPlayer, .srp"),function(n){ if(ovs.indexOf(n)<0) ovs.push(n); });
+  ovs.forEach(function(ov){ try{ ov.classList.remove("on"); ov.style.pointerEvents="none"; }catch(x){} setTimeout(function(){ try{ ov.remove(); }catch(x){} },200); });
+  /* TA-24: closing with X / Related (not with Back) left the player's {srp:1} history entry behind. The next Back then only
+     popped that stale entry and did nothing visible (Series detail stayed open), which looked like a frozen screen.
+     Drop the entry now by going back once; the popstate handlers ignore that one pop. */
+  if(!fromPop && Series.srpHist && history.state && history.state.srp){ Series.srpHist=false; Series.ignorePop=(Series.ignorePop||0)+1;
+    try{ history.back(); }catch(x){ Series.ignorePop--; } }
+  if(!P) return;
   if(!silent){ if(P.from==="feed"&&window.Watch){ var a=Series.feedActive; Watch.active=-1; try{ Watch.setActive(a); }catch(e){} } if(document.body.classList.contains("srtab")) Series.render(); var d=document.getElementById("srDetail"); if(d) Series.openDetail(P.s.id); }
 };
-window.addEventListener("popstate",function(){ if(window.JRFull&&JRFull.on) return; if(Series.player) Series.closePlayer(); });
+window.addEventListener("popstate",function(){ if(Series.ignorePop){ Series.ignorePop--; return; } Series.srpHist=false;
+  if(window.JRFull&&JRFull.on) return; if(Series.player) Series.closePlayer(false, true); });
+/* TA-24: returning to Reels must ALWAYS be swipeable. Clears Series player / detail / sheet overlays that could cover #wfeed,
+ * leftover fullscreen state, and inline scroll locks; restores #wfeed overflow / touch-action / scroll-snap; and brings back the
+ * full Reels feed if a "Related Reels" list replaced it and the user has since left Reels. */
+Series.releaseReels = function(restoreFeed){
+  try{
+    if(Series.player || document.querySelector("#srPlayer, .srp")) Series.closePlayer(true, true);
+    ["srDetail","srSheet","srSheetBg","trSheet"].forEach(function(id){ var n=document.getElementById(id); if(n) n.remove(); });
+    if(Series.pv && Series.stopPreview) Series.stopPreview();
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pv-fr, iframe.pv-lift"),function(f){ if(window.__jrSoftKill) window.__jrSoftKill(f,100); else f.remove(); });
+    if(window.JRFull && JRFull.on && JRFull.el && JRFull.el.id!=="v-watch" && !document.getElementById("v-watch").contains(JRFull.el)) JRFull.exit(true);
+    document.body.classList.remove("srtab");
+    [document.documentElement, document.body, document.getElementById("v-watch")].forEach(function(n){ if(!n) return; ["overflow","overflowY","touchAction","pointerEvents"].forEach(function(k){ if(n.style[k]) n.style[k]=""; }); });
+    var f=document.getElementById("wfeed");
+    if(f){ ["overflow","overflowY","touchAction","pointerEvents","scrollSnapType"].forEach(function(k){ if(f.style[k]) f.style[k]=""; }); }
+    if(restoreFeed && Series.relFeed && window.Watch && !(Watch.S && Watch.S.active)){
+      Series.relFeed=false;
+      Watch.leave(); if(Watch.obs) Watch.obs.disconnect(); if(f) f.innerHTML=""; Watch.active=-1; Watch.render();
+    }
+    if(!restoreFeed) Series.relFeed=false;
+  }catch(err){ try{ console.warn("releaseReels", err); }catch(x){} }
+};
 document.addEventListener("visibilitychange",function(){ if(document.hidden&&Series.player){ if(window.JRPip && JRPip.on) return; /* PiP window is visible */ Series.cmd("pauseVideo"); } });
 
 /* ---------- Reels feed: "Episode N of M ▶" pill on clips that are part of a series ---------- */

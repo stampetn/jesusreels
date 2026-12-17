@@ -224,7 +224,7 @@ Series.relatedReels = function(id){
     try{ (Watch.feed||[]).forEach(function(v){ if(!v||v.clip||vids.length>=40) return; var t2=String(v.title||"").toLowerCase(); if((who&&Series.norm(v.author)===Series.norm(who.name))||words.some(function(w){ return t2.indexOf(w)>=0; })) vids.push(v); }); }catch(e){}
     if(!vids.length){ toast("No related Reels yet"); return; }
     if(document.getElementById("srDetail")){ var d=document.getElementById("srDetail"); d.remove(); }
-    Series.closeSheet(); Series.playInReels(vids[0], vids);
+    Series.closeSheet(); Series.playInReels(vids[0], vids); Series.relFeed=true;   /* TA-24: mark the replaced feed so returning to Reels later restores the full feed */
     try{ toast("Related Reels: "+(who&&who.name?who.name:s.title)); }catch(e){} });
 };
 Series.xray = function(id, compact){
