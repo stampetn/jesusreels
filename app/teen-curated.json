@@ -1,0 +1,975 @@
+{
+ "v": "teen-1217w",
+ "videos": [
+  {
+   "v": "yfx_i9-a0JU",
+   "t": "Samson and the Spirit of God",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Judges 14:6",
+    "text": "Yahweh’s Spirit came mightily on him, and he tore him as he would have torn a young goat with his bare hands, but he didn’t tell his father or his mother what he had done."
+   }
+  },
+  {
+   "v": "NDUnOhyqfC0",
+   "t": "Pentecost and the Spirit of God",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Acts 2:4",
+    "text": "They were all filled with the Holy Spirit and began to speak with other languages, as the Spirit gave them the ability to speak."
+   }
+  },
+  {
+   "v": "fxDfuTDJWbQ",
+   "t": "Isaiah 61 and the Spirit of God",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Isaiah 61:1",
+    "text": "The Lord Yahweh’s Spirit is on me, because Yahweh has anointed me to preach good news to the humble. He has sent me to bind up the broken hearted, to proclaim liberty to the captives and release to those who are bound,"
+   }
+  },
+  {
+   "v": "YMOB4hWKqfw",
+   "t": "Jesus Feeds People in the Wilderness",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "John 6:35",
+    "text": "Jesus said to them, “I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty."
+   }
+  },
+  {
+   "v": "NBaQaGvkQyg",
+   "t": "Water of Life in the Wilderness",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "John 4:14",
+    "text": "but whoever drinks of the water that I will give him will never thirst again; but the water that I will give him will become in him a well of water springing up to eternal life.”"
+   }
+  },
+  {
+   "v": "xmB5sEW-1u4",
+   "t": "Hagar in the Wilderness",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Genesis 16:13",
+    "text": "She called the name of Yahweh who spoke to her, “You are a God who sees,” for she said, “Have I even stayed alive after seeing him?”"
+   }
+  },
+  {
+   "v": "OBQNY_vIHGU",
+   "t": "Israel, Pharaoh, and Redemption",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Exodus 6:6",
+    "text": "Therefore tell the children of Israel, ‘I am Yahweh, and I will bring you out from under the burdens of the Egyptians, and I will rid you out of their bondage, and I will redeem you with an outstretched arm, and with great judgments."
+   }
+  },
+  {
+   "v": "uTbIEwwncNM",
+   "t": "The Year of Jubilee and Redemption",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Leviticus 25:10",
+    "text": "You shall make the fiftieth year holy, and proclaim liberty throughout the land to all its inhabitants. It shall be a jubilee to you; and each of you shall return to his own property, and each of you shall return to his family."
+   }
+  },
+  {
+   "v": "2g_3FNjSGHU",
+   "t": "The Blood of the Lamb",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "John 1:29",
+    "text": "The next day, he saw Jesus coming to him, and said, “Behold, the Lamb of God, who takes away the sin of the world!"
+   }
+  },
+  {
+   "v": "V_UL7evhaBg",
+   "t": "Wisdom in the 2nd Commandment: No Idols 🔥",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Exodus 20:4",
+    "text": "“You shall not make for yourselves an idol, nor any image of anything that is in the heavens above, or that is on the earth beneath, or that is in the water under the earth:"
+   }
+  },
+  {
+   "v": "w0iZ-hc7G9M",
+   "t": "Wisdom in the 1st Commandment",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Exodus 20:3",
+    "text": "“You shall have no other gods before me."
+   }
+  },
+  {
+   "v": "Yb77-e9qJjI",
+   "t": "Why Rules Aren't Enough",
+   "a": "BibleProject",
+   "theme": "bible",
+   "verse": {
+    "ref": "Galatians 2:16",
+    "text": "yet knowing that a man is not justified by the works of the law but through faith in Jesus Christ, even we believed in Christ Jesus, that we might be justified by faith in Christ and not by the works of the law, because no flesh will be justified by the works of the law."
+   }
+  },
+  {
+   "v": "0nnshX1UoIE",
+   "t": "The entire Bible in one sentence.",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Luke 24:27",
+    "text": "Beginning from Moses and from all the prophets, he explained to them in all the Scriptures the things concerning himself."
+   }
+  },
+  {
+   "v": "iKy8PDcPGUM",
+   "t": "Is there a difference between the God of the Old Testament and New Testament?",
+   "a": "Spoken Gospel",
+   "theme": "questions",
+   "verse": {
+    "ref": "Hebrews 13:8",
+    "text": "Jesus Christ is the same yesterday, today, and forever."
+   }
+  },
+  {
+   "v": "u9WcU-qkflI",
+   "t": "Does a good God wait to answer prayers?",
+   "a": "Spoken Gospel",
+   "theme": "questions",
+   "verse": {
+    "ref": "Psalm 13:1",
+    "text": "For the Chief Musician. A Psalm by David. How long, Yahweh? Will you forget me forever? How long will you hide your face from me?"
+   }
+  },
+  {
+   "v": "hfSwiVlZhjo",
+   "t": "Why did Jesus curse a fig tree?",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Mark 11:22-23",
+    "text": "Jesus answered them, “Have faith in God. For most certainly I tell you, whoever may tell this mountain, ‘Be taken up and cast into the sea,’ and doesn’t doubt in his heart, but believes that what he says is happening, he shall have whatever he says."
+   }
+  },
+  {
+   "v": "pZW1LP9giGI",
+   "t": "Why did Jesus clear the temple courts?",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Matthew 21:13",
+    "text": "He said to them, “It is written, ‘My house shall be called a house of prayer,’ but you have made it a den of robbers!”"
+   }
+  },
+  {
+   "v": "rxuckcXZgWA",
+   "t": "Why did Jesus ride into Jerusalem on a donkey?",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Zechariah 9:9",
+    "text": "Rejoice greatly, daughter of Zion! Shout, daughter of Jerusalem! Behold, your King comes to you! He is righteous, and having salvation; lowly, and riding on a donkey, even on a colt, the foal of a donkey."
+   }
+  },
+  {
+   "v": "mRp1EzOi-8w",
+   "t": "What is Jeremiah 29:11 really saying?",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you,” says Yahweh, “thoughts of peace, and not of evil, to give you hope and a future."
+   }
+  },
+  {
+   "v": "uci6Ip4r2Ck",
+   "t": "Can we sin so much that grace runs out?",
+   "a": "Spoken Gospel",
+   "theme": "questions",
+   "verse": {
+    "ref": "Romans 5:20",
+    "text": "The law came in that the trespass might abound; but where sin abounded, grace abounded more exceedingly,"
+   }
+  },
+  {
+   "v": "5FfOSGk63WA",
+   "t": "A book about God that never mentions God.",
+   "a": "Spoken Gospel",
+   "theme": "bible",
+   "verse": {
+    "ref": "Esther 4:14",
+    "text": "For if you remain silent now, then relief and deliverance will come to the Jews from another place, but you and your father’s house will perish. Who knows if you haven’t come to the kingdom for such a time as this?”"
+   }
+  },
+  {
+   "v": "57mM-pod7EU",
+   "t": "The Universe Had a Beginning, But What Caused It? #CreationArgument #GodExists",
+   "a": "Impact Video Ministries",
+   "theme": "questions",
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "xPzR_kNYn4M",
+   "t": "Why Are We Here? The Creation Argument Explained!",
+   "a": "Impact Video Ministries",
+   "theme": "questions",
+   "verse": {
+    "ref": "Isaiah 43:7",
+    "text": "everyone who is called by my name, and whom I have created for my glory, whom I have formed, yes, whom I have made.’”"
+   }
+  },
+  {
+   "v": "E1dtPY7v-Xs",
+   "t": "Does God Exist? Here Are the Top Arguments for His Existence",
+   "a": "Impact Video Ministries",
+   "theme": "questions",
+   "verse": {
+    "ref": "Romans 1:20",
+    "text": "For the invisible things of him since the creation of the world are clearly seen, being perceived through the things that are made, even his everlasting power and divinity, that they may be without excuse."
+   }
+  },
+  {
+   "v": "AhQzKV9ge0Y",
+   "t": "Jonah's Dark Secret: Why He Hated Nineveh",
+   "a": "Impact Video Ministries",
+   "theme": "bible",
+   "verse": {
+    "ref": "Jonah 4:2",
+    "text": "He prayed to Yahweh, and said, “Please, Yahweh, wasn’t this what I said when I was still in my own country? Therefore I hurried to flee to Tarshish, for I knew that you are a gracious God and merciful, slow to anger, and abundant in loving kindness, and you relent of doing harm."
+   }
+  },
+  {
+   "v": "qXyEzRksTuA",
+   "t": "The 8-Word Sermon That Converted a City!",
+   "a": "Impact Video Ministries",
+   "theme": "bible",
+   "verse": {
+    "ref": "Jonah 3:5",
+    "text": "The people of Nineveh believed God; and they proclaimed a fast and put on sackcloth, from their greatest even to their least."
+   }
+  },
+  {
+   "v": "eeTf1MMZKqw",
+   "t": "Jesus’ Greatest Commandments: Love God, Love Others!",
+   "a": "Impact Video Ministries",
+   "theme": "faith",
+   "verse": {
+    "ref": "Matthew 22:37-39",
+    "text": "Jesus said to him, “‘You shall love the Lord your God with all your heart, with all your soul, and with all your mind.’ This is the first and great commandment. A second likewise is this, ‘You shall love your neighbor as yourself.’"
+   }
+  },
+  {
+   "v": "DO5iC17ykxc",
+   "t": "The Gospel: God’s Power for Salvation!",
+   "a": "Impact Video Ministries",
+   "theme": "faith",
+   "verse": {
+    "ref": "Romans 1:16",
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
+   }
+  },
+  {
+   "v": "9HO7HzQdpag",
+   "t": "Misunderstood and Overlooked: Who Is the Holy Spirit?",
+   "a": "Impact Video Ministries",
+   "theme": "faith",
+   "verse": {
+    "ref": "John 14:26",
+    "text": "But the Counselor, the Holy Spirit, whom the Father will send in my name, will teach you all things, and will remind you of all that I said to you."
+   }
+  },
+  {
+   "v": "fW-4ARfg_Ng",
+   "t": "The Bible Describes a Fire-Breathing Dinosaur?",
+   "a": "Impact Video Ministries",
+   "theme": "questions",
+   "verse": {
+    "ref": "Job 40:15",
+    "text": "“See now behemoth, which I made as well as you. He eats grass as an ox."
+   }
+  },
+  {
+   "v": "WacZWLVkg5c",
+   "t": "Unbelievable Grace: Nineveh's Miraculous Repentance",
+   "a": "Impact Video Ministries",
+   "theme": "bible",
+   "verse": {
+    "ref": "Jonah 3:10",
+    "text": "God saw their works, that they turned from their evil way. God relented of the disaster which he said he would do to them, and he didn’t do it."
+   }
+  },
+  {
+   "v": "sy6nB727Zhg",
+   "t": "Context Changes Everything in the Bible!",
+   "a": "Switch Youth",
+   "theme": "bible",
+   "verse": {
+    "ref": "2 Timothy 2:15",
+    "text": "Give diligence to present yourself approved by God, a workman who doesn’t need to be ashamed, properly handling the Word of Truth."
+   }
+  },
+  {
+   "v": "rEqWiJluO5k",
+   "t": "We’re Supposed to Ask Questions When We Read the Bible",
+   "a": "Switch Youth",
+   "theme": "questions",
+   "verse": {
+    "ref": "Acts 17:11",
+    "text": "Now these were more noble than those in Thessalonica, in that they received the word with all readiness of mind, examining the Scriptures daily to see whether these things were so."
+   }
+  },
+  {
+   "v": "ivAef45sW30",
+   "t": "Jesus Has Power and Authority",
+   "a": "Switch Youth",
+   "theme": "faith",
+   "verse": {
+    "ref": "Matthew 28:18",
+    "text": "Jesus came to them and spoke to them, saying, “All authority has been given to me in heaven and on earth."
+   }
+  },
+  {
+   "v": "oi1XVTuyefo",
+   "t": "How to center your life on Jesus",
+   "a": "Switch Youth",
+   "theme": "faith",
+   "verse": {
+    "ref": "Colossians 3:17",
+    "text": "Whatever you do, in word or in deed, do all in the name of the Lord Jesus, giving thanks to God the Father through him."
+   }
+  },
+  {
+   "v": "pdtMfo3HuNs",
+   "t": "Confessions of a Chronic People-Pleaser Who Just Wants to Be Enough",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "Galatians 1:10",
+    "text": "For am I now seeking the favor of men, or of God? Or am I striving to please men? For if I were still pleasing men, I wouldn’t be a servant of Christ."
+   }
+  },
+  {
+   "v": "AFqNvOj22gY",
+   "t": "Trying to Fit In Can Effect Your Faith",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "Romans 12:2",
+    "text": "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."
+   }
+  },
+  {
+   "v": "kmOuqwExYEI",
+   "t": "Ever Feel Like You Have to Be Perfect?",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "2 Corinthians 12:9",
+    "text": "He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me."
+   }
+  },
+  {
+   "v": "KL8mzwZrmGU",
+   "t": "How to Share Your Faith Every Day",
+   "a": "Switch Youth",
+   "theme": "faith",
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "But sanctify the Lord God in your hearts. Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear,"
+   }
+  },
+  {
+   "v": "tp0AHkqz0Ao",
+   "t": "How to handle your hardest questions with God",
+   "a": "Switch Youth",
+   "theme": "questions",
+   "verse": {
+    "ref": "James 1:5",
+    "text": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach, and it will be given to him."
+   }
+  },
+  {
+   "v": "OjJTfebWZ38",
+   "t": "Your Questions Are Never Too Big for God",
+   "a": "Switch Youth",
+   "theme": "questions",
+   "verse": {
+    "ref": "Jeremiah 33:3",
+    "text": "‘Call to me, and I will answer you, and will show you great and difficult things, which you don’t know.’"
+   }
+  },
+  {
+   "v": "n4BIBjLbpDU",
+   "t": "Talking about Jesus without it being weird",
+   "a": "Switch Youth",
+   "theme": "faith",
+   "verse": {
+    "ref": "Romans 1:16",
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
+   }
+  },
+  {
+   "v": "fV2Jq9-sq3Y",
+   "t": "Don't let your algorithm define you.",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "Psalm 119:37",
+    "text": "Turn my eyes away from looking at worthless things. Revive me in your ways."
+   }
+  },
+  {
+   "v": "aZVel8earYw",
+   "t": "Why does Jesus call Himself The  Good Shepherd?",
+   "a": "Switch Youth",
+   "theme": "bible",
+   "verse": {
+    "ref": "John 10:11",
+    "text": "“I am the good shepherd. The good shepherd lays down his life for the sheep."
+   }
+  },
+  {
+   "v": "t4TxScIp0-k",
+   "t": "God sees you when no one else does",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "Psalm 139:1-3",
+    "text": "For the Chief Musician. A Psalm by David. Yahweh, you have searched me, and you know me. You know my sitting down and my rising up. You perceive my thoughts from afar. You search out my path and my lying down, and are acquainted with all my ways."
+   }
+  },
+  {
+   "v": "Yrkw_Hhwq3Q",
+   "t": "When You Have Doubts and Questions",
+   "a": "Switch Youth",
+   "theme": "questions",
+   "verse": {
+    "ref": "Mark 9:24",
+    "text": "Immediately the father of the child cried out with tears, “I believe. Help my unbelief!”"
+   }
+  },
+  {
+   "v": "XmHpi69KI8w",
+   "t": "Why Jesus is a King worth following",
+   "a": "Switch Youth",
+   "theme": "faith",
+   "verse": {
+    "ref": "Revelation 19:16",
+    "text": "He has on his garment and on his thigh a name written, “KING OF KINGS AND LORD OF LORDS.”"
+   }
+  },
+  {
+   "v": "vRx7Jm1FYI8",
+   "t": "Letting Go of Who You Used to Be",
+   "a": "Switch Youth",
+   "theme": "life",
+   "verse": {
+    "ref": "2 Corinthians 5:17",
+    "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+   }
+  },
+  {
+   "v": "YJtKfZE_GL0",
+   "t": "Stuart & Cliffe Knechtle I Are The New Testament Gospels A Scam?",
+   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "theme": "questions",
+   "verse": {
+    "ref": "2 Peter 1:16",
+    "text": "For we didn’t follow cunningly devised fables when we made known to you the power and coming of our Lord Jesus Christ, but we were eyewitnesses of his majesty."
+   }
+  },
+  {
+   "v": "Pc7o1i0VkUg",
+   "t": "Is God Silent Today?",
+   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "theme": "questions",
+   "verse": {
+    "ref": "Psalm 46:10",
+    "text": "“Be still, and know that I am God. I will be exalted among the nations. I will be exalted on the earth.”"
+   }
+  },
+  {
+   "v": "4gm_G41I9MI",
+   "t": "True Faith Requires A Heart Change",
+   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "theme": "faith",
+   "verse": {
+    "ref": "Romans 10:9-10",
+    "text": "that if you will confess with your mouth that Jesus is Lord and believe in your heart that God raised him from the dead, you will be saved. For with the heart one believes resulting in righteousness; and with the mouth confession is made resulting in salvation."
+   }
+  },
+  {
+   "v": "KeB_s5AFzas",
+   "t": "Stuart & Cliffe Knechtle I Why Does Obedience Feel So Difficult?",
+   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "theme": "faith",
+   "verse": {
+    "ref": "John 14:15",
+    "text": "If you love me, keep my commandments."
+   }
+  },
+  {
+   "v": "fI4OvpzvvAo",
+   "t": "Stuart & Cliffe Knechtle I Can A Christian Play GTA6?",
+   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "theme": "questions",
+   "verse": {
+    "ref": "Philippians 4:8",
+    "text": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report: if there is any virtue and if there is anything worthy of praise, think about these things."
+   }
+  }
+ ],
+ "series": [
+  {
+   "id": "teen-bp-spirit",
+   "title": "BibleProject: Spirit, Wisdom & the Commandments",
+   "channel": "BibleProject",
+   "row": "teen",
+   "count": 6,
+   "poster": "https://i.ytimg.com/vi/yfx_i9-a0JU/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "yfx_i9-a0JU",
+     "t": "Samson and the Spirit of God",
+     "start": 0,
+     "end": 0,
+     "verse": "Judges 14:6",
+     "verseText": "Yahweh’s Spirit came mightily on him, and he tore him as he would have torn a young goat with his bare hands, but he didn’t tell his father or his mother what he had done."
+    },
+    {
+     "v": "NDUnOhyqfC0",
+     "t": "Pentecost and the Spirit of God",
+     "start": 0,
+     "end": 0,
+     "verse": "Acts 2:4",
+     "verseText": "They were all filled with the Holy Spirit and began to speak with other languages, as the Spirit gave them the ability to speak."
+    },
+    {
+     "v": "fxDfuTDJWbQ",
+     "t": "Isaiah 61 and the Spirit of God",
+     "start": 0,
+     "end": 0,
+     "verse": "Isaiah 61:1",
+     "verseText": "The Lord Yahweh’s Spirit is on me, because Yahweh has anointed me to preach good news to the humble. He has sent me to bind up the broken hearted, to proclaim liberty to the captives and release to those who are bound,"
+    },
+    {
+     "v": "w0iZ-hc7G9M",
+     "t": "Wisdom in the 1st Commandment",
+     "start": 0,
+     "end": 0,
+     "verse": "Exodus 20:3",
+     "verseText": "“You shall have no other gods before me."
+    },
+    {
+     "v": "V_UL7evhaBg",
+     "t": "Wisdom in the 2nd Commandment: No Idols 🔥",
+     "start": 0,
+     "end": 0,
+     "verse": "Exodus 20:4",
+     "verseText": "“You shall not make for yourselves an idol, nor any image of anything that is in the heavens above, or that is on the earth beneath, or that is in the water under the earth:"
+    },
+    {
+     "v": "Yb77-e9qJjI",
+     "t": "Why Rules Aren't Enough",
+     "start": 0,
+     "end": 0,
+     "verse": "Galatians 2:16",
+     "verseText": "yet knowing that a man is not justified by the works of the law but through faith in Jesus Christ, even we believed in Christ Jesus, that we might be justified by faith in Christ and not by the works of the law, because no flesh will be justified by the works of the law."
+    }
+   ]
+  },
+  {
+   "id": "teen-bp-wilderness",
+   "title": "BibleProject: Wilderness & Redemption",
+   "channel": "BibleProject",
+   "row": "teen",
+   "count": 6,
+   "poster": "https://i.ytimg.com/vi/xmB5sEW-1u4/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "xmB5sEW-1u4",
+     "t": "Hagar in the Wilderness",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 16:13",
+     "verseText": "She called the name of Yahweh who spoke to her, “You are a God who sees,” for she said, “Have I even stayed alive after seeing him?”"
+    },
+    {
+     "v": "YMOB4hWKqfw",
+     "t": "Jesus Feeds People in the Wilderness",
+     "start": 0,
+     "end": 0,
+     "verse": "John 6:35",
+     "verseText": "Jesus said to them, “I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty."
+    },
+    {
+     "v": "NBaQaGvkQyg",
+     "t": "Water of Life in the Wilderness",
+     "start": 0,
+     "end": 0,
+     "verse": "John 4:14",
+     "verseText": "but whoever drinks of the water that I will give him will never thirst again; but the water that I will give him will become in him a well of water springing up to eternal life.”"
+    },
+    {
+     "v": "OBQNY_vIHGU",
+     "t": "Israel, Pharaoh, and Redemption",
+     "start": 0,
+     "end": 0,
+     "verse": "Exodus 6:6",
+     "verseText": "Therefore tell the children of Israel, ‘I am Yahweh, and I will bring you out from under the burdens of the Egyptians, and I will rid you out of their bondage, and I will redeem you with an outstretched arm, and with great judgments."
+    },
+    {
+     "v": "2g_3FNjSGHU",
+     "t": "The Blood of the Lamb",
+     "start": 0,
+     "end": 0,
+     "verse": "John 1:29",
+     "verseText": "The next day, he saw Jesus coming to him, and said, “Behold, the Lamb of God, who takes away the sin of the world!"
+    },
+    {
+     "v": "uTbIEwwncNM",
+     "t": "The Year of Jubilee and Redemption",
+     "start": 0,
+     "end": 0,
+     "verse": "Leviticus 25:10",
+     "verseText": "You shall make the fiftieth year holy, and proclaim liberty throughout the land to all its inhabitants. It shall be a jubilee to you; and each of you shall return to his own property, and each of you shall return to his family."
+    }
+   ]
+  },
+  {
+   "id": "teen-spoken",
+   "title": "Spoken Gospel: Big Bible Questions",
+   "channel": "Spoken Gospel",
+   "row": "teen",
+   "count": 9,
+   "poster": "https://i.ytimg.com/vi/0nnshX1UoIE/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "0nnshX1UoIE",
+     "t": "The entire Bible in one sentence.",
+     "start": 0,
+     "end": 0,
+     "verse": "Luke 24:27",
+     "verseText": "Beginning from Moses and from all the prophets, he explained to them in all the Scriptures the things concerning himself."
+    },
+    {
+     "v": "iKy8PDcPGUM",
+     "t": "Is there a difference between the God of the Old Testament and New Testament?",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 13:8",
+     "verseText": "Jesus Christ is the same yesterday, today, and forever."
+    },
+    {
+     "v": "u9WcU-qkflI",
+     "t": "Does a good God wait to answer prayers?",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 13:1",
+     "verseText": "For the Chief Musician. A Psalm by David. How long, Yahweh? Will you forget me forever? How long will you hide your face from me?"
+    },
+    {
+     "v": "mRp1EzOi-8w",
+     "t": "What is Jeremiah 29:11 really saying?",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:11",
+     "verseText": "For I know the thoughts that I think toward you,” says Yahweh, “thoughts of peace, and not of evil, to give you hope and a future."
+    },
+    {
+     "v": "uci6Ip4r2Ck",
+     "t": "Can we sin so much that grace runs out?",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 5:20",
+     "verseText": "The law came in that the trespass might abound; but where sin abounded, grace abounded more exceedingly,"
+    },
+    {
+     "v": "5FfOSGk63WA",
+     "t": "A book about God that never mentions God.",
+     "start": 0,
+     "end": 0,
+     "verse": "Esther 4:14",
+     "verseText": "For if you remain silent now, then relief and deliverance will come to the Jews from another place, but you and your father’s house will perish. Who knows if you haven’t come to the kingdom for such a time as this?”"
+    },
+    {
+     "v": "rxuckcXZgWA",
+     "t": "Why did Jesus ride into Jerusalem on a donkey?",
+     "start": 0,
+     "end": 0,
+     "verse": "Zechariah 9:9",
+     "verseText": "Rejoice greatly, daughter of Zion! Shout, daughter of Jerusalem! Behold, your King comes to you! He is righteous, and having salvation; lowly, and riding on a donkey, even on a colt, the foal of a donkey."
+    },
+    {
+     "v": "pZW1LP9giGI",
+     "t": "Why did Jesus clear the temple courts?",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 21:13",
+     "verseText": "He said to them, “It is written, ‘My house shall be called a house of prayer,’ but you have made it a den of robbers!”"
+    },
+    {
+     "v": "hfSwiVlZhjo",
+     "t": "Why did Jesus curse a fig tree?",
+     "start": 0,
+     "end": 0,
+     "verse": "Mark 11:22-23",
+     "verseText": "Jesus answered them, “Have faith in God. For most certainly I tell you, whoever may tell this mountain, ‘Be taken up and cast into the sea,’ and doesn’t doubt in his heart, but believes that what he says is happening, he shall have whatever he says."
+    }
+   ]
+  },
+  {
+   "id": "teen-impact",
+   "title": "Impact Video Ministries: Does God Exist? + Bible Stories",
+   "channel": "Impact Video Ministries",
+   "row": "teen",
+   "count": 9,
+   "poster": "https://i.ytimg.com/vi/E1dtPY7v-Xs/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "E1dtPY7v-Xs",
+     "t": "Does God Exist? Here Are the Top Arguments for His Existence",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:20",
+     "verseText": "For the invisible things of him since the creation of the world are clearly seen, being perceived through the things that are made, even his everlasting power and divinity, that they may be without excuse."
+    },
+    {
+     "v": "57mM-pod7EU",
+     "t": "The Universe Had a Beginning, But What Caused It? #CreationArgument #GodExists",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "verseText": "In the beginning, God created the heavens and the earth."
+    },
+    {
+     "v": "xPzR_kNYn4M",
+     "t": "Why Are We Here? The Creation Argument Explained!",
+     "start": 0,
+     "end": 0,
+     "verse": "Isaiah 43:7",
+     "verseText": "everyone who is called by my name, and whom I have created for my glory, whom I have formed, yes, whom I have made.’”"
+    },
+    {
+     "v": "fW-4ARfg_Ng",
+     "t": "The Bible Describes a Fire-Breathing Dinosaur?",
+     "start": 0,
+     "end": 0,
+     "verse": "Job 40:15",
+     "verseText": "“See now behemoth, which I made as well as you. He eats grass as an ox."
+    },
+    {
+     "v": "AhQzKV9ge0Y",
+     "t": "Jonah's Dark Secret: Why He Hated Nineveh",
+     "start": 0,
+     "end": 0,
+     "verse": "Jonah 4:2",
+     "verseText": "He prayed to Yahweh, and said, “Please, Yahweh, wasn’t this what I said when I was still in my own country? Therefore I hurried to flee to Tarshish, for I knew that you are a gracious God and merciful, slow to anger, and abundant in loving kindness, and you relent of doing harm."
+    },
+    {
+     "v": "qXyEzRksTuA",
+     "t": "The 8-Word Sermon That Converted a City!",
+     "start": 0,
+     "end": 0,
+     "verse": "Jonah 3:5",
+     "verseText": "The people of Nineveh believed God; and they proclaimed a fast and put on sackcloth, from their greatest even to their least."
+    },
+    {
+     "v": "WacZWLVkg5c",
+     "t": "Unbelievable Grace: Nineveh's Miraculous Repentance",
+     "start": 0,
+     "end": 0,
+     "verse": "Jonah 3:10",
+     "verseText": "God saw their works, that they turned from their evil way. God relented of the disaster which he said he would do to them, and he didn’t do it."
+    },
+    {
+     "v": "9HO7HzQdpag",
+     "t": "Misunderstood and Overlooked: Who Is the Holy Spirit?",
+     "start": 0,
+     "end": 0,
+     "verse": "John 14:26",
+     "verseText": "But the Counselor, the Holy Spirit, whom the Father will send in my name, will teach you all things, and will remind you of all that I said to you."
+    },
+    {
+     "v": "DO5iC17ykxc",
+     "t": "The Gospel: God’s Power for Salvation!",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "verseText": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
+    }
+   ]
+  },
+  {
+   "id": "teen-switch",
+   "title": "Switch Youth: Faith, Identity & Doubts",
+   "channel": "Switch Youth",
+   "row": "teen",
+   "count": 10,
+   "poster": "https://i.ytimg.com/vi/Yrkw_Hhwq3Q/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Yrkw_Hhwq3Q",
+     "t": "When You Have Doubts and Questions",
+     "start": 0,
+     "end": 0,
+     "verse": "Mark 9:24",
+     "verseText": "Immediately the father of the child cried out with tears, “I believe. Help my unbelief!”"
+    },
+    {
+     "v": "tp0AHkqz0Ao",
+     "t": "How to handle your hardest questions with God",
+     "start": 0,
+     "end": 0,
+     "verse": "James 1:5",
+     "verseText": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach, and it will be given to him."
+    },
+    {
+     "v": "OjJTfebWZ38",
+     "t": "Your Questions Are Never Too Big for God",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 33:3",
+     "verseText": "‘Call to me, and I will answer you, and will show you great and difficult things, which you don’t know.’"
+    },
+    {
+     "v": "kmOuqwExYEI",
+     "t": "Ever Feel Like You Have to Be Perfect?",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Corinthians 12:9",
+     "verseText": "He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me."
+    },
+    {
+     "v": "pdtMfo3HuNs",
+     "t": "Confessions of a Chronic People-Pleaser Who Just Wants to Be Enough",
+     "start": 0,
+     "end": 0,
+     "verse": "Galatians 1:10",
+     "verseText": "For am I now seeking the favor of men, or of God? Or am I striving to please men? For if I were still pleasing men, I wouldn’t be a servant of Christ."
+    },
+    {
+     "v": "AFqNvOj22gY",
+     "t": "Trying to Fit In Can Effect Your Faith",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 12:2",
+     "verseText": "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."
+    },
+    {
+     "v": "fV2Jq9-sq3Y",
+     "t": "Don't let your algorithm define you.",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:37",
+     "verseText": "Turn my eyes away from looking at worthless things. Revive me in your ways."
+    },
+    {
+     "v": "vRx7Jm1FYI8",
+     "t": "Letting Go of Who You Used to Be",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Corinthians 5:17",
+     "verseText": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+    },
+    {
+     "v": "n4BIBjLbpDU",
+     "t": "Talking about Jesus without it being weird",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "verseText": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
+    },
+    {
+     "v": "KL8mzwZrmGU",
+     "t": "How to Share Your Faith Every Day",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "verseText": "But sanctify the Lord God in your hearts. Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear,"
+    }
+   ]
+  },
+  {
+   "id": "teen-cliffe",
+   "title": "Cliffe Knechtle: Big Questions",
+   "channel": "Give Me An Answer (Cliffe Knechtle)",
+   "row": "teen",
+   "count": 5,
+   "poster": "https://i.ytimg.com/vi/YJtKfZE_GL0/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "YJtKfZE_GL0",
+     "t": "Stuart & Cliffe Knechtle I Are The New Testament Gospels A Scam?",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Peter 1:16",
+     "verseText": "For we didn’t follow cunningly devised fables when we made known to you the power and coming of our Lord Jesus Christ, but we were eyewitnesses of his majesty."
+    },
+    {
+     "v": "Pc7o1i0VkUg",
+     "t": "Is God Silent Today?",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 46:10",
+     "verseText": "“Be still, and know that I am God. I will be exalted among the nations. I will be exalted on the earth.”"
+    },
+    {
+     "v": "4gm_G41I9MI",
+     "t": "True Faith Requires A Heart Change",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 10:9-10",
+     "verseText": "that if you will confess with your mouth that Jesus is Lord and believe in your heart that God raised him from the dead, you will be saved. For with the heart one believes resulting in righteousness; and with the mouth confession is made resulting in salvation."
+    },
+    {
+     "v": "KeB_s5AFzas",
+     "t": "Stuart & Cliffe Knechtle I Why Does Obedience Feel So Difficult?",
+     "start": 0,
+     "end": 0,
+     "verse": "John 14:15",
+     "verseText": "If you love me, keep my commandments."
+    },
+    {
+     "v": "fI4OvpzvvAo",
+     "t": "Stuart & Cliffe Knechtle I Can A Christian Play GTA6?",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:8",
+     "verseText": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report: if there is any virtue and if there is anything worthy of praise, think about these things."
+    }
+   ]
+  }
+ ],
+ "backendSeries": [
+  "bp-themes",
+  "bp-sermon-on-the-mount",
+  "bp-new-testament",
+  "clip-xycscfhzy9i"
+ ]
+}

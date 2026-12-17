@@ -1,5 +1,5 @@
 {
- "v": "kids-1217v",
+ "v": "kids-1217w",
  "videos": [
   {
    "v": "0IgtVIwagIM",
@@ -43,17 +43,6 @@
    "verse": {
     "ref": "Matthew 21:9",
     "text": "The multitudes who went in front of him, and those who followed, kept shouting, “Hosanna to the son of David! Blessed is he who comes in the name of the Lord! Hosanna in the highest!”"
-   }
-  },
-  {
-   "v": "v3656G6tWuI",
-   "t": "The Story of Christmas (Jesus is Born)",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Luke 2:10-11",
-    "text": "The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people. For there is born to you today, in David’s city, a Savior, who is Christ the Lord."
    }
   },
   {
@@ -230,17 +219,6 @@
    "verse": {
     "ref": "Jonah 3:1",
     "text": "Yahweh’s word came to Jonah the second time, saying,"
-   }
-  },
-  {
-   "v": "Fa2KllyN9jk",
-   "t": "The God of Second Chances! #veggietales #shorts",
-   "a": "VeggieTales Official",
-   "theme": "stories",
-   "g": "vt",
-   "verse": {
-    "ref": "Lamentations 3:22-23",
-    "text": "It is because of Yahweh’s loving kindnesses that we are not consumed, because his mercies don’t fail. They are new every morning. Great is your faithfulness."
    }
   },
   {
@@ -442,17 +420,6 @@
    }
   },
   {
-   "v": "qQkHRRx9Ccg",
-   "t": "Arky Arky by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Genesis 7:1",
-    "text": "Yahweh said to Noah, “Come with all of your household into the ship, for I have seen your righteousness before me in this generation."
-   }
-  },
-  {
    "v": "OnYp4dVCQv8",
    "t": "Who Did Swallow Jonah",
    "a": "Listener Kids",
@@ -497,17 +464,6 @@
    }
   },
   {
-   "v": "BkB3WdonWGU",
-   "t": "Father Abraham by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Romans 4:16",
-    "text": "For this cause it is of faith, that it may be according to grace, to the end that the promise may be sure to all the offspring, not to that only which is of the law, but to that also which is of the faith of Abraham, who is the father of us all."
-   }
-  },
-  {
    "v": "9VUFJ7FQAhw",
    "t": "This Little Light of Mine by Listener Kids",
    "a": "Listener Kids",
@@ -538,17 +494,6 @@
    "verse": {
     "ref": "Nehemiah 8:10",
     "text": "Then he said to them, “Go your way. Eat the fat, drink the sweet, and send portions to him for whom nothing is prepared, for today is holy to our Lord. Don’t be grieved, for the joy of Yahweh is your strength.”"
-   }
-  },
-  {
-   "v": "X4ImblQhs7Q",
-   "t": "J-E-S-U-S by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Philippians 2:10",
-    "text": "that at the name of Jesus every knee should bow, of those in heaven, those on earth, and those under the earth,"
    }
   },
   {
@@ -585,17 +530,6 @@
    }
   },
   {
-   "v": "b3j2uGYhAHY",
-   "t": "This Little Light of Mine Sneak Peek | Slugs & Bugs",
-   "a": "Slugs & Bugs",
-   "theme": "worship",
-   "g": "sl",
-   "verse": {
-    "ref": "Matthew 5:16",
-    "text": "Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven."
-   }
-  },
-  {
    "v": "KrX20Hj8r2I",
    "t": "Jesus Heals 10 Lepers | Bible Story | a Lesson in Thankfulness | GizmoGO! S02 E03",
    "a": "GizmoGO!",
@@ -605,39 +539,6 @@
     "ref": "Luke 17:15-16",
     "text": "One of them, when he saw that he was healed, turned back, glorifying God with a loud voice. He fell on his face at Jesus’ feet, giving him thanks; and he was a Samaritan."
    }
-  },
-  {
-   "v": "dnZLkD_JEbE",
-   "t": "Friendship #song #shorts #gizmogo",
-   "a": "GizmoGO!",
-   "theme": "worship",
-   "g": "gz",
-   "verse": {
-    "ref": "Proverbs 17:17",
-    "text": "A friend loves at all times; and a brother is born for adversity."
-   }
-  },
-  {
-   "v": "VlWbj0ugKtM",
-   "t": "Keep It Kind #song #shorts #gizmogo",
-   "a": "GizmoGO!",
-   "theme": "worship",
-   "g": "gz",
-   "verse": {
-    "ref": "Ephesians 4:32",
-    "text": "And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you."
-   }
-  },
-  {
-   "v": "CtjESmfAzho",
-   "t": "Official Theme Song - GizmoGO! #song #shorts #gizmogo",
-   "a": "GizmoGO!",
-   "theme": "worship",
-   "g": "gz",
-   "verse": {
-    "ref": "Psalm 100:2",
-    "text": "Serve Yahweh with gladness. Come before his presence with singing."
-   }
   }
  ],
  "series": [
@@ -646,7 +547,7 @@
    "title": "Saddleback Kids: Stories of the Bible",
    "channel": "Saddleback Kids",
    "row": "stories",
-   "count": 13,
+   "count": 12,
    "poster": "https://i.ytimg.com/vi/0IgtVIwagIM/hqdefault.jpg",
    "audience": "kids",
    "local": true,
@@ -678,13 +579,6 @@
      "start": 0,
      "end": 0,
      "verse": "Matthew 21:9"
-    },
-    {
-     "v": "v3656G6tWuI",
-     "t": "The Story of Christmas (Jesus is Born)",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 2:10-11"
     },
     {
      "v": "S6rj9cAJrWE",
@@ -789,7 +683,7 @@
    "title": "VeggieTales Bible Stories & Songs",
    "channel": "VeggieTales Official",
    "row": "animated",
-   "count": 9,
+   "count": 8,
    "poster": "https://i.ytimg.com/vi/6Ed7KczAHEY/hqdefault.jpg",
    "audience": "kids",
    "local": true,
@@ -821,13 +715,6 @@
      "start": 0,
      "end": 0,
      "verse": "Jonah 3:1"
-    },
-    {
-     "v": "Fa2KllyN9jk",
-     "t": "The God of Second Chances! #veggietales #shorts",
-     "start": 0,
-     "end": 0,
-     "verse": "Lamentations 3:22-23"
     },
     {
      "v": "m1Yv1aSsJZU",
@@ -960,7 +847,7 @@
    "title": "Listener Kids Worship Songs",
    "channel": "Listener Kids",
    "row": "worship",
-   "count": 13,
+   "count": 10,
    "poster": "https://i.ytimg.com/vi/h5RlOoXSQyg/hqdefault.jpg",
    "audience": "kids",
    "local": true,
@@ -978,13 +865,6 @@
      "start": 0,
      "end": 0,
      "verse": "Luke 19:5"
-    },
-    {
-     "v": "qQkHRRx9Ccg",
-     "t": "Arky Arky by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Genesis 7:1"
     },
     {
      "v": "OnYp4dVCQv8",
@@ -1015,13 +895,6 @@
      "verse": "Psalm 119:105"
     },
     {
-     "v": "BkB3WdonWGU",
-     "t": "Father Abraham by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Romans 4:16"
-    },
-    {
      "v": "9VUFJ7FQAhw",
      "t": "This Little Light of Mine by Listener Kids",
      "start": 0,
@@ -1043,91 +916,11 @@
      "verse": "Nehemiah 8:10"
     },
     {
-     "v": "X4ImblQhs7Q",
-     "t": "J-E-S-U-S by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Philippians 2:10"
-    },
-    {
      "v": "VP0f_Q1DZc0",
      "t": "Away In A Manger - Claymation Style - Christmas songs for kids",
      "start": 0,
      "end": 0,
      "verse": "Luke 2:12"
-    }
-   ]
-  },
-  {
-   "id": "kids-slugs",
-   "title": "Slugs & Bugs Bible Songs",
-   "channel": "Slugs & Bugs",
-   "row": "worship",
-   "count": 3,
-   "poster": "https://i.ytimg.com/vi/1qDTclspjd4/hqdefault.jpg",
-   "audience": "kids",
-   "local": true,
-   "episodes": [
-    {
-     "v": "1qDTclspjd4",
-     "t": "Trust in the Lord - Slugs & Bugs",
-     "start": 0,
-     "end": 0,
-     "verse": "Proverbs 3:5"
-    },
-    {
-     "v": "nOvMiekbAW4",
-     "t": "Love One Another!",
-     "start": 0,
-     "end": 0,
-     "verse": "John 13:34"
-    },
-    {
-     "v": "b3j2uGYhAHY",
-     "t": "This Little Light of Mine Sneak Peek | Slugs & Bugs",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 5:16"
-    }
-   ]
-  },
-  {
-   "id": "kids-gizmogo",
-   "title": "GizmoGO! Kids Songs & Stories",
-   "channel": "GizmoGO!",
-   "row": "animated",
-   "count": 4,
-   "poster": "https://i.ytimg.com/vi/KrX20Hj8r2I/hqdefault.jpg",
-   "audience": "kids",
-   "local": true,
-   "episodes": [
-    {
-     "v": "KrX20Hj8r2I",
-     "t": "Jesus Heals 10 Lepers | Bible Story | a Lesson in Thankfulness | GizmoGO! S02 E03",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 17:15-16"
-    },
-    {
-     "v": "dnZLkD_JEbE",
-     "t": "Friendship #song #shorts #gizmogo",
-     "start": 0,
-     "end": 0,
-     "verse": "Proverbs 17:17"
-    },
-    {
-     "v": "VlWbj0ugKtM",
-     "t": "Keep It Kind #song #shorts #gizmogo",
-     "start": 0,
-     "end": 0,
-     "verse": "Ephesians 4:32"
-    },
-    {
-     "v": "CtjESmfAzho",
-     "t": "Official Theme Song - GizmoGO! #song #shorts #gizmogo",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 100:2"
     }
    ]
   }

@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217v", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217w", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -23,38 +23,50 @@
   var DEFAULTS = [
     { id: "dad", name: "Dad", icon: "🦁", color: "dad", kids: false },
     { id: "mom", name: "Mom", icon: "🕊️", color: "mom", kids: false },
-    { id: "kids", name: "Kids (7)", icon: "🐑", color: "kids", kids: true }
+    { id: "kids", name: "Kids (7)", icon: "🐑", color: "kids", kids: true },
+    { id: "teen", name: "Teen", icon: "jr:flame", color: "purple", kids: false, tier: "teen" }
   ];
-  var profiles = LS.get("jrm_profiles", null) || DEFAULTS.slice();
+  /* TA-38: profile tier Kids · Teen · Adult. Old saved profiles only have kids:true/false -> kids:true = "kids", otherwise "adult". */
+  function tierOfProfile(p) { if (!p) return "adult"; if (p.tier === "kids" || p.tier === "teen" || p.tier === "adult") return p.tier; return p.kids ? "kids" : "adult"; }
+  function normProfiles(list) { return (Array.isArray(list) ? list : DEFAULTS.slice()).filter(Boolean).map(function (p) { p = Object.assign({}, p); p.tier = tierOfProfile(p); p.kids = p.tier === "kids"; return p; }); }
+  var profiles = normProfiles(LS.get("jrm_profiles", null) || DEFAULTS.slice());
+  if (!profiles.some(function (p) { return p.id === "teen"; }) && !LS.get("jrm_teen_added", false)) { profiles.push(Object.assign({}, DEFAULTS[3])); LS.set("jrm_profiles", profiles); LS.set("jrm_teen_added", true); }   /* existing users get the built-in Teen profile once; their saved profiles stay */
+  function PT() { return tierOfProfile(P); }
+  function isTeen() { return !!P && PT() === "teen"; }
   var P = null, S = null;
   function loadState(id) { return Object.assign({ w: {}, lane: "foryou", hist: [], up: {}, down: {}, hidden: {}, saved: [], amen: 0, am: {}, seen: {} }, LS.get("jrm_p_" + id, {})); }
   function save() { if (P) LS.set("jrm_p_" + P.id, S); }
   var pin = function () { return LS.get("jrm_pin", "1234"); };
 
   /* ---------- lanes ---------- */
-  var LANES_ADULT = [["foryou", "For You"], ["trending", "Trending"], ["sermons", "Sermons"], ["testimonies", "Testimonies"], ["peace", "Peace"], ["bible", "Bible"], ["worship", "Worship"]];
+  var LANES_ADULT = [["foryou", "For You"], ["trending", "Trending"], ["sermons", "Sermons"], ["testimonies", "Testimonies"], ["peace", "Peace"], ["bible", "Bible"], ["worship", "Worship"], ["music", "🎵 Music"]];
+  var LANES_TEEN = [["foryou", "For You"], ["trending", "Trending"], ["bible", "Bible"], ["questions", "Big Questions"], ["faith", "Faith"], ["life", "Teen Life"], ["worship", "Worship"], ["music", "🎵 Music"]];
   var LANES_KIDS = [["foryou", "For You"], ["stories", "Bible Stories"], ["animations", "Animations"], ["heroes", "Heroes"], ["worship", "Worship"], ["peace", "Peace"]];
   var RX = {
     sermons: /sermon|pastor|preach|church|fellowship|baptist|ministr|billy graham|parish|cathedral|bishop|father |through the bible|part \d/,
     testimonies: /testimon|my story|i was |saved me|addict|iam2nd|i am second|healed|came to christ|found jesus|baptism|second chance/,
     peace: /peace|anxi|worry|fear|rest\b|comfort|hope|calm|pray|lonely|trust/,
     bible: /bible|scripture|verse|genesis|exodus|psalm|proverb|gospel|explain|prophe|david|moses|noah|jonah|paul|revelation|romans/,
-    worship: /worship|song|music|hillsong|praise|casting ?crowns|anne ?wilson|annewilson|choir|hymn|official video|lyric|sing/,
+    worship: /worship|song|music|hillsong|praise|casting ?crowns|anne ?wilson|annewilson|choir|hymn|official video|lyric|sing|\brock\b|metal|dance|edm|hip ?hop|\brap\b|\bpop\b/,
     stories: /story|stories|david|noah|moses|jonah|daniel|goliath|\bark\b|creation|jesus|bible/,
     animations: /animat|cartoon|superbook|torchlighters|bibleproject|kids|children|\bjr\b|bible app/,
-    heroes: /hero|david|daniel|samson|esther|joseph|gideon|torchlighters|saint|brave|courage|giant/
+    heroes: /hero|david|daniel|samson|esther|joseph|gideon|torchlighters|saint|brave|courage|giant/,
+    questions: /\?|question|why|how |does god|exist|doubt|proof|argument|scam|silent|answer/,
+    faith: /faith|gospel|jesus|believe|trust|share|commandment|holy spirit|lord|king|authority|shepherd/,
+    life: /perfect|fit in|people-pleaser|alone|anxiety|identity|algorithm|friend|school|enough|control|influence|habit/
   };
   function textOf(v) { return ((v.t || "") + " " + (v.a || "") + " " + (v.theme || "") + " " + (v.tags || []).join(" ") + " " + (v.series || "")).toLowerCase(); }
   function lanesOf(v) {
     var tx = textOf(v), out = [];
+    if (v.music && !(P && P.kids)) return ["music", "worship"];   /* TA-38: curated Christian music lives in the Music + Worship lanes */
     if (P && P.kids) {
       ["stories", "animations", "heroes", "worship", "peace"].forEach(function (k) { if (RX[k].test(tx)) out.push(k); });
       if (v.cartoon && out.indexOf("animations") < 0) out.push("animations");
     } else {
-      ["sermons", "testimonies", "peace", "bible", "worship"].forEach(function (k) { if (RX[k].test(tx)) out.push(k); });
+      (isTeen() ? ["bible", "questions", "faith", "life", "worship"] : ["sermons", "testimonies", "peace", "bible", "worship"]).forEach(function (k) { if (RX[k].test(tx)) out.push(k); });
       if (v.type === "clip" && out.indexOf("sermons") < 0) out.push("sermons");
       if (/^(comfort|hope|trust|peace)$/.test(v.theme || "") && out.indexOf("peace") < 0) out.push("peace");
-      if (v.theme === "worship" && out.indexOf("worship") < 0) out.push("worship");
+      if (/worship/.test(v.theme || "") && out.indexOf("worship") < 0) out.push("worship");
     }
     return out;
   }
@@ -72,6 +84,23 @@
   var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer|richard lorenzo|\brroc\b|\brlj\b|chop it up rich|supernatural life|daniel adams|kathryn krick/i;   /* TA-28 Tier 1 */
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
   var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids|echoes ?of ?his ?word/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids); TA-28: Echoes of His Word Bible (YouTube AI label) */
+  /* TA-38: Teen (13-17) = curated teen catalog + teen-safe live results from trusted youth/teen channels; no toddler content, no heavy adult topics */
+  var TEEN_CH = /bibleproject|bible project|spoken gospel|impact video|give me an answer|knechtle|switch youth|\bswitch\b|life\.?church|elevation|passion|bryce crawford|forrest frank|lecrae|hulvey|for king|crowder|phil wickham|brandon lake|josiah queen|lauren daigle|maverick|skillet|thousand foot krutch|disciple|\bred\b|demon ?hunter|stryper|p\.?o\.?d|flyleaf|switchfoot|needtobreathe|third day|capital kings|tobymac|tauren wells|gawvi|\bnf\b|jesus film|the chosen|i am second|bibleproject|asked & answered/i;
+  var TEEN_BABY = /kids|children|toddler|nursery|veggie ?tales|superbook|saddleback|minno|listener|slugs|gizmogo|cocomelon|cartoon for|for kids|bible app for kids|little lights|torchlighters/i;
+  var TEEN_HEAVY = /marriage|divorce|pregnan|sexual|\bsex\b|porn|lust|deliverance|demon(?! ?hunter)|horror|occult|suicide|gore|drunk|alcohol|\bweed\b|dating app|husband|wife|abortion/i;
+  var TEEN_PROMO = /trailer|teaser|coming soon|behind the scenes|in the studio|podcast series|reading plan|start class|wrapped|full podcast|interview with|sneak peek|announc/i;
+  function teenSafe(v) {
+    if (!v) return false;
+    if (v.teenCurated || v.music) return true;
+    var who = (v.a || "") + " " + (v.h || "") + " " + (v.series || ""), tx = (v.t || "") + " " + who;
+    if (SLOP_CH.test(tx) || TEEN_BABY.test(who) || /\bfor kids\b|kids song/i.test(v.t || "")) return false;
+    if (TEEN_HEAVY.test(tx) || TEEN_PROMO.test(v.t || "")) return false;
+    return TEEN_CH.test(who) || /^teen-/.test(v.sid || "");
+  }
+  /* TA-38: Adult quality sweep - drop promo/app ads, clickbait listicles, filler greetings, hashtag-only titles, craft/printables and low-effort reposts */
+  var ADULT_WEAK_T = /watch @\w+ new video|happy thanksgiving from|bible app that|holds you accountable|can'?t open any app until|number \d+ will|printables|color, cut|karaoke|slowed & reverb|\b8d\b|#substack|spiritual thought of the day|^\s*(#\w+\s*)+$|neuroscience and scripture-backed|books that could change your life/i;
+  var ADULT_WEAK_A = /^(bible streak|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
+  function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
   function blocked(v) { return DEAD.has(v.v) || SLOP_CH.test((v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || "")) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function kidSafe(v) {
     if (!v) return false;
@@ -91,8 +120,8 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
+  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -108,6 +137,26 @@
     D.kidReels = (KC.videos || []).map(function (x) { return { type: "reel", id: "kid:" + x.v, v: x.v, t: x.t || "", a: x.a || "", h: "", theme: x.theme || "", cartoon: true, kidCurated: true, ts: 0, verse: x.verse || null }; });
     (KC.series || []).forEach(function (sx) { D.kidLocal[sx.id] = sx; });
     mergeKidSeries();
+    /* TA-38: curated Teen catalog (verified embeddable, WEB verse each) */
+    var TC = r[7] || {};
+    D.teenReels = (TC.videos || []).map(function (x) { return { type: "reel", id: "teen:" + x.v, v: x.v, t: x.t || "", a: x.a || "", h: "", theme: x.theme || "", ts: 0, verse: x.verse || null, teenCurated: true }; });
+    (TC.series || []).forEach(function (sx) { D.teenLocal[sx.id] = sx; var c = Object.assign({}, sx); delete c.episodes; D.teenSeries.push(c); });
+    (TC.backendSeries || []).forEach(function (id) { var b = D.series.filter(function (x) { return x.id === id; })[0]; if (b && !D.teenSeries.some(function (y) { return y.id === id; })) D.teenSeries.push(b); });
+    /* TA-38: all-genre Christian Music (rock, hard rock/metal, dance/EDM, pop, hip-hop, worship) for Adult + Teen */
+    var MC = r[8] || {};
+    D.music = (MC.videos || []).map(function (x) { return { type: "reel", id: "music:" + x.v, v: x.v, t: x.t || "", a: x.a || "", h: "", theme: "music worship " + (x.tags || []).join(" "), g: x.g || "", ts: 0, verse: x.verse || null, music: true, tier: 1 }; });
+    if (D.music.length) {
+      var mg = {}; D.music.forEach(function (m, i) { var k = m.g === "metal" ? "rock" : m.g; (mg[k] = mg[k] || []).push(i); });
+      var GL = { rock: "Rock & Hard Rock", dance: "Dance / EDM", pop: "Pop", "hip hop": "Hip-Hop", worship: "Worship" };
+      Object.keys(GL).forEach(function (k) {
+        if (!mg[k] || mg[k].length < 3) return;
+        var eps = mg[k].map(function (i) { var m = D.music[i]; return { v: m.v, t: m.t, start: 0, end: 0, verse: m.verse && m.verse.ref, a: m.a }; });
+        var id = "music-" + k.replace(/\s+/g, "-");
+        D.teenLocal[id] = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, episodes: eps, musicSeries: true };
+        var card = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, poster: "https://i.ytimg.com/vi/" + eps[0].v + "/hqdefault.jpg", row: "worship", local: true };
+        D.series.push(card); D.teenSeries.push(card);
+      });
+    }
     D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
     D.trends.daily.concat(D.trends.weekly).forEach(function (x) { if (x.k === "reel") D.hot.add(x.id); });
     if (V && V.scores) D.votes = { scores: V.scores, hidden: V.hidden || [] };
@@ -137,7 +186,11 @@
     var key = (kids ? "k:" : "a:") + id;
     if (D.full[key]) return Promise.resolve(D.full[key]);
     if (kids && D.kidLocal[id]) { D.full[key] = D.kidLocal[id]; return Promise.resolve(D.kidLocal[id]); }
-    if (kids && id === "torchlighters") kids = false;
+    if (D.teenLocal[id]) { D.full[key] = D.teenLocal[id]; return Promise.resolve(D.teenLocal[id]); }
+    if (kids && id === "torchlighters") {
+      kids = false;
+      return getJSON("series/torchlighters").then(function (d) { if (d && d.series && d.series.episodes) { var c = Object.assign({}, d.series); c.episodes = c.episodes.filter(function (e) { return !/end of an era|trailer|teaser|behind the scenes/i.test(e.t || ""); }); D.full[key] = c; return c; } return null; });   /* TA-38: drop the "End of an Era" announcement from Kids */
+    }
     return getJSON("series/" + encodeURIComponent(id) + (kids ? "?audience=kids" : "")).then(function (d) { if (d && d.series && d.series.episodes) { D.full[key] = d.series; return d.series; } return null; });
   }
   /* TA-30: Series parts carry their own connected verse (seed "verse" ref); the verse text is filled from the WEB Bible on screen */
@@ -153,9 +206,23 @@
     });
   }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
+    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.a && s.musicSeries ? e.a : s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
-  function seriesList() { return P && P.kids ? D.kidsSeries : D.series; }
+  function seriesList() { return P && P.kids ? D.kidsSeries : (isTeen() ? D.teenSeries : D.series); }
+  function reelPool() {
+    if (P && P.kids) return D.kidReels.concat(D.reels);
+    if (isTeen()) return weaveMusic(D.teenReels, 3);
+    return weaveMusic(D.reels, 6);
+  }
+  /* TA-38: weave curated music tracks into Adult/Teen reels: one track every n reels, rotating genres */
+  function weaveMusic(base, n) {
+    if (!D.music.length) return base;
+    var have = {}; base.forEach(function (v) { have[v.v] = 1; });
+    var m = D.music.filter(function (x) { return !have[x.v]; }), out = [], k = 0;
+    base.forEach(function (v, i) { out.push(v); if ((i + 1) % n === 0 && k < m.length) out.push(m[k++]); });
+    while (k < m.length) out.push(m[k++]);
+    return out;
+  }
 
   /* ---------- ranking ---------- */
   function trainLanes(lanes, amt) { (lanes || []).forEach(function (l) { S.w[l] = clamp((S.w[l] || 0) + amt, -10, 40); }); save(); }
@@ -168,11 +235,14 @@
   function inLane(v, lane) { return lane === "foryou" || (lane === "trending" ? isTrending(v) : (v.lanes || []).indexOf(lane) >= 0); }
   function okForProfile(v) {
     var hid = D.votes.hidden.indexOf(v.id) >= 0;
-    return !blocked(v) && !S.hidden[v.id] && !S.down[v.id] && !hid && (!P.kids || kidSafe(v));
+    if (blocked(v) || S.hidden[v.id] || S.down[v.id] || hid) return false;
+    if (P.kids) return kidSafe(v);
+    if (isTeen()) return teenSafe(v);
+    return !adultWeak(v);
   }
   function buildFeed(exclude) {
     var lane = S.lane, ex = exclude || {};
-    var reels = (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return !ex[v.id] && okForProfile(v); }).map(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); v.score = scoreOf(v); return v; });
+    var reels = reelPool().filter(function (v) { return !ex[v.id] && okForProfile(v); }).map(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); v.score = scoreOf(v); return v; });
     reels.sort(function (a, b) { return b.score - a.score; });
     var match = [], rest = [], low = [];
     reels.forEach(function (v) { if (v.tier === 3) low.push(v); else (inLane(v, lane) ? match : rest).push(v); });
@@ -180,7 +250,7 @@
     /* Tier 3 never before slot 25 */
     var ordered = main.slice(0, Math.max(25, main.length)).concat(low);
     /* weave popular Series clips: slot 2-3, then every 3-4, rotated across churches */
-    var pool = (P.kids ? D.kidParts : D.clips).filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
+    var pool = (P.kids ? D.kidParts : (isTeen() ? [] : D.clips)).filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
     if (lane !== "foryou" && lane !== "trending" && lane !== "sermons" && !P.kids) pool = pool.filter(function (c) { return inLane(c, lane); });
     if (lane === "trending") pool.sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0); });
     var byCh = {}, chs = [];
@@ -193,7 +263,7 @@
       if (since >= gap && ci < rr.length) { out.push(rr[ci++]); since = 0; gap = gap === 2 ? 3 : (gap === 3 ? 4 : 3); }
     });
     while (ci < rr.length && out.length < 12) out.push(rr[ci++]);
-    if (P.kids) { /* TA-35: a kids Series part and the same curated Reel share one video: show it once */ var kv = {}; out = out.filter(function (v) { if (!v.v) return true; var k = v.v + ":" + (v.start | 0); if (kv[k]) return false; kv[k] = 1; return true; }); }
+    if (P.kids || isTeen()) { /* TA-35: a kids Series part and the same curated Reel share one video: show it once */ var kv = {}; out = out.filter(function (v) { if (!v.v) return true; var k = v.v + ":" + (v.start | 0); if (kv[k]) return false; kv[k] = 1; return true; }); }
     /* Pick Your Next Vibe shelf every ~12 Reels */
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
@@ -694,7 +764,7 @@
   ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { feedEl.addEventListener(ev, function () { clearTimeout(holdT); clearInterval(holdIv); }); });
 
   /* ---------- Pick Your Next Vibe shelf ---------- */
-  function topLane() { var best = null, bw = -1e9; (P.kids ? LANES_KIDS : LANES_ADULT).forEach(function (l) { if (l[0] !== "foryou" && l[0] !== "trending" && (S.w[l[0]] || 0) > bw) { bw = S.w[l[0]] || 0; best = l[0]; } }); return S.lane !== "foryou" && S.lane !== "trending" ? S.lane : best; }
+  function topLane() { var best = null, bw = -1e9; (P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT).forEach(function (l) { if (l[0] !== "foryou" && l[0] !== "trending" && (S.w[l[0]] || 0) > bw) { bw = S.w[l[0]] || 0; best = l[0]; } }); return S.lane !== "foryou" && S.lane !== "trending" ? S.lane : best; }
   var LANE_ROWS = { sermons: ["clips", "teaching"], testimonies: ["testimonies"], peace: ["clips", "worship"], bible: ["stories", "jesus", "teaching", "animated"], worship: ["worship"], stories: ["stories", "animated"], animations: ["animated"], heroes: ["stories", "animated"] };
   function vibeSeries(kind) {
     var all = seriesList().filter(function (s) { return !s.hidden; });
@@ -724,6 +794,7 @@
   function openSeries(sid, part, kids) {
     if (!sid) return;
     if (P.kids && !kids) kids = true;
+    if (isTeen() && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
     getSeries(sid, kids).then(function (s) {
       if (!s) { toast("That series isn't available"); return; }
       var items = s.episodes.map(function (e, i) { return partItem(s, e, i, kids); }).filter(function (x) { return !DEAD.has(x.v); });
@@ -798,7 +869,7 @@
 
   /* ---------- lanes bar ---------- */
   function renderLanes() {
-    var L = P.kids ? LANES_KIDS : LANES_ADULT;
+    var L = P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT;
     $("#lanes").innerHTML = L.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("");
   }
   $("#lanes").addEventListener("click", function (e) {
@@ -839,6 +910,9 @@
     if (P.kids) {
       shelves.push(["⭐ Kids Favorites", list]);
       rows.forEach(function (r) { shelves.push([r.title, byIds(r.ids, list)]); });
+    } else if (isTeen()) {
+      shelves.push(["🔥 Teen Picks", list.filter(function (s) { return !/^music-/.test(s.id); })]);
+      shelves.push(["🎵 Christian Music · All Genres", list.filter(function (s) { return /^music-/.test(s.id); })]);
     } else {
       var tr = D.trends.daily.filter(function (x) { return x.k === "series" || x.k === "clip"; }).map(function (x) {
         var sid = x.sid || (x.k === "series" ? x.id : null); var s = list.find(function (y) { return y.id === sid; });
@@ -850,9 +924,10 @@
       shelves.push(["🙌 Testimonies", row("testimonies")]);
       shelves.push(["📖 Bible & Kids", row("stories").concat(row("animated"), row("jesus"))]);
       shelves.push(["🎵 Worship", row("worship")]);
+      shelves.push(["🎸 Christian Music · Rock, Dance, Hip-Hop & Worship", list.filter(function (s) { return /^music-/.test(s.id); })]);
     }
     var hero = list.find(function (s) { return s.featured; }) || list[0];
-    el.innerHTML = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
+    el.innerHTML = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
       shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
   }
   $("#seriesHome").addEventListener("click", function (e) { var b = e.target.closest("[data-sid]"); if (b) openFromCard(b, false); });
@@ -860,10 +935,10 @@
   /* ---------- Search + voice ---------- */
   function renderSearchHome() {
     $("#addChBtn").classList.remove("fb-hide");
-    var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : ["Peace", "Healing", "Worship", "Testimony", "Prayer", "Sermon", "Anxiety", "Hope"];
+    var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : isTeen() ? ["BibleProject", "Big questions", "Does God exist", "Doubts", "Christian rock", "Worship"] : ["Peace", "Healing", "Worship", "Christian rock", "Dance", "Testimony", "Prayer", "Sermon", "Hope"];
     $("#chips").innerHTML = chips.map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join("");
     $("#addChBtn").classList.toggle("hidden", !!P.kids);
-    $("#q").placeholder = P.kids ? "Search Bible stories…" : "Search Jesus, Bible stories, worship…";
+    $("#q").placeholder = P.kids ? "Search Bible stories…" : isTeen() ? "Search Bible questions, teen talks, music…" : "Search Jesus, worship, Christian rock, dance…";
     if (!$("#q").value) $("#results").innerHTML = '<div class="empty">' + (P.kids ? "Tap 🎤 and say a Bible story!" : "Tap 🎤 to search with your voice") + "</div>";
   }
   function runSearchLocal(q) {
@@ -871,8 +946,8 @@
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
     var hit = function (tx) { tx = tx.toLowerCase(); return words.every(function (w) { return tx.indexOf(w) >= 0; }); };
     var ser = seriesList().filter(function (s) { return hit(s.title + " " + s.channel + " " + (s.desc || "") + " " + (s.row || "")); }).slice(0, 10);
-    var reels = (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme); }).slice(0, 30);
-    if (!P.kids) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
+    var reels = reelPool().filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme + " " + (v.g || "")); }).slice(0, 30);
+    if (!P.kids && !isTeen()) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
     reels.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.type === "clip" ? 1 : tierOf(v); });
     searchHits = reels;
     searchHits = reels;
@@ -925,8 +1000,8 @@
   /* ---------- Profile tab ---------- */
   function avHTML(p, cls) { return '<div class="pk-av av-' + esc(p.color) + (cls ? " " + cls : "") + '" data-av="' + esc(p.icon) + '">' + avInner(p.icon) + "</div>"; }
   function renderProfile() {
-    var el = $("#profileView"), lt = topLane(), L = (P.kids ? LANES_KIDS : LANES_ADULT).find(function (l) { return l[0] === lt; });
-    el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + "</b><span>" + (P.kids ? "🔒 Locked Kid Mode · kid-safe Bible content only" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
+    var el = $("#profileView"), lt = topLane(), L = (P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
+    el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + "</b><span>" + (P.kids ? "🔒 Locked Kid Mode · kid-safe Bible content only" : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids ? "PIN or hold avatar 2s" : "›") + "</small></button>" +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
@@ -941,7 +1016,7 @@
     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch") openAddChannel("profile");
     else if (a === "switch") requestSwitch();
-    else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return !P.kids || kidSafe(v); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
+    else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return (!P.kids || kidSafe(v)) && (!isTeen() || teenSafe(v)); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
     else if (a === "pin") changePin();
     else if (a === "reset") { if (confirm("Reset " + P.name + "'s feed? Taste, lanes, history and hidden videos start fresh.")) { var keep = S.saved; S = loadState("__none__"); S.saved = keep; LS.set("jrm_p_" + P.id, S); renderLanes(); render(buildFeed(), 0); switchTab("reels"); toast("Feed reset for " + P.name); } }
@@ -977,7 +1052,7 @@
     parkPlayer(false); hideUpNext();
     var lock = !unlocked && lockedPicker();
     $("#pkGrid").innerHTML = profiles.map(function (p) {
-      return '<button class="pk-card" type="button" data-id="' + esc(p.id) + '">' + avHTML(p) + (p.kids ? '<span class="pk-badge">KIDS</span>' : "") + (lock && !p.kids ? '<span class="pk-lock">🔒</span>' : "") + '<span class="pk-name">' + esc(p.name) + "</span></button>";
+      return '<button class="pk-card" type="button" data-id="' + esc(p.id) + '">' + avHTML(p) + (tierOfProfile(p) === "kids" ? '<span class="pk-badge">KIDS</span>' : tierOfProfile(p) === "teen" ? '<span class="pk-badge pk-teen">TEEN</span>' : "") + (lock && !p.kids ? '<span class="pk-lock">🔒</span>' : "") + '<span class="pk-name">' + esc(p.name) + "</span></button>";
     }).join("") + '<button class="pk-card pk-add" type="button" data-id="__add"><div class="pk-av">+</div><span class="pk-name">Add Profile</span></button>';
     $("#pkGrid").dataset.lock = lock ? "1" : "";
     $("#picker").classList.remove("hidden"); $("#main").classList.add("hidden");
@@ -991,18 +1066,18 @@
   });
   $("#pkManage").addEventListener("click", function () {
     var custom = profiles.filter(function (p) { return !DEFAULTS.some(function (d) { return d.id === p.id; }); });
-    openModal("<h3>Manage profiles</h3><p>Dad, Mom and Kids (7) are built in. Profiles you added can be removed here.</p>" + (custom.length ? custom.map(function (p) { return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (p.kids ? " · KIDS" : "") + '</span><button type="button" data-del="' + esc(p.id) + '">🗑 Remove</button></div>'; }).join("") : '<p>No extra profiles yet.</p>') + '<div class="mbtns"><button type="button" data-x="1">Done</button></div>');
+    openModal("<h3>Manage profiles</h3><p>Dad, Mom, Kids (7) and Teen are built in. Profiles you added can be removed here.</p>" + (custom.length ? custom.map(function (p) { return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · KIDS" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><button type="button" data-del="' + esc(p.id) + '">🗑 Remove</button></div>'; }).join("") : '<p>No extra profiles yet.</p>') + '<div class="mbtns"><button type="button" data-x="1">Done</button></div>');
     $("#modalCard").addEventListener("click", function (e) {
       var d = e.target.closest("[data-del]"); if (d) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); }
       if (e.target.closest("[data-x]")) closeModal();
     });
   });
   function addProfile() {
-    var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0] };
+    var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0], tier: "adult" };
     openModal('<div class="np-head"><div class="np-prev" id="npPrev"></div><div><h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p></div></div><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma" autocomplete="off"></label>' +
       '<div class="field">Avatar<div class="np-avs" id="npIcons" role="radiogroup" aria-label="Avatar">' + icons.map(function (x, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + x[1] + '" title="' + x[1] + '" class="np-av av-' + sel.color + (i ? "" : " on") + '" data-v="' + x[0] + '">' + avInner(x[0]) + "</button>"; }).join("") + "</div></div>" +
       '<div class="field">Color<div class="np-sws" id="npColors" role="radiogroup" aria-label="Color">' + colors.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + c + '" class="sw av-' + c + (i ? "" : " on") + '" data-v="' + c + '"></button>'; }).join("") + "</div></div>" +
-      '<label class="toggle np-kid" for="npKids"><span><b>Kid Mode</b><small>Locked · kid-safe videos only</small></span><input id="npKids" type="checkbox"><i class="np-switch" aria-hidden="true"></i></label><div class="mbtns"><button type="button" data-x="1">Cancel</button><button type="button" class="pri" data-ok="1">Save</button></div>');
+      '<div class="field np-tier-f">Profile type<div class="np-tier" id="npTier" role="radiogroup" aria-label="Profile type"><button type="button" role="radio" aria-checked="false" data-v="kids">Kids<small>Locked · kid-safe</small></button><button type="button" role="radio" aria-checked="false" data-v="teen">Teen<small>Ages 13–17</small></button><button type="button" role="radio" aria-checked="true" class="on" data-v="adult">Adult<small>Full catalog</small></button></div></div><div class="mbtns"><button type="button" data-x="1">Cancel</button><button type="button" class="pri" data-ok="1">Save</button></div>');
     var card = $("#modalCard"); card.classList.add("np-card");
     function paint() {
       var pv = $("#npPrev"); if (!pv) return;
@@ -1011,6 +1086,8 @@
     }
     paint();
     card.addEventListener("click", function (e) {
+      var tb = e.target.closest("#npTier button");
+      if (tb) { sel.tier = tb.dataset.v; tb.parentNode.querySelectorAll("button").forEach(function (x) { var on = x === tb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); }); return; }
       var o = e.target.closest("#npIcons button, #npColors button");
       if (o) {
         o.parentNode.querySelectorAll("button").forEach(function (x) { var on = x === o; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
@@ -1019,7 +1096,7 @@
       if (e.target.closest("[data-x]")) return closeModal();
       if (e.target.closest("[data-ok]")) {
         var name = $("#npName").value.trim(); if (!name) { $("#npName").focus(); return; }
-        profiles.push({ id: "p" + Math.random().toString(36).slice(2, 9), name: name.slice(0, 14), icon: sel.icon, color: sel.color, kids: $("#npKids").checked });
+        profiles.push({ id: "p" + Math.random().toString(36).slice(2, 9), name: name.slice(0, 14), icon: sel.icon, color: sel.color, kids: sel.tier === "kids", tier: sel.tier || "adult" });
         LS.set("jrm_profiles", profiles); closeModal(); showPicker(true);
       }
     });
@@ -1030,13 +1107,13 @@
     PL.sound = PL.webUnlocked && LS.get("jrm_sound", "on") !== "off";
     if (IS_IOS) PL.sound = false;   /* iOS blocks unmuted autoplay: start muted so the video plays inline right away; the next tap turns sound on */
     PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
-    var lanes = (P.kids ? LANES_KIDS : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
+    var lanes = (P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
     var ready = P.kids ? loadKidParts() : dataP;
     ready.then(function () { if (P === p && !PL.ctx && !consumeDeepLink()) render(buildFeed(), 0); });
-    toast((p.kids ? "🐑 Kids Mode · " : "Welcome, ") + p.name);
+    toast((p.kids ? "🐑 Kids Mode · " : tierOfProfile(p) === "teen" ? "🔥 Teen · " : "Welcome, ") + p.name);
   }
   /* avatar pill: adult tap = picker; Kids tap = Parent PIN; any profile: hold 2 s = picker */
   var pill = $("#avatarPill"), hold = { t: 0, raf: 0, done: false };
@@ -1112,9 +1189,9 @@
   function renderFallback(d) {
     var el = $("#results"); SQ.done = true; SQ.more = false;
     var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v); }).slice(0, 6);
-    if (picks.length < 4) (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    if (picks.length < 4) reelPool().filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
     picks.forEach(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); }); FB.picks = picks;
-    var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
+    var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : isTeen() ? ["BibleProject", "Jesus", "Faith", "Worship", "Christian rock", "Hope"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
     $("#addChBtn").classList.add("fb-hide");   /* the fallback has its own Add a Channel button */
     el.insertAdjacentHTML("beforeend", '<div class="sr-fallback"><div class="sr-fb-h">No exact match for “' + esc(SQ.q) + '” — try these related videos or topics</div>' +
       '<div class="chips sr-fb-chips">' + topics.map(function (t) { return '<button type="button" data-sq="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>" +
@@ -1327,9 +1404,11 @@
   function creatorItems(v) {
     var k = creatorKey(v.a), seen = {}, out = [];
     if (!k) return out;
-    [].concat(D.reels, P && P.kids ? D.kidReels : [], D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
+    [].concat(D.reels, P && P.kids ? D.kidReels : [], isTeen() ? D.teenReels : [], P && !P.kids ? D.music : [], D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
       if (!x || x.type === "vibe" || creatorKey(x.a) !== k || blocked(x)) return;
       if (P && P.kids && !kidSafe(x)) return;
+      if (isTeen() && !teenSafe(x)) return;
+      if (P && !P.kids && !isTeen() && adultWeak(x)) return;
       var id = x.v + ":" + (x.start | 0); if (seen[id]) return; seen[id] = 1;
       if (S.hidden[x.id] || D.votes.hidden.indexOf(x.id) >= 0) return;
       out.push(x);

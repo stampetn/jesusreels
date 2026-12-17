@@ -498,3 +498,12 @@ body.series-donate.series-mode #views{top:calc(var(--top) + 124px)}
 .endcard .ec-btn{min-width:220px;padding:12px 18px;border-radius:999px;border:1px solid rgba(245,197,66,.5);background:#161923;color:#ffe1a3;font:700 15px/1 inherit;font-family:inherit}
 .endcard .ec-btn.gold{background:var(--gold);border-color:var(--gold);color:#1c1400}
 .endcard .hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+
+/* TA-38 (?v=1217w): Kids · Teen · Adult profile type selector + TEEN badge */
+.np-tier{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding:4px;border-radius:14px;background:#0b0d13;border:1px solid rgba(245,197,66,.18)}
+.np-tier button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:11px;border:1px solid transparent;background:transparent;color:#c9cdd8;font-weight:800;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.np-tier button small{font-size:10.5px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0}
+.np-tier button.on{background:linear-gradient(135deg,#f5c542,#d9a51f);color:#1d1400;box-shadow:0 0 14px rgba(245,197,66,.35)}
+.np-tier button.on small{color:#3a2a00}
+.np-tier button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(245,197,66,.35)}
+.pk-badge.pk-teen{background:linear-gradient(135deg,#c4b5fd,#8b5cf6);color:#fff}
