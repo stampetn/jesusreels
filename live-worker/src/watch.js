@@ -242,12 +242,12 @@ export class WatchHub {
       const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
-      const boosts = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
+      const boosts = {}, taps = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; taps[id] = Math.max(boosts[id], (c && c.t) || 0); pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
       /* TA-20: community-boosted Reels for the near-top promotion in the app (rolling 24h, then 7d) */
       const inFeed = new Set(list.map((v) => v.id)); const tr = await this.trSums();
       const hotOf = (m) => Object.entries(m).filter(([id]) => inFeed.has(id)).map(([id, c]) => [id, c[0] + 2 * c[1] + c[2] + (lq[id] ? lq[id][0] : 0)]).filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
       const hot = hotOf(tr.d), hotw = hotOf(tr.w).filter((id) => !hot.includes(id)).slice(0, 6);
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, hot, hotw });
+      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, taps, hot, hotw });
     }
     if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
       const tr = await this.trSums();
@@ -321,27 +321,31 @@ export class WatchHub {
       if (!v.hidden) { v.hidden = 1; v.hiddenAt = now(); v.hiddenWhy = "unplayable"; await st.put("v:" + v.id, v); }
       return j({ ok: true, hidden: true });
     }
-    /* Dec 17: Amen Boost. Up to 7 boosts per clip per user; community total feeds the Popular ranking boost. */
+    /* Dec 17: Amen Boost. Up to 7 RANKED boosts per clip per user feed Popular/Trending; TA-23: raw taps (c.t) are unlimited. */
     /* Dec 17g: community signals for a whole series: Amen boosts (cap 21 per user per series) and My List saves (0/1 per user). */
     if (op === "sboost") {
       const id = str(b.id, 48), uid = str(b.uid, 32);
       if (!uid || !/^[a-z0-9-]{2,48}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
       const uk = "sbu:" + id + ":" + uid; const me = (await st.get(uk)) || { a: 0, s: 0 }; const c = (await st.get("sb:" + id)) || { a: 0, s: 0 };
       let add = 0, ds = 0;
-      if (b.n) { add = Math.max(0, Math.min(7, Math.floor(Number(b.n) || 0), 21 - (me.a || 0))); me.a = (me.a || 0) + add; c.a = (c.a || 0) + add; }
+      let raw = 0; if (b.n) { raw = Math.max(0, Math.min(60, Math.floor(Number(b.n) || 0))); add = Math.max(0, Math.min(7, raw, 21 - (me.a || 0))); me.a = (me.a || 0) + add; c.a = (c.a || 0) + add; c.t = Math.min(1e9, Math.max(c.t || 0, c.a || 0) + raw); }
       if (b.save === 1 || b.save === -1) { const want = b.save === 1 ? 1 : 0; ds = want - (me.s || 0); me.s = want; c.s = Math.max(0, (c.s || 0) + ds); }
-      if (add || ds) { c.ts = now(); await st.put(uk, me); await st.put("sb:" + id, c); try { await this.trBump({ ["s:" + id]: [add, ds, 0] }); } catch {} }
-      return j({ ok: true, amen: c.a || 0, saves: c.s || 0 });
+      if (add || ds) { c.ts = now(); await st.put(uk, me); try { await this.trBump({ ["s:" + id]: [add, ds, 0] }); } catch {} }
+      if (add || ds || raw) await st.put("sb:" + id, c);
+      return j({ ok: true, amen: c.a || 0, saves: c.s || 0, taps: Math.max(c.t || 0, c.a || 0) });
     }
     if (op === "boost") {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
-      const n = Math.max(1, Math.min(7, Math.floor(Number(b.n) || 1)));
+      const n = Math.max(1, Math.min(60, Math.floor(Number(b.n) || 1)));   /* TA-23: raw joyful taps per ~1.2 s batch (unlimited total) */
       if (!uid || !id) return j({ ok: false, error: "bad_request" }, 400);
       const v = await st.get("v:" + id); if (!v || v.status !== "approved" || v.hidden) return j({ ok: false, error: "not_found" }, 404);
       const uk = "bu:" + id + ":" + uid; const mine = (await st.get(uk)) || 0; const add = Math.max(0, Math.min(n, 7 - mine));
       const c = (await st.get("bst:" + id)) || { n: 0, k: {} };
-      if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + add; c.ts = now(); await st.put(uk, mine + add); await st.put("bst:" + id, c); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
-      return j({ ok: true, boosts: c.n || 0, mine: mine + add, added: add });
+      /* TA-23: c.t = raw community taps (keeps climbing); c.n + Trending stay anti-spam fair (max 7 ranked boosts per user per clip) */
+      c.t = Math.min(1e9, Math.max(c.t || 0, c.n || 0) + n); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + n;
+      if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.ts = now(); await st.put(uk, mine + add); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
+      await st.put("bst:" + id, c);
+      return j({ ok: true, boosts: c.n || 0, taps: c.t || 0, mine: mine + add, added: add });
     }
     if (op === "report") {
       const v = await st.get("v:" + str(b.id, 40)); const uid = str(b.uid, 32);

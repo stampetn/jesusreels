@@ -892,3 +892,21 @@ body.jr-fs-on #wfeed{bottom:0}
 .slide .poster{pointer-events:none}
 /* TA-22: Healing Room hidden for now (config.js adds html.jr-room-on only when APP.HEALING_ROOM=true) */
 html:not(.jr-room-on) #v-room,html:not(.jr-room-on) #bellBtn{display:none!important}
+/* ===== TA-23: unlimited Amen engagement engine (engage.js) ===== */
+.jr-pt{position:absolute;z-index:8;pointer-events:none;line-height:1;opacity:0;will-change:transform,opacity;animation:jrPtUp 1.2s cubic-bezier(.2,.7,.3,1) forwards;filter:drop-shadow(0 0 6px rgba(255,200,90,.8))}
+@keyframes jrPtUp{0%{opacity:0;transform:translate(0,0) scale(.5)}14%{opacity:1;transform:translate(calc(var(--dx,0px)*.3),-10px) scale(1.2)}100%{opacity:0;transform:translate(var(--dx,0px),var(--rise,-90px)) scale(.85)}}
+.jr-combo{position:absolute;z-index:9;pointer-events:none;padding:4px 10px;border-radius:999px;font:900 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#2a1500;white-space:nowrap;background:linear-gradient(135deg,#ffe9a8,#ffc35a);box-shadow:0 0 12px rgba(255,190,80,.55);opacity:0}
+.jr-combo.go{animation:jrCombo 1s ease forwards}
+.jr-combo.jr-lv3,.jr-combo.jr-lv4{font-size:16px;box-shadow:0 0 18px rgba(255,190,80,.85)}
+.jr-combo.jr-lv5{font-size:17px;background:linear-gradient(135deg,#fff6d6,#ffd36b 45%,#ff9f43);box-shadow:0 0 24px rgba(255,170,60,.95)}
+@keyframes jrCombo{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.18)}32%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.jr-ms{position:absolute;z-index:10;pointer-events:none;right:10px;top:8px;padding:6px 13px;border-radius:999px;font:900 15px/1 system-ui,sans-serif;color:#2a1500;white-space:nowrap;background:linear-gradient(135deg,#fff3c9,#ffd36b 50%,#ffb347);box-shadow:0 0 0 3px rgba(255,211,107,.25),0 0 26px rgba(255,180,70,.9);animation:jrMs 1.7s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes jrMs{0%{opacity:0;transform:scale(.4) rotate(-6deg)}16%{opacity:1;transform:scale(1.15) rotate(2deg)}28%{transform:scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(.95)}}
+.jr-pop{animation:jrSpring .34s cubic-bezier(.2,1.6,.4,1)}
+@keyframes jrSpring{0%{transform:scale(1)}35%{transform:scale(1.18)}65%{transform:scale(.94)}100%{transform:scale(1)}}
+/* Reels: clipped rail-only particle layer (never catches taps) */
+.jr-railfx{position:absolute;right:0;top:0;bottom:0;width:92px;overflow:hidden;pointer-events:none;z-index:6}
+.slide .side button.rb.heart.jr-pop .ri{animation:amPop .34s cubic-bezier(.2,1.6,.4,1)}
+.slide .side button.rb.heart.jr-lv2 .ri{box-shadow:0 0 0 2px rgba(255,211,107,.3),0 0 14px rgba(255,196,92,.6)}
+.slide .side button.rb.heart.jr-lv3 .ri{box-shadow:0 0 0 3px rgba(255,211,107,.35),0 0 20px rgba(255,190,80,.8)}
+.slide .side button.rb.heart.jr-lv4 .ri,.slide .side button.rb.heart.jr-lv5 .ri{border-color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.45),0 0 26px rgba(255,180,70,.95),0 0 40px rgba(255,150,50,.45)}

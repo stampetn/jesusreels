@@ -25,14 +25,28 @@ Series.listBtn = listBtn;
 
 /* ---------- series Amen (community) ---------- */
 Series.amenMine = function(id){ return (ls("jr_samen",{})[id])||0; };
-Series.amen = function(id, btn){ var m=ls("jr_samen",{}); var n=m[id]||0; if(n>=7){ floatGold(btn,2); return; } m[id]=n+1; lsPut("jr_samen",m);
-  floatGold(btn,3); if(btn){ btn.classList.add("on"); var sm=btn.querySelector("small"); if(sm) sm.textContent=(n+1)+"×"; }
-  clearTimeout(Series._amT); Series._amQ=(Series._amQ||{}); Series._amQ[id]=(Series._amQ[id]||0)+1;
-  Series._amT=setTimeout(function(){ var q=Series._amQ; Series._amQ={}; Object.keys(q).forEach(function(k){ try{ fetch(apiUrl("/watch/api/sboost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:k,n:Math.min(7,q[k])})}).catch(function(){}); }catch(e){} }); },700); };
+/* TA-23: unlimited Amen combo. host = the card the button lives in (particles stay inside it, never over the player). */
+Series.amen = function(id, btn, k){ k=k||"amen"; var m=ls("jr_samen",{}); var prev=m[id]||0, n=prev+1; m[id]=n; lsPut("jr_samen",m);
+  var E=window.JREngage, host=btn&&btn.closest(".nx-pc,.nx-xray");
+  if(E && host){ var hr=host.getBoundingClientRect(), br=btn.getBoundingClientRect(); var x=br.left-hr.left+br.width/2, y=br.top-hr.top+br.height/2; var ms=E.milestone(prev,n);
+    E.springPop(btn); E.particles(host, x, y, k, ms?10:3, 110); var ab=host.querySelector(".nx-amen2")||btn; var ar=ab.getBoundingClientRect();
+    E.combo(host, Math.min(hr.width-70, ar.left-hr.left+ar.width/2+18), Math.max(2, ar.top-hr.top-12), n);
+    if(ms){ E.celebrate(host, ms); var badge=host.querySelector(".nx-msb"); if(badge){ badge.textContent=E.badge(ms); badge.classList.add("on"); } } }
+  else floatGold(btn,3);
+  Series.paintAmen(id, n);
+  Series._amQ=(Series._amQ||{}); Series._amQ[id]=(Series._amQ[id]||0)+1;
+  if(!Series._amT) Series._amT=setTimeout(Series.flushAmen,1200); };
+Series.flushAmen = function(){ clearTimeout(Series._amT); Series._amT=null; var q=Series._amQ||{}; Series._amQ={}; Object.keys(q).forEach(function(k){ try{ fetch(apiUrl("/watch/api/sboost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:k,n:Math.min(60,q[k])})}).catch(function(){}); }catch(e){} }); };
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ Series.flushAmen(); }catch(e){} } });
+Series.paintAmen = function(id, n){ document.querySelectorAll('[data-amen-id="'+id+'"]').forEach(function(b){ b.classList.toggle("on",n>0); var sm=b.querySelector("small"); if(sm) sm.textContent=n>0?(window.JREngage?JREngage.fmt(n):n)+"×":"";
+  if(window.JREngage) JREngage.setLevel(b,n); b.setAttribute("aria-label","Amen"+(n?" ("+n+"×)":"")); }); };
 function floatGold(b, n){ if(!b||!b.getBoundingClientRect) return; var r=b.getBoundingClientRect(); var ic=["✝️","💛","✨","🕊️"];
   for(var i=0;i<n;i++){ var f=el("span","nx-float",ic[(Math.random()*ic.length)|0]); f.style.left=(r.left+r.width/2-10+(Math.random()*16-8))+"px"; f.style.top=(r.top-4)+"px"; f.style.animationDelay=(i*80)+"ms"; document.body.appendChild(f); (function(f){ setTimeout(function(){ f.remove(); },1600); })(f); } }
-function amenBtn(id){ var b=el("button","nx-btn ghost nx-amen"); b.innerHTML="🙏 Amen <small>"+(Series.amenMine(id)?Series.amenMine(id)+"×":"")+"</small>"; if(Series.amenMine(id)) b.classList.add("on");
-  b.addEventListener("click",function(ev){ ev.stopPropagation(); Series.amen(id,b); }); return b; }
+function amenBtn(id, big){ var n=Series.amenMine(id); var b=el("button",big?"nx-amen2":"nx-btn ghost nx-amen"); b.setAttribute("data-amen-id",id);
+  b.innerHTML=big?"<span class=e>🙏</span><b>Amen</b><small></small>":"🙏 Amen <small></small>"; b.type="button";
+  var hf=window.JREngage?JREngage.holdFire(b,function(){ Series.amen(id,b); }):null;
+  b.addEventListener("click",function(ev){ ev.stopPropagation(); if(hf&&hf.wasHeld()) return; Series.amen(id,b); });
+  setTimeout(function(){ Series.paintAmen(id, Series.amenMine(id)); },0); return b; }
 
 /* ---------- helpers ---------- */
 Series.isNew = function(c){ return !!c && c.addedAt>0 && Date.now()-c.addedAt<NEW_MS; };
@@ -215,7 +229,7 @@ Series.relatedReels = function(id){
 };
 Series.xray = function(id, compact){
   var c=Series.card(id); if(!c) return null; var s=Series.full[c.id];
-  var x=el("div","nx-xray"+(compact?" compact":"")); x.appendChild(el("div","nx-xh","X-Ray · Scripture & Church"));
+  var x=el("div","nx-xray"+(compact?" compact":"")); x.appendChild(el("div","nx-xh","📖 Scripture & Church"));
   var vs=versesOf(c); if(vs.length){ var vr=el("div","nx-xv"); vs.forEach(function(v){ vr.appendChild(Series.versePill(v,true)); }); x.appendChild(vr); }
   var who=s?Series.whoOf(s):{name:c.channel,channelId:c.channelId||"",website:c.website||""}; var wb=Series.whoBadge(who,"nx-who"); var r2=el("div","nx-xa"); if(wb) r2.appendChild(wb);
   r2.appendChild(listBtn(c.id)); r2.appendChild(amenBtn(c.id));
@@ -233,8 +247,30 @@ var od=Series.openDetail; Series.openDetail=function(id){ Series.stopPreview(); 
         var d=Series.clipLen(e); var ln=el("div","nx-epm",(d?fmt(d):"")+(p&&p.done?" · Watched ✓":p&&p.t?" · "+fmt(Math.max(0,(p.d||d)-p.t))+" left":"")); if(p&&p.done) ln.classList.add("done"); tx.appendChild(ln); }); },0); });
   }catch(e){}
   return r; };
+/* TA-23: ONE clean card per episode in the Series player: church row (avatar + name -> church sheet, Subscribe / Full sermon pills)
+ * + fun engagement strip (big tap-combo Amen, quick Fire / Peace / Love reactions, My List, Related Reels). Replaces the old promo card,
+ * the "More from" pill and the X-Ray box (no duplicate church buttons). Particles stay inside this card (overflow clipped). */
+Series.playerCard = function(s, e){ var c=Series.card(s.id)||s; var id=c.id||s.id; var who=Series.whoOf(s,null,e)||{name:s.channel,channelId:s.channelId};
+  var card=el("div","nx-pc"); card.appendChild(el("div","nx-msb",""));
+  if(who&&who.name){ var row=el("div","nx-pc-ch"); var wb=el("button","nx-pc-who"); wb.type="button"; wb.setAttribute("aria-label","Open "+who.name);
+    wb.appendChild(el("span","sr-who-av",Series.initials(who.name))); wb.appendChild(el("b","",who.name)); wb.appendChild(el("span","nx-chev","›"));
+    wb.addEventListener("click",function(ev){ ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); }); row.appendChild(wb);
+    var links=el("div","nx-pc-links"); var link=function(cls,txt,href){ if(!href||!/^https:\/\//.test(href)) return; var a=el("a","nx-pill "+cls,txt); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; a.addEventListener("click",function(ev){ ev.stopPropagation(); }); links.appendChild(a); };
+    var chI=(e&&e.chId)||s.channelId||who.channelId; if(chI && /^UC[\w-]{22}$/.test(chI)) link("", t("srSubscribe"), "https://www.youtube.com/channel/"+chI);
+    if(links.childNodes.length) row.appendChild(links); card.appendChild(row); }
+  var vid=s.source==="clip-series"?((e&&e.v)||(s.clip&&s.clip.videoId)):null;
+  var eng=el("div","nx-pc-eng"); var ab=amenBtn(id,true); eng.appendChild(ab); var rx=el("div","nx-rx");
+  (window.JREngage?JREngage.REACT:[]).forEach(function(x){ var b=el("button","nx-rxb"); b.type="button"; b.setAttribute("data-k",x[0]); b.setAttribute("aria-label",x[2]); b.textContent=x[1];
+    b.addEventListener("click",function(ev){ ev.stopPropagation(); Series.amen(id,b,x[0]); }); rx.appendChild(b); });
+  eng.appendChild(rx); card.appendChild(eng);
+  var r2=el("div","nx-pc-row"); r2.appendChild(listBtn(id,"nx-pill"));
+  if(vid){ var fs=el("a","nx-pill gold nx-full","▶ Full sermon"); fs.href="https://www.youtube.com/watch?v="+encodeURIComponent(vid); fs.target="_blank"; fs.rel="noopener noreferrer"; fs.addEventListener("click",function(ev){ ev.stopPropagation(); }); r2.appendChild(fs); }
+  var rr=el("button","nx-pill nx-rel",vid?"🎞️ Related ›":"🎞️ Related Reels ›"); rr.type="button"; rr.addEventListener("click",function(ev){ ev.stopPropagation(); Series.relatedReels(id); }); r2.appendChild(rr); card.appendChild(r2);
+  ["touchstart","touchend","pointerdown","pointerup","click"].forEach(function(n){ card.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
+  return card; };
 var op=Series.openPlayer; Series.openPlayer=function(s){ var r=op.apply(this,arguments);
-  try{ var P=Series.player; if(P&&P.feed&&s){ P.feed.querySelectorAll(".srp-info").forEach(function(info){ var xr=Series.xray(s.id, true); if(xr) info.appendChild(xr); }); } }catch(e){}
+  try{ var P=Series.player; if(P&&P.feed&&s){ P.feed.querySelectorAll(".srp-slide").forEach(function(sl){ var info=sl.querySelector(".srp-info"); if(!info) return; var e=s.episodes[+sl.getAttribute("data-i")]||null;
+    info.querySelectorAll(".srp-promo,.sr-who.inplayer,.nx-xray").forEach(function(n){ n.remove(); }); var pc=Series.playerCard(s,e); if(pc) info.appendChild(pc); }); } }catch(err){ try{ console.warn("playerCard",err); }catch(x){} }
   return r; };
 
 /* ---------- Reels <-> Series bridge ---------- */

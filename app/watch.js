@@ -27,7 +27,7 @@ var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel:
 Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" : "family"; return Watch.channel==="cartoons" ? "cartoons" : "all"; };
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
-  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; Watch.hot=d.hot||[]; Watch.hotw=d.hotw||[]; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
+  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.taps||d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; Watch.hot=d.hot||[]; Watch.hotw=d.hotw||[]; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
   var clips = fetch(apiUrl("/watch/api/series/clips")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&Array.isArray(d.clips)){ Watch.clipPromos=d.clips; lsSet("jr_clip_promos",d.clips); setTimeout(Watch.injectClips,1500); } }).catch(function(){});
   return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
 };
@@ -395,7 +395,7 @@ Watch.react = function(v, k, onlyOn){
     if(j.on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} if(P.rxDay!==phDayNum()){ P.rxDay=phDayNum(); saveP(); addXP(2); } }
   }).catch(function(){ toast(t("offline")); });
 };
-/* Dec 17: Amen Boost. Tap up to 7x per clip: floating golden icons rise along the right rail, live +1..+7 combo, soft haptics,
+/* Dec 17: Amen Boost (TA-23: unlimited taps, see engage.js). Originally: tap up to 7x per clip: floating golden icons rise along the right rail, live +1..+7 combo, soft haptics,
  * golden halo at 7x. Press-and-hold opens a compact faith tray. Boosts are batched (~650 ms debounce, flushed on swipe / hide) to WatchHub. */
 Watch.boostN = Watch.boostN || {};
 Watch.bMine = (function(){ try{ return JSON.parse(localStorage.getItem("jr_boost")||"{}")||{}; }catch(e){ return {}; } })();
@@ -404,27 +404,31 @@ Watch.boostMine = function(id){ return Watch.bMine[id]||0; };
 Watch.saveBMine = function(){ try{ var ks=Object.keys(Watch.bMine); if(ks.length>400) ks.slice(0,ks.length-400).forEach(function(k){ delete Watch.bMine[k]; }); localStorage.setItem("jr_boost", JSON.stringify(Watch.bMine)); }catch(e){} };
 Watch.fmtN = function(n){ return n>=1e6?(Math.round(n/1e5)/10)+"M":n>=1e4?Math.round(n/1e3)+"K":n>=1e3?(Math.round(n/100)/10)+"K":String(n); };
 Watch.paintHeart = function(b, v){ var hearted=(Watch.rxMine[v.id]||[]).indexOf("heart")>=0, mine=Watch.boostMine(v.id); var bn=Watch.boostN[v.id]||0, hn=((v.rx||{}).heart)||0, n=bn||hn;
-  b.classList.toggle("on", hearted||mine>0); b.classList.toggle("halo", mine>=7); b.querySelector(".ri").textContent=(hearted||mine>0)?"❤️":"🤍";
-  b.querySelector("small").textContent=n>0?Watch.fmtN(n):"Amen"; b.setAttribute("aria-label","Amen boost"+(n>0?" ("+n+")":"")+(mine?", you boosted "+mine+" of 7":"")); };
+  b.classList.toggle("on", hearted||mine>0); b.classList.toggle("halo", mine>=10); if(window.JREngage) JREngage.setLevel(b, mine); b.querySelector(".ri").textContent=(hearted||mine>0)?"❤️":"🤍";
+  b.querySelector("small").textContent=n>0?Watch.fmtN(n):"Amen"; b.setAttribute("aria-label","Amen boost"+(n>0?" ("+n+")":"")+(mine?", your combo "+mine+"×":"")); };
 Watch.paintBoost = function(v){ document.querySelectorAll('[data-vid="'+v.id+'"] .rb.heart').forEach(function(b){ Watch.paintHeart(b,v); }); };
 Watch.BOOST_ICONS = { amen:["✝️","💛","✨","🕊️","❤️"], pray:["🙏","✨","💛"], fire:["🔥","✨","💛"], peace:["🕊️","✨","💛"] };
-Watch.floaters = function(b, k, count){ var s=b.closest(".slide"); if(!s) return; var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect(); var ic=Watch.BOOST_ICONS[k]||Watch.BOOST_ICONS.amen;
-  for(var i=0;i<count;i++){ (function(i){ var f=el("span","bfloat",ic[(Math.random()*ic.length)|0]); f.style.left=(br.left-sr.left+br.width/2-11+(Math.random()*14-7))+"px"; f.style.top=(br.top-sr.top)+"px";
-    f.style.setProperty("--dx",(Math.random()*20-14).toFixed(0)+"px"); f.style.animationDelay=(i*70)+"ms"; f.style.fontSize=(16+Math.random()*8).toFixed(0)+"px"; s.appendChild(f); setTimeout(function(){ f.remove(); },1500+i*70); })(i); } };
-Watch.combo = function(b, n){ var s=b.closest(".slide"); if(!s) return; var old=s.querySelector(".bcombo"); if(old) old.remove(); var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
-  var c=el("div","bcombo"+(n>=7?" max":""),"+"+n+(n>=7?" ✨":"")); c.style.right=(sr.right-br.left+6)+"px"; c.style.top=(br.top-sr.top+br.height*0.15)+"px"; s.appendChild(c); clearTimeout(s._bcT); s._bcT=setTimeout(function(){ c.remove(); },1100); };
-Watch.boostTap = function(b, v, k){ k=k||"amen"; var mine=Watch.boostMine(v.id);
-  b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-  if(mine>=7){ Watch.floaters(b,k,2); Watch.hap(8); return; }
-  mine++; Watch.bMine[v.id]=mine; Watch.saveBMine(); Watch.boostN[v.id]=(Watch.boostN[v.id]||0)+1;
+/* TA-23: unlimited Amen taps. Particles rise in a clipped rail-only layer (pointer-events:none); combo + milestone pop beside the rail. */
+Watch.fxHost = function(b){ var s=b.closest(".slide"); if(!s) return null; var h=s.querySelector(":scope > .jr-railfx"); if(!h){ h=el("div","jr-railfx"); s.appendChild(h); } return h; };
+Watch.floaters = function(b, k, count){ var h=Watch.fxHost(b); if(!h||!window.JREngage) return; var hr=h.getBoundingClientRect(), br=b.getBoundingClientRect();
+  JREngage.particles(h, br.left-hr.left+br.width/2, br.top-hr.top+10, k==="amen"?"heart":k, count, 120); };
+Watch.combo = function(b, n, m){ var s=b.closest(".slide"); if(!s||!window.JREngage) return; var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
+  var x=Math.max(8, br.left-sr.left-74), y=br.top-sr.top+6; JREngage.combo(s, x, y, n);
+  if(m){ JREngage.celebrate(s, m, Math.max(8, br.left-sr.left-118), Math.max(8, br.top-sr.top-40)); } };
+Watch.boostTap = function(b, v, k){ k=k||"amen"; var prev=Watch.boostMine(v.id), mine=prev+1;
+  if(window.JREngage) JREngage.springPop(b); else { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+  Watch.bMine[v.id]=mine; Watch.saveBMine(); Watch.boostN[v.id]=(Watch.boostN[v.id]||0)+1;
   if(mine===1 && (Watch.rxMine[v.id]||[]).indexOf("heart")<0){ try{ Watch.react(v,"heart",true); }catch(e){} }
-  Watch.floaters(b,k,mine>=7?7:3); Watch.combo(b,mine);
+  var m=window.JREngage?JREngage.milestone(prev,mine):null;
+  Watch.floaters(b,k,m?10:3); Watch.combo(b,mine,m);
   Watch.queueBoost(v,k); Watch.paintBoost(v); };
-Watch.queueBoost = function(v,k){ var q=Watch.bq[v.id]||(Watch.bq[v.id]={v:v,n:0,k:k}); q.n++; q.k=k; clearTimeout(Watch.bqT); Watch.bqT=setTimeout(Watch.flushBoosts,650); };
-Watch.flushBoosts = function(){ clearTimeout(Watch.bqT); var q=Watch.bq; Watch.bq={}; Object.keys(q).forEach(function(id){ var e=q[id]; if(e.n && e.v.clip && e.v.clip.sid){ try{ fetch(apiUrl("/watch/api/sboost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:e.v.clip.sid,n:Math.min(7,e.n)})}).catch(function(){}); }catch(x){} return; }   /* Dec 17g: a clip's Amen lifts its whole series (Top Community Picks + Reels rank) */
-  if(!e.n||e.v.clip||e.v.bundled||e.v.circle) return;
-  fetch(apiUrl("/watch/api/boost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:id,n:Math.min(7,e.n),k:e.k})}).then(function(r){ return r.json(); }).then(function(j){
-    if(j&&j.ok&&typeof j.boosts==="number"){ Watch.boostN[id]=j.boosts+((Watch.bq[id]||{}).n||0); Watch.paintBoost(e.v); } }).catch(function(){}); }); };
+/* ~1.2 s throttle (not debounce) so long tap streaks still sync, in small batches that never hit the rate limit */
+Watch.queueBoost = function(v,k){ var q=Watch.bq[v.id]||(Watch.bq[v.id]={v:v,n:0,k:k}); q.n++; q.k=k; if(!Watch.bqT) Watch.bqT=setTimeout(Watch.flushBoosts,1200); };
+Watch.flushBoosts = function(){ clearTimeout(Watch.bqT); Watch.bqT=null; var q=Watch.bq; Watch.bq={}; Object.keys(q).forEach(function(id){ var e=q[id]; var n=Math.min(60,e.n||0);
+  if(n && e.v.clip && e.v.clip.sid){ try{ fetch(apiUrl("/watch/api/sboost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:e.v.clip.sid,n:n})}).catch(function(){}); }catch(x){} return; }   /* a clip's Amen lifts its whole series */
+  if(!n||e.v.clip||e.v.bundled||e.v.circle) return;
+  fetch(apiUrl("/watch/api/boost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:id,n:n,k:e.k})}).then(function(r){ return r.json(); }).then(function(j){
+    if(j&&j.ok){ var tot=typeof j.taps==="number"?j.taps:j.boosts; if(typeof tot==="number"){ Watch.boostN[id]=Math.max(Watch.boostN[id]||0, tot+((Watch.bq[id]||{}).n||0)); Watch.paintBoost(e.v); } } }).catch(function(){}); }); };
 document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ Watch.flushBoosts(); }catch(e){} } });
 Watch.FAITH = [["amen","✝️","Amen"],["pray","🙏","Praying"],["fire","🔥","Fire Word"],["peace","🕊️","Peace"]];
 Watch.faithTray = function(b, v){ var s=b.closest(".slide"); if(!s) return; Watch.closeTray(); var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
@@ -443,9 +447,8 @@ Watch.heartRail = function(side, v){
   var finish=function(){ if(!held) return; stopCharge(); Watch.lovePill(b,v); };
   var start=function(e){ if(e && e.button>0) return; down=true; held=false; charge=0; stopCharge(); Watch.closeLove();
     timer=setTimeout(function(){ if(!down) return; held=true; b.classList.add("charging");
-      var step=function(){ charge++; b.style.setProperty("--chg",String(charge)); Watch.boostTap(b,v,"amen"); Watch.floaters(b,"amen",2);
-        if(charge>=7 || Watch.boostMine(v.id)>=7 && charge>=2){ finish(); } };
-      step(); tick=setInterval(step,300); },260); };
+      var step=function(){ charge++; b.style.setProperty("--chg",String(Math.min(charge,8))); Watch.boostTap(b,v,"amen"); };   /* TA-23: keeps pulsing until release, no cap */
+      step(); tick=setInterval(step,170); },260); };
   var end=function(){ if(!down) return; down=false; if(held) finish(); else stopCharge(); };
   b.addEventListener("pointerdown",start); b.addEventListener("pointerup",end); b.addEventListener("pointercancel",function(){ down=false; if(held) finish(); else stopCharge(); });
   b.addEventListener("pointerleave",function(){ if(down && held) end(); });
