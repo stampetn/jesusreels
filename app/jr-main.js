@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-39 ?v=1217x: clean Christian-music genre Search + 27-emblem 2-row swipeable Add Profile tray; TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217w", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217x", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -941,6 +941,48 @@
     $("#q").placeholder = P.kids ? "Search Bible stories…" : isTeen() ? "Search Bible questions, teen talks, music…" : "Search Jesus, worship, Christian rock, dance…";
     if (!$("#q").value) $("#results").innerHTML = '<div class="empty">' + (P.kids ? "Tap 🎤 and say a Bible story!" : "Tap 🎤 to search with your voice") + "</div>";
   }
+  /* ---------- TA-39 (?v=1217x): music / genre Search stays Christian music ----------
+   * A genre query (metal, rock, hard rock, dance, edm, hip hop, rap, pop, worship, music, songs, band, punk, acoustic, folk, gospel ...)
+   * shows the matching curated Christian music tracks first, asks the live server search with "christian" added, and drops off-topic
+   * hits (metal detecting, gaming, dance trends, "rock god" clips, devotionals that only say "my rock"...). Kids search is unchanged. */
+  var MUSIC_Q = /^(?:christian\s+)?(?:music|songs?|band|worship(?:\s+(?:songs?|music))?|metal|heavy\s+metal|christian\s+metal|rock|hard\s*rock|hardrock|punk|dance|edm|electronic|house|hip\s*hop|hiphop|rap|pop|acoustic|folk|gospel)(?:\s+(?:music|songs?))?$/i;
+  function isMusicQ(q) { return !(P && P.kids) && MUSIC_Q.test(String(q || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim()); }
+  function musicLiveQ(q) { return isMusicQ(q) && !/christian/i.test(q) ? "christian " + String(q).trim() : q; }
+  var MUS_GENRE = /\b(rock|metal|metalcore|hardcore|punk|dance|edm|house|electronic|electro|hip ?hop|hiphop|rap|pop|worship|songs?|music|band|acoustic|folk|gospel|praise|lyrics?|sing(?:s|ing|er)?|choir|hymns?|anthem|remix|dj|guitar|drums?|beats?|cover)\b|#\w*(rock|metal|worship|music|song|dance|rap|edm)/i;
+  var MUS_ART = /skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|\bp\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|\bhulvey\b|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|casting crowns|mercyme|chris tomlin|andy mineo|social club|petra|newsboys|audio ?adren|kutless|hawk nelson|pillar|project 86|august burns|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick|passion|kari jobe|for king|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force|\bnf\b|kj-?52|reach records|verse in the chorus|healing is everything|first faith|ode bible|eversung|kingdom beats/i;
+  var MUS_FAITH = /\b(jesus|christ|christian\w*|god|bible|biblical|pastor|church|faith|gospel|lord|holy|worship|praise|amen|scripture|psalm\w*|yahusha|yeshua|yah)\b/i;
+  var MUS_OFF = /detector\w*|detecting|metalwork\w*|\bmetallica\b|metallic|coffin|which metal|gold metal|\bmeta\b|meta[- ]?narrative|meta glasses|roblox|minecraft|tiny universe|morph world|\bgames?\b|gaming|video game|\bscp\b|judas priest|kid rock|joe rogan|the ?voice\b|blind audition|funko|unboxing|pop the balloon|dating show|hard rock cafe|rock crawl|offroad|off-road|\bkrx|\brust\b|leggings|workout|pop-?up|\bkpop\b|demon hunters|huntrix|king of pop|michael ?jackson|\bcrafts?\b|\bdiy\b|\breaction|rate my|is it a sin|good or evil|\bvs\.?\b|versus|\btrends?\b|challenge|compilation|jingle bell|rudiment|mahadev|odissi|\bshiva\b|seal pop|pop the tyre|podcast|interview|#edit\b|\bedits?\b|\bai\b|\bdreamtrack|artwork|wall art|home decor|bible find|hidden family|translation bible|accelerated|left ear|physical media|comedy|look like jesus|mid show|does this to it|means in the bible|hidden meaning|still stands|saved thousands|chose this rock|rivers out of rock|higher rock|anime|rock creek|\bchrisean|pope leo|god of war|bloodpop|praypop|popcaan|need prayer|needs prayer|bon jovi|emoji|scripture short|danced|got kicked|surprised u|why get rock|rock stuck|dance bible|printed|decor/i;
+  var MUS_GOD = /\b(rock|metal|pop|dance) god\b|\brock star\b|\brock hero\b|god in \d+ seconds/i;
+  var MUS_ROCKWORD = /\b(the|my|our|your|his|a|this) rock\b|rock of ages|rock and (my )?fortress|rock higher|higher than i|solid rock|rock i stand on|build your life on the rock|jesus'? rock/i;
+  var MUS_MUSICWORD = /\b(songs?|music|worship|lyrics?|hymns?|band|rock version|christian rock|gospel|praise|sing\w*|anthem|cover|album)\b/i;
+  var MUS_FAM = {
+    rock: /\brock|metal|punk|hardcore|\balternative\b|skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|p\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|petra|newsboys|kutless|audio ?adren|pillar|healing is everything|ode bible|first faith|verse in the chorus|scripturescape/i,
+    dance: /\bdance|\bedm\b|electronic|\bhouse\b|remix|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|kingdom beats/i,
+    hiphop: /hip ?hop|hiphop|\brap\b|lecrae|hulvey|gawvi|reach records|andy mineo|social club|kj-?52|\bnf\b/i,
+    pop: /\bpop\b|forrest frank|toby ?mac|tauren wells|gawvi|capital kings/i,
+    worship: /worship|praise|hymn|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|jesus culture|maverick|passion/i
+  };
+  function musicFam(q) {
+    var m = String(q || "").toLowerCase();
+    if (/metal|rock|punk/.test(m)) return "rock";
+    if (/dance|edm|electronic|house/.test(m)) return "dance";
+    if (/hip ?hop|rap/.test(m)) return "hiphop";
+    if (/\bpop\b/.test(m)) return "pop";
+    if (/worship|gospel/.test(m)) return "worship";
+    return "";
+  }
+  function musicHitOk(v, q) {
+    if (!v) return false;
+    if (v.music) return true;
+    var hay = ((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")).replace(/\s+/g, " ");
+    if (MUS_OFF.test(hay) || MUS_GOD.test(hay)) return false;
+    if (MUS_ROCKWORD.test(hay) && !MUS_MUSICWORD.test(hay.replace(MUS_ROCKWORD, " "))) return false;
+    if (!(MUS_GENRE.test(hay) || MUS_ART.test(hay) || /^music-/.test(v.sid || v.id || ""))) return false;
+    if (v.live && !MUS_FAITH.test(hay) && !MUS_ART.test(hay)) return false;
+    var fam = musicFam(q != null ? q : SQ.q);
+    if (fam && !MUS_FAM[fam].test(hay + " " + (v.g || "") + " " + (v.theme || ""))) return false;   /* "hard rock" keeps rock/metal, not unrelated worship/EDM */
+    return true;
+  }
   function runSearchLocal(q) {
     q = String(q || "").trim(); var el = $("#results"); if (!q) return renderSearchHome();
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -948,6 +990,15 @@
     var ser = seriesList().filter(function (s) { return hit(s.title + " " + s.channel + " " + (s.desc || "") + " " + (s.row || "")); }).slice(0, 10);
     var reels = reelPool().filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme + " " + (v.g || "")); }).slice(0, 30);
     if (!P.kids && !isTeen()) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
+    if (isMusicQ(q)) {   /* TA-39: curated Christian music first, then other genuinely-music matches */
+      var mq = q.toLowerCase().replace(/\s+/g, " ").trim().replace(/^christian\s+/, "").replace(/\s+(music|songs?)$/, "");
+      var alias = { metal: "metal rock", "heavy metal": "metal rock", "hard rock": "rock", hardrock: "rock", hiphop: "hip hop", rap: "hip hop", songs: "", song: "", music: "", band: "", edm: "dance pop", electronic: "dance", house: "dance", dance: "dance pop" };
+      var gw = (alias[mq] != null ? alias[mq] : mq).split(" ").filter(Boolean);
+      var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m) && (!gw.length || gw.some(function (w) { return (m.g + " " + m.theme).indexOf(w) >= 0; }) || mq === "worship" && m.g === "worship"); });
+      var mh = {}; mus.forEach(function (m) { mh[m.v] = 1; });
+      reels = mus.concat(reels.filter(function (v) { return !mh[v.v] && musicHitOk(v, q); }));
+      ser = ser.filter(function (s) { return /^music-/.test(s.id) || /music|worship|rock|song/i.test(s.title + " " + s.channel); });
+    }
     reels.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.type === "clip" ? 1 : tierOf(v); });
     searchHits = reels;
     searchHits = reels;
@@ -986,10 +1037,33 @@
     fish: '<path d="M3 12c3.2-4.6 8.4-5.6 12.6-2.6L21 5.5v13l-5.4-3.9C11.4 17.6 6.2 16.6 3 12z"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>',
     pray: '<path d="M12 3.2c-1.1 1.9-1.9 4.3-1.9 6.6v6.4c0 1.6.8 3 1.9 3.8 1.1-.8 1.9-2.2 1.9-3.8V9.8c0-2.3-.8-4.7-1.9-6.6z"/><path d="M10.1 11.2c-1.6.3-3 1.5-3.3 3.3l-.6 3c-.3 1.6.8 3 2.4 3h1.5"/><path d="M13.9 11.2c1.6.3 3 1.5 3.3 3.3l.6 3c.3 1.6-.8 3-2.4 3h-1.5"/>',
     flame: '<path d="M12 3c.6 3 3.2 4.4 4.4 6.8a5.6 5.6 0 0 1-1 6.6A5 5 0 0 1 12 18a5 5 0 0 1-3.4-1.6 5.6 5.6 0 0 1-1-6.6C8.4 8.6 9.6 7.6 10 6c.8.8 1.4 1.8 1.6 3C12 7 12.2 5 12 3z"/><path d="M12 18c-1.2-.8-1.6-2-1.1-3.2.3-.7.8-1.1 1.1-1.8.3.7.8 1.1 1.1 1.8.5 1.2.1 2.4-1.1 3.2z"/>',
+    /* TA-39 (?v=1217x): more gold emblems for kids, teens and adults (same 24x24 stroke style) */
+    lamb: '<circle cx="12" cy="10.2" r="3.6"/><ellipse cx="6.9" cy="9.6" rx="2.1" ry="1.1" transform="rotate(-20 6.9 9.6)"/><ellipse cx="17.1" cy="9.6" rx="2.1" ry="1.1" transform="rotate(20 17.1 9.6)"/><path d="M10.6 9.8h.01M13.4 9.8h.01"/><path d="M11.2 11.8q.8.7 1.6 0"/><path d="M7.6 14.4c-1.5.3-2.6 1.5-2.6 3v2.6h14v-2.6c0-1.5-1.1-2.7-2.6-3"/><path d="M10.2 17.4v2.6M13.8 17.4v2.6"/>',
+    anchor: '<circle cx="12" cy="4.8" r="1.9"/><path d="M12 6.7V21"/><path d="M8 9.6h8"/><path d="M4 13.6c0 4.2 3.6 7.4 8 7.4s8-3.2 8-7.4"/><path d="M4 13.6 2.4 15M20 13.6l1.6 1.4"/>',
+    olive: '<path d="M4.5 20c4-2.5 8.5-7 12-14.5"/><path d="M8.2 16.4c-2.4.3-4-1-4.3-3.3 2.4-.3 4 1 4.3 3.3zM11.3 13.1c-.3-2.4.9-4.1 3.2-4.6.3 2.4-.9 4.1-3.2 4.6zM14.2 9.3c-2.2-1-3-2.9-2.2-5.1 2.2 1 3 2.9 2.2 5.1zM16.4 6.2c1-2.2 2.8-3 5-2.3-.9 2.2-2.8 3-5 2.3zM11.8 13.6c2.3.6 3.4 2.2 3.1 4.6-2.3-.6-3.4-2.2-3.1-4.6zM7.9 17.3c2-.9 3.8-.4 5 1.5-2 .9-3.8.4-5-1.5z"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
+    shield: '<path d="M12 3 4.5 5.8v5.6c0 4.6 3.1 8.2 7.5 9.6 4.4-1.4 7.5-5 7.5-9.6V5.8z"/><path d="M12 7.6v8.2M8.8 10.6h6.4"/>',
+    music: '<path d="M9 17.5V5.2l10-2v12.3"/><ellipse cx="6.6" cy="17.6" rx="2.5" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.5" ry="2"/><path d="M9 8.6l10-2"/>',
+    ark: '<path d="M3 14.2h18l-2.4 4.3H5.4z"/><path d="M6.2 14.2V9.3h11.6v4.9"/><path d="m4.8 9.3 7.2-4.6 7.2 4.6"/><path d="M10.4 14.2v-2.8h3.2v2.8"/><path d="M2.5 20.6c1.6-.9 3.1-.9 4.7 0s3.1.9 4.8 0 3.1-.9 4.7 0 3.1.9 4.8 0"/>',
+    sunrise: '<path d="M3 17.5h18"/><path d="M7.2 17.5a4.8 4.8 0 0 1 9.6 0"/><path d="M12 4v3M5.4 7.3l1.8 1.8M18.6 7.3l-1.8 1.8M2.8 12.8h2.6M18.6 12.8h2.6"/><path d="M3 20.6h18"/>',
+    lamp: '<path d="M12 3.2c2 2.5 3 4.1 3 5.6a3 3 0 0 1-6 0c0-1.5 1-3.1 3-5.6z"/><path d="M8.6 13.2h6.8l1.4 2.6c.5 1-.2 2.2-1.3 2.2H8.5c-1.1 0-1.8-1.2-1.3-2.2z"/><path d="M4.2 14.6c-.9.3-1.4 1-1.2 1.9"/><path d="M9.6 20.6h4.8"/>',
+    staff: '<path d="M14.8 21V8.2c0-2.7-1.4-4.4-3.4-4.4S8 5.3 8 7.4c0 1.5 1 2.6 2.4 2.6"/>',
+    heart: '<path d="M12 20.4S3.6 15.3 3.6 9.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8.4 2.3c0 5.7-8.4 10.8-8.4 10.8z"/><path d="M12 9.2v5M10 11.2h4"/>',
+    wheat: '<path d="M12 21V6.5"/><path d="M12 6.5c-1.6-1-1.9-2.6-1.2-4.3 1.6 1 1.9 2.6 1.2 4.3zM12 6.5c1.6-1 1.9-2.6 1.2-4.3-1.6 1-1.9 2.6-1.2 4.3z"/><path d="M12 11c-2.3-.3-3.6-1.7-3.7-3.9 2.3.3 3.6 1.7 3.7 3.9zM12 11c2.3-.3 3.6-1.7 3.7-3.9-2.3.3-3.6 1.7-3.7 3.9zM12 15.4c-2.3-.3-3.6-1.7-3.7-3.9 2.3.3 3.6 1.7 3.7 3.9zM12 15.4c2.3-.3 3.6-1.7 3.7-3.9-2.3.3-3.6 1.7-3.7 3.9z"/>',
+    mountain: '<path d="m2.8 19.5 6.4-11 3.3 5.4 2.2-3.3 6.5 8.9z"/><path d="m7.3 12.2 1.9 1.6 1.6-1.4"/><path d="M17.5 3v4M15.5 5h4"/>',
+    rainbow: '<path d="M3 18a9 9 0 0 1 18 0"/><path d="M6.2 18a5.8 5.8 0 0 1 11.6 0"/><path d="M9.4 18a2.6 2.6 0 0 1 5.2 0"/><path d="M2 20.8h3.2M18.8 20.8H22"/>',
+    harp: '<path d="M6 20.5 8.2 4.2c4.8.4 8.6 3.4 9.6 8.2.6 3-.4 5.9-2.6 8.1z"/><path d="M8.2 4.2c-.9-1-2.3-1-3.1-.1"/><path d="M9.4 8.2 8 20M11.6 9.6l-1.1 10.4M13.8 11.6 13 20M15.8 14.2l-.4 5.8"/>',
+    compass: '<circle cx="12" cy="12" r="8.8"/><path d="m15.6 8.4-2 5.2-5.2 2 2-5.2z"/><path d="M12 2v1.4M12 20.6V22M2 12h1.4M20.6 12H22"/>',
+    scroll: '<path d="M7 4.5h11.5v13.2a2.3 2.3 0 0 1-2.3 2.3H6"/><path d="M7 4.5A2.2 2.2 0 0 0 4.8 6.7v1.6H7z"/><path d="M6 20a2.2 2.2 0 0 0 2.2-2.2v-1.6H3.9v1.6A2.2 2.2 0 0 0 6 20z"/><path d="M10 9h5.5M10 12.2h5.5"/>',
+    lighthouse: '<path d="M9.4 9.2 8.2 20.5h7.6L14.6 9.2"/><path d="M8.8 9.2h6.4V6.4H8.8z"/><path d="m8.2 6.4 3.8-3 3.8 3"/><path d="M12 2v1.4M5.6 5.2l1.8 1M18.4 5.2l-1.8 1"/><path d="M9 13.4h6M8.6 16.8h6.8"/><path d="M5.5 20.5h13"/>',
+    sword: '<path d="M12 2.6 14 5v9.2h-4V5z"/><path d="M7.4 14.2h9.2"/><path d="M12 14.2v5.2"/><circle cx="12" cy="20.4" r="1.1"/>',
+    butterfly: '<path d="M12 8.2v9.6"/><path d="M12 9.4C10.6 5.6 7.6 3.6 5.4 4.6c-2 1-1.8 4.6.4 6.6 1.6 1.5 4 1.4 6.2-.2"/><path d="M12 9.4c1.4-3.8 4.4-5.8 6.6-4.8 2 1 1.8 4.6-.4 6.6-1.6 1.5-4 1.4-6.2-.2"/><path d="M12 12.4c-1.6-1-4.4-.8-5.6 1.2-1.2 2 .2 4.6 2.3 4.6 1.7 0 3-1.8 3.3-4"/><path d="M12 12.4c1.6-1 4.4-.8 5.6 1.2 1.2 2-.2 4.6-2.3 4.6-1.7 0-3-1.8-3.3-4"/><path d="M12 8.2c-.6-1.6-1.4-2.6-2.4-3.2M12 8.2c.6-1.6 1.4-2.6 2.4-3.2"/>',
     lion: '<path d="M12 3.2c1.2 0 2 .6 2.6 1.2.8-.3 1.8-.2 2.5.5s.8 1.7.5 2.5c.6.6 1.2 1.4 1.2 2.6s-.6 2-1.2 2.6c.3.8.2 1.8-.5 2.5s-1.7.8-2.5.5c-.6.6-1.4 1.2-2.6 1.2s-2-.6-2.6-1.2c-.8.3-1.8.2-2.5-.5s-.8-1.7-.5-2.5C5.8 12 5.2 11.2 5.2 10s.6-2 1.2-2.6c-.3-.8-.2-1.8.5-2.5s1.7-.8 2.5-.5C10 3.8 10.8 3.2 12 3.2z"/><path d="M9.3 9.6c.4-.4 1-.4 1.4 0M13.3 9.6c.4-.4 1-.4 1.4 0"/><path d="M10.8 12.2h2.4L12 13.4z"/><path d="M12 13.4v.8m0 0c-.5.6-1.2.6-1.7.2m1.7-.2c.5.6 1.2.6 1.7.2"/><path d="M8.5 19.5c1-.8 2.2-1.2 3.5-1.2s2.5.4 3.5 1.2"/>'
   };
   var AV_LOGO = "jr:logo";
-  var AV_PICKS = [[AV_LOGO, "JesusReels logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"]];
+  var AV_PICKS = [[AV_LOGO, "JesusReels logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"],
+    ["jr:lion", "Lion of Judah"], ["jr:lamb", "Lamb"], ["jr:anchor", "Anchor"], ["jr:olive", "Olive branch"], ["jr:star", "Star"], ["jr:shield", "Shield of Faith"], ["jr:music", "Music"], ["jr:ark", "Ark"], ["jr:sunrise", "Sunrise"], ["jr:lamp", "Lamp"],
+    ["jr:staff", "Shepherd's staff"], ["jr:heart", "Heart"], ["jr:wheat", "Wheat"], ["jr:mountain", "Mountain"], ["jr:rainbow", "Rainbow"], ["jr:harp", "Harp"], ["jr:compass", "Compass"], ["jr:scroll", "Scroll"], ["jr:lighthouse", "Lighthouse"], ["jr:sword", "Sword of the Spirit"], ["jr:butterfly", "Butterfly"]];
   function avInner(icon) {
     icon = String(icon == null ? "" : icon);
     if (icon === AV_LOGO) return '<img class="av-img av-logo" src="icons/icon-192.png" alt="" draggable="false">';
@@ -1075,10 +1149,15 @@
   function addProfile() {
     var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0], tier: "adult" };
     openModal('<div class="np-head"><div class="np-prev" id="npPrev"></div><div><h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p></div></div><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma" autocomplete="off"></label>' +
-      '<div class="field">Avatar<div class="np-avs" id="npIcons" role="radiogroup" aria-label="Avatar">' + icons.map(function (x, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + x[1] + '" title="' + x[1] + '" class="np-av av-' + sel.color + (i ? "" : " on") + '" data-v="' + x[0] + '">' + avInner(x[0]) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="field">Avatar <small class="np-swipe">swipe for more ›</small><div class="np-avs np-tray" id="npIcons" role="radiogroup" aria-label="Avatar">' + icons.map(function (x, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + x[1] + '" title="' + x[1] + '" class="np-av av-' + sel.color + (i ? "" : " on") + '" data-v="' + x[0] + '">' + avInner(x[0]) + "</button>"; }).join("") + "</div></div>" +
       '<div class="field">Color<div class="np-sws" id="npColors" role="radiogroup" aria-label="Color">' + colors.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + c + '" class="sw av-' + c + (i ? "" : " on") + '" data-v="' + c + '"></button>'; }).join("") + "</div></div>" +
       '<div class="field np-tier-f">Profile type<div class="np-tier" id="npTier" role="radiogroup" aria-label="Profile type"><button type="button" role="radio" aria-checked="false" data-v="kids">Kids<small>Locked · kid-safe</small></button><button type="button" role="radio" aria-checked="false" data-v="teen">Teen<small>Ages 13–17</small></button><button type="button" role="radio" aria-checked="true" class="on" data-v="adult">Adult<small>Full catalog</small></button></div></div><div class="mbtns"><button type="button" data-x="1">Cancel</button><button type="button" class="pri" data-ok="1">Save</button></div>');
     var card = $("#modalCard"); card.classList.add("np-card");
+    (function () {   /* TA-39: fade the swipe hint once the user swipes the emblem tray */
+      var tray = $("#npIcons"), hint = card.querySelector(".np-swipe"); if (!tray) return;
+      var upd = function () { tray.classList.toggle("at-end", tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 4); if (hint && tray.scrollLeft > 8) hint.classList.add("seen"); };
+      tray.addEventListener("scroll", upd, { passive: true }); setTimeout(upd, 0);
+    })();
     function paint() {
       var pv = $("#npPrev"); if (!pv) return;
       pv.className = "np-prev av-" + sel.color; pv.innerHTML = avInner(sel.icon);
@@ -1148,7 +1227,9 @@
     if (seq !== SQ.seq) return 0;
     var el = $("#results"), have = {}; searchHits.forEach(function (v) { have[v.v] = 1; have[v.id] = 1; });
     var add = (d && d.fallback ? [] : (d && d.results) || []).map(liveItem).filter(function (v) {
-      if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false; have[v.v] = 1; v.lanes = lanesOf(v); v.tier = tierOf(v); return true;
+      if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false;
+      if (SQ.music && !musicHitOk(v)) return false;   /* TA-39: genre search keeps Christian music only */
+      have[v.v] = 1; v.lanes = lanesOf(v); v.tier = tierOf(v); return true;
     });
     var spin = el.querySelector(".sr-spin"); if (spin) spin.remove();
     var fb = el.querySelector(".sr-fallback"); if (fb) fb.remove();
@@ -1188,8 +1269,9 @@
   var FB = { picks: [] };
   function renderFallback(d) {
     var el = $("#results"); SQ.done = true; SQ.more = false;
-    var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v); }).slice(0, 6);
-    if (picks.length < 4) reelPool().filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v) && !(SQ.music && !musicHitOk(v)); }).slice(0, 6);
+    if (picks.length < 4 && SQ.music && !(P && P.kids)) D.music.filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    if (picks.length < 4) reelPool().filter(function (v) { return !(SQ.music && !musicHitOk(v)); }).filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
     picks.forEach(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); }); FB.picks = picks;
     var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : isTeen() ? ["BibleProject", "Jesus", "Faith", "Worship", "Christian rock", "Hope"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
     $("#addChBtn").classList.add("fb-hide");   /* the fallback has its own Add a Channel button */
@@ -1206,7 +1288,7 @@
   function searchMore() {
     if (SQ.busy || SQ.done || !SQ.q) return; var seq = SQ.seq; SQ.page++; if (SQ.page > 8) { SQ.done = true; return; } SQ.busy = true;
     var el = $("#results"); if (!el.querySelector(".sr-spin")) el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Finding more…</div>');
-    getJSON("search?q=" + encodeURIComponent(SQ.q) + "&page=" + SQ.page).then(function (d) {
+    getJSON("search?q=" + encodeURIComponent(SQ.lq || SQ.q) + "&page=" + SQ.page).then(function (d) {
       SQ.busy = false; if (seq !== SQ.seq) return;
       if (!(d && d.more)) SQ.done = true;
       var n = addLive(d, seq);
@@ -1216,10 +1298,10 @@
   function runSearch(q) {
     q = String(q || "").trim(); var seq = ++SQ.seq; clearTimeout(SQ.t);
     runSearchLocal(q); $("#addChBtn").classList.remove("fb-hide"); if (!q || q.length < 2) { SQ.done = true; return; }
-    SQ.q = q; SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0; SQ.more = true;
+    SQ.q = q; SQ.music = isMusicQ(q); SQ.lq = musicLiveQ(q); SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0; SQ.more = true;
     var el = $("#results"); el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Searching all of JesusReels…</div>');
     SQ.t = setTimeout(function () {
-      getJSON("search?q=" + encodeURIComponent(q)).then(function (d) {
+      getJSON("search?q=" + encodeURIComponent(SQ.lq || q)).then(function (d) {
         if (seq !== SQ.seq) return;
         if (!d || d.fallback) SQ.done = true;
         var n = addLive(d, seq);
