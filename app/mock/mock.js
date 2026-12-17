@@ -3,7 +3,7 @@
  * Self-contained test build at /app/mock/ (the live /app/ build is untouched). Live data from /watch/api/*. */
 (function () {
   "use strict";
-  var VERSION = "mock-v1", API = "/watch/api/";
+  var VERSION = "mock-v2", API = "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -83,7 +83,8 @@
   var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids")]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
-      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0 };
+      var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
+      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr };
     });
     D.lq = F.lq || {}; D.pop = F.popular || {};
     (F.hot || []).concat(F.hotw || []).forEach(function (id) { D.hot.add(id); });
@@ -172,12 +173,16 @@
       '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
       '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button></div>";
   }
+  /* mock-v2: the Bible verse connected to each Reel (catalog verse like live /app/; curated Bible-map verse for Series clips) */
+  function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRBible ? window.JRBible.verseFor(v) : null; }
+  function verseHTML(v) { var x = verseOf(v); if (!x) return ""; var t = x.text.length > 70 ? x.text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : x.text;
+    return '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">“' + esc(t) + '”</span></button>'; }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
     var pill = v.type === "clip" ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + (PL.ctx && PL.ctx.sid ? esc(v.series) : "Series ›") + "</button>" : "";
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : "TOP") + "</span>" : "";
     return '<div class="slide" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + railHTML(v) +
-      '<div class="cap">' + pill + '<div class="who">' + esc(v.a) + tier + '</div><div class="ttl">' + esc(v.t) + "</div></div></div>";
+      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="who">' + esc(v.a) + tier + "</div></div></div>";
   }
   function render(items, start) {
     killPlayer(); hideUpNext();
@@ -203,7 +208,7 @@
     if (i > PL.active) { sl.remove(); PL.items.splice(i, 1); }
   }
   feedEl.addEventListener("scroll", function () {
-    clearTimeout(PL.st); PL.st = setTimeout(function () { var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 90);
+    clearTimeout(PL.st); PL.st = setTimeout(function () { var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 130);
   }, { passive: true });
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   function leaveActive() {
@@ -228,16 +233,16 @@
     if (!(window.YT && YT.Player)) { setTimeout(function () { if (PL.active === i && !PL.yt) mount(i); }, 300); return; }
     var box = sl.querySelector(".vbox"), holder = document.createElement("div"); holder.className = "yt"; holder.id = "yt" + (++uid); box.appendChild(holder);
     var muted = !PL.sound, my = { box: box, id: holder.id, i: i };
-    var pv = { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: muted ? 1 : 0, start: v.start || 0, origin: location.origin };
+    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: muted ? 1 : 0, start: v.start || 0, origin: location.origin };
     if (v.end) pv.end = v.end;
     PL.ended = false;
     var y = new YT.Player(holder.id, {
-      videoId: v.v, width: "100%", height: "100%", playerVars: pv,
+      videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com", playerVars: pv,
       events: {
-        onReady: function (e) { if (PL.yt !== y) return; try { if (muted) e.target.mute(); else e.target.unMute(); e.target.playVideo(); } catch (er) {} },
+        onReady: function (e) { if (PL.yt !== y) return; try { if (!PL.sound) e.target.mute(); else ytSound(y, true); e.target.playVideo(); } catch (er) {} },
         onStateChange: function (e) {
           if (PL.yt !== y) return;
-          if (e.data === 1) { box.classList.add("playing"); PL.playing = true; }
+          if (e.data === 1) { box.classList.add("playing"); if (!PL.playing && PL.sound) ytSound(y, true); PL.playing = true; }
           if (e.data === 0) onEnded(i);
         },
         onError: function () { if (PL.yt !== y) return; box.classList.add("dead"); markDeadId(v.v); setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700); }
@@ -248,17 +253,32 @@
     PL.poll = setInterval(function () {
       if (PL.yt !== y || !y.getCurrentTime) return;
       try {
-        if (!PL.playing && PL.sound && Date.now() - startT > 2200) { y.mute(); y.playVideo(); setSound(false, true); }   /* sound autoplay refused: fall back to muted */
+        if (!PL.playing && PL.sound && !PL.webUnlocked && Date.now() - startT > 2200) { y.mute(); y.playVideo(); setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap (never re-mutes once unlocked) */
         if (v.end && !PL.ended && y.getCurrentTime() >= v.end - 0.3) onEnded(i);
       } catch (er) {}
     }, 250);
   }
+  /* mock-v2: the proven /app/ audio lifecycle (watch.js ytSound + app.js __jrSoftKill) */
+  function ytSound(y, on) {   /* unMute + full volume on the ACTIVE player, repeated while it is still loading */
+    var tok = (PL.sndTok = (PL.sndTok || 0) + 1);
+    var send = function () { if (PL.sndTok !== tok || PL.yt !== y) return; try { if (on) { if (!PL.sound) return; y.unMute(); y.setVolume(100); } else y.mute(); } catch (e) {} };
+    send(); setTimeout(send, 400); setTimeout(send, 1200);
+  }
+  PL.webUnlocked = false;
+  function unlockSound() {   /* the first real tap/swipe anywhere unlocks sound for the whole session */
+    if (PL.webUnlocked) return; PL.webUnlocked = true;
+    if (LS.get("jrm_sound", "on") === "off") return;
+    if (!PL.sound) { setSound(true, true); if (PL.yt) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
+  }
+  ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
   function killPlayer() {   /* soft-kill: mute + pause + fade, destroy a moment later (no black flash, no audio static) */
     var y = PL.yt, box = PL.box, hid = PL.holder; PL.yt = null; PL.box = null; clearInterval(PL.poll);
     if (!y) return;
+    PL.sndTok = (PL.sndTok || 0) + 1;   /* cancel pending unMute retries for the old player */
     try { y.mute(); y.pauseVideo(); } catch (e) {}
+    try { var fr = y.getIframe && y.getIframe(); if (fr) { fr.style.transition = "opacity .08s linear"; fr.style.opacity = "0"; fr.style.pointerEvents = "none"; } } catch (e) {}
     if (box) box.classList.remove("playing");
-    setTimeout(function () { try { y.destroy(); } catch (e) {} var n = document.getElementById(hid); if (n) n.remove(); }, 350);
+    setTimeout(function () { try { y.destroy(); } catch (e) {} var n = document.getElementById(hid); if (n) n.remove(); }, 100);
   }
   function onEnded(i) {
     if (PL.ended || PL.active !== i) return; PL.ended = true;
@@ -320,9 +340,15 @@
     if (nd === 1) { toast("👍 Upvoted · more like this"); if (!PL.ctx && S.lane === "foryou") refreshTail(); }
     if (nd === -1) { toast("👎 Hidden for " + P.name); setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 350); }
   }
+  /* mock-v2: Share ALWAYS sends a JesusReels link (never youtube.com) */
+  var JR_BASE = "https://jr.vumda.workers.dev/app/";
+  function shareUrl(v) {
+    if (v && v.sid && /^[a-z0-9-]{2,48}$/.test(v.sid)) return JR_BASE + "?series=" + encodeURIComponent(v.sid) + "&part=" + Math.max(1, v.n | 0 || 1);
+    return JR_BASE + "?v=" + encodeURIComponent((v && (v.id || v.v)) || "");
+  }
   function share(v) {
-    var url = "https://www.youtube.com/watch?v=" + v.v + (v.start ? "&t=" + v.start : "");
-    var d = { title: v.t, text: v.t + " · via JesusReels", url: url };
+    var url = shareUrl(v);
+    var d = { title: (v.t || "Watch") + " — JesusReels", text: "Watch \u201c" + (v.t || "this") + "\u201d on JesusReels ✝ short Christian videos for the whole family", url: url };
     if (navigator.share) navigator.share(d).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }); else toast(url);
   }
   feedEl.addEventListener("click", function (e) {
@@ -336,7 +362,8 @@
     else if (a === "down") vote(sl, -1);
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
-    else if (a === "snd") { setSound(!PL.sound); try { if (PL.yt) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } } catch (er) {} }
+    else if (a === "verse") { if (window.JRBible) window.JRBible.openRef(b.dataset.ref); }
+    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.yt) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
   });
   feedEl.addEventListener("pointerdown", function (e) {
@@ -438,6 +465,7 @@
     if (t === "series") renderSeriesHome();
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
+    if (window.JRBible) { if (t === "bible") window.JRBible.show(); else window.JRBible.hide(); }
   }
   $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) switchTab(b.dataset.tab); });
 
@@ -600,7 +628,8 @@
   }
   function choose(p) {
     P = p; S = loadState(p.id); LS.set("jrm_last", p.id);
-    PL.sound = !!(navigator.userActivation ? navigator.userActivation.hasBeenActive : true);
+    PL.webUnlocked = PL.webUnlocked || !!(navigator.userActivation ? navigator.userActivation.hasBeenActive : true);   /* picking a profile IS a tap */
+    PL.sound = PL.webUnlocked && LS.get("jrm_sound", "on") !== "off";
     PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
     var lanes = (P.kids ? LANES_KIDS : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.textContent = p.icon;
@@ -624,6 +653,10 @@
   pill.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   /* expose a tiny test hook (read-only state) */
-  window.JRM = { version: VERSION, state: function () { return { profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; }, goTo: function (i) { goTo(i); }, ended: function () { onEnded(PL.active); } };
+  window.JRM = { version: VERSION, state: function () { var m = null; try { m = PL.yt && PL.yt.isMuted ? PL.yt.isMuted() : null; } catch (e) {} return { sound: PL.sound, ytMuted: m, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; }, goTo: function (i) { goTo(i); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
+  /* mock-v2: hooks for the Bible Adventure Map (bible-map.js) */
+  window.JRM.api = { profile: function () { return P; }, profiles: function () { return profiles; }, D: D, dataP: dataP, loadKidParts: loadKidParts,
+    openList: function (items, idx, title) { items = items.filter(function (x) { return !DEAD.has(x.v); }).map(function (x) { var c = Object.assign({}, x); c.lanes = lanesOf(c); c.tier = 1; return c; }); openList(items, clamp(idx || 0, 0, Math.max(0, items.length - 1)), title, null); },
+    openSeries: openSeries, switchTab: switchTab, toast: toast, esc: esc, thumbOf: thumbOf, kidSafe: kidSafe, blocked: blocked, LS: LS };
   showPicker(false);
 })();

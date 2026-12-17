@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#07080c">
-<title>JesusReels · mock-v1</title>
-<link rel="stylesheet" href="mock.css?v=mock1">
+<title>JesusReels · mock-v2</title>
+<link rel="stylesheet" href="mock.css?v=mock2">
+<link rel="stylesheet" href="bible-map.css?v=mock2">
 </head>
 <body>
-<div id="app" data-version="mock-v1">
+<div id="app" data-version="mock-v2">
   <!-- Who's Watching? -->
   <section id="picker" class="screen">
     <div class="pk-brand"><span class="pk-cross">✝</span> JesusReels</div>
@@ -20,7 +21,7 @@
   <!-- Main app -->
   <section id="main" class="screen hidden">
     <header id="topbar">
-      <div id="lanes" class="lanes" role="tablist" aria-label="Mood lanes"></div>
+      <div class="jrmark" aria-label="JesusReels"><img src="../icons/icon-192.png" alt=""><span>JesusReels</span></div><div id="lanes" class="lanes hidden" role="tablist" aria-label="Mood lanes" hidden></div>
       <button id="avatarPill" class="avatar-pill" type="button" aria-label="Switch profile"><span class="av-ring"></span><span class="av-ico"></span></button>
     </header>
     <div id="seriesLane" class="series-lane hidden">
@@ -41,12 +42,14 @@
         <div id="chips" class="chips"></div>
         <div id="results" class="results"></div>
       </div></div>
+      <div id="vBible" class="view"><div id="bibleView" class="scroll bm-scroll"></div></div>
       <div id="vProfile" class="view"><div id="profileView" class="scroll"></div></div>
     </div>
 
     <nav id="tabs">
       <button data-tab="reels" class="on" type="button"><i>▶</i><span>Reels</span></button>
       <button data-tab="series" type="button"><i>▦</i><span>Series</span></button>
+      <button data-tab="bible" type="button"><i>📖</i><span>Bible</span></button>
       <button data-tab="search" type="button"><i>⌕</i><span>Search</span></button>
       <button data-tab="profile" type="button"><i>☺</i><span>Profile</span></button>
     </nav>
@@ -56,6 +59,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script src="mock.js?v=mock1"></script>
+<script src="mock.js?v=mock2"></script>
+<script src="bible-map.js?v=mock2"></script>
 </body>
 </html>
