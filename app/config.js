@@ -7,7 +7,8 @@ var APP = {
   SUPPORT: "support@vumda.com",
   VERSION: "1.0.14",
   HEALING_ROOM: false,   /* TA-22 (Dec 17): Healing Room hidden from the UI for now. Set true (and nothing else) to bring it back; backend HealingRoom DO untouched. */
-  FEED_BUDDY_CARDS: false,   /* Buddy quiz/verse/game cards between Reels videos: OFF (kept for a future Trivia Room). Set true to bring them back. */
+  FEED_BUDDY_CARDS: false,
+  JESUS_AI: false,   /* TA-27 (Dec 17, owner): "Jesus AI" removed. No AI chat (Talk to Buddy / /ai), no AI-written takeaways on videos, AI-generated videos purged. Set true to bring the chat back. */   /* Buddy quiz/verse/game cards between Reels videos: OFF (kept for a future Trivia Room). Set true to bring them back. */
   VERSION_CODE: 14,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
   /* TEST BUILD ONLY: shows a "Preview JesusReels+" switch in the Shop so JesusReels+ features can be tried before the Play products exist.
      Set to false before the Play Store release. */

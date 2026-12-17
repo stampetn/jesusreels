@@ -539,7 +539,8 @@ Watch.reactionOf = function(v){
   return { takeaway:null, ref:vs?vs.ref:null, quote:vs?{en:vs.text,tl:vs.text}:null, quiz:v.quiz||null, src:"local" };
 };
 Watch.bubble = function(s, v){
-  var r=Watch.reactionOf(v); if(!r||!(r.takeaway||r.quote)) return;
+  var r=Watch.reactionOf(v); if(r&&r.takeaway&&!APP.JESUS_AI) r=Object.assign({},r,{takeaway:null});   /* TA-27: no AI-written takeaways, just the Bible verse */
+  if(!r||!(r.takeaway||r.quote)) return;
   var bb=el("div","bubble"); var a=el("div","bav"); a.innerHTML=skinSvg(currentSkin()); bb.appendChild(a);
   var tx=el("div","btx"); var head=r.takeaway?L2(r.takeaway):"“"+L2(r.quote)+"”"; tx.appendChild(el("div","bhead",head));
   var more=el("div","bmore");

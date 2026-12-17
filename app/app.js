@@ -251,7 +251,7 @@ function drawBuddy(){
   row.appendChild(el("span","mut",t("pickTopic")));
   CHIP_TOPICS.forEach(function(id){ var b=el("button",recTopic===id?"on":"",TOPIC_BY_ID[id].lab[li()]); b.addEventListener("click",function(){ recTopic=id; buddyReact(); drawBuddy(); }); row.appendChild(b); });
   if(lesson){ var st=el("button","btn fire",t("startLesson")); st.title=L2(lesson.title); st.addEventListener("click",function(){ Learn.open(lesson.id); }); acts.appendChild(st); acts.appendChild(el("span","mut",fmt(t("recLesson"),{t:L2(lesson.title)}))); }
-  var tk=el("button","btn",t("talk")); tk.addEventListener("click",openChat); acts.appendChild(tk);
+  if(APP.JESUS_AI){ var tk=el("button","btn",t("talk")); tk.addEventListener("click",openChat); acts.appendChild(tk); }   /* TA-27: Jesus AI chat removed */
   var pr=el("button","btn",t("pray")); pr.addEventListener("click",function(){ prayerSheet("level"); }); acts.appendChild(pr);
 }
 function nextLesson(pathId){ var p=pathById(pathId); if(!p) return null; for(var i=0;i<p.lessons.length;i++) if(!P.done[p.lessons[i]]) return LS.byId[p.lessons[i]]; return LS.byId[p.lessons[p.lessons.length-1]]; }
@@ -305,6 +305,7 @@ function callAI(text){
     .then(function(r){ clearTimeout(to); return r.ok?r.json():null; }).then(function(d){ return d&&typeof d.reply==="string"&&d.reply.trim()?d.reply.trim():null; }).catch(function(){ clearTimeout(to); return null; });
 }
 function openChat(){
+  if(!APP.JESUS_AI) return;   /* TA-27: Jesus AI chat removed */
   openSheet(function(b){
     b.appendChild(el("h3","","💬 "+t("chatTitle")));
     var box=el("div","bchat"); b.appendChild(box);

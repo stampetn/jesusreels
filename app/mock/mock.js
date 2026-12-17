@@ -1,9 +1,9 @@
-/* JesusReels mock-v1 (TA-25) - one unified Reels-style player, Netflix-style family profiles, mood lanes,
+/* JesusReels mock-v3 (TA-27; was mock-v1 TA-25) - one persistent unified Reels-style player, Netflix-style family profiles, mood lanes,
  * Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search.
  * Self-contained test build at /app/mock/ (the live /app/ build is untouched). Live data from /watch/api/*. */
 (function () {
   "use strict";
-  var VERSION = "mock-v2", API = "/watch/api/";
+  var VERSION = "mock-v3", API = "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -62,12 +62,13 @@
   var DEAD = new Set(["mhOEJrtTjHY"].concat(LS.get("jrm_dead", [])));
   function markDeadId(v) { if (!v || DEAD.has(v)) return; DEAD.add(v); var l = LS.get("jrm_dead", []); l.push(v); LS.set("jrm_dead", l.slice(-300)); }
   var SPAM_AUTHOR = /^(yem edits|stories of the bible)$|\bedits?\b|\bquotes?\b|clickbait|motivation daily/i;
+  var AI_SLOP = /(^|[^a-z])ai([^a-z]|$)|#ai\w*|a\.i\.|ai[- ]generated|generated (by|with) ai|made with ai|artificial intelligence|chatgpt|midjourney|\bsora\b|runway ?ml|kling|\bveo ?3\b|leonardo ?ai|stable diffusion|deepfake|aijesus|jesusai/i;   /* TA-27: no "Jesus AI" / AI-generated content at all */
   var SPAM_TITLE = /you won'?t believe|must watch|shocking|😱|🤯|\bai art\b|ai generated|quote of the day|#edit\b|#xyzbca|#fyp|💀|#viral/i;
   var KID_OK = /superbook|torchlighters|bibleproject|bible app for kids|little scripture|kids|children|animated|animation|cartoon|bible stor|veggie|minno|\bjr\b|song for/i;
   var KID_BAD = /depress|anxi|suicid|demon|devil|satan|\bhell\b|\bwar\b|death|dead|\bdie\b|kill|blood|sex|abuse|addict|drug|testimon|prophec|end times|apocal|rapture|💀|edit|horror|scary|fear|crucif|violen|divorce|exorcis|sermon|warfare|alcohol|leviticus|sacrific|consecrat|judgment|wrath|sin\b/i;
   var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer/i;
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
-  function blocked(v) { return DEAD.has(v.v) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || ""); }
+  function blocked(v) { return DEAD.has(v.v) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function kidSafe(v) { var tx = textOf(v); return (v.cartoon || v.kidSeries || KID_OK.test(tx)) && !KID_BAD.test(tx); }
   function netOf(id) { var s = D.votes.scores[id]; return s ? (s.up | 0) - (s.down | 0) : 0; }
   function tierOf(v) {
@@ -161,8 +162,14 @@
     return fin;
   }
 
-  /* ---------- unified player ---------- */
-  var feedEl = $("#feed"), PL = { items: [], active: -1, yt: null, box: null, poll: 0, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, hid: 0, tick: 0 };
+  /* ---------- unified player (mock-v3): ONE persistent, gesture-unlocked YT.Player for the whole session ----------
+   * Mobile Chrome / Android WebView tie the sound unlock to the player instance, and a fresh iframe per swipe costs a 1-2 s cold load.
+   * So the single iframe lives in #ytHost (a layer over #views that is NEVER re-parented: moving an iframe in the DOM reloads it).
+   * It is laid over the active slide's .vbox and follows it while swiping; each new Reel/part is loadVideoById() on the same player.
+   * The slide poster stays visible until the player reports PLAYING (state 1) for THIS video, so there is no black flash. */
+  var feedEl = $("#feed"), mainEl = $("#main"), host = $("#ytHost"), ctl = $("#ctl"), hair = $("#ctlHair"), rng = $("#ctlR"), tlab = $("#ctlT");
+  var PL = { items: [], active: -1, on: -1, cur: null, yt: null, ready: false, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, tick: 0, loads: 0, kick: 0, loadAt: 0, startMs: 0, playing: false, paused: false, pip: false, fs: false, dx: 0, dy: 0 };
+  var popSkip = 0;
   function railHTML(v) {
     var s = D.votes.scores[v.id] || { up: 0, down: 0 }, up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
     return '<div class="rail">' +
@@ -173,8 +180,8 @@
       '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
       '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button></div>";
   }
-  /* mock-v2: the Bible verse connected to each Reel (catalog verse like live /app/; curated Bible-map verse for Series clips) */
-  function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRBible ? window.JRBible.verseFor(v) : null; }
+  /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
+  function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRVerses ? window.JRVerses.verseFor(v) : null; }
   function verseHTML(v) { var x = verseOf(v); if (!x) return ""; var t = x.text.length > 70 ? x.text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : x.text;
     return '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">“' + esc(t) + '”</span></button>'; }
   function slideHTML(v, i) {
@@ -185,7 +192,7 @@
       '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="who">' + esc(v.a) + tier + "</div></div></div>";
   }
   function render(items, start) {
-    killPlayer(); hideUpNext();
+    parkPlayer(false); hideUpNext();
     PL.items = items; PL.active = -1;
     feedEl.innerHTML = items.length ? items.map(slideHTML).join("") : '<div class="empty" style="padding-top:40%">' + (D.ready ? "Nothing here yet. Try another lane." : "Loading Reels…") + "</div>";
     bindPosters();
@@ -202,13 +209,15 @@
     });
   }
   function slideIndex(el) { return Array.prototype.indexOf.call(feedEl.children, el); }
+  function boxOf(i) { var sl = i >= 0 ? feedEl.children[i] : null; return sl ? sl.querySelector(".vbox") : null; }
   function dead(img) {   /* dead thumbnail = dead video: purge it (never the one on screen) */
     var sl = img.closest(".slide"); if (!sl) return; var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
     markDeadId(v.v);
     if (i > PL.active) { sl.remove(); PL.items.splice(i, 1); }
   }
   feedEl.addEventListener("scroll", function () {
-    clearTimeout(PL.st); PL.st = setTimeout(function () { var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 130);
+    placeHostSoon();
+    clearTimeout(PL.st); PL.st = setTimeout(function () { var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 90);
   }, { passive: true });
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   function leaveActive() {
@@ -219,69 +228,111 @@
   }
   function activate(i) {
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
-    leaveActive(); killPlayer(); hideUpNext();
+    leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
     if (PL.ctx) syncLane();
-    if (!v || v.type === "vibe") return;
+    if (!v || v.type === "vibe") { if (PL.pip) pipEnd(true); return; }
     PL.t0 = Date.now();
-    if (curTab === "reels") mount(i);
+    if (curTab === "reels" || PL.pip) mount(i);
     if (!PL.ctx && S.lane === "foryou" && PL.tick >= 5) { PL.tick = 0; refreshTail(); }
   }
-  var uid = 0;
+  /* lay the one player over the active slide's video box (follows the swipe; skipped in PiP / full screen) */
+  function placeHost() {
+    PL.raf = 0;
+    if (PL.pip || PL.fs) return;
+    var vb = PL.on >= 0 && curTab === "reels" ? boxOf(PL.on) : null;
+    if (!vb) { host.classList.add("away"); hair.classList.add("hide"); ctl.classList.add("gone"); return; }
+    var r = vb.getBoundingClientRect(), m = mainEl.getBoundingClientRect(), sl = vb.parentNode.getBoundingClientRect();
+    host.classList.remove("away"); hair.classList.remove("hide"); ctl.classList.remove("gone");
+    host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top) + "px,0)";
+    host.style.width = r.width + "px"; host.style.height = r.height + "px";
+    hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
+    ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48) + "px";
+  }
+  function placeHostSoon() { if (!PL.raf) PL.raf = requestAnimationFrame(placeHost); }
+  window.addEventListener("resize", placeHostSoon);
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe") return;
-    if (!(window.YT && YT.Player)) { setTimeout(function () { if (PL.active === i && !PL.yt) mount(i); }, 300); return; }
-    var box = sl.querySelector(".vbox"), holder = document.createElement("div"); holder.className = "yt"; holder.id = "yt" + (++uid); box.appendChild(holder);
-    var muted = !PL.sound, my = { box: box, id: holder.id, i: i };
-    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: muted ? 1 : 0, start: v.start || 0, origin: location.origin };
+    PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false;
+    host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon();
+    if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
+  }
+  function createPlayer() {
+    if (!(window.YT && YT.Player)) { if (!PL.wait) PL.wait = setTimeout(function () { PL.wait = 0; if (PL.on >= 0 && !PL.yt) createPlayer(); }, 200); return; }
+    var v = PL.cur; PL.loadAt = Date.now(); PL.loads = 1;
+    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: PL.sound ? 0 : 1, start: v.start || 0, origin: location.origin };
     if (v.end) pv.end = v.end;
-    PL.ended = false;
-    var y = new YT.Player(holder.id, {
+    PL.yt = new YT.Player("ytOne", {
       videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com", playerVars: pv,
       events: {
-        onReady: function (e) { if (PL.yt !== y) return; try { if (!PL.sound) e.target.mute(); else ytSound(y, true); e.target.playVideo(); } catch (er) {} },
-        onStateChange: function (e) {
-          if (PL.yt !== y) return;
-          if (e.data === 1) { box.classList.add("playing"); if (!PL.playing && PL.sound) ytSound(y, true); PL.playing = true; }
-          if (e.data === 0) onEnded(i);
+        onReady: function (e) {
+          PL.ready = true; PL.iframe = e.target.getIframe && e.target.getIframe();
+          if (PL.on < 0 || !PL.cur) { try { e.target.pauseVideo(); } catch (er) {} return; }
+          if (PL.cur.v !== v.v || (PL.cur.start | 0) !== (v.start | 0)) loadInto(PL.cur);
+          else { try { if (PL.sound) ytSound(e.target, true); else e.target.mute(); e.target.playVideo(); } catch (er) {} }
         },
-        onError: function () { if (PL.yt !== y) return; box.classList.add("dead"); markDeadId(v.v); setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700); }
+        onStateChange: onState,
+        onError: onErr
       }
     });
-    PL.yt = y; PL.box = box; PL.holder = holder.id; PL.playing = false;
-    var startT = Date.now();
-    PL.poll = setInterval(function () {
-      if (PL.yt !== y || !y.getCurrentTime) return;
-      try {
-        if (!PL.playing && PL.sound && !PL.webUnlocked && Date.now() - startT > 2200) { y.mute(); y.playVideo(); setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap (never re-mutes once unlocked) */
-        if (v.end && !PL.ended && y.getCurrentTime() >= v.end - 0.3) onEnded(i);
-      } catch (er) {}
-    }, 250);
   }
-  /* mock-v2: the proven /app/ audio lifecycle (watch.js ytSound + app.js __jrSoftKill) */
-  function ytSound(y, on) {   /* unMute + full volume on the ACTIVE player, repeated while it is still loading */
+  function loadInto(v) {
+    var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end;
+    PL.loadAt = Date.now(); PL.loads++; PL.kick = 0;
+    try { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } PL.yt.loadVideoById(o); if (PL.sound) ytSound(PL.yt, true); else PL.yt.mute(); } catch (e) {}
+  }
+  function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
+  function onState(e) {
+    var d = e.data; if (PL.on < 0 || !PL.cur) return;
+    var vid = curVid(); if (vid && vid !== PL.cur.v) return;   /* a late event from the previous video */
+    var box = boxOf(PL.on);
+    if (d === 1) {
+      host.classList.add("on"); if (box) box.classList.add("playing");
+      var first = !PL.playing || PL.paused;
+      if (!PL.playing) { PL.startMs = Date.now() - PL.loadAt; if (PL.sound) ytSound(PL.yt, true); }
+      PL.playing = true; PL.paused = false; setPlayIcon(); if (first) showCtl();
+    } else if (d === 2) { PL.paused = true; setPlayIcon(); showCtl(true); }
+    else if (d === 0) { if (Date.now() - PL.loadAt > 800) onEnded(PL.on); }
+  }
+  function onErr() {
+    if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i);
+    if (b) b.classList.add("dead"); markDeadId(PL.cur.v);
+    setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700);
+  }
+  /* park = pause + hide the layer; the player itself is NEVER destroyed (that is what keeps sound unlocked) */
+  function parkPlayer(keepPip) {
+    if (!keepPip) { if (PL.pip) pipEnd(false); if (PL.fs) fsExit(false); }
+    var b = boxOf(PL.on); if (b) b.classList.remove("playing");
+    PL.on = -1; PL.cur = null; PL.playing = false; PL.sndTok = (PL.sndTok || 0) + 1;
+    host.classList.remove("on"); ctl.classList.add("hide"); clearTimeout(PL.ctlT);
+    try { if (PL.ready) PL.yt.pauseVideo(); } catch (e) {}
+  }
+  /* the proven /app/ audio lifecycle (watch.js ytSound): unMute + full volume, repeated while the video is still loading */
+  function ytSound(y, on) {
     var tok = (PL.sndTok = (PL.sndTok || 0) + 1);
-    var send = function () { if (PL.sndTok !== tok || PL.yt !== y) return; try { if (on) { if (!PL.sound) return; y.unMute(); y.setVolume(100); } else y.mute(); } catch (e) {} };
+    var send = function () { if (PL.sndTok !== tok || PL.yt !== y || !PL.ready) return; try { if (on) { if (!PL.sound) return; y.unMute(); y.setVolume(100); } else y.mute(); } catch (e) {} };
     send(); setTimeout(send, 400); setTimeout(send, 1200);
   }
   PL.webUnlocked = false;
-  function unlockSound() {   /* the first real tap/swipe anywhere unlocks sound for the whole session */
+  function unlockSound() {   /* the first real tap/swipe anywhere unlocks sound for the whole session (same player = stays unlocked) */
     if (PL.webUnlocked) return; PL.webUnlocked = true;
     if (LS.get("jrm_sound", "on") === "off") return;
-    if (!PL.sound) { setSound(true, true); if (PL.yt) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
+    if (!PL.sound) { setSound(true, true); if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
-  function killPlayer() {   /* soft-kill: mute + pause + fade, destroy a moment later (no black flash, no audio static) */
-    var y = PL.yt, box = PL.box, hid = PL.holder; PL.yt = null; PL.box = null; clearInterval(PL.poll);
-    if (!y) return;
-    PL.sndTok = (PL.sndTok || 0) + 1;   /* cancel pending unMute retries for the old player */
-    try { y.mute(); y.pauseVideo(); } catch (e) {}
-    try { var fr = y.getIframe && y.getIframe(); if (fr) { fr.style.transition = "opacity .08s linear"; fr.style.opacity = "0"; fr.style.pointerEvents = "none"; } } catch (e) {}
-    if (box) box.classList.remove("playing");
-    setTimeout(function () { try { y.destroy(); } catch (e) {} var n = document.getElementById(hid); if (n) n.remove(); }, 100);
-  }
+  /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback */
+  setInterval(function () {
+    if (!PL.ready || PL.on < 0 || !PL.cur) return; var v = PL.cur, t = 0;
+    try { t = PL.yt.getCurrentTime() || 0; } catch (e) { return; }
+    if (!PL.playing && PL.sound && !PL.webUnlocked && Date.now() - PL.loadAt > 2200) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap */
+    if (!PL.playing && !PL.paused && PL.kick < 2 && Date.now() - PL.loadAt > (PL.kick ? 5000 : 2000)) {   /* stall watchdog: a part that stays "unstarted" gets a nudge, then one clean re-load */
+      PL.kick++; try { if (PL.kick === 1) PL.yt.playVideo(); else { var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; PL.yt.loadVideoById(o); } } catch (e) {}
+    }
+    if (v.end && !PL.ended && PL.playing && t >= v.end - 0.3) onEnded(PL.on);
+    ctlTick(t);
+  }, 250);
   function onEnded(i) {
-    if (PL.ended || PL.active !== i) return; PL.ended = true;
+    if (PL.ended || PL.active !== i || PL.on !== i) return; PL.ended = true;
     var v = PL.items[i];
     if (PL.ctx && PL.ctx.sid && i < PL.items.length - 1 && PL.items[i + 1].type === "clip") return showUpNext(i + 1);
     if (PL.ctx && PL.ctx.sid) { toast("Series complete 🙏 Swipe down to rewatch"); return; }
@@ -293,7 +344,7 @@
     var it = PL.items[n], u = $("#upNext");
     u.innerHTML = "<span>Up Next · Part " + it.n + '</span><button data-u="skip" type="button">Skip ›</button><button data-u="replay" type="button">↺ Replay</button><i class="bar"></i>';
     u.classList.remove("hidden");
-    clearTimeout(PL.unT); PL.unT = setTimeout(function () { hideUpNext(); goTo(n); }, 1200);
+    clearTimeout(PL.unT); PL.unT = setTimeout(function () { hideUpNext(); if (PL.pip) { feedEl.scrollTop = n * feedEl.clientHeight; activate(n); } else goTo(n); }, 1200);
   }
   function hideUpNext() { clearTimeout(PL.unT); $("#upNext").classList.add("hidden"); }
   $("#upNext").addEventListener("click", function (e) {
@@ -310,8 +361,132 @@
   }
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
-    try { if (document.hidden) { if (PL.yt) PL.yt.pauseVideo(); } else if (PL.yt && curTab === "reels") PL.yt.playVideo(); } catch (e) {}
+    try { if (document.hidden) { if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
   });
+
+  /* ---------- gold control bar: ↺10 · play/pause · ↻10 · scrub · time · full screen · PiP (auto-hides after 3 s while playing) ---------- */
+  var scrubbing = false;
+  function fmtT(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function seg() { var v = PL.cur || {}, d = 0; try { d = PL.yt.getDuration() || 0; } catch (e) {} var a = v.start || 0, b = v.end && v.end > a ? v.end : d; return { a: a, b: Math.max(a + 1, b) }; }
+  function ctlTick(t) {
+    var s = seg(), p = clamp((t - s.a) / (s.b - s.a), 0, 1);
+    if (!scrubbing) { rng.value = Math.round(p * 1000); rng.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); }
+    hair.style.setProperty("--p", (p * 100).toFixed(1) + "%");
+  }
+  function setPlayIcon() { var b = ctl.querySelector('[data-c="play"]'); if (b) { b.textContent = PL.paused ? "▶" : "❚❚"; b.setAttribute("aria-label", PL.paused ? "Play" : "Pause"); } }
+  function showCtl(stay) {
+    if (PL.on < 0 || PL.pip) return;
+    ctl.classList.remove("hide"); $("#fsExit").classList.remove("hide"); clearTimeout(PL.ctlT);
+    if (!stay) PL.ctlT = setTimeout(hideCtl, 3000);
+  }
+  function hideCtl() { if (PL.paused || scrubbing || !PL.playing) { PL.ctlT = setTimeout(hideCtl, 3000); return; } ctl.classList.add("hide"); $("#fsExit").classList.add("hide"); }
+  function seekBy(d) { if (!PL.ready || PL.on < 0) return; var s = seg(), t = 0; try { t = PL.yt.getCurrentTime() || 0; } catch (e) {} var n = clamp(t + d, s.a, s.b - 0.6); try { PL.yt.seekTo(n, true); } catch (e) {} PL.ended = false; ctlTick(n); }
+  ctl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-c]"); if (!b) return; var c = b.dataset.c;
+    if (c === "back") seekBy(-10); else if (c === "fwd") seekBy(10);
+    else if (c === "play") { try { if (PL.paused) { PL.yt.playVideo(); PL.paused = false; } else { PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); }
+    else if (c === "fs") { if (PL.fs) fsExit(false); else fsEnter(); }
+    else if (c === "pip") { pipStart(); return; }
+    showCtl(PL.paused);
+  });
+  rng.addEventListener("pointerdown", function () { scrubbing = true; showCtl(true); });
+  rng.addEventListener("input", function () { scrubbing = true; var s = seg(), t = s.a + (s.b - s.a) * (+rng.value / 1000); rng.style.setProperty("--p", (+rng.value / 10) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); });
+  rng.addEventListener("change", function () { var s = seg(), t = s.a + (s.b - s.a) * (+rng.value / 1000); try { PL.yt.seekTo(t, true); } catch (e) {} PL.ended = false; scrubbing = false; showCtl(); });
+  hair.addEventListener("click", function () { showCtl(); });
+  $("#fsTap").addEventListener("click", function () { if (ctl.classList.contains("hide")) showCtl(); else hideCtlNow(); });
+  function hideCtlNow() { if (PL.paused) return; clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide"); }
+
+  /* ---------- full screen (ported from /app/ fullscreen.js: Fullscreen API + landscape lock for 16:9 parts, CSS fallback; nothing is re-parented) ---------- */
+  function fsEnter() {
+    if (PL.on < 0) return; if (PL.pip) pipEnd(false);
+    PL.fs = true; document.body.classList.add("fs-mode"); host.style.cssText = ""; host.classList.add("on");
+    var de = document.documentElement, f = de.requestFullscreen || de.webkitRequestFullscreen;
+    if (f) { try { var pr = f.call(de, { navigationUI: "hide" }); if (pr && pr.then) pr.then(function () { if (PL.cur && PL.cur.type === "clip") { try { var lk = screen.orientation.lock("landscape"); if (lk && lk.catch) lk.catch(function () {}); } catch (e) {} } }).catch(function () {}); } catch (e) {} }
+    try { history.pushState({ jrm: "fs" }, ""); PL.fsPushed = true; } catch (e) {}
+    ctl.querySelector('[data-c="fs"]').textContent = "⤡"; showCtl();
+  }
+  function fsExit(fromPop) {
+    if (!PL.fs) return; PL.fs = false; document.body.classList.remove("fs-mode");
+    var fe = document.fullscreenElement || document.webkitFullscreenElement, x = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fe && x) { try { var r = x.call(document); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+    try { screen.orientation.unlock(); } catch (e) {}
+    if (PL.fsPushed && !fromPop) { popSkip++; try { history.back(); } catch (e) {} } PL.fsPushed = false;
+    ctl.querySelector('[data-c="fs"]').textContent = "⛶"; if (!PL.playing) host.classList.remove("on");
+    placeHostSoon(); showCtl();
+  }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement) && PL.fs) fsExit(false); }); });
+  $("#fsExit").addEventListener("click", function () { fsExit(false); });
+
+  /* ---------- PiP: floating, draggable mini player that keeps playing while you browse Series / Search / Profile ---------- */
+  function pipStart() {
+    if (PL.on < 0 || !PL.cur) return; if (PL.fs) fsExit(false);
+    var wide = PL.cur.type === "clip";
+    PL.pip = true; host.style.cssText = ""; host.classList.add("on");
+    host.style.setProperty("--pw", wide ? "208px" : "128px"); host.style.setProperty("--ph", wide ? "117px" : "228px");
+    host.style.setProperty("--dx", PL.dx + "px"); host.style.setProperty("--dy", PL.dy + "px");
+    document.body.classList.add("pip-mode"); ctl.classList.add("hide");
+    try { if (window.JRNative && JRNative.setPlayback) JRNative.setPlayback(true, wide); } catch (e) {}
+    switchTab(curTab === "reels" ? "series" : curTab);
+    toast("Mini player on · drag it anywhere, tap it to go back");
+  }
+  function pipEnd(stop) {
+    if (!PL.pip) return; PL.pip = false; document.body.classList.remove("pip-mode"); host.style.cssText = "";
+    if (!PL.playing) host.classList.remove("on");
+    if (stop) { parkPlayer(false); PL.active = Math.max(0, PL.active); }
+  }
+  (function () {
+    var dl = host.querySelector(".pip-drag"), drag = null;
+    dl.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, dx: PL.dx, dy: PL.dy, moved: false }; try { dl.setPointerCapture(e.pointerId); } catch (er) {} });
+    dl.addEventListener("pointermove", function (e) {
+      if (!drag) return; var nx = drag.dx + e.clientX - drag.x, ny = drag.dy + e.clientY - drag.y;
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) drag.moved = true;
+      var w = host.offsetWidth, h = host.offsetHeight; nx = clamp(nx, -(innerWidth - w - 20), 0); ny = clamp(ny, -(innerHeight - h - 140), 0);
+      PL.dx = nx; PL.dy = ny; host.style.setProperty("--dx", nx + "px"); host.style.setProperty("--dy", ny + "px");
+    });
+    dl.addEventListener("pointerup", function () { if (drag && !drag.moved) switchTab("reels"); drag = null; });
+    dl.addEventListener("pointercancel", function () { drag = null; });
+    host.querySelector(".pip-x").addEventListener("click", function (e) { e.stopPropagation(); pipEnd(true); });
+    host.querySelector(".pip-max").addEventListener("click", function (e) { e.stopPropagation(); switchTab("reels"); });
+  })();
+
+  /* ---------- clean Bible chapter reader (the verse on every Reel opens its chapter; WEB text from /app/bible/en) ---------- */
+  var RD = { p: null, size: LS.get("jrm_rd_size", 1), wasPlaying: false, pushed: false, max: 0 };
+  function readerOpen() { return !$("#reader").classList.contains("hidden"); }
+  function openReader(ref) {
+    var p = window.JRVerses && JRVerses.parse(ref); if (!p) { toast("Couldn't open that passage"); return; }
+    RD.wasPlaying = PL.on >= 0 && PL.playing && !PL.paused;
+    try { if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } catch (e) {}
+    RD.p = p; $("#reader").classList.remove("hidden"); drawReader(true);
+    if (!RD.pushed) { try { history.pushState({ jrm: "reader" }, ""); RD.pushed = true; } catch (e) {} }
+  }
+  function closeReader(fromPop) {
+    if (!readerOpen()) return; $("#reader").classList.add("hidden");
+    if (RD.pushed && !fromPop) { popSkip++; try { history.back(); } catch (e) {} } RD.pushed = false;
+    if (RD.wasPlaying && PL.ready && PL.on >= 0) { try { PL.yt.playVideo(); } catch (e) {} }
+  }
+  function drawReader(toVerse) {
+    var p = RD.p, name = JRVerses.bookName(p.b), body = $("#rdBody");
+    $("#rdTitle").textContent = name + " " + p.c; $("#rdCh").textContent = "Chapter " + p.c;
+    body.className = "rd-body s" + RD.size; body.innerHTML = '<div class="rd-load">Opening ' + esc(name + " " + p.c) + "…</div>";
+    JRVerses.load(p.b).then(function (d) {
+      if (RD.p !== p) return; var ch = d.c[p.c - 1]; RD.max = d.c.length;
+      if (!ch) { body.innerHTML = '<div class="rd-load">That chapter isn\'t available.</div>'; return; }
+      body.innerHTML = (p.v1 ? '<div class="rd-ref">📖 ' + esc(name + " " + p.c + ":" + p.v1 + (p.v2 > p.v1 ? "–" + p.v2 : "")) + " · connected to this video</div>" : "") +
+        ch.map(function (t, k) { var n = k + 1, hl = p.v1 && n >= p.v1 && n <= p.v2; return '<p class="rv' + (hl ? " hl" : "") + '" data-n="' + n + '"><sup>' + n + "</sup>" + esc(t) + "</p>"; }).join("") +
+        '<div class="rd-src">World English Bible (WEB) · public domain</div>';
+      var bi = JRVerses.idx(p.b); $("#rdPrev").disabled = p.c <= 1 && bi <= 0; $("#rdNext").disabled = p.c >= RD.max && bi >= JRVerses.books.length - 1;
+      var f = body.querySelector(".rv.hl"); if (f && toVerse) setTimeout(function () { f.scrollIntoView({ block: "center" }); }, 30); else body.scrollTop = 0;
+    }).catch(function () { body.innerHTML = '<div class="rd-load">Couldn\'t load this chapter. Check your connection and try again.</div>'; });
+  }
+  function stepChapter(dir) {
+    var p = RD.p, bi = JRVerses.idx(p.b);
+    if (dir > 0) { if (p.c < RD.max) RD.p = { b: p.b, c: p.c + 1, v1: 0, v2: 0 }; else if (bi < JRVerses.books.length - 1) RD.p = { b: JRVerses.books[bi + 1][0], c: 1, v1: 0, v2: 0 }; else return; drawReader(false); }
+    else { if (p.c > 1) { RD.p = { b: p.b, c: p.c - 1, v1: 0, v2: 0 }; drawReader(false); } else if (bi > 0) { var nb = JRVerses.books[bi - 1][0]; JRVerses.load(nb).then(function (d) { RD.p = { b: nb, c: d.c.length, v1: 0, v2: 0 }; drawReader(false); }).catch(function () {}); } }
+  }
+  $("#rdX").addEventListener("click", function () { closeReader(false); });
+  $("#rdPrev").addEventListener("click", function () { stepChapter(-1); });
+  $("#rdNext").addEventListener("click", function () { stepChapter(1); });
+  $("#rdFont").addEventListener("click", function () { RD.size = (RD.size + 1) % 3; LS.set("jrm_rd_size", RD.size); $("#rdBody").className = "rd-body s" + RD.size; toast(["Small text", "Medium text", "Large text"][RD.size], 900); });
 
   /* ---------- rail actions ---------- */
   var amenQ = {}, amenT = 0, holdT = 0, holdIv = 0, holdFired = false;
@@ -352,7 +527,8 @@
     if (navigator.share) navigator.share(d).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }); else toast(url);
   }
   feedEl.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-a],[data-vp],.vcard"); if (!b) return;
+    var b = e.target.closest("[data-a],[data-vp],.vcard");
+    if (!b) { if (e.target.closest(".vbox,.cap")) showCtl(); return; }   /* tap the video / caption = bring the control bar back */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.vp) { sl.querySelectorAll(".vibe-pills button").forEach(function (x) { x.classList.toggle("on", x === b); }); sl.querySelector(".vibe-row").innerHTML = vibeCards(b.dataset.vp); return; }
@@ -362,8 +538,8 @@
     else if (a === "down") vote(sl, -1);
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
-    else if (a === "verse") { if (window.JRBible) window.JRBible.openRef(b.dataset.ref); }
-    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.yt) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
+    else if (a === "verse") openReader(b.dataset.ref);
+    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
   });
   feedEl.addEventListener("pointerdown", function (e) {
@@ -435,6 +611,9 @@
   }
   $("#slClose").addEventListener("click", function () { closeSeries(false); });
   window.addEventListener("popstate", function () {
+    if (popSkip) { popSkip--; return; }
+    if (readerOpen()) return closeReader(true);
+    if (PL.fs) return fsExit(true);
     if (!$("#modal").classList.contains("hidden")) return closeModal();
     if (PL.ctx) return closeSeries(true);
   });
@@ -455,17 +634,20 @@
   /* ---------- tabs ---------- */
   var curTab = "reels";
   function switchTab(t, silent) {
+    var wasPip = PL.pip;
+    if (t === "reels" && PL.pip) pipEnd(false);
     curTab = t;
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "v" + t.charAt(0).toUpperCase() + t.slice(1)); });
     $("#seriesLane").classList.toggle("hidden", !(PL.ctx && t === "reels"));
     document.body.classList.toggle("series-mode", !!(PL.ctx && t === "reels"));
-    if (t !== "reels") { killPlayer(); hideUpNext(); }
-    else if (!silent && !PL.yt && PL.active >= 0) mount(PL.active);
+    if (t !== "reels") { if (!PL.pip) { parkPlayer(false); hideUpNext(); } }
+    else if (wasPip) { feedEl.scrollTop = Math.max(0, PL.active) * feedEl.clientHeight; if (PL.playing) host.classList.add("on"); placeHostSoon(); showCtl(); }
+    else if (!silent && PL.on < 0 && PL.active >= 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; mount(PL.active); }
+    placeHostSoon();
     if (t === "series") renderSeriesHome();
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
-    if (window.JRBible) { if (t === "bible") window.JRBible.show(); else window.JRBible.hide(); }
   }
   $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) switchTab(b.dataset.tab); });
 
@@ -586,7 +768,7 @@
   /* ---------- profile picker ---------- */
   function lockedPicker() { var last = profiles.find(function (p) { return p.id === LS.get("jrm_last", ""); }); return !!(last && last.kids); }
   function showPicker(unlocked) {
-    killPlayer(); hideUpNext();
+    parkPlayer(false); hideUpNext();
     var lock = !unlocked && lockedPicker();
     $("#pkGrid").innerHTML = profiles.map(function (p) {
       return '<button class="pk-card" type="button" data-id="' + esc(p.id) + '">' + avHTML(p) + (p.kids ? '<span class="pk-badge">KIDS</span>' : "") + (lock && !p.kids ? '<span class="pk-lock">🔒</span>' : "") + '<span class="pk-name">' + esc(p.name) + "</span></button>";
@@ -653,10 +835,9 @@
   pill.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   /* expose a tiny test hook (read-only state) */
-  window.JRM = { version: VERSION, state: function () { var m = null; try { m = PL.yt && PL.yt.isMuted ? PL.yt.isMuted() : null; } catch (e) {} return { sound: PL.sound, ytMuted: m, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; }, goTo: function (i) { goTo(i); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
-  /* mock-v2: hooks for the Bible Adventure Map (bible-map.js) */
-  window.JRM.api = { profile: function () { return P; }, profiles: function () { return profiles; }, D: D, dataP: dataP, loadKidParts: loadKidParts,
-    openList: function (items, idx, title) { items = items.filter(function (x) { return !DEAD.has(x.v); }).map(function (x) { var c = Object.assign({}, x); c.lanes = lanesOf(c); c.tier = 1; return c; }); openList(items, clamp(idx || 0, 0, Math.max(0, items.length - 1)), title, null); },
-    openSeries: openSeries, switchTab: switchTab, toast: toast, esc: esc, thumbOf: thumbOf, kidSafe: kidSafe, blocked: blocked, LS: LS };
+  window.JRM = { version: VERSION,
+    state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
+    iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
+    goTo: function (i) { goTo(i); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
   showPicker(false);
 })();

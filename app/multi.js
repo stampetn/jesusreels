@@ -103,7 +103,7 @@
   var PURGE = { "8ca5ecef30a0":1, "105ce5688f49":1, "514f43a2a97d":1, "aed128764c04":1 };
   M.spam = function(v){
     if(PURGE[v.id]) return true; var t=String(v.title||"");
-    if(/(#ai\b|#aiart\w*|#aivideo\w*|#aigenerated|#aijesus|\bai[- ]generated\b|\bai jesus\b|\bjesus ai\b|\bsora\b|midjourney|runway ?ai|kling ?ai|\bveo ?3\b|\bai animation\b|\bai art\b|made with ai|\bai video\b)/i.test(t+" "+String(v.author||"")+" "+String(v.handle||""))) return true;   /* Dec 17g: no AI-generated Jesus slop */
+    if(/((^|[^a-z])ai([^a-z]|$)|#ai\w*|a\.i\.|\bai[- ]generated\b|generated (by|with) ai|aijesus|jesusai|\bsora\b|midjourney|runway ?(ai|ml)|kling|\bveo ?3\b|leonardo ?ai|stable diffusion|deepfake|chatgpt|artificial intelligence|made with ai)/i.test(t+" "+String(v.author||"")+" "+String(v.handle||""))) return true;   /* Dec 17g: no AI-generated Jesus slop */
     if((t.match(/#[^\s#]+/g)||[]).length>=6) return true;   /* Dec 17g: 4-5 normal faith hashtags are fine */
     if(/#(viral\w*|trending\w*|fyp\w*|foryou\w*|shortsfeed|ytshorts|youtubeshorts|shortvideo|shortsviral|viralvideo|explore\w*|tiktok\w*)\b/i.test(t)) return true;
     if(/\b(usa shorts|crazy vip|yt shorts|shorts usa|all in one shorts|fact shorts|viral shorts)\b/i.test(String(v.author||"")+" "+String(v.handle||""))) return true;
