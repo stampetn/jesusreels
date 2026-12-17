@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217q", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217r", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -807,8 +807,29 @@
     try { rec.start(); $("#micBtn").classList.add("live"); $("#listening").classList.remove("hidden"); } catch (e) { stopUI(); }
   });
 
+
+  /* ---------- TA-33 (?v=1217r): branded profile avatars (JesusReels logo + gold emblem set), no OS emojis for new profiles ---------- */
+  var AV_SVG = {
+    cross: '<path d="M12 3v18M6.5 8.5h11"/>',
+    bible: '<path d="M12 6.5C10 5 7.5 4.6 4 5v13c3.5-.4 6 0 8 1.5 2-1.5 4.5-1.9 8-1.5V5c-3.5-.4-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+    dove: '<path d="M3.5 12.5c3-.3 5-1.6 6.3-3.6C11 6.8 12.6 5.5 15 5.5c1.6 0 2.8.7 3.4 1.8l2.6.9-2.2 1.1c-.2 4.6-3.4 7.7-7.8 7.7-2.6 0-4.9-1-6.5-2.6z"/><path d="M10.5 10.5c1.2 1.6 3 2.4 5 2.2"/><path d="M19.5 18.5h-4"/>',
+    crown: '<path d="M4 17.5 3 7.5l5 4L12 5l4 6.5 5-4-1 10z"/><path d="M5 20h14"/>',
+    fish: '<path d="M3 12c3.2-4.6 8.4-5.6 12.6-2.6L21 5.5v13l-5.4-3.9C11.4 17.6 6.2 16.6 3 12z"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>',
+    pray: '<path d="M12 3.2c-1.1 1.9-1.9 4.3-1.9 6.6v6.4c0 1.6.8 3 1.9 3.8 1.1-.8 1.9-2.2 1.9-3.8V9.8c0-2.3-.8-4.7-1.9-6.6z"/><path d="M10.1 11.2c-1.6.3-3 1.5-3.3 3.3l-.6 3c-.3 1.6.8 3 2.4 3h1.5"/><path d="M13.9 11.2c1.6.3 3 1.5 3.3 3.3l.6 3c.3 1.6-.8 3-2.4 3h-1.5"/>',
+    flame: '<path d="M12 3c.6 3 3.2 4.4 4.4 6.8a5.6 5.6 0 0 1-1 6.6A5 5 0 0 1 12 18a5 5 0 0 1-3.4-1.6 5.6 5.6 0 0 1-1-6.6C8.4 8.6 9.6 7.6 10 6c.8.8 1.4 1.8 1.6 3C12 7 12.2 5 12 3z"/><path d="M12 18c-1.2-.8-1.6-2-1.1-3.2.3-.7.8-1.1 1.1-1.8.3.7.8 1.1 1.1 1.8.5 1.2.1 2.4-1.1 3.2z"/>',
+    lion: '<path d="M12 3.2c1.2 0 2 .6 2.6 1.2.8-.3 1.8-.2 2.5.5s.8 1.7.5 2.5c.6.6 1.2 1.4 1.2 2.6s-.6 2-1.2 2.6c.3.8.2 1.8-.5 2.5s-1.7.8-2.5.5c-.6.6-1.4 1.2-2.6 1.2s-2-.6-2.6-1.2c-.8.3-1.8.2-2.5-.5s-.8-1.7-.5-2.5C5.8 12 5.2 11.2 5.2 10s.6-2 1.2-2.6c-.3-.8-.2-1.8.5-2.5s1.7-.8 2.5-.5C10 3.8 10.8 3.2 12 3.2z"/><path d="M9.3 9.6c.4-.4 1-.4 1.4 0M13.3 9.6c.4-.4 1-.4 1.4 0"/><path d="M10.8 12.2h2.4L12 13.4z"/><path d="M12 13.4v.8m0 0c-.5.6-1.2.6-1.7.2m1.7-.2c.5.6 1.2.6 1.7.2"/><path d="M8.5 19.5c1-.8 2.2-1.2 3.5-1.2s2.5.4 3.5 1.2"/>'
+  };
+  var AV_LOGO = "jr:logo";
+  var AV_PICKS = [[AV_LOGO, "JesusReels logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"]];
+  function avInner(icon) {
+    icon = String(icon == null ? "" : icon);
+    if (icon === AV_LOGO) return '<img class="av-img av-logo" src="icons/icon-192.png" alt="" draggable="false">';
+    if (icon.indexOf("jr:") === 0 && AV_SVG[icon.slice(3)]) return '<svg class="av-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + AV_SVG[icon.slice(3)] + "</svg>";
+    return esc(icon);   /* older saved profiles keep their emoji avatar */
+  }
+  var AV_COLORS = ["gold", "blue", "emerald", "crimson", "purple", "coral"];
   /* ---------- Profile tab ---------- */
-  function avHTML(p, cls) { return '<div class="pk-av av-' + esc(p.color) + (cls ? " " + cls : "") + '">' + esc(p.icon) + "</div>"; }
+  function avHTML(p, cls) { return '<div class="pk-av av-' + esc(p.color) + (cls ? " " + cls : "") + '" data-av="' + esc(p.icon) + '">' + avInner(p.icon) + "</div>"; }
   function renderProfile() {
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? LANES_KIDS : LANES_ADULT).find(function (l) { return l[0] === lt; });
     el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + "</b><span>" + (P.kids ? "🔒 Locked Kid Mode · kid-safe Bible content only" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
@@ -835,7 +856,7 @@
   /* ---------- modal helpers ---------- */
   var modalOnClose = null;
   function openModal(html, onClose) { $("#modalCard").innerHTML = html; $("#modal").classList.remove("hidden"); modalOnClose = onClose || null; }
-  function closeModal() { $("#modal").classList.add("hidden"); $("#modalCard").innerHTML = ""; var f = modalOnClose; modalOnClose = null; if (f) f(); }
+  function closeModal() { $("#modalCard").classList.remove("np-card"); $("#modal").classList.add("hidden"); $("#modalCard").innerHTML = ""; var f = modalOnClose; modalOnClose = null; if (f) f(); }
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
   function pinPad(title, sub, ok) {
     var val = "";
@@ -876,21 +897,31 @@
   });
   $("#pkManage").addEventListener("click", function () {
     var custom = profiles.filter(function (p) { return !DEFAULTS.some(function (d) { return d.id === p.id; }); });
-    openModal("<h3>Manage profiles</h3><p>Dad, Mom and Kids (7) are built in. Profiles you added can be removed here.</p>" + (custom.length ? custom.map(function (p) { return '<div class="toggle"><span>' + esc(p.icon + " " + p.name) + (p.kids ? " · KIDS" : "") + '</span><button type="button" data-del="' + esc(p.id) + '">🗑 Remove</button></div>'; }).join("") : '<p>No extra profiles yet.</p>') + '<div class="mbtns"><button type="button" data-x="1">Done</button></div>');
+    openModal("<h3>Manage profiles</h3><p>Dad, Mom and Kids (7) are built in. Profiles you added can be removed here.</p>" + (custom.length ? custom.map(function (p) { return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (p.kids ? " · KIDS" : "") + '</span><button type="button" data-del="' + esc(p.id) + '">🗑 Remove</button></div>'; }).join("") : '<p>No extra profiles yet.</p>') + '<div class="mbtns"><button type="button" data-x="1">Done</button></div>');
     $("#modalCard").addEventListener("click", function (e) {
       var d = e.target.closest("[data-del]"); if (d) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); }
       if (e.target.closest("[data-x]")) closeModal();
     });
   });
   function addProfile() {
-    var icons = ["⭐", "🌈", "🎸", "📖", "✝️", "🦊", "🐻", "🚀"], colors = ["green", "teal", "red", "dad", "mom", "kids"], sel = { icon: icons[0], color: colors[0] };
-    openModal('<h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma"></label>' +
-      '<div class="field">Avatar<div class="opts" id="npIcons">' + icons.map(function (x, i) { return '<button type="button" class="' + (i ? "" : "on") + '" data-v="' + x + '">' + x + "</button>"; }).join("") + "</div></div>" +
-      '<div class="field">Color<div class="opts" id="npColors">' + colors.map(function (c, i) { return '<button type="button" class="sw av-' + c + (i ? "" : " on") + '" data-v="' + c + '"></button>'; }).join("") + "</div></div>" +
-      '<label class="toggle"><span>🧒 Kid Mode (locked, kid-safe only)</span><input id="npKids" type="checkbox"></label><div class="mbtns"><button type="button" data-x="1">Cancel</button><button type="button" class="pri" data-ok="1">Save</button></div>');
-    var card = $("#modalCard");
+    var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0] };
+    openModal('<div class="np-head"><div class="np-prev" id="npPrev"></div><div><h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p></div></div><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma" autocomplete="off"></label>' +
+      '<div class="field">Avatar<div class="np-avs" id="npIcons" role="radiogroup" aria-label="Avatar">' + icons.map(function (x, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + x[1] + '" title="' + x[1] + '" class="np-av av-' + sel.color + (i ? "" : " on") + '" data-v="' + x[0] + '">' + avInner(x[0]) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="field">Color<div class="np-sws" id="npColors" role="radiogroup" aria-label="Color">' + colors.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" aria-label="' + c + '" class="sw av-' + c + (i ? "" : " on") + '" data-v="' + c + '"></button>'; }).join("") + "</div></div>" +
+      '<label class="toggle np-kid" for="npKids"><span><b>Kid Mode</b><small>Locked · kid-safe videos only</small></span><input id="npKids" type="checkbox"><i class="np-switch" aria-hidden="true"></i></label><div class="mbtns"><button type="button" data-x="1">Cancel</button><button type="button" class="pri" data-ok="1">Save</button></div>');
+    var card = $("#modalCard"); card.classList.add("np-card");
+    function paint() {
+      var pv = $("#npPrev"); if (!pv) return;
+      pv.className = "np-prev av-" + sel.color; pv.innerHTML = avInner(sel.icon);
+      card.querySelectorAll("#npIcons .np-av").forEach(function (b) { AV_COLORS.forEach(function (c) { b.classList.remove("av-" + c); }); b.classList.add("av-" + sel.color); });
+    }
+    paint();
     card.addEventListener("click", function (e) {
-      var o = e.target.closest(".opts button"); if (o) { o.parentNode.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === o); }); sel[o.parentNode.id === "npIcons" ? "icon" : "color"] = o.dataset.v; return; }
+      var o = e.target.closest("#npIcons button, #npColors button");
+      if (o) {
+        o.parentNode.querySelectorAll("button").forEach(function (x) { var on = x === o; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
+        sel[o.parentNode.id === "npIcons" ? "icon" : "color"] = o.dataset.v; paint(); return;
+      }
       if (e.target.closest("[data-x]")) return closeModal();
       if (e.target.closest("[data-ok]")) {
         var name = $("#npName").value.trim(); if (!name) { $("#npName").focus(); return; }
@@ -906,7 +937,7 @@
     if (IS_IOS) PL.sound = false;   /* iOS blocks unmuted autoplay: start muted so the video plays inline right away; the next tap turns sound on */
     PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
     var lanes = (P.kids ? LANES_KIDS : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
-    var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.textContent = p.icon;
+    var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
     var ready = P.kids ? loadKidParts() : dataP;
