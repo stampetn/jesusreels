@@ -287,6 +287,7 @@ Watch.videoSlide = function(s, v){
   Watch.heartRail(side, v);
   var sh=el("button","rb"); sh.innerHTML="<span class=ri><svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7'/><path d='M16 6l-4-4-4 4'/><path d='M12 2v13'/></svg></span>"; sh.setAttribute("aria-label","Share"); sh.addEventListener("click",function(){ Watch.hap(8); Watch.signal("share",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} Watch.shareVideo(v); }); side.appendChild(sh);
   var mo=el("button","rb"); mo.innerHTML="<span class=ri><svg viewBox='0 0 24 24' width='24' height='24' fill='currentColor'><circle cx='5' cy='12' r='2'/><circle cx='12' cy='12' r='2'/><circle cx='19' cy='12' r='2'/></svg></span>"; mo.setAttribute("aria-label","More"); mo.addEventListener("click",function(){ Watch.hap(8); Watch.moreMenu(v); }); side.appendChild(mo);
+  if(window.JRFull) JRFull.feedButton(side, s, v);   /* full screen (fullscreen.js): in the right action column, not on the player */
   if(window.Parent&&Safe.on()) side.appendChild(Parent.assignBtn("videos",v.id,"pinbtn side"));
   s.appendChild(side);
   /* double-tap = Heart burst */
@@ -330,6 +331,7 @@ Watch.reactPicker = function(v){
 Watch.moreMenu = function(v){
   openSheet(function(b){ b.appendChild(el("h3","",v.title||""));
     var sndb=el("button","btn big",Watch.sound?"🔇 Mute sound":"🔊 Unmute sound"); sndb.style.marginBottom="8px"; sndb.addEventListener("click",function(){ closeSheet(); Watch.toggleSound(); }); b.appendChild(sndb);
+    if(window.JRFull){ var fsb=el("button","btn big",JRFull.on?"⛶ Exit full screen":"⛶ Full screen"); fsb.style.marginBottom="8px"; fsb.addEventListener("click",function(){ closeSheet(); JRFull.feedToggle(v); }); b.appendChild(fsb); }
     var vs0=null; try{ vs0=Watch.verseOf(v); }catch(e){}
     if(vs0&&vs0.ref){ var svb=el("button","btn big",(Bible.isSaved(vs0.ref)?"🔖 Saved verse · ":"📑 Save verse · ")+vs0.ref); svb.style.marginBottom="8px"; svb.addEventListener("click",function(){ Bible.toggleSave(vs0.ref, Watch.verseBoth(v)).then(function(on){ svb.textContent=(on?"🔖 Saved verse · ":"📑 Save verse · ")+vs0.ref; if(on) Watch.signal("save",v); }); }); b.appendChild(svb); }
     if(!v.circle){ var tkb=el("button","btn big unsafe-only","💬 "+t("tkT")); tkb.style.marginBottom="8px"; tkb.addEventListener("click",function(){ closeSheet(); Watch.takeaways(v); }); b.appendChild(tkb); }
@@ -963,12 +965,12 @@ Watch.volumeUp = function(){   /* Android: pressing volume up unmutes, like TikT
   if(it&&it.type==="video"){ if(it.v.provider==="facebook"){ Watch.dropFrame(it,true); Watch.ensureFrame(it,true); } else { Watch.applySound(it); Watch.cmd(it,"play"); } }
   Watch.syncSoundBtns();
 };
-document.addEventListener("visibilitychange", function(){ if(document.hidden) Watch.pauseForBackground("visibility"); else Watch.resumeFromBackground("visibility"); });
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(window.JRPip && JRPip.on) return; /* PiP window is visible: keep playing */ Watch.pauseForBackground("visibility"); } else Watch.resumeFromBackground("visibility"); });
 window.addEventListener("pagehide", function(){ Watch.pauseForBackground(); });
 window.addEventListener("pageshow", function(){ Watch.resumeFromBackground(); });
 /* Native bridge events (MainActivity): background/foreground and audio focus (calls). */
 window.JRAudio = {
-  background: function(){ Watch.diag("native","background"); Watch.pauseForBackground("native"); },
+  background: function(){ if(window.JRPip && JRPip.on) return; /* PiP: visible, keep playing (native does not call this in PiP) */ Watch.diag("native","background"); Watch.pauseForBackground("native"); },
   foreground: function(){ Watch.diag("native","foreground"); if(!document.hidden) Watch.resumeFromBackground("native"); },
   focusLost: function(){ Watch.diag("native","focusLost"); Watch.pauseForBackground("focus"); },
   focusGain: function(){ Watch.diag("native","focusGain"); if(!document.hidden) Watch.resumeFromBackground("focus"); },

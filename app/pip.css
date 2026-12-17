@@ -1,0 +1,17 @@
+/* pip.js styles: Android Picture-in-Picture. Only the active video fills the small PiP window. */
+body.pip-mode #tabs, body.pip-mode #hdr, body.pip-mode #wtop, body.pip-mode #snow, body.pip-mode #toast,
+body.pip-mode .slide .side, body.pip-mode .slide .meta, body.pip-mode .slide .cap, body.pip-mode .sndbadge,
+body.pip-mode .slide .scrim, body.pip-mode .slide .wprog, body.pip-mode #wprog, body.pip-mode .jr-fs-exit,
+body.pip-mode .srp-hd, body.pip-mode .srp-x, body.pip-mode .srp-fs, body.pip-mode .srp-info, body.pip-mode .srp-bar,
+body.pip-mode .series-pill, body.pip-mode .slide .seriespill{visibility:hidden!important}
+body.pip-mode .jr-fs-rot{transform:none!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important}
+body.pip-mode #v-watch{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:300!important}
+body.pip-mode #wfeed{overflow:hidden!important}
+body.pip-mode #wfeed .slide{height:100%!important}
+body.pip-mode #wfeed .slide:not(.jr-pip-active){visibility:hidden!important}
+body.pip-mode #srPlayer{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:400!important;transform:none!important}
+body.pip-mode #srPlayer .srp-feed{overflow:hidden!important}
+body.pip-mode #srPlayer .srp-slide:not(.jr-pip-active){visibility:hidden!important}
+body.pip-mode #srPlayer .srp-stage{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important}
+/* Full screen: keep our own controls off the video */
+body.jr-fs-on .slide .side, body.jr-fs-on #wtop, body.jr-fs-on .slide .meta{visibility:hidden!important}

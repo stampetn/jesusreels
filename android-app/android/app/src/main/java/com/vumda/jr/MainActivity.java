@@ -1,12 +1,17 @@
 package com.vumda.jr;
 
+import android.app.PictureInPictureParams;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Rational;
+import android.webkit.JavascriptInterface;
 import android.view.KeyEvent;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -16,6 +21,19 @@ public class MainActivity extends BridgeActivity {
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
     private boolean pausedByFocus = false;
+    private final PipBridge pipBridge = new PipBridge();
+    private boolean pipRequested = false;
+
+    /** 1.0.12 Picture-in-Picture: the web app reports whether a video is playing and whether it is landscape. */
+    public static class PipBridge {
+        volatile boolean playing = false;
+        volatile boolean landscape = false;
+        @JavascriptInterface
+        public void setPlayback(boolean playing, boolean landscape) {
+            this.playing = playing;
+            this.landscape = landscape;
+        }
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -37,6 +55,9 @@ public class MainActivity extends BridgeActivity {
                     .setAudioAttributes(attrs)
                     .setOnAudioFocusChangeListener(this::onFocusChange)
                     .build();
+        }
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(pipBridge, "JRNative");
         }
         pendingVideo = videoIdFrom(getIntent());
         if (pendingVideo != null) scheduleDeepLink();
@@ -73,15 +94,54 @@ public class MainActivity extends BridgeActivity {
         js("window.JRAudio&&JRAudio.foreground()");
     }
 
+    /** Home / switching apps: if a video is playing, continue it in a small Picture-in-Picture window. */
+    @Override
+    public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        enterPipIfPlaying();
+    }
+
+    private void enterPipIfPlaying() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        if (!pipBridge.playing || isInPictureInPictureMode()) return;
+        try {
+            // 9:16 for Shorts, 16:9 for landscape videos (both inside Android's allowed 1:2.39 .. 2.39:1).
+            Rational ratio = pipBridge.landscape ? new Rational(16, 9) : new Rational(9, 16);
+            PictureInPictureParams params = new PictureInPictureParams.Builder().setAspectRatio(ratio).build();
+            pipRequested = enterPictureInPictureMode(params);
+        } catch (Exception e) {
+            pipRequested = false;
+        }
+    }
+
+    private boolean inPip() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+    }
+
     @Override
     public void onPause() {
-        // App to background or screen lock: pause video and sound right away.
-        js("window.JRAudio&&JRAudio.background()");
+        // Entering PiP also calls onPause, but the video is still visible in the PiP window: keep playing.
+        // Otherwise (app to background or screen lock): pause video and sound right away.
+        if (!(inPip() || pipRequested)) {
+            js("window.JRAudio&&JRAudio.background()");
+        }
         super.onPause();
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        pipRequested = isInPictureInPictureMode;
+        js("window.JRPip&&JRPip.set(" + isInPictureInPictureMode + ")");
+    }
+
+    @Override
     public void onStop() {
+        // Actually hidden: PiP closed/dismissed, screen locked, or app fully in background. Always pause (YouTube rules:
+        // never play audio while hidden or with the screen off).
+        pipRequested = false;
+        js("window.JRPip&&JRPip.set(false)");
         js("window.JRAudio&&JRAudio.background()");
         if (audioManager != null && focusRequest != null) {
             try { audioManager.abandonAudioFocusRequest(focusRequest); } catch (Exception ignored) {}
