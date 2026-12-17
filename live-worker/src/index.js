@@ -26,6 +26,7 @@ import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
+import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
@@ -224,7 +225,8 @@ export default {
         if (!nq) return json({ ok: true, results: [], mode: "empty", q }, 200, h);
         const page = Math.max(0, Math.min(8, parseInt(url.searchParams.get("page") || "0", 10) || 0));
         if (page > 0) {   /* Dec 17g: endless live Christian results while the user swipes (page 1..8, 2 more query variations each) */
-          const more = await liveChristianSearch(nq, ctx, page).catch(() => []);
+          let more = await liveChristianSearch(nq, ctx, page).catch(() => []);
+          more = await smartMore(nq, page, more).catch(() => more);
           return json({ ok: true, q, page, results: more, more: page < 8 }, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
         }
         const intent = await faithIntent(env, nq);
@@ -270,6 +272,7 @@ export default {
             out.results = out.results.map((v, i) => ({ v, i, s: sc(v) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.v);
           }
         } catch (e) { out.liveError = String(e && e.message || e).slice(0, 80); }
+        try { await smartSearch(env, ctx, nq, out); } catch (e) { out.smartError = String(e && e.message || e).slice(0, 80); }   /* TA-32 */
         if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
         return json(out, 200, h);
       }
@@ -430,16 +433,16 @@ export default {
     }
     /* Static app files: some uploads were stored as application/octet-stream. Serve them with the right type
      * (scripts, styles, manifest) so browsers and the installed app always load them correctly. */
-    if ((env.ASSETS || env.OLD) && req.method === "GET" && (url.pathname === "/app" || url.pathname.startsWith("/app/"))) {
-      const r = await assetFetch(env, req);
+    if ((env.ASSETS || env.OLD) && (req.method === "GET" || req.method === "HEAD") && (url.pathname === "/app" || url.pathname.startsWith("/app/"))) {   /* TA-32: HEAD gets the same status + headers (iOS/iMessage link previews) */
+      const r = await assetFetch(env, req.method === "HEAD" ? new Request(req.url, { method: "GET", headers: req.headers }) : req);   /* fetch as GET, strip body below */
       const p = url.pathname.toLowerCase();
       const MIME = [[/\.m?js$/, "application/javascript; charset=utf-8"], [/\.css$/, "text/css; charset=utf-8"], [/\.html$/, "text/html; charset=utf-8"], [/\.json$/, "application/json; charset=utf-8"], [/\.webmanifest$/, "application/manifest+json"], [/\.png$/, "image/png"], [/\.jpe?g$/, "image/jpeg"], [/\.svg$/, "image/svg+xml"], [/\.ico$/, "image/x-icon"], [/\.webp$/, "image/webp"], [/\.txt$/, "text/plain; charset=utf-8"]];
       let type = null;
       for (const [re, t] of MIME) if (re.test(p)) { type = t; break; }
       if (!type && (p === "/app" || p.endsWith("/"))) type = "text/html; charset=utf-8";
-      if (!type || r.status >= 300 && r.status < 400) return r;
+      if (!type || r.status >= 300 && r.status < 400) return req.method === "HEAD" ? new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       const h = new Headers(r.headers); h.set("Content-Type", type);
-      return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+      return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, statusText: r.statusText, headers: h });
     }
     return new Response("Not found", { status: 404 });
   },

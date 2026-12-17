@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217p", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217q", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -182,6 +182,7 @@
    * It is laid over the active slide's .vbox and follows it while swiping; each new Reel/part is loadVideoById() on the same player.
    * The slide poster stays visible until the player reports PLAYING (state 1) for THIS video, so there is no black flash. */
   var feedEl = $("#feed"), mainEl = $("#main"), host = $("#ytHost"), ctl = $("#ctl"), hair = $("#ctlHair"), rng = $("#ctlR"), tlab = $("#ctlT");
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   /* TA-32: iPhone/iPad Safari playback */
   var PL = { items: [], active: -1, on: -1, cur: null, yt: null, ready: false, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, tick: 0, loads: 0, kick: 0, loadAt: 0, startMs: 0, playing: false, paused: false, pip: false, fs: false, dx: 0, dy: 0 };
   var popSkip = 0;
   function railHTML(v) {
@@ -294,6 +295,7 @@
       events: {
         onReady: function (e) {
           PL.ready = true; PL.iframe = e.target.getIframe && e.target.getIframe();
+          if (IS_IOS && PL.iframe) { try { PL.iframe.setAttribute("playsinline", "1"); PL.iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"); } catch (er) {} }
           if (PL.on < 0 || !PL.cur) { try { e.target.pauseVideo(); } catch (er) {} return; }
           if (PL.cur.v !== v.v || (PL.cur.start | 0) !== (v.start | 0)) loadInto(PL.cur);
           else { try { if (PL.sound) ytSound(e.target, true); else e.target.mute(); e.target.playVideo(); } catch (er) {} }
@@ -305,7 +307,7 @@
   }
   function loadInto(v) {
     var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end;
-    PL.loadAt = Date.now(); PL.loads++; PL.kick = 0;
+    PL.loadAt = Date.now(); PL.loads++; PL.kick = 0; PL.iosKick = 0;
     try { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } PL.yt.loadVideoById(o); if (PL.sound) ytSound(PL.yt, true); else PL.yt.mute(); } catch (e) {}
   }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
@@ -345,12 +347,14 @@
     if (PL.webUnlocked) return; PL.webUnlocked = true;
     if (LS.get("jrm_sound", "on") === "off") return;
     if (!PL.sound) { setSound(true, true); if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
+    else if (IS_IOS && PL.ready && PL.on >= 0 && !PL.playing) { try { PL.yt.playVideo(); } catch (e) {} }
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
   /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback */
   setInterval(function () {
     if (!PL.ready || PL.on < 0 || !PL.cur) return; var v = PL.cur, t = 0;
     try { t = PL.yt.getCurrentTime() || 0; } catch (e) { return; }
+    if (IS_IOS && !PL.playing && !PL.paused && Date.now() - PL.loadAt > 1500 && !PL.iosKick) { PL.iosKick = 1; try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }   /* iOS: unstarted/cued -> start muted */
     if (!PL.playing && PL.sound && !PL.webUnlocked && Date.now() - PL.loadAt > 2200) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap */
     if (!PL.playing && !PL.paused && PL.kick < 2 && Date.now() - PL.loadAt > (PL.kick ? 5000 : 2000)) {   /* stall watchdog: a part that stays "unstarted" gets a nudge, then one clean re-load */
       PL.kick++; try { if (PL.kick === 1) PL.yt.playVideo(); else { var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; PL.yt.loadVideoById(o); } } catch (e) {}
@@ -385,6 +389,14 @@
     var tail = buildFeed(ex); while (feedEl.children.length > keep) feedEl.lastChild.remove();
     PL.items = PL.items.slice(0, keep).concat(tail);
     feedEl.insertAdjacentHTML("beforeend", tail.map(function (v, k) { return slideHTML(v, keep + k); }).join("")); bindPosters();
+  }
+  function iosTapPlay() {   /* TA-32 iPhone: a tap on the video is a user gesture -> start it (muted if sound is off) or turn sound on, synchronously */
+    if (!IS_IOS || !PL.ready || PL.on < 0) return;
+    try {
+      var st = PL.yt.getPlayerState();
+      if (!PL.playing || st === -1 || st === 5 || st === 2) { if (!PL.sound) PL.yt.mute(); PL.yt.playVideo(); }
+      if (!PL.sound && LS.get("jrm_sound", "on") !== "off") { PL.webUnlocked = true; setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); }
+    } catch (er) {}
   }
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
@@ -583,7 +595,7 @@
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
-    if (!b) { if (e.target.closest(".vbox,.cap")) showCtl(); return; }   /* tap the video / caption = bring the control bar back */
+    if (!b) { if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = bring the control bar back */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.vp) { sl.querySelectorAll(".vibe-pills button").forEach(function (x) { x.classList.toggle("on", x === b); }); sl.querySelector(".vibe-row").innerHTML = vibeCards(b.dataset.vp); return; }
@@ -596,7 +608,7 @@
     else if (a === "verse") openReader(b.dataset.ref);
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
-    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
+    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
     else if (a === "more") openMore(v);
     else if (a === "creator") openCreator(v);
@@ -661,7 +673,7 @@
     if (!PL.ctx) { leaveActive(); PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); try { history.pushState({ jrm: "series" }, ""); } catch (e) {} }
     PL.ctx = { sid: sid || null, title: title }; showDonate(null);
     document.body.classList.add("series-mode"); $("#seriesLane").classList.remove("hidden");
-    $("#slTitle").textContent = title; $("#slSub").textContent = items.length + (sid ? " parts · swipe sideways" : " videos");
+    $("#slTitle").textContent = title; $("#slSub").textContent = sid ? items.length + " parts · swipe sideways" : "Swipe up for more";
     $("#slStrip").innerHTML = items.map(function (v, i) { return '<button class="sl-part" type="button" data-p="' + i + '" style="background-image:url(\'' + thumbOf(v.v) + '\')"><span>' + (sid ? "Part " + (i + 1) : esc((v.a || "").slice(0, 12))) + "</span></button>"; }).join("");
     switchTab("reels", true);
     requestAnimationFrame(function () { render(items, idx); });
@@ -753,6 +765,7 @@
 
   /* ---------- Search + voice ---------- */
   function renderSearchHome() {
+    $("#addChBtn").classList.remove("fb-hide");
     var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : ["Peace", "Healing", "Worship", "Testimony", "Prayer", "Sermon", "Anxiety", "Hope"];
     $("#chips").innerHTML = chips.map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join("");
     $("#addChBtn").classList.toggle("hidden", !!P.kids);
@@ -771,7 +784,7 @@
     searchHits = reels;
     el.innerHTML = (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
       (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + v.m : "") + "</span></div></button>"; }).join("") : "") ||
-      '<div class="empty">No ' + (P.kids ? "kid-safe " : "") + "results for “" + esc(q) + "”. Try another word.</div>";
+      "";
   }
   var searchHits = [];
   $("#results").addEventListener("click", function (e) {
@@ -890,6 +903,7 @@
     P = p; S = loadState(p.id); LS.set("jrm_last", p.id);
     PL.webUnlocked = PL.webUnlocked || !!(navigator.userActivation ? navigator.userActivation.hasBeenActive : true);   /* picking a profile IS a tap */
     PL.sound = PL.webUnlocked && LS.get("jrm_sound", "on") !== "off";
+    if (IS_IOS) PL.sound = false;   /* iOS blocks unmuted autoplay: start muted so the video plays inline right away; the next tap turns sound on */
     PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
     var lanes = (P.kids ? LANES_KIDS : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.textContent = p.icon;
@@ -931,27 +945,60 @@
   function addLive(d, seq) {
     if (seq !== SQ.seq) return 0;
     var el = $("#results"), have = {}; searchHits.forEach(function (v) { have[v.v] = 1; have[v.id] = 1; });
-    var add = ((d && d.results) || []).map(liveItem).filter(function (v) {
+    var add = (d && d.fallback ? [] : (d && d.results) || []).map(liveItem).filter(function (v) {
       if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false; have[v.v] = 1; v.lanes = lanesOf(v); v.tier = tierOf(v); return true;
     });
     var spin = el.querySelector(".sr-spin"); if (spin) spin.remove();
+    var fb = el.querySelector(".sr-fallback"); if (fb) fb.remove();
+    var hd = el.querySelector(".sr-head"); if (!hd && SQ.q && (add.length || searchHits.length || el.querySelector(".vcard"))) { el.insertAdjacentHTML("afterbegin", '<h5 class="sr-head">Results for “' + esc(SQ.q) + '”</h5>'); }
+    if (d && d.smart && d.smart.corrected && d.smart.corrected !== SQ.q.toLowerCase() && !el.querySelector(".sr-also") && add.length) { var hh = el.querySelector(".sr-head"); if (hh) hh.insertAdjacentHTML("afterend", '<div class="sr-also">Showing Christian videos for “' + esc(d.smart.corrected) + '”</div>'); }
     if (add.length) {
       var emp = el.querySelector(":scope > .empty"); if (emp) emp.remove();
       if (!el.querySelector("h5.reels-h")) el.insertAdjacentHTML("beforeend", '<h5 class="reels-h">Reels</h5>');
       var start = searchHits.length; add.forEach(function (v) { searchHits.push(v); });
       var box = el.querySelector("#srLive"); if (!box) { el.insertAdjacentHTML("beforeend", '<div id="srLive"></div>'); box = el.querySelector("#srLive"); }
       box.insertAdjacentHTML("beforeend", add.map(function (v, k) { return liveRowHTML(v, start + k); }).join(""));
-    } else if (!searchHits.length && !el.querySelector(".vcard") && !el.querySelector(":scope > .empty")) {
-      el.insertAdjacentHTML("beforeend", '<div class="empty">No ' + (P.kids ? "kid-safe " : "") + "results for “" + esc(SQ.q) + "”. Try another word.</div>");
+    } else if ((d && d.fallback && SQ.page === 0) || (!searchHits.length && !el.querySelector(".vcard") && SQ.page === 0)) {
+      if (d && d.fallback) { searchHits = []; el.innerHTML = ""; }
+
+      renderFallback(d);
     }
     var sent = el.querySelector(".sr-more"); if (sent) sent.remove();
-    if (!SQ.done) { el.insertAdjacentHTML("beforeend", '<div class="sr-more" aria-hidden="true"></div>'); watchMore(); }
+    var lm = el.querySelector(".sr-loadmore"); if (lm) lm.remove();
+    SQ.more = !SQ.done;
+    if (!SQ.done && !el.querySelector(".sr-fallback")) {
+      el.insertAdjacentHTML("beforeend", '<div class="sr-more" aria-hidden="true"></div><button class="sr-loadmore" type="button">Load more videos</button>');
+      watchMore(); nearBottomSoon();
+    }
     return add.length;
   }
   var moreObs = null;
+  function srScroller() { return $("#vSearch .scroll"); }
+  function nearBottom() { var sc = srScroller(); return sc && curTab === "search" && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 450; }
+  function nearBottomSoon() { setTimeout(function () { if (!SQ.busy && !SQ.done && nearBottom()) searchMore(); }, 60); }
+  $("#vSearch .scroll").addEventListener("scroll", function () { if (!SQ.busy && !SQ.done && SQ.q && nearBottom()) searchMore(); }, { passive: true });
+  $("#results").addEventListener("click", function (e) {
+    var lm = e.target.closest(".sr-loadmore"); if (lm) { searchMore(); return; }
+    var ch = e.target.closest("[data-sq]"); if (ch) { $("#q").value = ch.dataset.sq; runSearch(ch.dataset.sq); return; }
+    var ac = e.target.closest(".sr-addch"); if (ac) { openAddChannel("search-fallback"); return; }
+    var pk = e.target.closest("[data-pick]"); if (pk) { var i = +pk.dataset.pick; if (FB.picks[i]) openList(FB.picks.slice(), i, "Related · " + SQ.q, null); }
+  });
+  var FB = { picks: [] };
+  function renderFallback(d) {
+    var el = $("#results"); SQ.done = true; SQ.more = false;
+    var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v); }).slice(0, 6);
+    if (picks.length < 4) D.reels.filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    picks.forEach(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); }); FB.picks = picks;
+    var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
+    $("#addChBtn").classList.add("fb-hide");   /* the fallback has its own Add a Channel button */
+    el.insertAdjacentHTML("beforeend", '<div class="sr-fallback"><div class="sr-fb-h">No exact match for “' + esc(SQ.q) + '” — try these related videos or topics</div>' +
+      '<div class="chips sr-fb-chips">' + topics.map(function (t) { return '<button type="button" data-sq="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>" +
+      (P.kids ? "" : '<button class="addch-btn sr-addch" type="button"><b>➕ Add a Channel or Preacher</b><span>Looking for a pastor or ministry we don\'t have yet? Suggest them</span></button>') +
+      (picks.length ? '<h5>Related videos</h5>' + picks.map(function (v, i) { return '<button class="rrow" type="button" data-pick="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + "</span></div></button>"; }).join("") : "") + "</div>");
+  }
   function watchMore() {
     var s = $("#results .sr-more"); if (!s) return;
-    if (!moreObs && window.IntersectionObserver) moreObs = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) searchMore(); }); }, { root: $("#vSearch .scroll"), rootMargin: "600px 0px" });
+    if (!moreObs && window.IntersectionObserver) moreObs = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) searchMore(); }); }, { root: $("#vSearch .scroll"), rootMargin: "450px 0px" });
     if (moreObs) { moreObs.disconnect(); moreObs.observe(s); }
   }
   function searchMore() {
@@ -961,19 +1008,20 @@
       SQ.busy = false; if (seq !== SQ.seq) return;
       if (!(d && d.more)) SQ.done = true;
       var n = addLive(d, seq);
-      if (!n) { SQ.empty++; if (SQ.empty >= 2) { SQ.done = true; var s = $("#results .sr-more"); if (s) s.remove(); } else searchMore(); } else SQ.empty = 0;
+      if (!n) { SQ.empty++; if (SQ.empty >= 2) { SQ.done = true; SQ.more = false; $("#results").querySelectorAll(".sr-more,.sr-loadmore").forEach(function (s) { s.remove(); }); } else searchMore(); } else { SQ.empty = 0; nearBottomSoon(); }
     });
   }
   function runSearch(q) {
     q = String(q || "").trim(); var seq = ++SQ.seq; clearTimeout(SQ.t);
-    runSearchLocal(q); if (!q || q.length < 2) { SQ.done = true; return; }
-    SQ.q = q; SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0;
+    runSearchLocal(q); $("#addChBtn").classList.remove("fb-hide"); if (!q || q.length < 2) { SQ.done = true; return; }
+    SQ.q = q; SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0; SQ.more = true;
     var el = $("#results"); el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Searching all of JesusReels…</div>');
     SQ.t = setTimeout(function () {
       getJSON("search?q=" + encodeURIComponent(q)).then(function (d) {
         if (seq !== SQ.seq) return;
-        if (!d) SQ.done = true;
+        if (!d || d.fallback) SQ.done = true;
         var n = addLive(d, seq);
+        if (d && !d.fallback && !SQ.done && !searchHits.length && !$("#results .vcard")) { SQ.done = true; renderFallback(d); }
         try { postJSON("searchlog", { term: q.slice(0, 60), results: !!(n || searchHits.length) }); } catch (e) {}
       });
     }, 350);

@@ -404,3 +404,14 @@ body.series-strip-off .sl-strip{display:none}
 body.series-strip-off.series-mode #views{top:calc(var(--top) + 32px)}
 body.series-strip-off.series-donate .series-lane{height:88px;grid-template-rows:22px 0fr 56px}
 body.series-strip-off.series-donate.series-mode #views{top:calc(var(--top) + 88px)}
+
+/* TA-32 (?v=1217q): AI-smart Search - results header, Load more, zero-dead-end fallback */
+.results h5.sr-head{margin:10px 0 4px;font-size:15px;color:#fff;text-transform:none;letter-spacing:0;font-weight:800}
+.sr-also{font-size:12.5px;color:var(--gold);margin:0 0 6px;opacity:.9}
+.sr-loadmore{display:block;width:100%;margin:14px 0 22px;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.10);color:#ffe6a3;font-size:14px;font-weight:800}
+.sr-loadmore:active{transform:scale(.98)}
+.sr-fallback{padding:6px 0 18px}
+.sr-fb-h{font-size:15px;font-weight:800;line-height:1.35;color:#fff;margin:10px 0 10px}
+.sr-fb-chips{padding:0 0 10px!important}
+.sr-fallback .sr-addch{width:100%;margin:4px 0 8px}
+.addch-btn.fb-hide{display:none}

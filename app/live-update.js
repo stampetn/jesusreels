@@ -1,4 +1,4 @@
-/* web bundle ?v=1217p (TA-31: scrolling + collapsible Bible verse bar, gold charity shield, wrapped EIN caption) */
+/* web bundle ?v=1217q (TA-32: AI-smart Search, Load more, zero-dead-end fallback, HEAD link previews, iPhone Safari playback) */
 /* live-update.js - Build 9 auto-update for the Android app.
  * The APK opens its bundled copy instantly (origin https://localhost, so saved progress stays).
  * In the background it fetches the live /app/ page from the Worker (max 1.5 s wait for the page). If the live version
