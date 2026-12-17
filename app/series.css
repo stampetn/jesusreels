@@ -227,3 +227,15 @@ body.srtab #hdr{display:none}
 .srp-native .srp-touch{pointer-events:none}
 .pv-cardwrap{position:relative}
 .pv-cardwrap>iframe.pv-lift{position:absolute;z-index:4;border-radius:10px}
+
+/* ===== TA-19: Series player + previews: poster stays under the iframe, iframe fades in on PLAYING ===== */
+.srp-poster{z-index:0;transition:none}
+.srp-stage iframe{opacity:0;transition:opacity .16s ease;background:transparent;z-index:1}
+.srp-stage iframe.jr-show{opacity:1}
+.srp-stage:not(.jr-shown) .srp-poster{z-index:2}
+.srp-stage iframe.jr-dying{opacity:0!important;pointer-events:none!important;z-index:0!important}
+.srp-stage .srp-touch{z-index:3}
+.pv-fr{background:transparent;opacity:0;transition:opacity .16s ease}
+.pv-fr.jr-show{opacity:1}
+.pv-fr.jr-dying{opacity:0!important}
+.pv-hide{visibility:visible!important}

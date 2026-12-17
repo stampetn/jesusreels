@@ -186,7 +186,7 @@ Watch.embedUrl = function(v, auto){
   if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
   return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
 };
-Watch.cmd = function(it, what, args, who){ if((what==="play"||what==="playVideo"||what==="unMute") && jrReelsOff()) return; if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
+Watch.cmd = function(it, what, args, who){ if((what==="play"||what==="playVideo"||what==="unMute") && jrReelsOff()) return; if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&Watch.ifr(it.node); if(!fr||!fr.contentWindow) return; try{
   if(window.JRMulti && JRMulti.has(it.v.provider)){ JRMulti.cmd(fr, it.v.provider, what, args); return; }
   if(it.v.provider==="tiktok") fr.contentWindow.postMessage(what==="seekTo"?{type:"seekTo",value:args,"x-tiktok-player":true}:{type:what,"x-tiktok-player":true},"*");
   else { var w=fr.contentWindow;
@@ -209,8 +209,10 @@ Watch.ytSound = function(it, on){
 };
 /* Highest quality the embed allows (best-effort; YouTube may ignore it, but a full-size player gets high quality anyway). */
 Watch.ytQuality = function(it){ if(it&&it.v.provider==="youtube"){ Watch.cmd(it,"setPlaybackQuality",["highres"]); } };
+/* TA-19: the iframe of a slide that is still alive (a soft-killed one is .jr-dying for ~100 ms while its audio drains). */
+Watch.ifr = function(node){ if(!node) return null; var fs=node.querySelectorAll("iframe"); for(var k=0;k<fs.length;k++){ if(!fs[k].__jrDying) return fs[k]; } return null; };
 Watch.ensureFrame = function(it, auto){ if(jrReelsOff()) return;
-  if(!it||it.type!=="video") return; var s=it.node; if(s.querySelector("iframe")) return;
+  if(!it||it.type!=="video") return; var s=it.node; if(Watch.ifr(s)) return;
   var fr=document.createElement("iframe"); fr.src=Watch.embedUrl(it.v,auto); it.framed={auto:!!auto,sound:!!Watch.sound}; s.classList.add("loading");
   fr.addEventListener("load",function(){ setTimeout(function(){ s.classList.remove("loading"); var pp=s.querySelector(".poster"); if(pp) pp.classList.remove("shimmer"); },1200); });
   fr.addEventListener("load",function(){
@@ -222,6 +224,10 @@ Watch.ensureFrame = function(it, auto){ if(jrReelsOff()) return;
     if(it.v.provider==="facebook" && auto){ setTimeout(function(){ if(!fr.isConnected) return; it.playing=true; if(Watch.items[Watch.active]===it) s.classList.add("playing"); },1500); }   /* Facebook sends no state: reveal the player shortly after it loads */
   }); fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen",""); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); fr.title=it.v.title||"video"; fr.classList.add("vf"); if(it.v.provider==="facebook") fr.classList.add("fbf");
   s.insertBefore(fr, s.firstChild);
+  /* TA-19: fallback fade-in (~1400 ms) if the player never reports PLAYING, so a working video is never left hidden behind its poster */
+  fr.__jrBorn=Date.now(); clearTimeout(it.revealT); (function fb(){ it.revealT=setTimeout(function(){ if(!fr.isConnected || fr.__jrDying) return; if(!(auto && Watch.items[Watch.active]===it && !jrReelsOff())) return;
+    if(it.v.provider==="youtube" && !it.playing) return;   /* YouTube: poster stays until PLAYING */   /* YouTube: keep the poster until it really plays */
+    it.playing=true; s.classList.add("playing"); },1400); })();
   if(it.v.provider==="facebook"){ var loaded=false; fr.addEventListener("load",function(){ loaded=true; }); fr.addEventListener("error",function(){ Watch.fbFallback(it); }); setTimeout(function(){ if(!loaded&&fr.isConnected) Watch.unplayable(it,"fb_load_timeout"); },9000); }
 };
 /* Build 9: a video that can't play inside the app (Facebook blocked / not embeddable, removed, embed error) is never shown as a dead card
@@ -238,7 +244,7 @@ Watch.unplayable = function(it, why){
   if(next>=0 && Watch.items[next].node){ Watch.items[next].node.scrollIntoView(); Watch.setActive(next); }
 };
 Watch.fbFallback = function(it){ Watch.unplayable(it,"facebook"); };
-Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr){ try{ fr.src="about:blank"; }catch(x){} fr.remove(); } it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
+Watch.dropFrame = function(it){ if(it&&it.node){ var fr=Watch.ifr(it.node); if(fr){ if(window.__jrSoftKill) window.__jrSoftKill(fr, 100); else { try{ fr.src="about:blank"; }catch(x){} fr.remove(); } } it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
 Watch.setActive = function(i){
   if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video"){ Watch.cmd(prev,"pause"); Watch.savePos(prev); }
   if(prev&&prev.type==="video"&&Watch.activeSince){ var dwell=(Date.now()-Watch.activeSince)/1000;
@@ -255,7 +261,17 @@ Watch.setActive = function(i){
   if(cur&&cur.type==="video") Watch.wdT=setTimeout(function(){ if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider!=="youtube") Watch.unplayable(cur,"no_playback"); if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider==="youtube" && cur.framed){ Watch.cmd(cur,"play"); } },12000);
   Watch.scrubBind(cur);
   try{ Watch.flushBoosts(); }catch(e){} Watch.active=i; setTimeout(function(){ try{ Watch.syncTabPP(); }catch(e){} },0); Watch.maxSeen=Math.max(Watch.maxSeen||0, i); try{ Watch.rerankUpcoming(); }catch(e){}
-  var low=document.body.classList.contains("lowfx");
+  /* TA-19: swipe-settle debounce. Silence every non-active player right away, but mount/preload/tear down players only
+   * ~130 ms after the swipe settles, so a fast fling glides across crisp posters instead of spawning + killing decoders. */
+  Watch.items.forEach(function(it,j){ if(it.type!=="video" || j===i || !it.framed) return;
+    if(window.JRMulti && JRMulti.native(it.v.provider)){ Watch.dropFrame(it); return; }
+    Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); it.playing=false; it.node.classList.remove("playing"); });
+  clearTimeout(Watch.settleT);
+  Watch.settleT=setTimeout(function(){ Watch.settleT=null; Watch.applyPool(); }, Watch.settledOnce ? 130 : 0); Watch.settledOnce=true;
+};
+Watch.applyPool = function(){
+  if(jrReelsOff()) return; var i=Watch.active; var cur=Watch.items[i]; if(!cur) return;
+  var low=document.body.classList.contains("lowfx"); i=Watch.active;
   /* Player pool: keep the previous video and the next 2 videos' players loaded (cued, paused). Destroy players further away. */
   var vids=Watch.items.map(function(x,j){ return x.type==="video"?j:-1; }).filter(function(j){ return j>=0; });
   var pos=vids.indexOf(i); var keep={};
@@ -268,25 +284,25 @@ Watch.setActive = function(i){
     if(it.framed){ if(window.JRMulti && JRMulti.native(it.v.provider)){ Watch.dropFrame(it); return; } Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); it.playing=false; it.node.classList.remove("playing"); }   /* never two players playing or audible */
     if(!keep[j] || (low && j!==prevVid && nextVids.indexOf(j)<0)){ Watch.dropFrame(it); return; }
     if(low && j!==nextVids[0]) return;
-    if(!it.node.querySelector("iframe")) Watch.preloadFrame(it);
+    if(!Watch.ifr(it.node)) Watch.preloadFrame(it);
   });
   Watch.syncSoundBtns();
 };
 /* Load (or restart) the active card's player with autoplay. */
 Watch.activateFrame = function(it){ if(jrReelsOff()) return;
   if(curTab!=="watch" || (window.Series&&Series.player)) return;   /* v1.0.14: never start a Reel while Series (or another tab) is showing */
-  var fr=it.node&&it.node.querySelector("iframe");
+  var fr=it.node&&Watch.ifr(it.node);
   var pv=it.v.provider;
   if(fr && it.framed && !it.framed.auto && pv==="youtube" && !it.ready){ Watch.dropFrame(it); fr=null; }   /* 1.0.10: cued preload never got ready -> fresh autoplay player */
   else if(fr && it.framed && it.framed.sound===!!Watch.sound && !it.framed.auto && pv!=="facebook" && pv!=="tiktok"){ it.framed.auto=true; Watch.applySound(it); Watch.cmd(it,"play"); setTimeout(function(){ Watch.cmd(it,"play"); },700); }   /* YouTube preloaded: reuse the loaded player (fast, no reload) */
   else if(fr && (!it.framed || (!it.framed.auto && (pv==="facebook")))) Watch.dropFrame(it,true);   /* Facebook preloaded without autoplay: rebuild once with autoplay */
-  fr=it.node&&it.node.querySelector("iframe");
+  fr=it.node&&Watch.ifr(it.node);
   if(fr){ Watch.applySound(it); Watch.resumePos(it); Watch.cmd(it,"play"); }
   else Watch.ensureFrame(it,true);
   if(it.playing) it.node.classList.add("playing");   /* poster stays visible until the player reports PLAYING */
 };
 Watch.preloadFrame = function(it){ if(jrReelsOff()) return;
-  var fr=it.node&&it.node.querySelector("iframe");
+  var fr=it.node&&Watch.ifr(it.node);
   if(fr){ Watch.cmd(it,"pause",null,"preload"); if(it.v.provider==="youtube") Watch.cmd(it,"mute",null,"preload"); return; }   /* keep the loaded player; paused + muted */
   Watch.ensureFrame(it,false);
 };
@@ -615,9 +631,9 @@ Watch.enter = function(){
     return; }
   if(Watch.dirty){ Watch.dirty=false; Watch.render(); return; }
   /* v1.0.14: back on Reels -> resume the one active reel (its player was dropped on leave); nothing else plays */
-  var it=Watch.items[Watch.active]; if(it&&it.type==="video"&&!it.userPaused) setTimeout(function(){ if(curTab==="watch"&&Watch.items[Watch.active]===it&&!(it.node&&it.node.querySelector("iframe"))) Watch.activateFrame(it); },60);
+  var it=Watch.items[Watch.active]; if(it&&it.type==="video"&&!it.userPaused) setTimeout(function(){ if(curTab==="watch"&&Watch.items[Watch.active]===it&&!(it.node&&Watch.ifr(it.node))) Watch.activateFrame(it); },60);
 };
-Watch.leave = function(){ Watch.items.forEach(function(it){ if(it.type==="video"){ Watch.cmd(it,"pause"); Watch.dropFrame(it); } }); };   /* drop = pause for Facebook too */
+Watch.leave = function(){ clearTimeout(Watch.settleT); Watch.settleT=null; Watch.items.forEach(function(it){ if(it.type==="video"){ Watch.cmd(it,"pause"); Watch.dropFrame(it); } }); };   /* drop = pause for Facebook too */
 Watch.reload = function(){ Watch.syncSearchBtn(); Watch.relabel(); if(curTab==="watch") Watch.render(); else Watch.dirty=true; };
 Watch.init = function(){
   var mb=$("#wMenuBtn"); if(mb) mb.addEventListener("click",Watch.menu);
@@ -819,9 +835,9 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
     if(!d) return;
     var host=""; try{ host=new URL(e.origin).hostname; }catch(x){}
     var isYT=/youtube(-nocookie)?\.com$/.test(host);
-    var it=null; Watch.items.forEach(function(x){ var f=x.node&&x.node.querySelector("iframe"); if(f&&f.contentWindow===e.source) it=x; });
+    var it=null; Watch.items.forEach(function(x){ var f=x.node&&Watch.ifr(x.node); if(f&&f.contentWindow===e.source) it=x; });
     if(!it) return;
-    var fr=it.node.querySelector("iframe");
+    var fr=Watch.ifr(it.node);
     if(isYT && d.event==="onError"){ Watch.unplayable(it,"yt_error_"+d.info); return; }
     if(isYT && d.info && typeof d.info==="object" && typeof d.info.muted==="boolean"){ if(it.mutedNow!==d.info.muted) Watch.diag("ytmuted", String(d.info.muted)+(Watch.items[Watch.active]===it?"":" [neighbour]")); it.mutedNow=d.info.muted; }   /* 1.0.10: real mute state from the player */
     if(isYT && d.info && typeof d.info==="object"){ var co=Watch.clipOff(it); if(typeof d.info.currentTime==="number") it.cur=Math.max(0,d.info.currentTime-co); if(it.v.clip) it.dur=it.v.clip.end-it.v.clip.start; else if(typeof d.info.duration==="number"&&d.info.duration>0) it.dur=d.info.duration; if(typeof d.info.currentTime==="number") Watch.scrubUpdate(it);
@@ -1167,7 +1183,7 @@ Watch.resumeFromBackground = function(why){
   if(document.body && !document.getElementById("v-watch")) return;
   var vw=document.getElementById("v-watch"); if(vw && !vw.classList.contains("on")) return;   /* feed tab not showing */
   var it=Watch.items[Watch.active]; if(!it||it.type!=="video"||it.userPaused) return;
-  if(it.v.provider==="facebook" && !it.node.querySelector("iframe")) Watch.ensureFrame(it,true);
+  if(it.v.provider==="facebook" && !Watch.ifr(it.node)) Watch.ensureFrame(it,true);
   else { Watch.applySound(it); Watch.cmd(it,"play"); }
 };
 Watch.volumeUp = function(){   /* Android: pressing volume up unmutes, like TikTok */

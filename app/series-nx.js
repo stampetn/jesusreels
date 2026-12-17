@@ -60,7 +60,11 @@ function heroPick(){ var ja=justAdded().filter(function(c){ return Series.isNew(
 
 /* ---------- preview engine: ONE iframe on the whole page ---------- */
 var sp=Series.stopPreview; Series.stopPreview=function(){ var P=Series.pv; sp.apply(this,arguments); if(P&&P.restore) try{ P.restore(); }catch(e){} };
-function killStray(){ document.querySelectorAll("iframe.pv-fr").forEach(function(f){ try{ f.src="about:blank"; }catch(e){} f.remove(); }); }
+/* TA-19: preview iframe fades in only once it reports PLAYING (poster stays visible underneath, no black flash) */
+window.addEventListener("message",function(ev){ var P=Series.pv; if(!P||!P.nx||!P.fr||ev.source!==P.fr.contentWindow) return; var d=ev.data; if(typeof d==="string"){ try{ d=JSON.parse(d); }catch(x){ return; } } if(!d) return;
+  if(d.info && typeof d.info==="object" && typeof d.info.currentTime==="number"){ if(typeof P.fr.__jrT0!=="number") P.fr.__jrT0=d.info.currentTime; P.fr.__jrTL=d.info.currentTime; }
+  if((d.info && typeof d.info==="object" && (d.info.playerState===1)) || d.event==="play"){ P.fr.classList.add("jr-show"); var h=P.fr.parentNode; if(h&&h.classList) h.classList.add("jr-pvshown"); if(P.host) P.host.classList.add("jr-pvshown"); } });
+function killStray(){ document.querySelectorAll("iframe.pv-fr").forEach(function(f){ if(window.__jrSoftKill) window.__jrSoftKill(f,100); else { try{ f.src="about:blank"; }catch(e){} f.remove(); } }); }
 function pvBest(s){ var eps=(s&&s.episodes)||[]; if(!eps.length) return null; var bi=0, bs=-1;
   eps.forEach(function(e,i){ var sc=(typeof e.q==="number"?e.q:0)+(e.best?3:0); if(Series.isClip(e)&&e.end-e.start<15) sc-=5; if(sc>bs){ bs=sc; bi=i; } }); return {e:eps[bi], i:bi}; }
 function onSeries(){ return document.body.classList.contains("srtab") && !document.hidden && !Series.player && !document.getElementById("srDetail") && !Series.sheetOpen(); }
@@ -78,7 +82,12 @@ Series.nxPreview = function(id, host, bar, kind){
     if(prov!=="youtube"){ fr.src=JRMulti.embed({provider:prov,vidId:e.v},true,true); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); if(prov==="vimeo") fr.addEventListener("load",function(){ JRMulti.vimeoListen(fr); }); }
     else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
     fr.addEventListener("load",function(){ if(prov==="youtube") try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:2,channel:"widget"}),"*"); }catch(x){} });
-    host.classList.add("nx-pvon"); host.appendChild(fr);
+    host.classList.add("nx-pvon"); host.appendChild(fr); host.classList.remove("jr-pvshown");
+    /* fallback ~1400 ms: non-YouTube embeds report no state. A YouTube preview is revealed ONLY on PLAYING (or once its clock
+       moved), otherwise a preview that has not started (black player) would replace the crisp poster. */
+    fr.__jrT0=null; (function fb(){ fr.__jrRevealT=setTimeout(function(){ if(!fr.isConnected || fr.__jrDying || fr.classList.contains("jr-show")) return;
+      if(prov==="youtube") return;   /* YouTube preview: reveal only when it reports PLAYING */
+      fr.classList.add("jr-show"); host.classList.add("jr-pvshown"); },1400); })(); fr.__jrBorn=Date.now();
     var want=!!Series.nxWantSound; Series.nxWantSound=false; var P={prov:prov, fr:fr, host:null, snd:null, muted:!want, id:id, i:b.i, nx:true, kind:kind};
     var saved=null, snd=null;
     if(bar){ saved=Array.prototype.slice.call(bar.childNodes); var ctl=el("div","nx-pvctl");
@@ -231,7 +240,7 @@ var op=Series.openPlayer; Series.openPlayer=function(s){ var r=op.apply(this,arg
 Series.withClips0 = Series.withClips;
 Series.withClips = function(cat){ var out=Series.withClips0(cat); try{ if(out&&out.series&&Series.clips) out.series.forEach(function(c){ var s=Series.full[c.id]; if(s&&s.source==="clip-series"){ if(!c.addedAt&&s.addedAt) c.addedAt=s.addedAt; if(s.featured) c.featured=true; if(!c.source) c.source="clip-series"; } }); }catch(e){} return out; };
 Series.isNewId = function(sid){ var c=Series.card(sid); if(c) return Series.isNew(c); var s=Series.full[sid]; return !!(s&&s.addedAt&&Date.now()-s.addedAt<NEW_MS); };
-setInterval(function(){ var fs=document.querySelectorAll("iframe.pv-fr"); if(fs.length>1){ for(var i=0;i<fs.length;i++){ if(!Series.pv||fs[i]!==Series.pv.fr){ try{ fs[i].src="about:blank"; }catch(e){} fs[i].remove(); } } } }, 500);
+setInterval(function(){ var fs=document.querySelectorAll("iframe.pv-fr"); if(fs.length>1){ for(var i=0;i<fs.length;i++){ if((!Series.pv||fs[i]!==Series.pv.fr) && !fs[i].__jrDying){ if(window.__jrSoftKill) window.__jrSoftKill(fs[i],100); else { try{ fs[i].src="about:blank"; }catch(e){} fs[i].remove(); } } } } }, 500);
 
 /* ---------- Related & More from @Creator (Reels "Related ›" chip) ---------- */
 Series.openRelated = function(v){

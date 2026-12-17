@@ -11,7 +11,7 @@
 .nx-hero-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
 .nx-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nx-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,transparent 55%,rgba(4,10,28,.55) 100%),linear-gradient(180deg,transparent 60%,rgba(7,16,40,.95) 100%)}
-.nx-hero-media.nx-pvon .nx-vig,.nx-hero-media.nx-pvon .nx-hero-img{opacity:0}
+.nx-hero-media.nx-pvon.jr-pvshown .nx-vig,.nx-hero-media.nx-pvon.jr-pvshown .nx-hero-img{opacity:0}
 .nx-htx{padding:10px 14px 2px;background:linear-gradient(180deg,#071028,#0a1735)}
 .nx-kick{font-size:11.5px;font-weight:850;letter-spacing:.04em;color:var(--sr-gold);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx-ht{margin:3px 0 6px;font-size:21px;line-height:1.15;font-weight:900;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -41,7 +41,7 @@
 .nx-cb{display:flex;flex-direction:column;width:100%;min-width:0}
 .nx-th{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(110deg,#11234d 30%,#1a3166 50%,#11234d 70%);box-shadow:0 4px 14px rgba(0,0,0,.38);transition:box-shadow .2s}
 .nx-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.nx-th.nx-pvon img,.nx-th.nx-pvon .nx-new{visibility:hidden}
+.nx-th.nx-pvon .nx-new{visibility:hidden}
 .nx-card.nx-active .nx-th{box-shadow:0 0 0 2px var(--sr-gold),0 8px 22px rgba(242,193,78,.28)}
 .nx-ct{margin-top:6px;height:2.5em;font-size:13px;font-weight:780;line-height:1.25;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nx-cm{height:28px;display:flex;align-items:center;font-size:11.5px;font-weight:700;color:var(--sr-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -81,3 +81,10 @@
 .nx-rsec{margin-bottom:6px}
 .nx-rsh{margin:6px 2px 8px;font-size:14px;font-weight:900;color:var(--sr-gold);letter-spacing:.01em}
 .nx-ytlink{display:block;margin:10px auto 4px;width:max-content;font-size:12.5px;font-weight:700;color:rgba(238,243,255,.6);text-decoration:none;padding:6px 12px}
+
+/* TA-19: keep the card / hero thumbnail visible under a preview iframe until the preview is actually playing */
+.nx-th img,.nx-hero-media .nx-hero-img{z-index:0}
+iframe.pv-fr.nx-pv{opacity:0;transition:opacity .16s ease;background:transparent}
+iframe.pv-fr.nx-pv.jr-show{opacity:1}
+.nx-th:not(.jr-pvshown) img,.nx-hero-media:not(.jr-pvshown) .nx-hero-img{z-index:4;position:absolute}
+iframe.pv-fr.jr-dying{opacity:0!important}

@@ -150,9 +150,25 @@ function drawHeader(){
 }
 /* ===== Dec 17e: strict single-audio kill switch. keep = "reels" | "series-player" | "series-preview" | "none" =====
  * Removing an iframe after pointing it at about:blank is the only reliable way to silence a YouTube embed that is still loading. */
+/* ===== TA-19: soft teardown. On Android WebView / mobile Chrome, blanking or removing an UNMUTED, actively decoding
+ * YouTube iframe mid audio buffer makes an audible pop/crackle. So: mute + pause first (postMessage), fade the iframe out
+ * (poster stays visible underneath), then blank + remove after a ~100 ms buffer drain. <=120 ms keeps tab-switch checks clean. */
+window.__jrSoftKill = function(fr, ms){
+  if(!fr || fr.__jrDying) return;
+  fr.__jrDying = true; try{ fr.classList.add("jr-dying"); }catch(e){}
+  try{ var w=fr.contentWindow; if(w){
+    w.postMessage(JSON.stringify({event:"command",func:"mute",args:[]}),"*");
+    w.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"*");
+    w.postMessage(JSON.stringify({method:"setVolume",value:0}),"*");   /* Vimeo */
+    w.postMessage(JSON.stringify({method:"pause"}),"*");
+    w.postMessage({type:"mute","x-tiktok-player":true},"*"); w.postMessage({type:"pause","x-tiktok-player":true},"*");
+  } }catch(e){}
+  try{ fr.style.transition="opacity .08s linear"; fr.style.opacity="0"; fr.style.pointerEvents="none"; }catch(e){}
+  setTimeout(function(){ try{ fr.src="about:blank"; }catch(e){} try{ fr.remove(); }catch(e){} }, ms==null?100:ms);
+};
 window.__jrKillMedia = function(keep){
   keep = keep || "none";
-  function blank(fr){ try{ fr.src="about:blank"; }catch(e){} fr.remove(); }
+  function blank(fr){ window.__jrSoftKill(fr, 100); }
   if(keep!=="reels" && window.Watch){
     try{ clearTimeout(Watch.wdT); clearTimeout(Watch.sfT); }catch(e){}
     (Watch.items||[]).forEach(function(it){ if(it && it.type==="video"){ it.playing=false; it.framed=null; it.ready=false; if(it.node){ it.node.classList.remove("playing","loading"); } } });

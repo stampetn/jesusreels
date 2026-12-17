@@ -882,3 +882,11 @@ body.jr-fs-on #wfeed{bottom:0}
 .lovepill .love-o b{font-size:9px;font-weight:800;margin-top:2px;white-space:nowrap}
 .lovepill .love-o.on,.lovepill .love-o:active{background:rgba(255,211,107,.25)}
 @keyframes loveIn{0%{transform:scale(.7)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ===== TA-19: no black flash between swipes. Poster always painted under the iframe; iframe starts invisible and fades in (~160 ms) on PLAYING ===== */
+.slide iframe.vf{transition:opacity .16s ease}
+.slide:not(.playing) .poster{z-index:1}
+.slide iframe.vf{z-index:0}
+.slide.playing iframe.vf{z-index:1}
+.slide iframe.jr-dying,.slide iframe.vf.jr-dying{opacity:0!important;pointer-events:none!important;z-index:0!important}
+.slide .poster{pointer-events:none}
