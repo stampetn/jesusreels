@@ -203,7 +203,8 @@ export class WatchHub {
       const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq });
+      const boosts = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
+      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts });
     }
     /* Anonymous aggregate counts per video (views / completes) for the small "Popular" boost in the on-device feed ranking. No user id is stored. */
     if (op === "pop") {
@@ -266,11 +267,22 @@ export class WatchHub {
       if (!v.hidden) { v.hidden = 1; v.hiddenAt = now(); v.hiddenWhy = "unplayable"; await st.put("v:" + v.id, v); }
       return j({ ok: true, hidden: true });
     }
+    /* Dec 17: Amen Boost. Up to 7 boosts per clip per user; community total feeds the Popular ranking boost. */
+    if (op === "boost") {
+      const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
+      const n = Math.max(1, Math.min(7, Math.floor(Number(b.n) || 1)));
+      if (!uid || !id) return j({ ok: false, error: "bad_request" }, 400);
+      const v = await st.get("v:" + id); if (!v || v.status !== "approved" || v.hidden) return j({ ok: false, error: "not_found" }, 404);
+      const uk = "bu:" + id + ":" + uid; const mine = (await st.get(uk)) || 0; const add = Math.max(0, Math.min(n, 7 - mine));
+      const c = (await st.get("bst:" + id)) || { n: 0, k: {} };
+      if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + add; c.ts = now(); await st.put(uk, mine + add); await st.put("bst:" + id, c); }
+      return j({ ok: true, boosts: c.n || 0, mine: mine + add, added: add });
+    }
     if (op === "report") {
       const v = await st.get("v:" + str(b.id, 40)); const uid = str(b.uid, 32);
       if (!v || v.status !== "approved" || !uid) return j({ ok: false, error: "not_found" }, 404);
       v.reports = v.reports || [];
-      if (!v.reports.some((r) => r.uid === uid)) v.reports.push({ uid, reason: str(b.reason, 20) || "other", ts: now() });
+      if (!v.reports.some((r) => r.uid === uid)) v.reports.push({ uid, reason: str(b.reason, 20) || "other", note: str(b.note, 240).replace(/[\u0000-\u001f\u007f]/g, " ").trim(), ts: now() });
       if (!v.hidden && v.reports.length >= WATCH_CONFIG.reportsToHide) { v.hidden = 1; v.hiddenAt = now(); }
       await st.put("v:" + v.id, v);
       return j({ ok: true, hidden: !!v.hidden });

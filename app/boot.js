@@ -20,7 +20,7 @@ Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHo
   updateMeter(); drawHeader(); drawBuddy();
   var rg=$("#range"); if(rg) rg.addEventListener("input",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
   document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ lang="en"; try{ localStorage.setItem("tampo_lang",lang); }catch(e){} applyLang(); }); });
-  document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); }); });
+  document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click",function(){ var tb=b.getAttribute("data-tab"); /* Dec 17: Reels tab while on Reels = pause / play */ if(tb==="watch" && curTab==="watch" && window.Watch && Watch.tabTogglePlay && Watch.tabTogglePlay()) return; switchTab(tb); try{ Watch.syncTabPP(); }catch(e){} }); });
   if($("#hdrAv")) $("#hdrAv").addEventListener("click",function(){ var n=$("#hdrAv"); n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); var v=verseTxt(pick(CHEER)); toast("📖 "+v.ref+" “"+v.text+"”"); });
   if($("#shopBtn")) $("#shopBtn").addEventListener("click",function(){ Shop.open(); });
   $("#sheet").addEventListener("click",function(e){ if(e.target.id==="sheet") closeSheet(); });

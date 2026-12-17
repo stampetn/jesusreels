@@ -57,7 +57,7 @@ function danceAll(){ document.querySelectorAll(".anim").forEach(function(n){ n.c
 function buddyReact(){ document.querySelectorAll(".anim").forEach(function(n){ n.classList.remove("react"); void n.offsetWidth; n.classList.add("react"); setTimeout(function(){ n.classList.remove("react"); },3000); }); }
 function copyText(s){ try{ navigator.clipboard.writeText(s).then(function(){ toast(t("copied")); }); }catch(e){} }
 function nativeShare(){ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Share) return C.Plugins.Share; if(navigator.share) return {share:function(o){ return navigator.share(o); }}; return null; }
-function shareText(title,text,url){ var ns=nativeShare(); if(ns) ns.share({title:title,text:text,url:url}).catch(function(){}); else copyText(text+(url?" "+url:"")); }
+function shareText(title,text,url){ var ns=nativeShare(); if(ns) ns.share({title:title,text:text,url:url}).catch(function(){}); else if(window.Watch&&Watch.shareSheet) Watch.shareSheet(title,text,url||""); else copyText(text+(url?" "+url:"")); }
 
 /* ===== lessons ===== */
 var LS = { paths:[], lessons:[], byId:{}, ready:false };

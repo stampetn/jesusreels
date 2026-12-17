@@ -26,7 +26,7 @@ var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel:
 Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" : "family"; return Watch.channel==="cartoons" ? "cartoons" : "all"; };
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
-  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
+  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
   var clips = fetch(apiUrl("/watch/api/series/clips")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&Array.isArray(d.clips)){ Watch.clipPromos=d.clips; lsSet("jr_clip_promos",d.clips); } }).catch(function(){});
   return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
 };
@@ -239,7 +239,7 @@ Watch.setActive = function(i){
   clearTimeout(Watch.wdT);
   if(cur&&cur.type==="video") Watch.wdT=setTimeout(function(){ if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider!=="youtube") Watch.unplayable(cur,"no_playback"); if(Watch.items[Watch.active]===cur && !cur.playing && cur.v.provider==="youtube" && cur.framed){ Watch.cmd(cur,"play"); } },12000);
   Watch.scrubBind(cur);
-  Watch.active=i; Watch.maxSeen=Math.max(Watch.maxSeen||0, i); try{ Watch.rerankUpcoming(); }catch(e){}
+  try{ Watch.flushBoosts(); }catch(e){} Watch.active=i; setTimeout(function(){ try{ Watch.syncTabPP(); }catch(e){} },0); Watch.maxSeen=Math.max(Watch.maxSeen||0, i); try{ Watch.rerankUpcoming(); }catch(e){}
   var low=document.body.classList.contains("lowfx");
   /* Player pool: keep the previous video and the next 2 videos' players loaded (cued, paused). Destroy players further away. */
   var vids=Watch.items.map(function(x,j){ return x.type==="video"?j:-1; }).filter(function(j){ return j>=0; });
@@ -348,15 +348,55 @@ Watch.react = function(v, k, onlyOn){
     if(j.on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} if(P.rxDay!==phDayNum()){ P.rxDay=phDayNum(); saveP(); addXP(2); } }
   }).catch(function(){ toast(t("offline")); });
 };
-Watch.paintHeart = function(b, v){ var mine=(Watch.rxMine[v.id]||[]); var n=((v.rx||{}).heart)||0; b.classList.toggle("on",mine.indexOf("heart")>=0); b.querySelector(".ri").textContent=mine.indexOf("heart")>=0?"❤️":"🤍"; b.querySelector("small").textContent=n>0?String(n):t("rx_heart"); };
+/* Dec 17: Amen Boost. Tap up to 7x per clip: floating golden icons rise along the right rail, live +1..+7 combo, soft haptics,
+ * golden halo at 7x. Press-and-hold opens a compact faith tray. Boosts are batched (~650 ms debounce, flushed on swipe / hide) to WatchHub. */
+Watch.boostN = Watch.boostN || {};
+Watch.bMine = (function(){ try{ return JSON.parse(localStorage.getItem("jr_boost")||"{}")||{}; }catch(e){ return {}; } })();
+Watch.bq = {};
+Watch.boostMine = function(id){ return Watch.bMine[id]||0; };
+Watch.saveBMine = function(){ try{ var ks=Object.keys(Watch.bMine); if(ks.length>400) ks.slice(0,ks.length-400).forEach(function(k){ delete Watch.bMine[k]; }); localStorage.setItem("jr_boost", JSON.stringify(Watch.bMine)); }catch(e){} };
+Watch.fmtN = function(n){ return n>=1e6?(Math.round(n/1e5)/10)+"M":n>=1e4?Math.round(n/1e3)+"K":n>=1e3?(Math.round(n/100)/10)+"K":String(n); };
+Watch.paintHeart = function(b, v){ var hearted=(Watch.rxMine[v.id]||[]).indexOf("heart")>=0, mine=Watch.boostMine(v.id); var bn=Watch.boostN[v.id]||0, hn=((v.rx||{}).heart)||0, n=bn||hn;
+  b.classList.toggle("on", hearted||mine>0); b.classList.toggle("halo", mine>=7); b.querySelector(".ri").textContent=(hearted||mine>0)?"❤️":"🤍";
+  b.querySelector("small").textContent=n>0?Watch.fmtN(n):"Amen"; b.setAttribute("aria-label","Amen boost"+(n>0?" ("+n+")":"")+(mine?", you boosted "+mine+" of 7":"")); };
+Watch.paintBoost = function(v){ document.querySelectorAll('[data-vid="'+v.id+'"] .rb.heart').forEach(function(b){ Watch.paintHeart(b,v); }); };
+Watch.BOOST_ICONS = { amen:["✝️","💛","✨","🕊️","❤️"], pray:["🙏","✨","💛"], fire:["🔥","✨","💛"], peace:["🕊️","✨","💛"] };
+Watch.floaters = function(b, k, count){ var s=b.closest(".slide"); if(!s) return; var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect(); var ic=Watch.BOOST_ICONS[k]||Watch.BOOST_ICONS.amen;
+  for(var i=0;i<count;i++){ (function(i){ var f=el("span","bfloat",ic[(Math.random()*ic.length)|0]); f.style.left=(br.left-sr.left+br.width/2-11+(Math.random()*14-7))+"px"; f.style.top=(br.top-sr.top)+"px";
+    f.style.setProperty("--dx",(Math.random()*20-14).toFixed(0)+"px"); f.style.animationDelay=(i*70)+"ms"; f.style.fontSize=(16+Math.random()*8).toFixed(0)+"px"; s.appendChild(f); setTimeout(function(){ f.remove(); },1500+i*70); })(i); } };
+Watch.combo = function(b, n){ var s=b.closest(".slide"); if(!s) return; var old=s.querySelector(".bcombo"); if(old) old.remove(); var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
+  var c=el("div","bcombo"+(n>=7?" max":""),"+"+n+(n>=7?" ✨":"")); c.style.right=(sr.right-br.left+6)+"px"; c.style.top=(br.top-sr.top+br.height*0.15)+"px"; s.appendChild(c); clearTimeout(s._bcT); s._bcT=setTimeout(function(){ c.remove(); },1100); };
+Watch.boostTap = function(b, v, k){ k=k||"amen"; var mine=Watch.boostMine(v.id);
+  b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  if(mine>=7){ Watch.floaters(b,k,2); Watch.hap(8); return; }
+  mine++; Watch.bMine[v.id]=mine; Watch.saveBMine(); Watch.boostN[v.id]=(Watch.boostN[v.id]||0)+1;
+  if(mine===1 && (Watch.rxMine[v.id]||[]).indexOf("heart")<0){ try{ Watch.react(v,"heart",true); }catch(e){} }
+  Watch.floaters(b,k,mine>=7?7:3); Watch.combo(b,mine);
+  try{ if(navigator.vibrate) navigator.vibrate(mine>=7?[16,40,24,40,36]:12); }catch(e){}
+  Watch.queueBoost(v,k); Watch.paintBoost(v); };
+Watch.queueBoost = function(v,k){ var q=Watch.bq[v.id]||(Watch.bq[v.id]={v:v,n:0,k:k}); q.n++; q.k=k; clearTimeout(Watch.bqT); Watch.bqT=setTimeout(Watch.flushBoosts,650); };
+Watch.flushBoosts = function(){ clearTimeout(Watch.bqT); var q=Watch.bq; Watch.bq={}; Object.keys(q).forEach(function(id){ var e=q[id]; if(!e.n||e.v.clip||e.v.bundled||e.v.circle) return;
+  fetch(apiUrl("/watch/api/boost"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:id,n:Math.min(7,e.n),k:e.k})}).then(function(r){ return r.json(); }).then(function(j){
+    if(j&&j.ok&&typeof j.boosts==="number"){ Watch.boostN[id]=j.boosts+((Watch.bq[id]||{}).n||0); Watch.paintBoost(e.v); } }).catch(function(){}); }); };
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ Watch.flushBoosts(); }catch(e){} } });
+Watch.FAITH = [["amen","✝️","Amen"],["pray","🙏","Praying"],["fire","🔥","Fire Word"],["peace","🕊️","Peace"]];
+Watch.faithTray = function(b, v){ var s=b.closest(".slide"); if(!s) return; Watch.closeTray(); var sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
+  var tr=el("div","ftray"); tr.setAttribute("role","menu"); tr.style.right=(sr.right-br.left+8)+"px"; tr.style.bottom=Math.max(8,sr.bottom-br.bottom)+"px";
+  Watch.FAITH.forEach(function(x){ var o=el("button","fopt"); o.type="button"; o.setAttribute("data-k",x[0]); o.appendChild(el("span","e",x[1])); o.appendChild(el("b","",x[2]));
+    o.addEventListener("click",function(e){ e.stopPropagation(); Watch.closeTray(); if(x[0]==="amen"||x[0]==="pray"){ try{ Watch.react(v,x[0],true); }catch(er){} } Watch.boostTap(b,v,x[0]); }); tr.appendChild(o); });
+  tr.addEventListener("click",function(e){ e.stopPropagation(); });
+  s.appendChild(tr); Watch.trayEl=tr; Watch.hap(14);
+  setTimeout(function(){ document.addEventListener("pointerdown",Watch._trayOut,true); },0); Watch.trayT=setTimeout(Watch.closeTray,6000); };
+Watch._trayOut = function(e){ if(Watch.trayEl && !Watch.trayEl.contains(e.target)) Watch.closeTray(); };
+Watch.closeTray = function(){ clearTimeout(Watch.trayT); document.removeEventListener("pointerdown",Watch._trayOut,true); if(Watch.trayEl){ Watch.trayEl.remove(); Watch.trayEl=null; } };
 Watch.heartRail = function(side, v){
-  var b=el("button","rb heart"); b.innerHTML="<span class=ri>🤍</span><small></small>"; b.setAttribute("aria-label",t("rx_heart")); Watch.paintHeart(b,v);
+  var b=el("button","rb heart amenb"); b.innerHTML="<span class=ri>🤍</span><small></small>"; Watch.paintHeart(b,v);
   var timer=null, held=false;
-  var start=function(){ held=false; timer=setTimeout(function(){ held=true; Watch.reactPicker(v); },480); };
+  var start=function(){ held=false; clearTimeout(timer); timer=setTimeout(function(){ held=true; Watch.faithTray(b,v); },450); };
   var end=function(){ clearTimeout(timer); };
   b.addEventListener("pointerdown",start); b.addEventListener("pointerup",end); b.addEventListener("pointerleave",end); b.addEventListener("pointercancel",end);
   b.addEventListener("contextmenu",function(e){ e.preventDefault(); });
-  b.addEventListener("click",function(){ if(held){ held=false; return; } Watch.react(v,"heart"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); });
+  b.addEventListener("click",function(e){ e.stopPropagation(); if(held){ held=false; return; } Watch.boostTap(b,v,"amen"); });
   side.appendChild(b);
 };
 Watch.reactPicker = function(v){
@@ -486,10 +526,16 @@ Watch.hello = function(){
   var row=el("div","hrow"); [["hiMeter","home"],["hiLearn","learn"]].forEach(function(x){ var b=el("button","btn",t(x[0])); b.addEventListener("click",function(){ h.remove(); switchTab(x[1]); }); row.appendChild(b); });
   var go=el("button","btn fire",t("hiGo")); go.addEventListener("click",function(){ h.remove(); var it=Watch.items[0]; if(it&&it.type==="video"){ var pl=it.node.querySelector(".play"); if(pl) pl.click(); } }); row.appendChild(go); box.appendChild(row); h.appendChild(box); f.appendChild(h);
 };
+/* Dec 17: one-tap report reasons + optional note (stored on v.reports; 3 distinct reporters still auto-hide pending review). */
+Watch.REPORT_OPTS = [["av","🔇","Bad audio / video"],["broken","⛔","Broken"],["offtopic","🧭","Off-topic"],["spam","📢","Spam"],["inappropriate","🚫","Inappropriate"],["other","💬","Something else"]];
 Watch.report = function(v){
-  openSheet(function(b){ b.appendChild(el("h3","","🚩 "+t("reasonT"))); var l=el("div","list");
-    [["notchristian",lang==="en"?"Not Christian / off-topic":"Hindi Kristiyano / labas sa paksa"],["unsafe",lang==="en"?"Not safe for families":"Hindi ligtas sa pamilya"],["hate",lang==="en"?"Hate or bullying":"Poot o pambu-bully"],["other",lang==="en"?"Something else":"Iba pa"]].forEach(function(x){
-      var bt=el("button","",x[1]); bt.addEventListener("click",function(){ closeSheet(); fetch(apiUrl("/watch/api/report"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,reason:x[0]})}).then(function(){ toast(t("reported")); }).catch(function(){ toast(t("offline")); }); }); l.appendChild(bt); });
+  openSheet(function(b){ b.appendChild(el("h3","","🚩 "+t("reasonT"))); b.appendChild(el("div","mut rphint","Tap a reason to send. Add a short note first if you like."));
+    var note=document.createElement("textarea"); note.className="rpnote"; note.setAttribute("maxlength","240"); note.rows=2; note.placeholder="Optional note (up to 240 characters)"; b.appendChild(note);
+    var l=el("div","rpgrid");
+    Watch.REPORT_OPTS.forEach(function(x){ var bt=el("button","rpopt"); bt.type="button"; bt.setAttribute("data-r",x[0]); bt.appendChild(el("span","e",x[1])); bt.appendChild(el("b","",x[2]));
+      bt.addEventListener("click",function(){ var nt=String(note.value||"").trim().slice(0,240); closeSheet();
+        fetch(apiUrl("/watch/api/report"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,reason:x[0],note:nt})}).then(function(){ toast(t("reported")); }).catch(function(){ toast(t("offline")); }); });
+      l.appendChild(bt); });
     b.appendChild(l); });
 };
 Watch.isFb = function(u){ return /^(https?:\/\/)?([\w-]+\.)?(facebook\.com|fb\.watch|fb\.com)\//i.test(String(u||"").trim()); };
@@ -816,17 +862,44 @@ Watch.resumePos = function(it){
 };
 
 /* Share = deep link to this video (opens the app on that video when installed, else a preview page with Get JesusReels). */
-Watch.shareVideo = function(v){
-  var url=APP.BASE+"/v/"+encodeURIComponent(v.id);
-  var vs=null; try{ vs=Watch.verseOf(v); }catch(e){}
-  var text=(v.title||APP.NAME)+(vs&&vs.ref?" · 📖 "+vs.ref:"");
-  shareText(v.title||APP.NAME, text, url);
+/* Dec 17: ministry-first one-tap Share. Native share sheet; fallback sheet with Copy link / WhatsApp / Messenger / SMS.
+ * Link opens the free web app on that exact clip (no login). */
+Watch.SHARE_LINES = ["This blessed me today, and I think it will bless you too. 🙏","A little light for your day. ✨","Jesus loves you. Take a minute for this. 💛","Watched this and thought of you. God is good! 🙌","Some hope for your heart today. 🕊️"];
+Watch.shareUrl = function(v){ var base="https://jr.vumda.workers.dev";
+  if(v.clip&&v.clip.sid) return base+"/app/?series="+encodeURIComponent(v.clip.sid)+"&part="+(v.clip.n||1);
+  return base+"/app/?v="+encodeURIComponent(v.id); };
+Watch.shareMsg = function(v){ var vs=null; try{ vs=Watch.verseOf(v); }catch(e){}
+  var h=0; String(v.id||"").split("").forEach(function(c){ h=(h*31+c.charCodeAt(0))|0; }); var line=Watch.SHARE_LINES[Math.abs(h)%Watch.SHARE_LINES.length];
+  return "🎬 "+(v.title||APP.NAME)+"\n"+line+(vs&&vs.ref?"\n📖 "+vs.ref:"")+"\n▶ Watch free on JesusReels (no sign-up):"; };
+Watch.shareVideo = function(v){ var url=Watch.shareUrl(v), text=Watch.shareMsg(v), title=v.title||APP.NAME;
+  var ns=(typeof nativeShare==="function")?nativeShare():null;
+  if(ns){ ns.share({title:title,text:text,url:url}).catch(function(e){ if(!/abort|cancel/i.test(String(e&&((e.name||"")+" "+(e.message||""))))) Watch.shareSheet(title,text,url); }); }
+  else Watch.shareSheet(title,text,url); };
+Watch.copy = function(s, btn){ var done=function(){ toast(t("copied")); if(btn) btn.textContent="✅ Link copied"; };
+  var fb=function(){ try{ var ta=document.createElement("textarea"); ta.value=s; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }catch(e){} };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,fb); return; } }catch(e){} fb(); };
+Watch.shareSheet = function(title, text, url){ var full=text+(url?" "+url:"");
+  openSheet(function(b){ b.appendChild(el("h3","","💛 Share the blessing")); var pv=el("div","shpv"); pv.textContent=full; b.appendChild(pv);
+    var cp=el("button","btn fire big","📋 Copy link"); cp.addEventListener("click",function(){ Watch.copy(full,cp); }); b.appendChild(cp);
+    var row=el("div","shrow");
+    [["💬 WhatsApp","https://wa.me/?text="+encodeURIComponent(full)],["💙 Messenger","fb-messenger://share/?link="+encodeURIComponent(url||"")],["✉️ SMS","sms:?&body="+encodeURIComponent(full)]].forEach(function(x){
+      var a=el("a","shbtn",x[0]); a.href=x[1]; if(/^https:/.test(x[1])){ a.target="_blank"; a.rel="noopener noreferrer"; } row.appendChild(a); });
+    b.appendChild(row); });
 };
+/* Dec 17: bottom-left Reels tab = pause / play while already on Reels */
+Watch.tabTogglePlay = function(){ if(!document.body.classList.contains("watching")) return false;
+  var it=Watch.items&&Watch.items[Watch.active]; if(!it||it.type!=="video"||!it.node||it.v.provider==="facebook") return false;
+  Watch.hap(10); Watch.togglePause(it.node,it.v); return true; };
+Watch.syncTabPP = function(){ var b=document.querySelector('#tabs button[data-tab="watch"]'); if(!b) return; var it=Watch.items&&Watch.items[Watch.active];
+  var p=!!(it&&it.type==="video"&&it.userPaused&&document.body.classList.contains("watching")); b.classList.toggle("paused",p);
+  var lb=b.querySelector("[data-s]"); if(lb){ if(p){ if(!lb.hasAttribute("data-orig")) lb.setAttribute("data-orig",lb.textContent); lb.textContent="Paused"; } else if(lb.hasAttribute("data-orig")){ lb.textContent=lb.getAttribute("data-orig"); lb.removeAttribute("data-orig"); } }
+  b.setAttribute("aria-label", p?"Reels paused. Tap to play":"Reels"); };
 Watch.togglePause = function(s, v){
   var it=Watch.items[Watch.active]; if(!it||it.v!==v||v.provider==="facebook") return;
   var icon=s.querySelector(".pp");
   if(it.userPaused){ it.userPaused=false; Watch.cmd(it,"play"); if(icon) icon.remove(); Watch.flashIcon(s,"▶"); }
   else { it.userPaused=true; Watch.cmd(it,"pause"); if(!icon){ icon=el("div","pp","▶"); s.appendChild(icon); } }
+  Watch.syncTabPP();
 };
 
 /* ===== Build 9 (Dec 16): feed search overlay. Main screen stays the full-screen feed.

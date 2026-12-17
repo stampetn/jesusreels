@@ -117,3 +117,11 @@ Only **one AI should edit at a time**. Pull before you start, keep changes small
 - Main Reels feed (`Watch.mixClips`): promoted parts are slotted after 4, then every 6-7 videos (not in Parent Mode / cartoons / search). They play through the embed with start/end, loop inside the part, and show a gold "Part N of M ▶" pill in the caption (outside the player chrome) that opens the series at that part. Hearts on parts stay on the device (no server video record) but still send the like signal.
 - Catalog cache now carries `seedV` (seed builtAt + clipsAt) and rebuilds when the seed changes.
 - Deploy (no APK): same esbuild bundle to BOTH workers: tampo-live (assets + DO code) and jr (API handler; no ASSETS binding, serves /app via OLD). Installed APKs get the new York parts and the clips API now, but the feed pill + part signals need the next APK (bundled www).
+
+## Dec 17 (web-only, ?v=1217c): Amen Boost, Jesus mode, Reels-tab pause, Report v2, ministry Share, Series control strip
+- Amen Boost (watch.js `Watch.boostTap` / `Watch.faithTray`): tap the heart up to 7x per clip (floating gold icons on the right rail, +1..+7 pill, haptics, halo at 7x); hold 450 ms = tray (Amen / Praying / Fire Word / Peace). Batched POST /watch/api/boost {did,id,n,k} (650 ms debounce, flushed on swipe/hide). WatchHub keys `bu:<id>:<uid>` (cap 7) and `bst:<id>` {n,k}; feed returns `boosts` and merges them into `popular[id].boosts`; feed-algo adds up to +0.22.
+- Reels tab tapped while on Reels toggles pause/play (`Watch.tabTogglePlay`; tab shows a gold pulse + "Paused").
+- Report: 6 one-tap reasons (av, broken, offtopic, spam, inappropriate, other) + optional note (240), stored on v.reports[].note; 3 reporters still auto-hide.
+- Share: native share with warm text + https://jr.vumda.workers.dev/app/?v=<id> (clip parts: ?series=&part=); fallback sheet (Copy link, WhatsApp, Messenger, SMS). app.js shareText also falls back to this sheet.
+- Series player: control strip under the player (-10s / Play-Pause / +10s, 40px scrub hitbox, 6px gold track + knob, drag tooltip). Series tab: daily encouragement verse banner.
+- church_channels.json: +12 verified RSS channels (PH/Tagalog, Spanish, small US churches).

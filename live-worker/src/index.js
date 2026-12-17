@@ -295,7 +295,8 @@ export default {
       if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, h);
       const b = await readJson(req); if (!b || !DID_RE.test(b.did || "")) return json({ ok: false, error: "bad_device" }, 400, h);
       const uid = await uidOf(b.did);
-      if (op === "report") { if (tooFast("wr|" + uid, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/report", { uid, id: String(b.id || ""), reason: String(b.reason || "") }); return json(r.j, r.status, h); }
+      if (op === "report") { if (tooFast("wr|" + uid, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/report", { uid, id: String(b.id || ""), reason: String(b.reason || ""), note: String(b.note || "").slice(0, 240) }); return json(r.j, r.status, h); }
+      if (op === "boost") { if (tooFast("wb|" + uid, 150, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/boost", { uid, id: String(b.id || ""), n: Number(b.n) || 1, k: String(b.k || "") }); return json(r.j, r.status, h); }
       if (op === "pop" && req.method === "POST") { if (tooFast("wp|" + uid, 400, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/pop", { id: String(b.id || ""), k: String(b.k || "") }); return json(r.j, r.status, h); }
       if (op === "social") { if (tooFast("wx|" + uid, 240, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/social", { uid, id: String(b.id || "") }); return json(r.j, r.status, h); }
       if (op === "react") { if (tooFast("wa|" + uid, 120, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/react", { uid, id: String(b.id || ""), k: String(b.k || "") }); return json(r.j, r.status, h); }

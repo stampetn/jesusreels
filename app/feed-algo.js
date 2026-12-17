@@ -77,6 +77,7 @@
       s += 0.08;   /* never measured globally: small fair-test boost */
     }
     var pop = popular && popular[item.id]; if (pop) s += (0.15 + cold * 0.45) * Math.min(1, Math.log(1 + (pop.completes || 0) + 0.5 * (pop.views || 0)) / Math.log(50));
+    if (pop && pop.boosts) s += 0.22 * Math.min(1, Math.log(1 + pop.boosts) / Math.log(80));   /* Dec 17: community Amen boosts */
     return s;
   }
   /* ---------- filtering stage (before ranking) ---------- */

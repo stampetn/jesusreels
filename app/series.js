@@ -114,7 +114,7 @@ Series.leave = function(){ document.body.classList.remove("srtab"); clearInterva
 function skeleton(box){ var h=el("div","sr-hero sk"); box.appendChild(h); for(var r=0;r<3;r++){ var row=el("div","sr-row"); row.appendChild(el("div","sr-rt sk sk-t")); var sc=el("div","sr-scroll"); for(var k=0;k<4;k++){ var c=el("div","sr-card"); c.appendChild(el("div","sr-th sk")); c.appendChild(el("div","sk sk-l")); sc.appendChild(c); } row.appendChild(sc); box.appendChild(row); } }
 Series.render = function(){
   var box=document.getElementById("seriesBody"); if(!box) return; var st=box.scrollTop; box.innerHTML="";
-  var top=el("div","sr-top"); var lg=el("div","sr-logo"); var li=el("img",""); li.src="icons/icon-192.png"; li.alt=""; lg.appendChild(li); lg.appendChild(el("span","",t("srHome"))); top.appendChild(lg); box.appendChild(top);
+  var top=el("div","sr-top"); var lg=el("div","sr-logo"); var li=el("img",""); li.src="icons/icon-192.png"; li.alt=""; lg.appendChild(li); lg.appendChild(el("span","",t("srHome"))); top.appendChild(lg); box.appendChild(top); try{ box.appendChild(Series.encourage()); }catch(e){}
   if(!Series.cat){ skeleton(box); return; }
   try{ var dev=Series.dailyCard(); if(dev) box.appendChild(dev); }catch(e){}
   var cat=Series.cat;
@@ -215,8 +215,30 @@ Series.openPlayer = function(s, start, from){
     var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); if(pc) info.appendChild(pc); var wb=Series.whoBadge(Series.whoOf(s),"inplayer"); if(wb) info.appendChild(wb); sl.appendChild(info);
     feed.appendChild(sl); });
   var touch=el("div","srp-touch"); P.touch=touch; /* tap = play/pause; lives above the iframe only inside the stage */
-  var bar=el("div","srp-bar"); var tl=el("span","srp-time","0:00"); var tr=el("div","srp-track"); var fill=el("i",""); tr.appendChild(fill); bar.appendChild(tl); bar.appendChild(tr); P.bar={el:bar,fill:fill,tl:tl}; ov.appendChild(bar);
-  tr.addEventListener("click",function(e){ if(!P.dur) return; var r=tr.getBoundingClientRect(); var ep=P.s.episodes[P.i], off=Series.isClip(ep)?ep.start:0; P.clipEnded=false; Series.cmd("seekTo",[off+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*P.dur,true]); });
+  /* Dec 17: thumb-friendly control strip under the player: -10s / Play-Pause / +10s, 40px scrub hitbox with a 6px gold track + knob, live drag preview */
+  var bar=el("div","srp-bar"); var tr=el("div","srp-track"); tr.setAttribute("role","slider"); tr.setAttribute("aria-label","Seek"); var rail=el("div","srp-rail"); var fill=el("i",""); var knob=el("b","srp-knob"); rail.appendChild(fill); rail.appendChild(knob); tr.appendChild(rail); var tip=el("span","srp-tip"); tr.appendChild(tip);
+  var ctl=el("div","srp-ctl"); var SV=function(p){ return "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+p+"</svg>"; };
+  var bk=el("button","srp-tb srp-bk"); bk.innerHTML=SV("<path d='M3.5 12a8.5 8.5 0 1 0 2.8-6.3'/><path d='M3 4v5h5'/>")+"<em>10</em>"; bk.setAttribute("aria-label","Back 10 seconds");
+  var pp=el("button","srp-tb srp-pp"); pp.setAttribute("aria-label","Play");
+  var fw=el("button","srp-tb srp-fw"); fw.innerHTML=SV("<path d='M20.5 12a8.5 8.5 0 1 1-2.8-6.3'/><path d='M21 4v5h-5'/>")+"<em>10</em>"; fw.setAttribute("aria-label","Forward 10 seconds");
+  var tl=el("span","srp-time","0:00");
+  ctl.appendChild(bk); ctl.appendChild(pp); ctl.appendChild(fw); ctl.appendChild(tl); bar.appendChild(tr); bar.appendChild(ctl);
+  P.bar={el:bar,fill:fill,tl:tl,knob:knob,pp:pp,tip:tip,tr:tr}; ov.appendChild(bar);
+  var segOff=function(){ var ep=P.s.episodes[P.i]; return Series.isClip(ep)?ep.start:0; };
+  var seek=function(t){ if(!P.dur) return; t=Math.max(0,Math.min(Math.max(0,P.dur-0.5),t)); P.clipEnded=false; P.cur=t; Series.cmd("seekTo",[segOff()+t,true]); Series.bar(); };
+  var hap=function(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} };
+  bar.addEventListener("pointerdown",function(e){ e.stopPropagation(); }); bar.addEventListener("click",function(e){ e.stopPropagation(); });
+  bk.addEventListener("click",function(){ hap(); seek((P.cur||0)-10); });
+  fw.addEventListener("click",function(){ hap(); seek((P.cur||0)+10); });
+  pp.addEventListener("click",function(){ hap(); var play=Series.isHalted(P); P.pst=play?1:2; Series.cmd(play?"playVideo":"pauseVideo"); P.playing=play; P.ov.classList.toggle("paused",!play); Series.bar(); });
+  var frac=function(e){ var r=rail.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))); };
+  var prev=function(f){ fill.style.width=(f*100)+"%"; knob.style.left=(f*100)+"%"; tip.style.left=(f*100)+"%"; tip.textContent=fmt(f*P.dur); tl.textContent=fmt(f*P.dur)+" / "+fmt(P.dur); };
+  var pf=null;
+  tr.addEventListener("pointerdown",function(e){ if(!P.dur) return; e.preventDefault(); P.scrub=true; tr.classList.add("drag"); try{ tr.setPointerCapture(e.pointerId); }catch(x){} pf=frac(e); prev(pf); hap(); });
+  tr.addEventListener("pointermove",function(e){ if(!P.scrub) return; pf=frac(e); prev(pf); });
+  var done=function(ok){ if(!P.scrub) return; P.scrub=false; tr.classList.remove("drag"); if(ok&&pf!==null) seek(pf*P.dur); else Series.bar(); pf=null; };
+  tr.addEventListener("pointerup",function(){ done(true); }); tr.addEventListener("pointercancel",function(){ done(false); });
+  tr.addEventListener("touchmove",function(e){ if(P.scrub) e.preventDefault(); },{passive:false});
   P.obs=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting&&en.intersectionRatio>=0.6) Series.activate(+en.target.getAttribute("data-i")); }); },{root:feed,threshold:[0.6]});
   Array.prototype.forEach.call(feed.children,function(c){ P.obs.observe(c); });
   requestAnimationFrame(function(){ ov.classList.add("on"); feed.scrollTop=start*feed.clientHeight; Series.activate(start); });
@@ -227,7 +249,7 @@ Series.activate = function(i){
   if(P.i>=0 && P.cur>3) Series.save(s,P.i,P.cur,P.dur);
   Series.leavePart(P);
   if(P.fr){ P.fr.remove(); P.fr=null; }
-  P.i=i; P.cur=0; P.dur=Series.clipLen(s.episodes[i])||0; P.playing=false; P.ready=false; P.clipEnded=false;
+  P.i=i; P.cur=0; P.dur=Series.clipLen(s.episodes[i])||0; P.playing=false; P.pst=null; P.ready=false; P.clipEnded=false;
   var sl=P.feed.children[i]; if(!sl) return; var stage=sl.querySelector(".srp-stage");
   var e=s.episodes[i], clip=Series.isClip(e), start=Series.resumeT(Series.pkey(e)), _lr=(function(){ try{ if(window.Watch&&Watch.learnPush) Watch.learnPush("series", {id: e.v}, {s: s.id, done: false}); }catch(x){} return 0; })(), muted=window.Watch?!Watch.sound:false;
   var fr=document.createElement("iframe"); fr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; fr.setAttribute("allowfullscreen",""); fr.title=e.t;
@@ -240,7 +262,16 @@ Series.activate = function(i){
   var last=Series.last(); last[s.id]={i:i,v:e.v,t:Math.floor(start),d:e.d||0,at:Date.now()}; lsPut("jr_series_last",last);
 };
 Series.cmd = function(func,args){ var P=Series.player; if(!P||!P.fr||!P.fr.contentWindow) return; try{ P.fr.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"*"); }catch(e){} };
-Series.bar = function(){ var P=Series.player; if(!P) return; P.bar.fill.style.width=(P.dur?Math.min(100,P.cur/P.dur*100):0)+"%"; P.bar.tl.textContent=fmt(P.cur)+(P.dur?" / "+fmt(P.dur):""); };
+/* paused / ended / cued / unstarted = halted; buffering counts as playing so Pause always pauses */
+Series.isHalted = function(P){ var st=P.pst; return (st===2||st===0||st===5||st===-1||(st==null&&!P.playing)); };
+Series.bar = function(){ var P=Series.player; if(!P||!P.bar) return; var B=P.bar; var on=!Series.isHalted(P);
+  if(B.pp && B.ppState!==on){ B.ppState=on; B.pp.innerHTML=on?"<svg viewBox='0 0 24 24' width='26' height='26' fill='currentColor'><rect x='6' y='5' width='4.2' height='14' rx='1.2'/><rect x='13.8' y='5' width='4.2' height='14' rx='1.2'/></svg>":"<svg viewBox='0 0 24 24' width='26' height='26' fill='currentColor'><path d='M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z'/></svg>"; B.pp.setAttribute("aria-label",on?"Pause":"Play"); }
+  if(P.scrub) return; var pc=P.dur?Math.min(100,P.cur/P.dur*100):0; B.fill.style.width=pc+"%"; if(B.knob) B.knob.style.left=pc+"%"; B.tl.textContent=fmt(P.cur)+(P.dur?" / "+fmt(P.dur):""); };
+/* Dec 17: warm daily encouragement at the top of the Series tab (Manila day) */
+Series.encourage = function(){ var V=[["The joy of the LORD is your strength.","Nehemiah 8:10"],["I can do all things through Christ which strengtheneth me.","Philippians 4:13"],["His compassions fail not. They are new every morning.","Lamentations 3:22-23"],["Be strong and of a good courage… the LORD thy God is with thee.","Joshua 1:9"],["You are the light of the world.","Matthew 5:14"],["Weeping may endure for a night, but joy cometh in the morning.","Psalm 30:5"],["Casting all your worries on him, because he cares for you.","1 Peter 5:7"],["I have loved thee with an everlasting love.","Jeremiah 31:3"]];
+  var now=new Date(Date.now()+8*3600000), day=Math.floor(now.getTime()/86400000), h=now.getUTCHours(), v=V[day%V.length];
+  var box=el("div","jr-enc"); box.appendChild(el("div","jr-enc-g","☀️ "+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", beloved"));
+  var q=el("div","jr-enc-v"); q.appendChild(el("span","","“"+v[0]+"”")); q.appendChild(el("b",""," "+v[1])); box.appendChild(q); return box; };
 window.addEventListener("message",function(ev){
   var P=Series.player; if(!P||!P.fr||ev.source!==P.fr.contentWindow) return;
   var d=ev.data; if(typeof d==="string"){ try{ d=JSON.parse(d); }catch(x){ return; } } if(!d) return;
@@ -253,7 +284,7 @@ window.addEventListener("message",function(ev){
   /* clip part reached its end: stop here (never run on into the next part of the long sermon) and advance straight to the next part (no countdown) */
   if(isClip && !P.clipEnded && typeof inf.currentTime==="number" && inf.currentTime>=ce.end-0.3 && inf.currentTime<ce.end+30){ P.clipEnded=true; Series.cmd("pauseVideo"); P.partDone=true; Series.sig("complete", ce, 1);
     Series.save(P.s,P.i,P.dur,P.dur); try{ if(window.Watch&&Watch.learnPush) Watch.learnPush("series", {id: ce.v}, {s: P.s.id, done: true}); }catch(x){} Series.countdown(); Series.bar(); return; }
-  if(typeof inf.playerState==="number"){ P.playing=inf.playerState===1; P.ov.classList.toggle("paused",inf.playerState===2);
+  if(typeof inf.playerState==="number"){ P.pst=inf.playerState; P.playing=inf.playerState===1; P.ov.classList.toggle("paused",inf.playerState===2); Series.bar();
     if(inf.playerState===0 && isClip && P.clipEnded){ Series.bar(); return; }
     if(inf.playerState===0){ if(isClip) P.clipEnded=true; Series.save(P.s,P.i,P.dur||P.cur,P.dur||P.cur); try{ var ep=P.s.episodes[P.i]; if(window.Watch&&Watch.learnPush&&ep) Watch.learnPush("series", {id: ep.v || ep.id || "ep"}, {s: P.s.id, done: true}); }catch(e){} Series.countdown(); } }
   Series.bar();

@@ -799,3 +799,47 @@ body.jr-needsunmute .slide.playing .sndbadge::after{content:"Tap for sound";font
 #wresbar .wrcnt{flex:none;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:#1a1204;background:linear-gradient(135deg,#f3cf7a,#d9a441)}
 #wresbar .wrcnt:empty{display:none}
 #wresbar .wrq .qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Dec 17: "Jesus mode" warm sunrise-gold radiance in the chrome (never on the player) ===== */
+:root{--sun1:#ffd36b;--sun2:#ffb347;--sun3:#ff8a3d;--sunglow:rgba(255,196,92,.45)}
+#tabs button.on{opacity:1;color:var(--sun1)}
+#tabs button.on .ic{filter:drop-shadow(0 0 6px var(--sunglow)) drop-shadow(0 0 14px rgba(255,170,60,.22))}
+#tabs button.on::after{background:linear-gradient(90deg,#ffe29a,var(--sun2),var(--sun3));box-shadow:0 0 10px var(--sunglow)}
+#tabs button[data-tab=watch].paused .ic{color:var(--sun1);animation:jrPP 1.6s ease-in-out infinite}
+#tabs button[data-tab=watch].paused{color:var(--sun1)}
+@keyframes jrPP{0%,100%{transform:translateY(-2px) scale(1.05);filter:drop-shadow(0 0 4px var(--sunglow))}50%{transform:translateY(-2px) scale(1.18);filter:drop-shadow(0 0 12px rgba(255,200,90,.85))}}
+.btn.fire{background:linear-gradient(135deg,#ffe08a,var(--sun2) 55%,var(--sun3));color:#2a1500;border-color:transparent;box-shadow:0 6px 18px rgba(255,160,60,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+.rxp.on,.chip.on{box-shadow:0 0 0 1px rgba(255,211,107,.55),0 0 16px rgba(255,190,80,.28)}
+/* Amen Boost */
+.slide .side button.rb.heart.pop .ri{animation:amPop .38s ease}
+@keyframes amPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.slide .side button.rb.heart.on .ri{border-color:rgba(255,211,107,.55)}
+.slide .side button.rb.heart.halo .ri{border-color:var(--sun1);box-shadow:0 0 0 3px rgba(255,211,107,.25),0 0 18px rgba(255,196,92,.75),0 0 34px rgba(255,170,60,.35);animation:amHalo 2.4s ease-in-out infinite}
+@keyframes amHalo{0%,100%{box-shadow:0 0 0 3px rgba(255,211,107,.22),0 0 16px rgba(255,196,92,.6)}50%{box-shadow:0 0 0 4px rgba(255,211,107,.35),0 0 26px rgba(255,196,92,.9)}}
+.slide .side button.rb.heart.halo small{color:var(--sun1)}
+.bfloat{position:absolute;z-index:6;pointer-events:none;line-height:1;opacity:0;animation:bfUp 1.35s cubic-bezier(.2,.7,.3,1) forwards;filter:drop-shadow(0 0 6px rgba(255,200,90,.85))}
+@keyframes bfUp{0%{transform:translate(0,0) scale(.55);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0px),-180px) scale(1.15);opacity:0}}
+.bcombo{position:absolute;z-index:7;pointer-events:none;padding:5px 11px;border-radius:999px;font:900 15px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#2a1500;background:linear-gradient(135deg,#ffe9a8,var(--sun2));box-shadow:0 0 14px rgba(255,190,80,.6);animation:bcIn 1.1s ease forwards}
+.bcombo.max{background:linear-gradient(135deg,#fff3c9,#ffd36b 50%,#ffb347);box-shadow:0 0 22px rgba(255,200,90,.9)}
+@keyframes bcIn{0%{transform:scale(.6) translateX(6px);opacity:0}15%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.ftray{position:absolute;z-index:9;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(24,16,4,.86);border:1px solid rgba(255,211,107,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 18px rgba(255,190,80,.25);animation:ftIn .16s ease}
+@keyframes ftIn{from{opacity:0;transform:translateX(8px) scale(.96)}to{opacity:1;transform:none}}
+.ftray .fopt{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;color:#fff3d6;font-weight:800;font-size:14px;background:rgba(255,211,107,.08);border:1px solid rgba(255,211,107,.25);white-space:nowrap}
+.ftray .fopt .e{font-size:19px}
+.ftray .fopt:active{background:rgba(255,211,107,.25)}
+/* Report sheet */
+.rphint{margin:-2px 0 8px}
+.rpnote{width:100%;box-sizing:border-box;min-height:54px;resize:none;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:inherit;font:inherit;font-size:14px;margin-bottom:10px}
+.rpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpopt{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit;font-size:14px;text-align:left}
+.rpopt .e{font-size:18px}
+.rpopt:active{border-color:var(--sun1);background:rgba(255,211,107,.14)}
+/* Share fallback sheet */
+.shpv{white-space:pre-wrap;font-size:13.5px;line-height:1.4;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,211,107,.25);margin-bottom:10px;overflow-wrap:anywhere}
+.shrow{display:flex;gap:8px;margin-top:8px}
+.shbtn{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;text-decoration:none;color:#fff3d6;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,211,107,.3)}
+/* Series daily encouragement */
+.jr-enc{margin:2px 14px 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,211,107,.16),rgba(255,138,61,.08) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,211,107,.32);box-shadow:0 0 24px rgba(255,190,80,.10)}
+.jr-enc-g{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--sun1)}
+.jr-enc-v{margin-top:4px;font-size:14.5px;line-height:1.4;color:#fff8e8}
+.jr-enc-v b{display:inline-block;margin-left:4px;font-size:12px;color:#ffd99a;font-weight:800}

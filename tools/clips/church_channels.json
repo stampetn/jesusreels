@@ -165,6 +165,109 @@
    "kind": "re-upload",
    "enabled": false,
    "note": "paused: appears to be a re-upload channel with clickbait titles"
+  },
+  {
+   "name": "Christ's Commission Fellowship (CCF)",
+   "channelId": "UCF1Wrrlls2ioQyn5WG-_nIQ",
+   "handle": "@CCFmainTV",
+   "kind": "church",
+   "enabled": true,
+   "note": "Philippines (Pasig); English/Taglish Sunday services; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "tl"
+  },
+  {
+   "name": "Jesus Is Lord Church Worldwide",
+   "channelId": "UCVppYdcDfve_kDEnNXXKhaQ",
+   "handle": "@JILWorldwide",
+   "kind": "church",
+   "enabled": true,
+   "note": "Philippines; Tagalog/English services; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "tl"
+  },
+  {
+   "name": "Feast Taytay",
+   "channelId": "UCMhQZDXufDUh5WJo7Nv2QeQ",
+   "handle": "@FeastTaytay",
+   "kind": "catholic-community",
+   "enabled": true,
+   "note": "Philippines (Taytay, Rizal); local Catholic Feast talks, Taglish; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "tl"
+  },
+  {
+   "name": "El Shaddai DWXI",
+   "channelId": "UC8orzrZ2Kq2swEEBmUfpU8w",
+   "handle": "@ElShaddaiDWXI",
+   "kind": "catholic-community",
+   "enabled": true,
+   "note": "Philippines; Catholic charismatic, Tagalog; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "tl"
+  },
+  {
+   "name": "Greenhills Christian Fellowship Peel",
+   "channelId": "UCPj5Bc-yhe5TD7W_EPXZ6TA",
+   "handle": "@gcfpeel",
+   "kind": "church",
+   "enabled": true,
+   "note": "Filipino church in Peel, Ontario (global Filipino diaspora); RSS verified 200 with entries + embeddable (Dec 17, 2026)"
+  },
+  {
+   "name": "El Lugar de Su Presencia",
+   "channelId": "UCgdpiakw3lGkW27tSwptAow",
+   "handle": "@SuPresencia",
+   "kind": "church",
+   "enabled": true,
+   "note": "Spanish; Bogota, Colombia; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "es"
+  },
+  {
+   "name": "1era Iglesia Bautista de San Bernardo",
+   "channelId": "UCeW5-lujm_lVpm1IB74syQQ",
+   "handle": "@pibsanbdo",
+   "kind": "church",
+   "enabled": true,
+   "note": "Spanish; small local church, San Bernardo, Chile; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "es"
+  },
+  {
+   "name": "Iglesia Biblica Bautista Gracia",
+   "channelId": "UClqpLL3ymZW2jBnkqDjvJeA",
+   "handle": "@IglesiaBiblicaBautistaGracia",
+   "kind": "church",
+   "enabled": true,
+   "note": "Spanish; small local Baptist church; RSS verified 200 with entries + embeddable (Dec 17, 2026)",
+   "lang": "es"
+  },
+  {
+   "name": "Grace Baptist Kittanning",
+   "channelId": "UCzUpY2BtiG42jDzkKW1NjfQ",
+   "handle": "@gracebaptistkittanning",
+   "kind": "church",
+   "enabled": true,
+   "note": "small local US church, Kittanning, PA; RSS verified 200 with entries + embeddable (Dec 17, 2026)"
+  },
+  {
+   "name": "Mt. Pleasant Baptist Church - Twin Oaks",
+   "channelId": "UCS8Ab91KkbB2Oq1dmyxjJrw",
+   "handle": "@mt.pleasantbaptistchurch-t2273",
+   "kind": "church",
+   "enabled": true,
+   "note": "small local US church, Twin Oaks, PA; RSS verified 200 with entries + embeddable (Dec 17, 2026)"
+  },
+  {
+   "name": "Windsor Baptist Church",
+   "channelId": "UCyQnksJFx4UOI4FFVZhb9Yg",
+   "handle": "@WindsorBaptistChurch",
+   "kind": "church",
+   "enabled": true,
+   "note": "small local US church; RSS verified 200 with entries + embeddable (Dec 17, 2026)"
+  },
+  {
+   "name": "Fellowship Bible Church",
+   "channelId": "UCfFWPxoCJMWe2IRXrRpkaRg",
+   "handle": "@FellowshipBibleChurch",
+   "kind": "church",
+   "enabled": true,
+   "note": "local US church, weekly sermons; RSS verified 200 with entries + embeddable (Dec 17, 2026)"
   }
  ]
 }
