@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-35 ?v=1217t: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217s", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217t", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -65,13 +65,22 @@
   var SPAM_AUTHOR = /^(yem edits|stories of the bible)$|\bedits?\b|\bquotes?\b|clickbait|motivation daily/i;
   var AI_SLOP = /(^|[^a-z])ai([^a-z]|$)|#ai\w*|a\.i\.|ai[- ]generated|generated (by|with) ai|made with ai|artificial intelligence|chatgpt|midjourney|\bsora\b|runway ?ml|kling|\bveo ?3\b|leonardo ?ai|stable diffusion|deepfake|aijesus|jesusai/i;   /* TA-27: no "Jesus AI" / AI-generated content at all */
   var SPAM_TITLE = /you won'?t believe|must watch|shocking|😱|🤯|\bai art\b|ai generated|quote of the day|#edit\b|#xyzbca|#fyp|💀|#viral/i;
-  var KID_OK = /superbook|torchlighters|bibleproject|bible app for kids|little scripture|kids|children|animated|animation|cartoon|bible stor|veggie|minno|\bjr\b|song for/i;
+  /* TA-35: Kids (7) is allow-list only. The old KID_OK matched "jr" (Richard Lorenzo Jr.!), plus loose "kids"/"children"/"animation"/"bible stor" titles from adult or unverified channels. */
+  var KID_CH = /saddleback ?kids|superbook|crossroads ?kids|veggie ?tales|\bminno\b|bible app for kids|youversion kids|paws ?(&|and|n) ?tales|life ?kids|listener ?kids|hillsong ?kids|worship together kids|seeds (family )?kids|seeds family worship|\byancy\b|slugs ?(&|and|n) ?bugs|gizmogo/i;
+  var KID_ADULT = /richard lorenzo|\brlj\b|\brroc\b|chop it up|daniel adams|supernatural life|kathryn krick|katheryn|deliverance|warfare|spiritual (battle|warfare)|trauma|marriage|prison|addict|sermon|preach|pastor|podcast|testimon|prophe|end times|demon|horror|smoke shop|drunk|homeless/i;
   var KID_BAD = /depress|anxi|suicid|demon|devil|satan|\bhell\b|\bwar\b|death|dead|\bdie\b|kill|blood|sex|abuse|addict|drug|testimon|prophec|end times|apocal|rapture|💀|edit|horror|scary|fear|crucif|violen|divorce|exorcis|sermon|warfare|alcohol|leviticus|sacrific|consecrat|judgment|wrath|sin\b/i;
   var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer|richard lorenzo|\brroc\b|\brlj\b|chop it up rich|supernatural life|daniel adams|kathryn krick/i;   /* TA-28 Tier 1 */
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
   var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids|echoes ?of ?his ?word/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids); TA-28: Echoes of His Word Bible (YouTube AI label) */
   function blocked(v) { return DEAD.has(v.v) || SLOP_CH.test((v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || "")) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
-  function kidSafe(v) { var tx = textOf(v); return (v.cartoon || v.kidSeries || KID_OK.test(tx)) && !KID_BAD.test(tx); }
+  function kidSafe(v) {
+    if (!v) return false;
+    var who = (v.a || "") + " " + (v.h || "") + " " + (v.series || ""), tx = textOf(v) + " " + (v.h || "");
+    if (SLOP_CH.test(who + " " + (v.t || "") + " " + (v.series || ""))) return false;
+    if (v.kidCurated) return !KID_BAD.test(v.t || "");
+    if (KID_ADULT.test(tx)) return false;
+    return KID_CH.test(who) && !KID_BAD.test(tx);
+  }
   function netOf(id) { var s = D.votes.scores[id]; return s ? (s.up | 0) - (s.down | 0) : 0; }
   function tierOf(v) {
     var net = netOf(v.id), q = (D.lq[v.id] || [0])[0] || 0, tags = ((v.t || "").match(/#/g) || []).length;
@@ -82,8 +91,8 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids")]).then(function (r) {
+  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -94,6 +103,11 @@
     D.clips = (C.clips || []).map(function (c) { return { type: "clip", id: c.id, v: c.v, start: c.start | 0, end: c.end | 0, t: c.t, a: c.channel, series: c.series, sid: c.sid, n: c.n, m: c.m, tags: c.tags || [], hot: !!c.hot, verse: epVerse(c.verse) }; });
     D.series = Sx.series || []; D.rows = Sx.rows || []; D.hero = Sx.hero;
     D.kidsSeries = K.series || []; D.kidsRows = K.rows || [];
+    /* TA-35: curated, verified kids Reels (genuine kids animation + kids worship channels, oEmbed + embeddable checked, WEB verse each) */
+    var KC = r[6] || {};
+    D.kidReels = (KC.videos || []).map(function (x) { return { type: "reel", id: "kid:" + x.v, v: x.v, t: x.t || "", a: x.a || "", h: "", theme: x.theme || "", cartoon: true, kidCurated: true, ts: 0, verse: x.verse || null }; });
+    (KC.series || []).forEach(function (sx) { D.kidLocal[sx.id] = sx; });
+    mergeKidSeries();
     D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
     D.trends.daily.concat(D.trends.weekly).forEach(function (x) { if (x.k === "reel") D.hot.add(x.id); });
     if (V && V.scores) D.votes = { scores: V.scores, hidden: V.hidden || [] };
@@ -104,7 +118,7 @@
   function loadKidParts() {
     if (kidPartsP) return kidPartsP;
     kidPartsP = dataP.then(function () {
-      return Promise.all(D.kidsSeries.slice(0, 8).map(function (s) { return getSeries(s.id, true); }));
+      return Promise.all(D.kidsSeries.filter(function (s) { return s.id !== "torchlighters"; }).slice(0, 8).map(function (s) { return getSeries(s.id, true); }));
     }).then(function (list) {
       var out = [];
       list.forEach(function (s) { if (!s) return; s.episodes.slice(0, 4).forEach(function (e, i) { out.push(partItem(s, e, i, true)); }); });
@@ -112,9 +126,18 @@
     });
     return kidPartsP;
   }
+  /* TA-35: Kids Series = backend kids catalog (if any) + curated local kids series; Torchlighters (animated heroes) comes from the general catalog */
+  function mergeKidSeries() {
+    var have = {}; D.kidsSeries.forEach(function (x) { have[x.id] = 1; });
+    Object.keys(D.kidLocal).forEach(function (id) { if (!have[id]) { var c = Object.assign({}, D.kidLocal[id]); delete c.episodes; D.kidsSeries.push(c); have[id] = 1; } });
+    var tl = D.series.filter(function (x) { return x.id === "torchlighters"; })[0];
+    if (tl && !have.torchlighters) D.kidsSeries.push(tl);
+  }
   function getSeries(id, kids) {
     var key = (kids ? "k:" : "a:") + id;
     if (D.full[key]) return Promise.resolve(D.full[key]);
+    if (kids && D.kidLocal[id]) { D.full[key] = D.kidLocal[id]; return Promise.resolve(D.kidLocal[id]); }
+    if (kids && id === "torchlighters") kids = false;
     return getJSON("series/" + encodeURIComponent(id) + (kids ? "?audience=kids" : "")).then(function (d) { if (d && d.series && d.series.episodes) { D.full[key] = d.series; return d.series; } return null; });
   }
   /* TA-30: Series parts carry their own connected verse (seed "verse" ref); the verse text is filled from the WEB Bible on screen */
@@ -149,7 +172,7 @@
   }
   function buildFeed(exclude) {
     var lane = S.lane, ex = exclude || {};
-    var reels = D.reels.filter(function (v) { return !ex[v.id] && okForProfile(v); }).map(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); v.score = scoreOf(v); return v; });
+    var reels = (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return !ex[v.id] && okForProfile(v); }).map(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); v.score = scoreOf(v); return v; });
     reels.sort(function (a, b) { return b.score - a.score; });
     var match = [], rest = [], low = [];
     reels.forEach(function (v) { if (v.tier === 3) low.push(v); else (inLane(v, lane) ? match : rest).push(v); });
@@ -170,6 +193,7 @@
       if (since >= gap && ci < rr.length) { out.push(rr[ci++]); since = 0; gap = gap === 2 ? 3 : (gap === 3 ? 4 : 3); }
     });
     while (ci < rr.length && out.length < 12) out.push(rr[ci++]);
+    if (P.kids) { /* TA-35: a kids Series part and the same curated Reel share one video: show it once */ var kv = {}; out = out.filter(function (v) { if (!v.v) return true; var k = v.v + ":" + (v.start | 0); if (kv[k]) return false; kv[k] = 1; return true; }); }
     /* Pick Your Next Vibe shelf every ~12 Reels */
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
@@ -785,7 +809,7 @@
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
     var hit = function (tx) { tx = tx.toLowerCase(); return words.every(function (w) { return tx.indexOf(w) >= 0; }); };
     var ser = seriesList().filter(function (s) { return hit(s.title + " " + s.channel + " " + (s.desc || "") + " " + (s.row || "")); }).slice(0, 10);
-    var reels = D.reels.filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme); }).slice(0, 30);
+    var reels = (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme); }).slice(0, 30);
     if (!P.kids) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
     reels.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.type === "clip" ? 1 : tierOf(v); });
     searchHits = reels;
@@ -855,7 +879,7 @@
     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch") openAddChannel("profile");
     else if (a === "switch") requestSwitch();
-    else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
+    else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return !P.kids || kidSafe(v); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
     else if (a === "pin") changePin();
     else if (a === "reset") { if (confirm("Reset " + P.name + "'s feed? Taste, lanes, history and hidden videos start fresh.")) { var keep = S.saved; S = loadState("__none__"); S.saved = keep; LS.set("jrm_p_" + P.id, S); renderLanes(); render(buildFeed(), 0); switchTab("reels"); toast("Feed reset for " + P.name); } }
@@ -1026,7 +1050,7 @@
   function renderFallback(d) {
     var el = $("#results"); SQ.done = true; SQ.more = false;
     var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v); }).slice(0, 6);
-    if (picks.length < 4) D.reels.filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    if (picks.length < 4) (P.kids ? D.kidReels.concat(D.reels) : D.reels).filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
     picks.forEach(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); }); FB.picks = picks;
     var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
     $("#addChBtn").classList.add("fb-hide");   /* the fallback has its own Add a Channel button */
@@ -1241,8 +1265,9 @@
   function creatorItems(v) {
     var k = creatorKey(v.a), seen = {}, out = [];
     if (!k) return out;
-    [].concat(D.reels, D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
+    [].concat(D.reels, P && P.kids ? D.kidReels : [], D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
       if (!x || x.type === "vibe" || creatorKey(x.a) !== k || blocked(x)) return;
+      if (P && P.kids && !kidSafe(x)) return;
       var id = x.v + ":" + (x.start | 0); if (seen[id]) return; seen[id] = 1;
       if (S.hidden[x.id] || D.votes.hidden.indexOf(x.id) >= 0) return;
       out.push(x);
