@@ -416,7 +416,7 @@ body.series-strip-off.series-donate.series-mode #views{top:calc(var(--top) + 88p
 .sr-fallback .sr-addch{width:100%;margin:4px 0 8px}
 .addch-btn.fb-hide{display:none}
 
-/* TA-33 (?v=1217r): Add Profile - branded avatar grid (JesusReels logo + gold emblems), real color swatches, dark/gold Kid Mode switch */
+/* TA-33 (?v=1217s): Add Profile - branded avatar grid (JesusReels logo + gold emblems), real color swatches, dark/gold Kid Mode switch */
 .av-gold{background:linear-gradient(145deg,#ffe08a,#f5c542 55%,#b8860b)}
 .av-blue{background:linear-gradient(145deg,#93c5fd,#3b82f6 55%,#1d4ed8)}
 .av-emerald{background:linear-gradient(145deg,#6ee7b7,#10b981 55%,#047857)}

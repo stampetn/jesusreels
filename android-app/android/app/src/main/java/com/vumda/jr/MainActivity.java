@@ -26,13 +26,23 @@ public class MainActivity extends BridgeActivity {
     private boolean pipRequested = false;
 
     /** 1.0.12 Picture-in-Picture: the web app reports whether a video is playing and whether it is landscape. */
-    public static class PipBridge {
+    public class PipBridge {
         volatile boolean playing = false;
         volatile boolean landscape = false;
         @JavascriptInterface
         public void setPlayback(boolean playing, boolean landscape) {
             this.playing = playing;
             this.landscape = landscape;
+            // 1.0.15: Android 12+ auto-enter PiP (Prime Video style) follows the current playback state.
+            updatePipParams();
+        }
+        /** 1.0.15: in-app PiP button -> pop straight out into the floating OS PiP window. */
+        @JavascriptInterface
+        public void enterPip() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { enterPipNow(); }
+            });
         }
     }
 
@@ -105,6 +115,47 @@ public class MainActivity extends BridgeActivity {
         // 1.0.11: do not request audio focus ourselves; the WebView requests it for media, and our own request made
         // the WebView's request look like a focus loss, which paused/muted the video shortly after it started.
         js("window.JRAudio&&JRAudio.foreground()");
+        updatePipParams();
+    }
+
+    /**
+     * 1.0.15: Android 12+ (S) auto-enter Picture-in-Picture. While a video plays, swiping Home, switching apps or the
+     * gesture-nav swipe smoothly shrinks the video into the floating mini window (like Amazon Prime Video / YouTube).
+     * Called on the UI thread whenever the web app reports playback and on resume. No-op on Android 8-11 (those use
+     * onUserLeaveHint / leaveApp -> enterPipIfPlaying).
+     */
+    private void updatePipParams() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    setPictureInPictureParams(pipParamsBuilder().build());
+                } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    private PictureInPictureParams.Builder pipParamsBuilder() {
+        // 9:16 for Shorts, 16:9 for landscape videos (both inside Android's allowed 1:2.39 .. 2.39:1).
+        Rational ratio = pipBridge.landscape ? new Rational(16, 9) : new Rational(9, 16);
+        PictureInPictureParams.Builder b = new PictureInPictureParams.Builder().setAspectRatio(ratio);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            b.setAutoEnterEnabled(pipBridge.playing);
+            b.setSeamlessResizeEnabled(true);
+        }
+        return b;
+    }
+
+    /** 1.0.15: enter the floating OS PiP window now (in-app PiP button), using the current aspect ratio. */
+    private void enterPipNow() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        if (isInPictureInPictureMode()) return;
+        try {
+            pipRequested = enterPictureInPictureMode(pipParamsBuilder().build());
+        } catch (Exception e) {
+            pipRequested = false;
+        }
     }
 
     /** Home / switching apps: if a video is playing, continue it in a small Picture-in-Picture window. */
@@ -129,10 +180,7 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         if (!pipBridge.playing || isInPictureInPictureMode()) return;
         try {
-            // 9:16 for Shorts, 16:9 for landscape videos (both inside Android's allowed 1:2.39 .. 2.39:1).
-            Rational ratio = pipBridge.landscape ? new Rational(16, 9) : new Rational(9, 16);
-            PictureInPictureParams params = new PictureInPictureParams.Builder().setAspectRatio(ratio).build();
-            pipRequested = enterPictureInPictureMode(params);
+            pipRequested = enterPictureInPictureMode(pipParamsBuilder().build());
         } catch (Exception e) {
             pipRequested = false;
         }

@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217r", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217s", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -423,9 +423,17 @@
   ctl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-c]"); if (!b) return; var c = b.dataset.c;
     if (c === "back") seekBy(-10); else if (c === "fwd") seekBy(10);
-    else if (c === "play") { try { if (PL.paused) { PL.yt.playVideo(); PL.paused = false; } else { PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); }
+    else if (c === "play") { try { if (PL.paused) { PL.yt.playVideo(); PL.paused = false; } else { PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); setTimeout(nativeReport, 0); }
     else if (c === "fs") { if (PL.fs) fsExit(false); else fsEnter(); }
-    else if (c === "pip") { pipStart(); return; }
+    else if (c === "pip") {
+      /* TA-34 (?v=1217s, APK 1.0.15): inside the Android app, pop straight out into the floating OS PiP window over Home / other apps. */
+      if (PL.on >= 0 && PL.cur && nativeApp() && window.JRNative && typeof JRNative.enterPip === "function") {
+        if (PL.fs) fsExit(false);
+        try { JRNative.setPlayback(true, PL.cur.type === "clip"); JRNative.enterPip(); } catch (e) {}
+        return;
+      }
+      pipStart(); return;
+    }
     showCtl(PL.paused);
   });
   rng.addEventListener("pointerdown", function () { scrubbing = true; showCtl(true); });
@@ -1065,7 +1073,8 @@
   var JP = window.JRPip = { on: false };
   function nativeApp() { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }
   function pipState() {
-    var playing = PL.on >= 0 && !!PL.cur && PL.playing && !PL.paused && !readerOpen() && (curTab === "reels" || PL.pip || PL.fs);
+    /* TA-34: loaded and not paused (Reels and Series clips share the one PL player); a video still buffering counts as playing. */
+    var playing = PL.on >= 0 && !!PL.cur && (PL.playing || !PL.paused) && !PL.paused && !readerOpen() && (curTab === "reels" || PL.pip || PL.fs);
     if (document.hidden && !JP.on) playing = false;
     return [!!playing, !!(PL.cur && PL.cur.type === "clip")];
   }
