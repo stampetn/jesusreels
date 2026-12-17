@@ -325,3 +325,45 @@ body.native-pip-mode .yt-host .pip-ui{display:none!important}
 .ac-done{text-align:center}.ac-done .ac-ic{margin:0 auto 10px}.ac-done p b{color:var(--gold)}
 .sr-spin{padding:14px;text-align:center;color:var(--gold);font-size:13px;opacity:.85}
 .sr-more{height:1px}
+
+/* TA-28: right-rail ⋯ (Report / More from), tappable creator, Report + More from this creator sheets */
+.cap button.who{background:none;border:0;padding:4px 0;margin-top:0;color:#c9cedb;font:inherit;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-align:left;max-width:100%}
+.cap button.who .who-go{color:var(--gold);font-size:15px;line-height:1}
+.rb.more i{font-size:22px;letter-spacing:1px}
+.jr-sheet h3{margin:0 0 6px;font-size:17px}
+.jr-sheet p{margin:0 0 12px;color:#b7bccb;font-size:13px}
+.jr-sheet .ac-ic{font-size:30px;margin-bottom:4px}
+.sh-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.sh-list button{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);font-weight:700;text-align:left}
+.sh-list button i{font-style:normal;font-size:20px}
+.rp-list{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.rp-list button{padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:600}
+.rp-list button.on{background:rgba(245,197,66,.18);border-color:var(--gold);color:#ffe6a3}
+.mbtns button.pri:disabled{opacity:.45}
+.modal.cr-modal .modal-card{max-height:82vh;overflow:auto}
+.cr-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cr-head h3{margin:0 0 2px}.cr-head p{margin:0}
+.cr-av{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#1d1400;background:linear-gradient(135deg,#ffe08a,var(--gold))}
+.cr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.cr-card{position:relative;padding:0;border:1px solid rgba(255,255,255,.10);border-radius:12px;overflow:hidden;background:#0d0f15;aspect-ratio:9/14}
+.cr-card img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-card .cr-t{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:10.5px;font-weight:700;line-height:1.25;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.85));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* TA-28: Add a Channel social-media permission */
+.ac-perm{display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;font-size:12.5px;line-height:1.4;color:#d6dae5;cursor:pointer}
+.ac-perm input{flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;accent-color:var(--gold)}
+.ac-permbox{margin-top:6px}
+.ac-permbox.hidden{display:none}
+
+/* TA-28: external donation row in the Series lane (only for series with a verified https donate link) */
+body.series-donate .series-lane{height:126px;grid-template-rows:22px 1fr 44px}
+body.series-donate.series-mode #views{top:calc(var(--top) + 126px)}
+.sl-donate{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 4px 0}
+.sl-donate.hidden{display:none}
+.sr-donate-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;border:1px solid rgba(245,197,66,.55);background:rgba(245,197,66,.10);color:#ffe6a3;font-size:12.5px;font-weight:700;text-decoration:none}
+.sr-donate-cap{font-size:10.5px;color:#8f95a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* TA-28: caption charity pill (CSS-only pulse every 20 s, rests quietly most of the time) */
+.cap .cap-donate{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px 6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(245,197,66,.45);background:rgba(20,16,6,.55);color:#ffe6a3;font-size:11.5px;font-weight:700;text-decoration:none;vertical-align:middle;animation:jrDonatePulse 20s ease-in-out infinite}
+@keyframes jrDonatePulse{0%,88%,100%{box-shadow:0 0 0 0 rgba(245,197,66,0);border-color:rgba(245,197,66,.45)}90%{box-shadow:0 0 0 2px rgba(245,197,66,.25),0 0 14px rgba(245,197,66,.35);border-color:rgba(255,224,138,.95)}93%{box-shadow:0 0 0 4px rgba(245,197,66,.12),0 0 20px rgba(245,197,66,.45);border-color:rgba(255,236,170,1)}96%{box-shadow:0 0 0 0 rgba(245,197,66,0);border-color:rgba(245,197,66,.6)}}
+@media (prefers-reduced-motion: reduce){.cap .cap-donate{animation:none}}

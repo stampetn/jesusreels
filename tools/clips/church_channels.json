@@ -268,6 +268,105 @@
    "kind": "church",
    "enabled": true,
    "note": "local US church, weekly sermons; RSS verified 200 with entries + embeddable (Dec 17, 2026)"
+  },
+  {
+   "name": "Richard Lorenzo Jr.",
+   "channelId": "UC5vh30d0ejyJG3Qk41o2dPQ",
+   "handle": "@RichardLorenzoJr-RROC",
+   "kind": "evangelist",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Street evangelism (user personal favorite)"
+  },
+  {
+   "name": "RROC International",
+   "channelId": "UC5-tqpRVwmQ2zKk81cURZdg",
+   "handle": "@RROC-International",
+   "kind": "church",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "RROC church channel, Orlando: Sunday services, altar testimonies"
+  },
+  {
+   "name": "RLJ Preaches",
+   "channelId": "UCUvuoTIybpjc9OQXzSaphRQ",
+   "handle": "@RLJPreaches",
+   "kind": "preaching",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Short sermon cuts by Richard Lorenzo Jr."
+  },
+  {
+   "name": "RLJ Evangelism",
+   "channelId": "UCNc5n_JOhtFWYu4SUiQYfGg",
+   "handle": "@RLJEvangelism",
+   "kind": "evangelism",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Street evangelism and prayer"
+  },
+  {
+   "name": "Let's Chop It Up Rich Podcast",
+   "channelId": "UCCfx27F-SL6p53iRy9bKgdQ",
+   "handle": "@LetsChopItUpRichPodcast",
+   "kind": "podcast",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Faith testimonies podcast; skip food/politics/LGBT topic shorts"
+  },
+  {
+   "name": "Richard Lorenzo Jr. Español",
+   "channelId": "UCP7CbT1JwXLYd-GAdjBvQ3A",
+   "handle": "@RichardLorenzoJrEspañol",
+   "kind": "evangelist-es",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "es",
+   "note": "Spanish-language evangelism"
+  },
+  {
+   "name": "Richard Lorenzo Jr. Music",
+   "channelId": "UC53TZf0Km7hX6rwd5UyqENw",
+   "handle": "@RichardLorenzoJrMusic",
+   "kind": "music",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Christian hip-hop by Richard Lorenzo Jr."
+  },
+  {
+   "name": "The Supernatural Life - Daniel Adams",
+   "channelId": "UCwO9rxUg-UEK_Jo4SAM_ouQ",
+   "handle": "@thesupernaturallifedanieladams",
+   "kind": "ministry",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "The Supernatural Life - Daniel Adams; heavy deliverance/demon content, curate carefully"
+  },
+  {
+   "name": "Apostle Kathryn Krick",
+   "channelId": "UC47753MdlT_J-5Gw8ARqa8Q",
+   "handle": "@apostlekathrynkrick",
+   "kind": "preacher",
+   "tier": 1,
+   "enabled": true,
+   "featured": true,
+   "lang": "en",
+   "note": "Owner-added Tier 1 (TA-28); teaching Shorts only, healing/deliverance clips not ingested"
   }
  ]
 }

@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-30, ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217n", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217o", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -67,9 +67,9 @@
   var SPAM_TITLE = /you won'?t believe|must watch|shocking|😱|🤯|\bai art\b|ai generated|quote of the day|#edit\b|#xyzbca|#fyp|💀|#viral/i;
   var KID_OK = /superbook|torchlighters|bibleproject|bible app for kids|little scripture|kids|children|animated|animation|cartoon|bible stor|veggie|minno|\bjr\b|song for/i;
   var KID_BAD = /depress|anxi|suicid|demon|devil|satan|\bhell\b|\bwar\b|death|dead|\bdie\b|kill|blood|sex|abuse|addict|drug|testimon|prophec|end times|apocal|rapture|💀|edit|horror|scary|fear|crucif|violen|divorce|exorcis|sermon|warfare|alcohol|leviticus|sacrific|consecrat|judgment|wrath|sin\b/i;
-  var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer/i;
+  var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer|richard lorenzo|\brroc\b|\brlj\b|chop it up rich|supernatural life|daniel adams|kathryn krick/i;   /* TA-28 Tier 1 */
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
-  var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids) */
+  var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids|echoes ?of ?his ?word/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids); TA-28: Echoes of His Word Bible (YouTube AI label) */
   function blocked(v) { return DEAD.has(v.v) || SLOP_CH.test((v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || "")) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function kidSafe(v) { var tx = textOf(v); return (v.cartoon || v.kidSeries || KID_OK.test(tx)) && !KID_BAD.test(tx); }
   function netOf(id) { var s = D.votes.scores[id]; return s ? (s.up | 0) - (s.down | 0) : 0; }
@@ -130,7 +130,7 @@
     });
   }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse) };
+    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
   function seriesList() { return P && P.kids ? D.kidsSeries : D.series; }
 
@@ -192,7 +192,8 @@
       '<button class="rb down' + (dn ? " on" : "") + '" data-a="down" type="button"><i>👎</i><span>Down</span></button>' +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i>🔖</i><span>Save</span></button>' +
       '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
-      '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button></div>";
+      '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button>" +
+      '<button class="rb more" data-a="more" type="button" aria-label="Report or more"><i>⋯</i><span>More</span></button></div>';
   }
   /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
   function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRVerses ? window.JRVerses.verseFor(v) : null; }
@@ -201,9 +202,11 @@
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
     var pill = v.type === "clip" ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + (PL.ctx && PL.ctx.sid ? esc(v.series) : "Series ›") + "</button>" : "";
+    var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
+    if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))">💛 Donate · 501(c)(3) ↗</a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : "TOP") + "</span>" : "";
     return '<div class="slide" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + railHTML(v) +
-      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="who">' + esc(v.a) + tier + "</div></div></div>";
+      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div>' + (v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>") + "</div></div>";
   }
   function render(items, start) {
     parkPlayer(false); hideUpNext();
@@ -585,6 +588,8 @@
     else if (a === "verse") openReader(b.dataset.ref);
     else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
+    else if (a === "more") openMore(v);
+    else if (a === "creator") openCreator(v);
   });
   feedEl.addEventListener("pointerdown", function (e) {
     var b = e.target.closest('[data-a="amen"]'); if (!b) return; var sl = b.closest(".slide");
@@ -629,12 +634,22 @@
       var items = s.episodes.map(function (e, i) { return partItem(s, e, i, kids); }).filter(function (x) { return !DEAD.has(x.v); });
       items.forEach(function (x) { x.lanes = lanesOf(x); x.tier = 1; });
       openList(items, clamp(part || 0, 0, items.length - 1), s.title, sid);
+      showDonate(s);
     });
+  }
+  /* TA-28: official external charitable donation link (data-driven: series.donate; opens the charity's own site, never in-app billing, no perks) */
+  function showDonate(s) {
+    var el = $("#slDonate"), d = s && s.donate, ok = !!(d && /^https:\/\//.test(d.url || ""));
+    document.body.classList.toggle("series-donate", ok); el.classList.toggle("hidden", !ok);
+    if (!ok) { el.innerHTML = ""; return; }
+    var host = String(d.url).replace(/^https:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+    el.innerHTML = '<a class="sr-donate-btn" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">Donate directly to ' + esc((s.title || "").replace(/^Who Is |\?$/g, "") || d.org) + ' ↗</a>' +
+      '<div class="sr-donate-cap">Opens ' + esc(host) + " · Goes straight to " + esc(d.org) + (d.ein ? " (501(c)(3), EIN " + esc(d.ein) + ")" : "") + ". No in-app perks.</div>";
   }
   function openList(items, idx, title, sid) {
     if (!items.length) return;
     if (!PL.ctx) { leaveActive(); PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); try { history.pushState({ jrm: "series" }, ""); } catch (e) {} }
-    PL.ctx = { sid: sid || null, title: title };
+    PL.ctx = { sid: sid || null, title: title }; showDonate(null);
     document.body.classList.add("series-mode"); $("#seriesLane").classList.remove("hidden");
     $("#slTitle").textContent = title; $("#slSub").textContent = items.length + (sid ? " parts · swipe sideways" : " videos");
     $("#slStrip").innerHTML = items.map(function (v, i) { return '<button class="sl-part" type="button" data-p="' + i + '" style="background-image:url(\'' + thumbOf(v.v) + '\')"><span>' + (sid ? "Part " + (i + 1) : esc((v.a || "").slice(0, 12))) + "</span></button>"; }).join("");
@@ -1044,6 +1059,8 @@
       '<div id="acHint" class="ac-hint"></div>' +
       '<input id="acName" class="ac-in" type="text" maxlength="80" placeholder="Name (optional)">' +
       '<textarea id="acNote" class="ac-in" rows="2" maxlength="200" placeholder="Why should families watch them? (optional)"></textarea>' +
+      '<label class="ac-perm" for="acPerm"><input id="acPerm" type="checkbox"><span>I own or represent this channel and give JesusReels permission to share clips on social media with credit.</span></label>' +
+      '<div id="acPermBox" class="ac-permbox hidden"><label class="ac-l" for="acContact">Your handle or email for credit (optional)</label><input id="acContact" class="ac-in" type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourhandle or email@church.org"></div>' +
       '<input id="acHp" class="ac-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div id="acMsg" class="ac-msg" role="status"></div>' +
       '<div class="mbtns"><button type="button" data-ac="x">Cancel</button><button type="button" class="pri" data-ac="go">Submit</button></div></div>',
@@ -1056,6 +1073,7 @@
       hint.className = "ac-hint" + (k ? " ok" : u.value.trim() ? " bad" : ""); return k;
     };
     u.addEventListener("input", check);
+    $("#acPerm").addEventListener("change", function () { $("#acPermBox").classList.toggle("hidden", !this.checked); if (this.checked) setTimeout(function () { try { $("#acContact").focus(); } catch (e) {} }, 50); });
     card.addEventListener("click", function (e) {
       var kb = e.target.closest("[data-k]"); if (kb) { type = kb.dataset.k; card.querySelectorAll("[data-k]").forEach(function (b) { b.classList.toggle("on", b === kb); }); return; }
       var b = e.target.closest("[data-ac]"); if (!b) return;
@@ -1063,7 +1081,8 @@
       if (b.dataset.ac === "done") return closeModal();
       if (!check()) { msg.textContent = "Please paste a YouTube @handle, channel link or sermon video link."; msg.className = "ac-msg err"; u.focus(); return; }
       go.disabled = true; go.textContent = "Checking…"; msg.textContent = ""; msg.className = "ac-msg";
-      var body = { url: u.value.trim(), name: $("#acName").value.trim(), note: $("#acNote").value.trim(), type: type, src: "app-" + BUILD + "-" + (from || ""), hp: $("#acHp").value };
+      var body = { url: u.value.trim(), name: $("#acName").value.trim(), note: $("#acNote").value.trim(), type: type, src: "app-" + BUILD + "-" + (from || ""), hp: $("#acHp").value, socialMediaPermission: !!$("#acPerm").checked };
+      if (body.socialMediaPermission && $("#acContact").value.trim()) body.permissionContact = $("#acContact").value.trim().slice(0, 120);
       if (window.JRM_AC_DRY) body.dry = true;
       fetch(API + "church-submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j || {} }; }); })
@@ -1080,10 +1099,83 @@
   }
   $("#addChBtn").addEventListener("click", function () { openAddChannel("search"); });
 
+  /* ---------- TA-28: ⋯ sheet, Report video (Google Play UGC moderation), More from this creator ---------- */
+  function sheet(html) { openModal('<div class="ac jr-sheet">' + html + "</div>", function () { $("#modal").classList.remove("ac-modal"); }); $("#modal").classList.add("ac-modal"); return $("#modalCard"); }
+  function openMore(v) {
+    if (!v) return;
+    var card = sheet("<h3>" + esc((v.t || "This video").slice(0, 60)) + "</h3>" +
+      '<div class="sh-list">' + (v.a ? '<button type="button" data-sh="creator"><i>👤</i><span>More from ' + esc(v.a) + "</span></button>" : "") +
+      '<button type="button" data-sh="report"><i>🚩</i><span>Report video</span></button></div>' +
+      '<div class="mbtns"><button type="button" data-sh="x">Cancel</button></div>');
+    card.addEventListener("click", function (e) { var b = e.target.closest("[data-sh]"); if (!b) return; var k = b.dataset.sh; if (k === "x") return closeModal(); if (k === "creator") return openCreator(v); if (k === "report") return openReport(v); });
+  }
+  var RP_REASONS = [["misleading", "Not Bible-based / misleading"], ["ai", "AI-generated or fake"], ["family", "Not family-safe"], ["hate", "Hateful or harassing"], ["spam", "Spam or clickbait"], ["broken", "Video won't play"], ["other", "Something else"]];
+  function openReport(v) {
+    if (!v) return;
+    var reason = "";
+    var card = sheet('<div class="ac-ic">🚩</div><h3>Report this video</h3><p>' + esc((v.t || "").slice(0, 80)) + (v.a ? " · " + esc(v.a) : "") + "</p>" +
+      '<div class="rp-list" role="radiogroup">' + RP_REASONS.map(function (r) { return '<button type="button" role="radio" data-rp="' + r[0] + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" +
+      '<textarea id="rpNote" class="ac-in" rows="2" maxlength="240" placeholder="Anything else we should know? (optional)"></textarea>' +
+      '<div id="rpMsg" class="ac-msg" role="status"></div>' +
+      '<div class="mbtns"><button type="button" data-rpa="x">Cancel</button><button type="button" class="pri" data-rpa="go" disabled>Report</button></div>');
+    var go = card.querySelector('[data-rpa="go"]');
+    card.addEventListener("click", function (e) {
+      var rb = e.target.closest("[data-rp]"); if (rb) { reason = rb.dataset.rp; card.querySelectorAll("[data-rp]").forEach(function (x) { x.classList.toggle("on", x === rb); x.setAttribute("aria-checked", x === rb ? "true" : "false"); }); go.disabled = false; return; }
+      var b = e.target.closest("[data-rpa]"); if (!b) return;
+      if (b.dataset.rpa === "x" || b.dataset.rpa === "done") return closeModal();
+      if (!reason) return;
+      go.disabled = true; go.textContent = "Sending…";
+      var note = ($("#rpNote").value || "").trim().slice(0, 240);
+      var p = window.JRM_RP_DRY ? Promise.resolve({ ok: true, dry: true }) : postJSON("report", { did: DID, id: v.id, reason: reason, note: (v.type === "clip" ? "[clip " + v.v + " " + v.start + "-" + v.end + "] " : (/^yt:/.test(v.id) ? "[yt " + v.v + "] " : "")) + note });
+      p.then(function () {
+        S.hidden[v.id] = 1; save();
+        card.innerHTML = '<div class="ac ac-done jr-sheet"><div class="ac-ic">🙏</div><h3>Thanks for reporting</h3><p>We hid this video for you, and a moderator will review it. Reports help keep JesusReels safe for families.</p><div class="mbtns"><button type="button" class="pri" data-rpa="done">Done</button></div></div>';
+        var i = PL.items.indexOf(v); if (i >= 0 && PL.active === i) setTimeout(function () { goTo(i + 1); }, 400);
+      });
+    });
+  }
+  function creatorKey(a) { return String(a || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function creatorItems(v) {
+    var k = creatorKey(v.a), seen = {}, out = [];
+    if (!k) return out;
+    [].concat(D.reels, D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
+      if (!x || x.type === "vibe" || creatorKey(x.a) !== k || blocked(x)) return;
+      var id = x.v + ":" + (x.start | 0); if (seen[id]) return; seen[id] = 1;
+      if (S.hidden[x.id] || D.votes.hidden.indexOf(x.id) >= 0) return;
+      out.push(x);
+    });
+    return out.sort(function (a, b) { return (a.type === "clip") - (b.type === "clip") || (a.sid === b.sid ? (a.n | 0) - (b.n | 0) : 0) || (b.ts || 0) - (a.ts || 0); });
+  }
+  function openCreator(v) {
+    if (!v || !v.a) return;
+    var items = creatorItems(v);
+    var card = sheet('<div class="cr-head"><div class="cr-av">' + esc(v.a.charAt(0).toUpperCase()) + '</div><div><h3>More from ' + esc(v.a) + "</h3><p>" + items.length + " video" + (items.length === 1 ? "" : "s") + " on JesusReels</p></div></div>" +
+      '<div class="cr-grid">' + (items.length ? items.map(function (x, i) { return '<button type="button" class="cr-card" data-ci="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(x.v) + '"><span class="cr-t">' + esc(x.type === "clip" ? "Part " + x.n + " · " + (x.series || "") : x.t) + "</span></button>"; }).join("") : '<div class="empty">No other videos yet.</div>') + "</div>" +
+      '<div class="mbtns"><button type="button" data-ci="x">Close</button></div>');
+    $("#modal").classList.add("cr-modal");
+    card.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ci]"); if (!b) return;
+      if (b.dataset.ci === "x") { $("#modal").classList.remove("cr-modal"); return closeModal(); }
+      var i = +b.dataset.ci; $("#modal").classList.remove("cr-modal"); closeModal();
+      var list = items.map(function (x) { var y = Object.assign({}, x); y.lanes = y.lanes || lanesOf(y); return y; });
+      openList(list, i, "More from " + v.a, null);
+    });
+  }
+
+  /* ---------- TA-28: Android Volume-Up unmutes the active player (MainActivity calls JRAudio.volumeUp(); old app hook = Watch.volumeUp) ---------- */
+  function volumeUp() {
+    PL.webUnlocked = true;
+    if (!PL.sound) { setSound(true); LS.set("jrm_sound", "on"); }
+    try { if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); PL.yt.playVideo(); } } catch (e) {}
+    return true;
+  }
+  window.Watch = window.Watch || {}; window.Watch.volumeUp = volumeUp;
+  window.JRAudio = window.JRAudio || {}; window.JRAudio.volumeUp = volumeUp;
+
   /* expose a tiny test hook (read-only state) */
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
-    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
+    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
   showPicker(false);
 })();

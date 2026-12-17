@@ -15,6 +15,7 @@ import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "
 import { SENSATIONAL_RE } from "./ingest.js";
 const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
+import { TIER1 } from "./tier1-seed.js";
 import { REACTION_PROMPT } from "./grok.js";
 import { askChain, availableProviders } from "./providers.js";
 
@@ -97,6 +98,25 @@ export class WatchHub {
       const t0 = now(); let i = 0, n = 0;
       for (const s of CARTOONS) { i++; const exId = await st.get("k:" + videoKey(s)); if (exId) { const ex = await st.get("v:" + exId); if (ex && ex.src === "seed") { Object.assign(ex, { title: s.title, author: s.author, handle: s.handle, authorUrl: s.authorUrl, url: s.url, story: s.story || null, lesson: s.lesson || null, theme: s.theme || ex.theme || null, caption: s.caption || null, pinned: !!s.pinned, pinOrder: s.pinOrder || 0, channel: s.channel, verse: normVerse(s.verse), quiz: normQuiz(s.quiz) }); if (ex.reaction && ex.reaction.src === "fallback") delete ex.reaction; await st.put("v:" + ex.id, ex); } continue; } const v = Object.assign({}, s, { status: "approved", src: "seed", ts: t0, approvedAt: t0 - i * 1000, reports: [], verse: normVerse(s.verse), quiz: normQuiz(s.quiz) }); await st.put("v:" + v.id, v); await st.put("k:" + videoKey(v), v.id); n++; }
       await st.put(SEED_VER, { ts: t0, n });
+    }
+    /* TA-28: owner-approved Tier 1 Shorts go live at once (curated + verified, so no per-creator-day cap); channels join cfg:trusted. */
+    const T1K = "tier1:" + TIER1.ver;
+    if (!(await st.get(T1K))) {
+      const t0 = now(); let n = 0, up = 0;
+      for (let i = 0; i < TIER1.reels.length; i++) {
+        const d = TIER1.reels[i], id = d.vidId, url = "https://www.youtube.com/" + d.handle;
+        const exId = await st.get("k:youtube:" + id);
+        if (exId) { const ex = await st.get("v:" + exId); if (ex) { if (!ex.handle) { ex.handle = d.handle; ex.authorUrl = url; } if (!ex.verse && d.verse) ex.verse = normVerse(d.verse); await st.put("v:" + exId, ex); up++; } continue; }
+        const v = { id: rid(), status: "approved", src: "tier1", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: t0 - i * 1000, approvedAt: t0 - i * 1000, reports: [], provider: "youtube", vidId: id,
+          url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: d.handle, authorUrl: url, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+          verse: normVerse(d.verse), searchKeys: (d.searchKeys || []).map((x) => str(x, 40)).slice(0, 4), quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null, tier: 1 };
+        v.reaction = fallbackReaction(v);
+        await st.put("v:" + v.id, v); await st.put("k:youtube:" + id, v.id); await st.put("ing:" + id, { s: "added", t: t0, tier1: 1 }); n++;
+      }
+      const tl = (await st.get("cfg:trusted")) || [];
+      for (const c of TIER1.channels) if (!tl.some((x) => x.id === c.id)) tl.push({ id: c.id, name: str(c.name, 80), kids: false });
+      await st.put("cfg:trusted", tl.slice(0, 200));
+      await st.put(T1K, { ts: t0, n, up });
     }
     this.seeded = true;
   }
@@ -518,7 +538,7 @@ export class WatchHub {
         if (!b.dryRun) {
           const vid = rid();
           const v = { id: vid, status: "approved", src: "auto", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: now(), approvedAt: now(), reports: [], provider: "youtube", vidId: id,
-            url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: "", authorUrl: "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+            url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: str(d.handle || "", 60), authorUrl: d.handle ? "https://www.youtube.com/" + str(d.handle, 60) : "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
             verse: normVerse(d.verse), searchKeys: Array.isArray(d.searchKeys) ? d.searchKeys.map((x) => str(x, 40)).slice(0, 4) : undefined, quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null };
           v.reaction = fallbackReaction(v);
           await st.put("v:" + vid, v); await st.put("k:youtube:" + id, vid);

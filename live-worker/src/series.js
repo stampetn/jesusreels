@@ -251,7 +251,7 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
   if (req.method !== "GET") return json({ error: "method" }, 405, h);
   const audience = url.searchParams.get("audience") === "kids" ? "kids" : "general";
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ck = new Request(url.origin + "/__series_cache/" + op + "?a=" + audience);
+  const ck = new Request(url.origin + "/__series_cache/" + op + "?a=" + audience + "&b=1217o");   /* TA-28: detail now carries donate */
   if (cache) { const hit = await cache.match(ck); if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(h || {})) r.headers.set(k, v); return r; } }
   let body, status = 200;
   if (op === "series") {
@@ -259,8 +259,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const got = await sget(env, [key]);
     body = got[key];
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
-    if (body && body.seedV !== SEED_V + "|m4") body = null;   /* |m4: TA-30 Passion For Prison merge */   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
-    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m4" }); await sput(env, { [key]: body }); }
+    if (body && body.seedV !== SEED_V + "|m5") body = null;   /* |m5: TA-28 Blessings on the Battlefield (RROC) */   /* |m4: TA-30 Passion For Prison merge */   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
+    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m5" }); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));
@@ -275,7 +275,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const stored = (await sget(env, ["s:" + id]))["s:" + id];
     const s = stored || seedById()[id];
     if (!s || s.hidden || idx.blocked[id] || (audience === "kids") !== (s.audience === "kids")) { body = { ok: false, error: "not_found" }; status = 404; }
-    else body = { ok: true, series: Object.assign(card(s), { episodes: s.episodes }) };
+    else { const dn = s.donate || (seedById()[id] || {}).donate;   /* TA-28: official external charity link (seed field, kept even when a stored copy lacks it) */
+      body = { ok: true, series: Object.assign(card(s), { episodes: s.episodes }, dn && /^https:\/\//.test(String(dn.url || "")) ? { donate: { url: String(dn.url).slice(0, 200), org: String(dn.org || "").slice(0, 80), ein: String(dn.ein || "").slice(0, 20), note: String(dn.note || "").slice(0, 240) } } : {}) }; }
   }
   const res = new Response(JSON.stringify(body), { status, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (status === 200 ? CATALOG_TTL : 60) }, h || {}) });
   if (cache && status === 200) { const put = cache.put(ck, res.clone()); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
@@ -507,19 +508,21 @@ export async function churchSubmit(req, env) {
   const key = channelId ? "c:" + channelId : link.key;
   /* TA-30: app "Add a Channel or Preacher": optional note + type, dry-run check (validates + resolves, stores nothing) */
   const note = clean(b.note, 200), type = b.type === "preacher" ? "preacher" : "church", src = clean(b.src, 40);
+  /* TA-28: optional social-media permission (channel owner/representative lets JesusReels share clips with credit) */
+  const smp = b.socialMediaPermission === true, pContact = smp ? clean(b.permissionContact, 120) : "", smpAt = smp ? new Date().toISOString() : undefined;
   const msg = src.startsWith("app-") ? "Thank you! We'll check their videos and add the best Jesus-centered ones to JesusReels." : SUB_MSG;
-  if (b.dry === true) return [{ ok: true, dry: true, kind: link.kind, channelId: channelId || undefined, resolved: resolved || undefined, message: "Looks good: this is a real YouTube " + (link.kind === "video" ? "video" : "channel") + ". Nothing was saved (test check)." }, 200];
+  if (b.dry === true) return [{ ok: true, dry: true, kind: link.kind, channelId: channelId || undefined, resolved: resolved || undefined, socialMediaPermission: smp, permissionContact: pContact || undefined, message: "Looks good: this is a real YouTube " + (link.kind === "video" ? "video" : "channel") + ". Nothing was saved (test check)." }, 200];
   const got = await sget(env, ["churchsubs", "churchrl"]);
   const list = Array.isArray(got.churchsubs) ? got.churchsubs : [];
   const prev = list.find((x) => x.key === key || x.key === link.key);
-  if (prev) { prev.n = (prev.n || 1) + 1; prev.lastAt = Date.now(); if (!prev.name && name) prev.name = name; if (!prev.website && website) prev.website = website; if (!prev.note && note) prev.note = note; await sput(env, { churchsubs: list }); return [{ ok: true, duplicate: true, message: msg }, 200]; }
+  if (prev) { prev.n = (prev.n || 1) + 1; prev.lastAt = Date.now(); if (!prev.name && name) prev.name = name; if (!prev.website && website) prev.website = website; if (!prev.note && note) prev.note = note; if (smp && !prev.socialMediaPermission) { prev.socialMediaPermission = true; prev.socialMediaPermissionAt = smpAt; if (pContact) prev.permissionContact = pContact; } else if (smp && pContact && !prev.permissionContact) prev.permissionContact = pContact; await sput(env, { churchsubs: list }); return [{ ok: true, duplicate: true, message: msg }, 200]; }
   /* TA-30: persistent daily caps (the in-memory per-isolate limit alone is easy to dodge): 8 new per hashed IP + 150 total per UTC day */
   const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("CF-Connecting-IP") || "local";
   let ipk = "x"; try { const hb = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ip))); ipk = Array.from(hb.slice(0, 8), (x) => x.toString(16).padStart(2, "0")).join(""); } catch {}
   const rl = got.churchrl && got.churchrl.day === day ? got.churchrl : { day, all: 0, ip: {} };
   if ((rl.ip[ipk] || 0) >= 8 || rl.all >= 150) return [{ ok: false, error: "slow_down", message: "Too many suggestions today. Please try again tomorrow." }, 429];
   rl.ip[ipk] = (rl.ip[ipk] || 0) + 1; rl.all++;
-  list.unshift({ key, url: link.url, kind: link.kind, type, channelId: channelId || undefined, name: name || undefined, resolved: resolved || undefined, website: website || undefined, note: note || undefined, src: src || undefined, rss, at: Date.now(), n: 1, status: "new" });
+  list.unshift({ key, url: link.url, kind: link.kind, type, channelId: channelId || undefined, name: name || undefined, resolved: resolved || undefined, website: website || undefined, note: note || undefined, src: src || undefined, rss, at: Date.now(), n: 1, status: "new", socialMediaPermission: smp, socialMediaPermissionAt: smpAt, permissionContact: pContact || undefined });
   await sput(env, { churchsubs: list.slice(0, 500), churchrl: rl });
   return [{ ok: true, message: msg, resolved: resolved || undefined }, 200];
 }
