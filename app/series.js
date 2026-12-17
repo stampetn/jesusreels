@@ -212,7 +212,12 @@ Series.openPlayer = function(s, start, from){
   var feed=el("div","srp-feed"); P.feed=feed; ov.appendChild(feed);
   s.episodes.forEach(function(e,i){ var sl=el("div","srp-slide"); sl.setAttribute("data-i",i);
     var stage=el("div","srp-stage"); var po=el("div","srp-poster"); po.style.backgroundImage="url('"+thumb(e.v)+"')"; posterBg(po, thumb(e.v,s.vertical?"hqdefault":"maxresdefault")); stage.appendChild(po); sl.appendChild(stage);
-    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); if(pc) info.appendChild(pc); var wb=Series.whoBadge(Series.whoOf(s),"inplayer"); if(wb) info.appendChild(wb); sl.appendChild(info);
+    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); var who=Series.whoOf(s); if(pc) info.appendChild(pc);
+      /* Dec 17e polish: one creator block only. When the promo card shows the church, the "More from" pill moves INTO that card instead of repeating the name below it. */
+      var merged=false; if(pc && who && who.name){ var nm=pc.querySelector(".srp-promo-ch"); if(nm){ var mb=el("button","srp-promo-more","More ›"); mb.setAttribute("aria-label","More from "+who.name);
+        mb.addEventListener("click",function(ev){ ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); }); nm.appendChild(mb); nm.classList.add("has-more");
+        nm.addEventListener("click",function(ev){ if(ev.target===mb) return; ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); }); merged=true; } }
+      if(!merged){ var wb=Series.whoBadge(who,"inplayer"); if(wb) info.appendChild(wb); } sl.appendChild(info);
     feed.appendChild(sl); });
   var touch=el("div","srp-touch"); P.touch=touch; /* tap = play/pause; lives above the iframe only inside the stage */
   /* Dec 17: thumb-friendly control strip under the player: -10s / Play-Pause / +10s, 40px scrub hitbox with a 6px gold track + knob, live drag preview */
@@ -299,7 +304,7 @@ Series.cancelCountdown = function(){ var P=Series.player; if(!P||!P.cd) return; 
 Series.next = function(){ var P=Series.player; if(!P) return; Series.cancelCountdown(); var n=P.i+1; if(n>=P.s.episodes.length) return; P.feed.scrollTo({top:n*P.feed.clientHeight,behavior:"smooth"}); setTimeout(function(){ if(Series.player===P) Series.activate(n); },450); };
 Series.closePlayer = function(silent){
   if(window.JRFull&&JRFull.on) JRFull.exit(true);
-  var P=Series.player; if(!P) return; if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.leavePart(P); Series.cancelCountdown(); if(P.obs) P.obs.disconnect(); if(P.fr) P.fr.remove();
+  var P=Series.player; if(!P) return; if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.leavePart(P); Series.cancelCountdown(); if(P.obs) P.obs.disconnect(); if(P.fr){ try{ P.fr.src="about:blank"; }catch(x){} P.fr.remove(); } Array.prototype.forEach.call(P.ov.querySelectorAll("iframe"),function(f){ try{ f.src="about:blank"; }catch(x){} f.remove(); });
   var ov=P.ov; Series.player=null; ov.classList.remove("on"); setTimeout(function(){ ov.remove(); },200);
   if(!silent){ if(P.from==="feed"&&window.Watch){ var a=Series.feedActive; Watch.active=-1; try{ Watch.setActive(a); }catch(e){} } if(document.body.classList.contains("srtab")) Series.render(); var d=document.getElementById("srDetail"); if(d) Series.openDetail(P.s.id); }
 };
@@ -531,5 +536,107 @@ Series.openWho = function(who){
     (d.series||[]).forEach(function(c){ if(c.website && !links.querySelector("[data-web]")){ var a=link("\uD83C\uDF10 Website", c.website); if(a) a.setAttribute("data-web","1"); } });
   });
 };
+/* ================= Dec 17e: Netflix-style Series previews (hero + card + detail) =================
+ * One preview iframe at a time, ever. Muted by default; sound only after the user taps the sound pill (below the video, never over it).
+ * Destroyed on: scroll past, opening a series/detail/player, another preview, re-render, leaving the Series tab, app hidden. */
+Series.pv = null; Series.pvTok = 0; Series.pvAutoDone = false;
+function pvBest(s){ var eps=(s&&s.episodes)||[]; if(!eps.length) return null; var bi=0, bs=-1;
+  eps.forEach(function(e,i){ var sc=(typeof e.q==="number"?e.q:0)+(e.best?3:0); if(Series.isClip(e)){ var d=e.end-e.start; if(d<15) sc-=5; } if(sc>bs){ bs=sc; bi=i; } });
+  return { e:eps[bi], i:bi }; }
+function pvOnSeries(){ return document.body.classList.contains("srtab") && !document.hidden && !Series.player; }
+Series.stopPreview = function(){
+  Series.pvTok++; var P=Series.pv; if(!P) return; Series.pv=null;
+  if(P.fr){ try{ P.fr.contentWindow.postMessage(JSON.stringify({event:"command",func:"mute",args:[]}),"*"); }catch(x){} try{ P.fr.src="about:blank"; }catch(x){} P.fr.remove(); }
+  if(P.host){ P.host.classList.remove("pv-on"); Array.prototype.forEach.call(P.host.querySelectorAll(".pv-hide"),function(n){ n.classList.remove("pv-hide"); }); }
+  if(P.btn){ P.btn.classList.remove("on"); P.btn.textContent=P.btnLabel; }
+  if(P.snd) P.snd.remove();
+  if(P.obs) P.obs.disconnect();
+  if(P.hero){ clearInterval(Series.heroT); if(P.heroIds>1) Series.heroT=setInterval(function(){ if(document.body.classList.contains("srtab") && !Series.player && !Series.pv) P.heroShow(Series.heroI+1); },7000); }
+};
+Series.pvCmd = function(f, a){ var P=Series.pv; if(!P||!P.fr) return; try{ P.fr.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a||[]}),"*"); }catch(x){} };
+/* host = element that holds the video area (hero / card thumb / detail hero); ctl = element the sound pill is appended to (below the video) */
+Series.startPreview = function(id, host, ctl, opts){
+  opts=opts||{}; Series.stopPreview(); if(!pvOnSeries() || !host) return;
+  var tok=Series.pvTok;
+  Series.get(id).then(function(s){
+    if(tok!==Series.pvTok || !pvOnSeries() || !host.isConnected || !s) return;
+    var b=pvBest(s); if(!b) return; var e=b.e, clip=Series.isClip(e);
+    var fr=document.createElement("iframe"); fr.className="pv-fr"; fr.allow="autoplay; encrypted-media"; fr.title="Preview: "+s.title; fr.setAttribute("tabindex","-1");
+    fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
+    fr.addEventListener("load",function(){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:2,channel:"widget"}),"*"); }catch(x){} });
+    Array.prototype.forEach.call(host.children,function(n){ if(n.tagName!=="IFRAME") n.classList.add("pv-hide"); });
+    host.classList.add("pv-on"); host.appendChild(fr);
+    var snd=el("button","pv-snd","🔇 Muted"); snd.setAttribute("aria-label","Turn preview sound on"); var sndBtn=null;
+    if(ctl && ctl!==host){ ctl.appendChild(snd); } else { var bar=el("div","pv-bar"); host.parentNode.insertBefore(bar, host.nextSibling); bar.appendChild(snd); sndBtn=snd; snd=bar; var stp=el("button","pv-snd pv-stop","■ Stop preview"); stp.addEventListener("click",function(ev){ ev.stopPropagation(); Series.pvAutoDone=true; Series.stopPreview(); }); bar.insertBefore(stp, sndBtn); var wt=el("button","pv-snd pv-watch","▶ Watch Series"); wt.addEventListener("click",function(ev){ ev.stopPropagation(); var pid=id; Series.stopPreview(); Series.play(pid, 0); }); bar.insertBefore(wt, stp); }
+    var P=Series.pv={ fr:fr, host:host, snd:snd, muted:true, id:id, i:b.i, hero:!!opts.hero, heroShow:opts.heroShow, heroIds:opts.heroIds||0, btn:opts.btn||null, btnLabel:opts.btn?opts.btn.textContent:"" };
+    if(P.btn){ P.btn.classList.add("on"); P.btn.textContent="■ Stop"; }
+    if(P.hero) clearInterval(Series.heroT);
+    var sb=sndBtn||snd;
+    sb.addEventListener("click",function(ev){ ev.stopPropagation(); if(Series.pv!==P) return; P.muted=!P.muted; Series.pvCmd(P.muted?"mute":"unMute"); Series.pvCmd("playVideo"); sb.textContent=P.muted?"🔇 Muted":"🔊 Sound"; sb.classList.toggle("on",!P.muted); });
+    /* stop when scrolled (mostly) out of view */
+    if(window.IntersectionObserver && document.getElementById("seriesBody").contains(host)){ P.obs=new IntersectionObserver(function(es){ es.forEach(function(en){ if(Series.pv===P && en.intersectionRatio<0.35) Series.stopPreview(); }); },{root:document.getElementById("seriesBody"),threshold:[0,0.35]}); P.obs.observe(host); }
+  });
+};
+window.addEventListener("message",function(ev){
+  var P=Series.pv; if(!P||!P.fr||ev.source!==P.fr.contentWindow) return; var d=ev.data; if(typeof d==="string"){ try{ d=JSON.parse(d); }catch(x){ return; } } if(!d) return;
+  if(d.event==="onReady"){ Series.pvCmd(P.muted?"mute":"unMute"); Series.pvCmd("playVideo"); return; }
+  if(d.event==="onError"){ Series.stopPreview(); return; }
+  var inf=d.info; if(inf && typeof inf==="object" && inf.playerState===0){ /* loop the preview from its start */
+    Series.get(P.id).then(function(s){ if(Series.pv!==P||!s) return; var e=s.episodes[P.i]; Series.pvCmd("seekTo",[Series.isClip(e)?e.start:0,true]); Series.pvCmd("playVideo"); }); }
+});
+document.addEventListener("visibilitychange",function(){ if(document.hidden) Series.stopPreview(); });
+window.addEventListener("pagehide",function(){ Series.stopPreview(); });
+/* hero: add Preview + make Play read "Watch Series" */
+Series.pvHero = function(hero, heroIds){
+  var c=Series.card(heroIds[Series.heroI]); if(!c) return;
+  var bt=hero.querySelector(".sr-btns"); if(!bt||bt.querySelector(".pv-btn")) return;
+  var play=bt.querySelector(".sr-btn.gold"); if(play && !Series.last()[c.id]) play.textContent="▶ Watch Series";
+  var pv=el("button","sr-btn ghost pv-btn","▶ Preview"); bt.insertBefore(pv, bt.children[1]||null);
+  pv.addEventListener("click",function(ev){ ev.stopPropagation(); Series.pvAutoDone=true;
+    if(Series.pv && Series.pv.host===hero){ Series.stopPreview(); return; }
+    Series.startPreview(c.id, hero, hero, { hero:true, btn:pv }); });
+  hero.setAttribute("data-pv-id", c.id);
+};
+Series.pvAuto = function(){
+  var hero=document.querySelector("#seriesBody .sr-hero:not(.sk)"); if(!hero||Series.pvAutoDone||Series.pv||!pvOnSeries()) return;
+  var id=hero.getAttribute("data-pv-id"); if(!id) return; Series.pvAutoDone=true;
+  Series.startPreview(id, hero, hero, { hero:true, btn:hero.querySelector(".pv-btn") });
+};
+/* card pill */
+Series.pvCard = function(card, id){
+  if(card.querySelector(".pv-pill")) return; var th=card.querySelector(".sr-th"); if(!th) return;
+  var pill=el("span","pv-pill","▶ Preview"); pill.setAttribute("role","button");
+  pill.addEventListener("click",function(ev){ ev.stopPropagation(); ev.preventDefault(); Series.pvAutoDone=true;
+    if(Series.pv && Series.pv.host===th){ Series.stopPreview(); return; }
+    Series.startPreview(id, th, card, { btn:pill }); });
+  card.appendChild(pill);
+};
+/* hooks */
+(function(){
+  var enter=Series.enter; Series.enter=function(){ Series.pvAutoDone=false; var r=enter.apply(this,arguments); setTimeout(Series.pvAuto, 900); return r; };
+  var leave=Series.leave; Series.leave=function(){ Series.stopPreview(); return leave.apply(this,arguments); };
+  var render=Series.render; Series.render=function(){ Series.stopPreview(); var r=render.apply(this,arguments);
+    try{ var box=document.getElementById("seriesBody"); if(!box||!Series.cat) return r;
+      var cat=Series.cat, heroIds=(cat.hero||[]).filter(function(id){ return Series.card(id); }); if(!heroIds.length && cat.series.length) heroIds=[cat.series[0].id];
+      var hero=box.querySelector(".sr-hero:not(.sk)"); if(hero && heroIds.length) Series.pvHero(hero, heroIds);
+      Array.prototype.forEach.call(box.querySelectorAll(".sr-row .sr-card"),function(card){ var al=card.getAttribute("aria-label"); var hit=null;
+        (cat.series||[]).forEach(function(c){ if(!hit && c.title===al) hit=c; }); if(hit) Series.pvCard(card, hit.id); });
+      if(document.body.classList.contains("srtab")) setTimeout(Series.pvAuto, 700);
+    }catch(e){}
+    return r; };
+  var od=Series.openDetail; Series.openDetail=function(id){ Series.stopPreview(); var r=od.apply(this,arguments);
+    try{ var ov=document.getElementById("srDetail"); if(!ov) return r; var pb=ov.querySelector(".sr-btn.gold.wide"); if(!pb) return r;
+      var row=el("div","pv-drow"); pb.parentNode.insertBefore(row,pb); row.appendChild(pb);
+      var pv=el("button","sr-btn ghost pv-btn","▶ Preview"); row.appendChild(pv);
+      var hd=ov.querySelector(".sr-dhero");
+      pv.addEventListener("click",function(){ if(Series.pv && Series.pv.host===hd){ Series.stopPreview(); return; } Series.startPreview(id, hd, row.parentNode, { btn:pv }); });
+      var rm=new MutationObserver(function(){ if(!ov.isConnected){ if(Series.pv && Series.pv.host===hd) Series.stopPreview(); rm.disconnect(); } }); rm.observe(document.body,{childList:true});
+      ov.addEventListener("scroll",function(){},{passive:true});
+    }catch(e){}
+    return r; };
+  var op=Series.openPlayer; Series.openPlayer=function(){ Series.stopPreview(); return op.apply(this,arguments); };
+})();
 setTimeout(function(){ Series.load(); }, 1200);   /* warm the catalog + episode index after the feed has started */
+/* strict preview guard: a preview iframe may only exist while the Series tab is showing and no Series player is open */
+setInterval(function(){ if(Series.pv && (!document.body.classList.contains("srtab") || Series.player || document.hidden)) Series.stopPreview(); }, 800);
 })();

@@ -148,6 +148,24 @@ function drawHeader(){
   $("#hdrStreak").textContent = "🔥 "+streakNow();
   mascotInto($("#hdrAv"));
 }
+/* ===== Dec 17e: strict single-audio kill switch. keep = "reels" | "series-player" | "series-preview" | "none" =====
+ * Removing an iframe after pointing it at about:blank is the only reliable way to silence a YouTube embed that is still loading. */
+window.__jrKillMedia = function(keep){
+  keep = keep || "none";
+  function blank(fr){ try{ fr.src="about:blank"; }catch(e){} fr.remove(); }
+  if(keep!=="reels" && window.Watch){
+    try{ clearTimeout(Watch.wdT); clearTimeout(Watch.sfT); }catch(e){}
+    (Watch.items||[]).forEach(function(it){ if(it && it.type==="video"){ it.playing=false; it.framed=null; it.ready=false; if(it.node){ it.node.classList.remove("playing","loading"); } } });
+    Array.prototype.forEach.call(document.querySelectorAll("#v-watch iframe, #wfeed iframe"), blank);
+  }
+  if(keep==="none-reels") return;
+  if(keep!=="series-preview" && window.Series && Series.pv && Series.stopPreview) Series.stopPreview();
+  if(keep!=="series-player"){
+    if(window.Series && Series.player){ try{ Series.closePlayer(true); }catch(e){} }
+    Array.prototype.forEach.call(document.querySelectorAll(".srp iframe"), blank);
+  }
+  if(keep!=="series-preview") Array.prototype.forEach.call(document.querySelectorAll("iframe.pv-fr, #v-series iframe, .sr-detail iframe"), blank);
+};
 function switchTab(id){
   if(id==="plus") return;   /* Build 9: "Share a video that blessed you" removed (broken) */
   if(id==="me") id="home";
@@ -159,6 +177,8 @@ function switchTab(id){
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id==="v-"+id); });
   document.querySelectorAll("#tabs button").forEach(function(b){ var tb=b.getAttribute("data-tab"); b.classList.toggle("on", tb===id || (tb==="me" && (id==="home"||id==="circle"||id==="room"))); });
   document.body.classList.toggle("watching", id==="watch");
+  if(id!=="watch") window.__jrKillMedia(id==="series"?"series-preview":"none");
+  else if(prev!=="watch") window.__jrKillMedia("reels");
   if(prev==="watch"&&id!=="watch"&&window.Watch) Watch.leave();
   if(id==="watch"&&window.Watch) Watch.enter();
   if(prev==="series"&&id!=="series"&&window.Series) Series.leave();

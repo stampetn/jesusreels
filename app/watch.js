@@ -1,3 +1,4 @@
+function jrReelsOff(){ return !document.body.classList.contains("watching") || !!(window.Series && (Series.player || Series.pv)); }
 /* ===== Watch: curated vertical feed (official TikTok, YouTube-nocookie and Facebook plugin embeds only) with Buddy reactions + cards ===== */
 Object.assign(S.en,{ wTitle:"Buddy Watch", wTag:"Watch with a purpose.", chAll:"✨ For you", chToons:"🎨 Kingdom Swipe", chFamily:"🛡️ Family list", wEmpty:"No videos here yet. Your family can add some from the Circle tab.", wEmptyAll:"Videos are coming soon. Meanwhile, here's a Buddy card!",
   credit:"Creator", report:"Report", verse:"Verse", sharedBy:"shared by {n}", story:"Bible story: {s}", tapPlay:"Tap to play",
@@ -109,7 +110,7 @@ Watch.render = function(){
   var f=$("#wfeed"); if(Watch.obs) Watch.obs.disconnect(); f.innerHTML=""; Watch.active=-1; Watch.build();
   Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){
       var j=+e.target.getAttribute("data-i");
-      if(e.isIntersecting&&e.intersectionRatio>=0.6){ Watch.setActive(j); return; }
+      if(e.isIntersecting&&e.intersectionRatio>=0.6){ if(jrReelsOff()) return; Watch.setActive(j); return; }
       if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ Watch.cmd(it,"pause"); if(it.v.provider==="youtube") Watch.cmd(it,"mute"); } }   /* swipe started: silence the old player right away */
     }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
   Watch.items.forEach(function(it,i){ var s=el("div","slide"+(it.type!=="video"?" bcard":"")); s.setAttribute("data-i",i); it.node=s; if(it.type==="video") s.setAttribute("data-vid",it.v.id);
@@ -174,7 +175,7 @@ Watch.embedUrl = function(v, auto){
   if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
   return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
 };
-Watch.cmd = function(it, what, args, who){ if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
+Watch.cmd = function(it, what, args, who){ if((what==="play"||what==="playVideo"||what==="unMute") && jrReelsOff()) return; if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
   if(it.v.provider==="tiktok") fr.contentWindow.postMessage(what==="seekTo"?{type:"seekTo",value:args,"x-tiktok-player":true}:{type:what,"x-tiktok-player":true},"*");
   else { var w=fr.contentWindow;
     if(!fr.ytListening){ fr.ytListening=true; w.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }   /* YouTube IFrame API: subscribe so commands are accepted */
@@ -196,7 +197,7 @@ Watch.ytSound = function(it, on){
 };
 /* Highest quality the embed allows (best-effort; YouTube may ignore it, but a full-size player gets high quality anyway). */
 Watch.ytQuality = function(it){ if(it&&it.v.provider==="youtube"){ Watch.cmd(it,"setPlaybackQuality",["highres"]); } };
-Watch.ensureFrame = function(it, auto){
+Watch.ensureFrame = function(it, auto){ if(jrReelsOff()) return;
   if(!it||it.type!=="video") return; var s=it.node; if(s.querySelector("iframe")) return;
   var fr=document.createElement("iframe"); fr.src=Watch.embedUrl(it.v,auto); it.framed={auto:!!auto,sound:!!Watch.sound}; s.classList.add("loading");
   fr.addEventListener("load",function(){ setTimeout(function(){ s.classList.remove("loading"); var pp=s.querySelector(".poster"); if(pp) pp.classList.remove("shimmer"); },1200); });
@@ -223,7 +224,7 @@ Watch.unplayable = function(it, why){
   if(next>=0 && Watch.items[next].node){ Watch.items[next].node.scrollIntoView(); Watch.setActive(next); }
 };
 Watch.fbFallback = function(it){ Watch.unplayable(it,"facebook"); };
-Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr) fr.remove(); it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
+Watch.dropFrame = function(it){ if(it&&it.node){ var fr=it.node.querySelector("iframe"); if(fr){ try{ fr.src="about:blank"; }catch(x){} fr.remove(); } it.framed=null; it.playing=false; it.node.classList.remove("playing"); var p=it.node.querySelector(".poster"), b=it.node.querySelector(".play"); if(p) p.style.display=""; if(b) b.style.display=""; } };
 Watch.setActive = function(i){
   if(i===Watch.active) return; var prev=Watch.items[Watch.active]; if(prev&&prev.type==="video"){ Watch.cmd(prev,"pause"); Watch.savePos(prev); }
   if(prev&&prev.type==="video"&&Watch.activeSince){ var dwell=(Date.now()-Watch.activeSince)/1000;
@@ -258,7 +259,7 @@ Watch.setActive = function(i){
   Watch.syncSoundBtns();
 };
 /* Load (or restart) the active card's player with autoplay. */
-Watch.activateFrame = function(it){
+Watch.activateFrame = function(it){ if(jrReelsOff()) return;
   if(curTab!=="watch" || (window.Series&&Series.player)) return;   /* v1.0.14: never start a Reel while Series (or another tab) is showing */
   var fr=it.node&&it.node.querySelector("iframe");
   var pv=it.v.provider;
@@ -270,7 +271,7 @@ Watch.activateFrame = function(it){
   else Watch.ensureFrame(it,true);
   if(it.playing) it.node.classList.add("playing");   /* poster stays visible until the player reports PLAYING */
 };
-Watch.preloadFrame = function(it){
+Watch.preloadFrame = function(it){ if(jrReelsOff()) return;
   var fr=it.node&&it.node.querySelector("iframe");
   if(fr){ Watch.cmd(it,"pause",null,"preload"); if(it.v.provider==="youtube") Watch.cmd(it,"mute",null,"preload"); return; }   /* keep the loaded player; paused + muted */
   Watch.ensureFrame(it,false);
@@ -789,8 +790,8 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
     if(isYT && d.event==="onError"){ Watch.unplayable(it,"yt_error_"+d.info); return; }
     if(isYT && d.info && typeof d.info==="object" && typeof d.info.muted==="boolean"){ if(it.mutedNow!==d.info.muted) Watch.diag("ytmuted", String(d.info.muted)+(Watch.items[Watch.active]===it?"":" [neighbour]")); it.mutedNow=d.info.muted; }   /* 1.0.10: real mute state from the player */
     if(isYT && d.info && typeof d.info==="object"){ var co=Watch.clipOff(it); if(typeof d.info.currentTime==="number") it.cur=Math.max(0,d.info.currentTime-co); if(it.v.clip) it.dur=it.v.clip.end-it.v.clip.start; else if(typeof d.info.duration==="number"&&d.info.duration>0) it.dur=d.info.duration; if(typeof d.info.currentTime==="number") Watch.scrubUpdate(it);
-      if(it.v.clip && typeof d.info.currentTime==="number" && Watch.items[Watch.active]===it && (d.info.currentTime>=it.v.clip.end-0.3 || d.info.currentTime<co-2)){ if(!it.loopAt || Date.now()-it.loopAt>1500){ it.loopAt=Date.now(); Watch.cmd(it,"seekTo",[co,true]); Watch.cmd(it,"play"); it.cur=0; } } }
-    if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it){ Watch.resumePos(it); Watch.cmd(it,"play"); } return; }
+      if(!jrReelsOff() && it.v.clip && typeof d.info.currentTime==="number" && Watch.items[Watch.active]===it && (d.info.currentTime>=it.v.clip.end-0.3 || d.info.currentTime<co-2)){ if(!it.loopAt || Date.now()-it.loopAt>1500){ it.loopAt=Date.now(); Watch.cmd(it,"seekTo",[co,true]); Watch.cmd(it,"play"); it.cur=0; } } }
+    if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; if(jrReelsOff()){ if(window.__jrKillMedia) window.__jrKillMedia("none-reels"); return; } Watch.applySound(it, true); if(Watch.items[Watch.active]===it){ Watch.resumePos(it); Watch.cmd(it,"play"); } return; }
     var st=null;
     if(isYT && d.info && typeof d.info.playerState==="number") st=d.info.playerState;
     else if(d["x-tiktok-player"] && d.type==="onCurrentTime" && d.value){ if(typeof d.value.currentTime==="number") it.cur=d.value.currentTime; if(typeof d.value.duration==="number"&&d.value.duration>0) it.dur=d.value.duration; Watch.scrubUpdate(it); return; }
@@ -1033,7 +1034,7 @@ Watch.showResultFeed = function(q, list, d, partial){
   if(!partial){ try{ Watch.sessSignal(null, 2.5, String(q||"").toLowerCase().split(/\s+/)); list.slice(0,5).forEach(function(v){ if(v.match!==false) Watch.sessSignal(v, 0.6); }); }catch(e){} }
   if(!Watch.items.length) Watch.items=[{type:"empty"}];
   Watch.obs=new IntersectionObserver(function(es){ es.forEach(function(e){ var j=+e.target.getAttribute("data-i");
-      if(e.isIntersecting&&e.intersectionRatio>=0.6){ Watch.setActive(j); return; }
+      if(e.isIntersecting&&e.intersectionRatio>=0.6){ if(jrReelsOff()) return; Watch.setActive(j); return; }
       if(j===Watch.active && e.intersectionRatio<0.85){ var it=Watch.items[j]; if(it&&it.type==="video"&&it.framed){ Watch.cmd(it,"pause"); } } }); },{root:f,threshold:[0,0.15,0.4,0.6,0.85,1]});
   Watch.items.forEach(function(it,i){ var s=el("div","slide"+(it.type!=="video"?" bcard":"")); s.setAttribute("data-i",i); it.node=s; if(it.type==="video") s.setAttribute("data-vid",it.v.id);
     if(it.type==="video"){ Watch.videoSlide(s,it.v); if(it.sec==="more"&&it.first) s.appendChild(el("div","morelike","More like this")); } else Watch.emptySlide(s); f.appendChild(s); Watch.obs.observe(s); });
