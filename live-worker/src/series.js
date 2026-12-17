@@ -259,8 +259,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const got = await sget(env, [key]);
     body = got[key];
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
-    if (body && body.seedV !== SEED_V + "|m3") body = null;   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
-    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m3" }); await sput(env, { [key]: body }); }
+    if (body && body.seedV !== SEED_V + "|m4") body = null;   /* |m4: TA-30 Passion For Prison merge */   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
+    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m4" }); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));
@@ -505,13 +505,23 @@ export async function churchSubmit(req, env) {
     if (!resolved && f && f.text) { const m = /<title>([^<]{1,120})<\/title>/.exec(f.text); if (m) resolved = clean(m[1].replace(/&amp;/g, "&"), 80); }
   }
   const key = channelId ? "c:" + channelId : link.key;
-  const got = await sget(env, ["churchsubs"]);
+  /* TA-30: app "Add a Channel or Preacher": optional note + type, dry-run check (validates + resolves, stores nothing) */
+  const note = clean(b.note, 200), type = b.type === "preacher" ? "preacher" : "church", src = clean(b.src, 40);
+  const msg = src.startsWith("app-") ? "Thank you! We'll check their videos and add the best Jesus-centered ones to JesusReels." : SUB_MSG;
+  if (b.dry === true) return [{ ok: true, dry: true, kind: link.kind, channelId: channelId || undefined, resolved: resolved || undefined, message: "Looks good: this is a real YouTube " + (link.kind === "video" ? "video" : "channel") + ". Nothing was saved (test check)." }, 200];
+  const got = await sget(env, ["churchsubs", "churchrl"]);
   const list = Array.isArray(got.churchsubs) ? got.churchsubs : [];
   const prev = list.find((x) => x.key === key || x.key === link.key);
-  if (prev) { prev.n = (prev.n || 1) + 1; prev.lastAt = Date.now(); if (!prev.name && name) prev.name = name; if (!prev.website && website) prev.website = website; await sput(env, { churchsubs: list }); return [{ ok: true, duplicate: true, message: SUB_MSG }, 200]; }
-  list.unshift({ key, url: link.url, kind: link.kind, channelId: channelId || undefined, name: name || undefined, resolved: resolved || undefined, website: website || undefined, rss, at: Date.now(), n: 1, status: "new" });
-  await sput(env, { churchsubs: list.slice(0, 500) });
-  return [{ ok: true, message: SUB_MSG }, 200];
+  if (prev) { prev.n = (prev.n || 1) + 1; prev.lastAt = Date.now(); if (!prev.name && name) prev.name = name; if (!prev.website && website) prev.website = website; if (!prev.note && note) prev.note = note; await sput(env, { churchsubs: list }); return [{ ok: true, duplicate: true, message: msg }, 200]; }
+  /* TA-30: persistent daily caps (the in-memory per-isolate limit alone is easy to dodge): 8 new per hashed IP + 150 total per UTC day */
+  const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("CF-Connecting-IP") || "local";
+  let ipk = "x"; try { const hb = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ip))); ipk = Array.from(hb.slice(0, 8), (x) => x.toString(16).padStart(2, "0")).join(""); } catch {}
+  const rl = got.churchrl && got.churchrl.day === day ? got.churchrl : { day, all: 0, ip: {} };
+  if ((rl.ip[ipk] || 0) >= 8 || rl.all >= 150) return [{ ok: false, error: "slow_down", message: "Too many suggestions today. Please try again tomorrow." }, 429];
+  rl.ip[ipk] = (rl.ip[ipk] || 0) + 1; rl.all++;
+  list.unshift({ key, url: link.url, kind: link.kind, type, channelId: channelId || undefined, name: name || undefined, resolved: resolved || undefined, website: website || undefined, note: note || undefined, src: src || undefined, rss, at: Date.now(), n: 1, status: "new" });
+  await sput(env, { churchsubs: list.slice(0, 500), churchrl: rl });
+  return [{ ok: true, message: msg, resolved: resolved || undefined }, 200];
 }
 export async function churchSubmissions(env) {
   const got = await sget(env, ["churchsubs"]);

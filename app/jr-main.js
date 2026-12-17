@@ -1,9 +1,10 @@
-/* JesusReels mock-v3 (TA-27; was mock-v1 TA-25) - one persistent unified Reels-style player, Netflix-style family profiles, mood lanes,
- * Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search.
- * Self-contained test build at /app/mock/ (the live /app/ build is untouched). Live data from /watch/api/*. */
+/* JesusReels main app (TA-30, ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+ * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
+ * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
+ * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "mock-v3", API = "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217n", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -59,7 +60,7 @@
   }
 
   /* ---------- quality gates: hard block, kid-safe, tiers ---------- */
-  var DEAD = new Set(["mhOEJrtTjHY"].concat(LS.get("jrm_dead", [])));
+  var DEAD = new Set(["mhOEJrtTjHY", "rT2KmD4dxOI"].concat(LS.get("jrm_dead", [])));
   function markDeadId(v) { if (!v || DEAD.has(v)) return; DEAD.add(v); var l = LS.get("jrm_dead", []); l.push(v); LS.set("jrm_dead", l.slice(-300)); }
   var SPAM_AUTHOR = /^(yem edits|stories of the bible)$|\bedits?\b|\bquotes?\b|clickbait|motivation daily/i;
   var AI_SLOP = /(^|[^a-z])ai([^a-z]|$)|#ai\w*|a\.i\.|ai[- ]generated|generated (by|with) ai|made with ai|artificial intelligence|chatgpt|midjourney|\bsora\b|runway ?ml|kling|\bveo ?3\b|leonardo ?ai|stable diffusion|deepfake|aijesus|jesusai/i;   /* TA-27: no "Jesus AI" / AI-generated content at all */
@@ -68,7 +69,8 @@
   var KID_BAD = /depress|anxi|suicid|demon|devil|satan|\bhell\b|\bwar\b|death|dead|\bdie\b|kill|blood|sex|abuse|addict|drug|testimon|prophec|end times|apocal|rapture|💀|edit|horror|scary|fear|crucif|violen|divorce|exorcis|sermon|warfare|alcohol|leviticus|sacrific|consecrat|judgment|wrath|sin\b/i;
   var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer/i;
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
-  function blocked(v) { return DEAD.has(v.v) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
+  var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids) */
+  function blocked(v) { return DEAD.has(v.v) || SLOP_CH.test((v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || "")) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function kidSafe(v) { var tx = textOf(v); return (v.cartoon || v.kidSeries || KID_OK.test(tx)) && !KID_BAD.test(tx); }
   function netOf(id) { var s = D.votes.scores[id]; return s ? (s.up | 0) - (s.down | 0) : 0; }
   function tierOf(v) {
@@ -85,7 +87,7 @@
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
-      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr };
+      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || x.authorUrl || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr };
     });
     D.lq = F.lq || {}; D.pop = F.popular || {};
     (F.hot || []).concat(F.hotw || []).forEach(function (id) { D.hot.add(id); });
@@ -217,7 +219,7 @@
   }
   feedEl.addEventListener("scroll", function () {
     placeHostSoon();
-    clearTimeout(PL.st); PL.st = setTimeout(function () { var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 90);
+    clearTimeout(PL.st); PL.st = setTimeout(function () { if (Date.now() - (PL.fsT || 0) < 450) return; var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 90);
   }, { passive: true });
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   function leaveActive() {
@@ -234,12 +236,13 @@
     if (!v || v.type === "vibe") { if (PL.pip) pipEnd(true); return; }
     PL.t0 = Date.now();
     if (curTab === "reels" || PL.pip) mount(i);
+    setTimeout(nativeReport, 0); if (PL.fs) fsLandscape();
     if (!PL.ctx && S.lane === "foryou" && PL.tick >= 5) { PL.tick = 0; refreshTail(); }
   }
   /* lay the one player over the active slide's video box (follows the swipe; skipped in PiP / full screen) */
   function placeHost() {
     PL.raf = 0;
-    if (PL.pip || PL.fs) return;
+    if (PL.pip) return;
     var vb = PL.on >= 0 && curTab === "reels" ? boxOf(PL.on) : null;
     if (!vb) { host.classList.add("away"); hair.classList.add("hide"); ctl.classList.add("gone"); return; }
     var r = vb.getBoundingClientRect(), m = mainEl.getBoundingClientRect(), sl = vb.parentNode.getBoundingClientRect();
@@ -283,7 +286,7 @@
   }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
   function onState(e) {
-    var d = e.data; if (PL.on < 0 || !PL.cur) return;
+    var d = e.data; setTimeout(nativeReport, 0); if (PL.on < 0 || !PL.cur) return;
     var vid = curVid(); if (vid && vid !== PL.cur.v) return;   /* a late event from the previous video */
     var box = boxOf(PL.on);
     if (d === 1) {
@@ -361,7 +364,7 @@
   }
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
-    try { if (document.hidden) { if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
+    try { if (document.hidden) { if (window.JRPip && JRPip.on) return; if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
   });
 
   /* ---------- gold control bar: ↺10 · play/pause · ↻10 · scrub · time · full screen · PiP (auto-hides after 3 s while playing) ---------- */
@@ -399,14 +402,23 @@
   /* ---------- full screen (ported from /app/ fullscreen.js: Fullscreen API + landscape lock for 16:9 parts, CSS fallback; nothing is re-parented) ---------- */
   function fsEnter() {
     if (PL.on < 0) return; if (PL.pip) pipEnd(false);
-    PL.fs = true; document.body.classList.add("fs-mode"); host.style.cssText = ""; host.classList.add("on");
+    PL.fs = true; PL.fsT = Date.now(); document.body.classList.add("fs-mode", "jr-fs-on"); host.classList.add("on"); fsRealign();
     var de = document.documentElement, f = de.requestFullscreen || de.webkitRequestFullscreen;
-    if (f) { try { var pr = f.call(de, { navigationUI: "hide" }); if (pr && pr.then) pr.then(function () { if (PL.cur && PL.cur.type === "clip") { try { var lk = screen.orientation.lock("landscape"); if (lk && lk.catch) lk.catch(function () {}); } catch (e) {} } }).catch(function () {}); } catch (e) {} }
-    try { history.pushState({ jrm: "fs" }, ""); PL.fsPushed = true; } catch (e) {}
+    if (f) { try { var pr = f.call(de, { navigationUI: "hide" }); if (pr && pr.then) pr.then(fsLandscape).catch(fsLandscape); else fsLandscape(); } catch (e) { fsLandscape(); } } else fsLandscape();
+    try { history.pushState({ jrfs: 1 }, ""); PL.fsPushed = true; } catch (e) {}
     ctl.querySelector('[data-c="fs"]').textContent = "⤡"; showCtl();
   }
+  /* keep the active slide snapped while the shell resizes into / out of full screen */
+  function fsRealign() { var i = PL.active; [0, 80, 300].forEach(function (ms) { setTimeout(function () { if (i === PL.active && i >= 0) { feedEl.scrollTop = i * feedEl.clientHeight; placeHostSoon(); } }, ms); }); }
+  /* 16:9 Series parts: lock landscape; if the lock isn't supported (iPhone, WebView), rotate the player 90 degrees (jr-fs-rot) */
+  function fsLandscape() {
+    var v = PL.cur; document.body.classList.remove("jr-fs-rot");
+    if (!PL.fs || !v || v.type !== "clip") { try { if (PL.fs) screen.orientation.unlock(); } catch (e) {} return; }
+    var rot = function () { if (PL.fs && PL.cur === v && innerHeight > innerWidth) document.body.classList.add("jr-fs-rot"); };
+    try { var lk = screen.orientation.lock("landscape"); if (lk && lk.then) lk.then(function () {}, rot); else rot(); } catch (e) { rot(); }
+  }
   function fsExit(fromPop) {
-    if (!PL.fs) return; PL.fs = false; document.body.classList.remove("fs-mode");
+    if (!PL.fs) return; PL.fs = false; PL.fsT = Date.now(); document.body.classList.remove("fs-mode", "jr-fs-on", "jr-fs-rot"); fsRealign();
     var fe = document.fullscreenElement || document.webkitFullscreenElement, x = document.exitFullscreen || document.webkitExitFullscreen;
     if (fe && x) { try { var r = x.call(document); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
     try { screen.orientation.unlock(); } catch (e) {}
@@ -416,6 +428,25 @@
   }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement) && PL.fs) fsExit(false); }); });
   $("#fsExit").addEventListener("click", function () { fsExit(false); });
+
+  /* TA-30: full screen = the WHOLE app shell (like the old /app/ fullscreen.js): chrome hidden, the scroll-snap feed stays live, so a
+   * normal vertical swipe changes Reels / Series parts and the one persistent player follows the active slide (never re-muted).
+   * fsSwipe() is the same move for arrow keys / PageUp/PageDown (and the test hook). */
+  function fsSwipe(dir) {
+    if (!PL.fs) return false;
+    var n = PL.active + dir;
+    while (n >= 0 && n < PL.items.length && PL.items[n].type === "vibe") n += dir;
+    if (n < 0 || n >= PL.items.length) { toast(dir > 0 ? (PL.ctx ? "Series complete 🙏" : "That's all for now 🙏") : "You're at the first one", 1400); return false; }
+    hideUpNext(); feedEl.scrollTop = n * feedEl.clientHeight; activate(n); showCtl();
+    var v = PL.items[n]; if (v && v.type === "clip") toast("Part " + v.n + " of " + v.m + (v.series ? " · " + v.series : ""), 1300);
+    return true;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    var k = e.key, dir = (k === "ArrowDown" || k === "PageDown") ? 1 : (k === "ArrowUp" || k === "PageUp") ? -1 : 0; if (!dir) return;
+    if (PL.fs) { e.preventDefault(); fsSwipe(dir); }
+    else if (curTab === "reels" && !readerOpen() && $("#modal").classList.contains("hidden") && !$("#main").classList.contains("hidden")) { e.preventDefault(); goTo(PL.active + dir); }
+  });
 
   /* ---------- PiP: floating, draggable mini player that keeps playing while you browse Series / Search / Profile ---------- */
   function pipStart() {
@@ -683,10 +714,11 @@
   function renderSearchHome() {
     var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : ["Peace", "Healing", "Worship", "Testimony", "Prayer", "Sermon", "Anxiety", "Hope"];
     $("#chips").innerHTML = chips.map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join("");
+    $("#addChBtn").classList.toggle("hidden", !!P.kids);
     $("#q").placeholder = P.kids ? "Search Bible stories…" : "Search Jesus, Bible stories, worship…";
     if (!$("#q").value) $("#results").innerHTML = '<div class="empty">' + (P.kids ? "Tap 🎤 and say a Bible story!" : "Tap 🎤 to search with your voice") + "</div>";
   }
-  function runSearch(q) {
+  function runSearchLocal(q) {
     q = String(q || "").trim(); var el = $("#results"); if (!q) return renderSearchHome();
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
     var hit = function (tx) { tx = tx.toLowerCase(); return words.every(function (w) { return tx.indexOf(w) >= 0; }); };
@@ -694,6 +726,7 @@
     var reels = D.reels.filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme); }).slice(0, 30);
     if (!P.kids) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
     reels.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.type === "clip" ? 1 : tierOf(v); });
+    searchHits = reels;
     searchHits = reels;
     el.innerHTML = (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
       (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + v.m : "") + "</span></div></button>"; }).join("") : "") ||
@@ -728,13 +761,15 @@
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids ? "PIN or hold avatar 2s" : "›") + "</small></button>" +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
+      (P.kids ? "" : '<button class="prow addch-row" data-p="addch" type="button"><span>➕ Add a Channel or Preacher</span><small>Suggest a church ›</small></button>') +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
-      '<div class="about">JesusReels <b>' + VERSION + "</b> · test build of the redesigned app (one unified player, family profiles). The current app stays at /app/. Each profile keeps its own feed, lanes, votes, history and list on this device.</div>";
+      '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
   }
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
-    if (a === "switch") requestSwitch();
+    if (a === "addch") openAddChannel("profile");
+    else if (a === "switch") requestSwitch();
     else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
     else if (a === "pin") changePin();
@@ -818,7 +853,7 @@
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
     var ready = P.kids ? loadKidParts() : dataP;
-    ready.then(function () { if (P === p && !PL.ctx) render(buildFeed(), 0); });
+    ready.then(function () { if (P === p && !PL.ctx && !consumeDeepLink()) render(buildFeed(), 0); });
     toast((p.kids ? "🐑 Kids Mode · " : "Welcome, ") + p.name);
   }
   /* avatar pill: adult tap = picker; Kids tap = Parent PIN; any profile: hold 2 s = picker */
@@ -834,10 +869,208 @@
   pill.addEventListener("click", function () { if (hold.done) { hold.done = false; return; } requestSwitch(); });
   pill.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
+
+  /* ================= TA-30 (main app) additions ================= */
+
+  /* ---------- Search: instant local matches + live server / YouTube Christian search (/watch/api/search), endless pages ---------- */
+  var SQ = { seq: 0, t: 0, q: "", page: 0, busy: false, done: true, empty: 0 };
+  function liveItem(x) {
+    if (!x || !x.vidId || (x.provider && x.provider !== "youtube")) return null;
+    var vx = x.verse || {}, rq = x.reaction || {};
+    var vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
+    var it = { type: "reel", id: x.id || ("yt:" + x.vidId), v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || "", theme: x.theme || "", ts: x.ts || 0, verse: vr, live: true };
+    if (x.clip && x.clip.end > x.clip.start) { it.start = x.clip.start | 0; it.end = x.clip.end | 0; }
+    return it;
+  }
+  function liveRowHTML(v, i) {
+    return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + "</span></div></button>";
+  }
+  function addLive(d, seq) {
+    if (seq !== SQ.seq) return 0;
+    var el = $("#results"), have = {}; searchHits.forEach(function (v) { have[v.v] = 1; have[v.id] = 1; });
+    var add = ((d && d.results) || []).map(liveItem).filter(function (v) {
+      if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false; have[v.v] = 1; v.lanes = lanesOf(v); v.tier = tierOf(v); return true;
+    });
+    var spin = el.querySelector(".sr-spin"); if (spin) spin.remove();
+    if (add.length) {
+      var emp = el.querySelector(":scope > .empty"); if (emp) emp.remove();
+      if (!el.querySelector("h5.reels-h")) el.insertAdjacentHTML("beforeend", '<h5 class="reels-h">Reels</h5>');
+      var start = searchHits.length; add.forEach(function (v) { searchHits.push(v); });
+      var box = el.querySelector("#srLive"); if (!box) { el.insertAdjacentHTML("beforeend", '<div id="srLive"></div>'); box = el.querySelector("#srLive"); }
+      box.insertAdjacentHTML("beforeend", add.map(function (v, k) { return liveRowHTML(v, start + k); }).join(""));
+    } else if (!searchHits.length && !el.querySelector(".vcard") && !el.querySelector(":scope > .empty")) {
+      el.insertAdjacentHTML("beforeend", '<div class="empty">No ' + (P.kids ? "kid-safe " : "") + "results for “" + esc(SQ.q) + "”. Try another word.</div>");
+    }
+    var sent = el.querySelector(".sr-more"); if (sent) sent.remove();
+    if (!SQ.done) { el.insertAdjacentHTML("beforeend", '<div class="sr-more" aria-hidden="true"></div>'); watchMore(); }
+    return add.length;
+  }
+  var moreObs = null;
+  function watchMore() {
+    var s = $("#results .sr-more"); if (!s) return;
+    if (!moreObs && window.IntersectionObserver) moreObs = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) searchMore(); }); }, { root: $("#vSearch .scroll"), rootMargin: "600px 0px" });
+    if (moreObs) { moreObs.disconnect(); moreObs.observe(s); }
+  }
+  function searchMore() {
+    if (SQ.busy || SQ.done || !SQ.q) return; var seq = SQ.seq; SQ.page++; if (SQ.page > 8) { SQ.done = true; return; } SQ.busy = true;
+    var el = $("#results"); if (!el.querySelector(".sr-spin")) el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Finding more…</div>');
+    getJSON("search?q=" + encodeURIComponent(SQ.q) + "&page=" + SQ.page).then(function (d) {
+      SQ.busy = false; if (seq !== SQ.seq) return;
+      if (!(d && d.more)) SQ.done = true;
+      var n = addLive(d, seq);
+      if (!n) { SQ.empty++; if (SQ.empty >= 2) { SQ.done = true; var s = $("#results .sr-more"); if (s) s.remove(); } else searchMore(); } else SQ.empty = 0;
+    });
+  }
+  function runSearch(q) {
+    q = String(q || "").trim(); var seq = ++SQ.seq; clearTimeout(SQ.t);
+    runSearchLocal(q); if (!q || q.length < 2) { SQ.done = true; return; }
+    SQ.q = q; SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0;
+    var el = $("#results"); el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Searching all of JesusReels…</div>');
+    SQ.t = setTimeout(function () {
+      getJSON("search?q=" + encodeURIComponent(q)).then(function (d) {
+        if (seq !== SQ.seq) return;
+        if (!d) SQ.done = true;
+        var n = addLive(d, seq);
+        try { postJSON("searchlog", { term: q.slice(0, 60), results: !!(n || searchHits.length) }); } catch (e) {}
+      });
+    }, 350);
+  }
+
+  /* ---------- Android home-screen PiP bridge (ported from /app/pip.js; APK 1.0.14 MainActivity + JRNative) ----------
+   * Reports (playing, landscape) to JRNative.setPlayback every 500 ms and on play/pause/slide change, so pressing Home floats
+   * the video only while one plays. Native calls JRPip.set(true/false) on PiP enter/exit: body.native-pip-mode shows only the
+   * player, and the hidden-page pause is skipped while the PiP window is visible. Leaving PiP while hidden pauses at once. */
+  var JP = window.JRPip = { on: false };
+  function nativeApp() { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }
+  function pipState() {
+    var playing = PL.on >= 0 && !!PL.cur && PL.playing && !PL.paused && !readerOpen() && (curTab === "reels" || PL.pip || PL.fs);
+    if (document.hidden && !JP.on) playing = false;
+    return [!!playing, !!(PL.cur && PL.cur.type === "clip")];
+  }
+  var lastRep = "";
+  function nativeReport() {
+    if (!nativeApp() || !window.JRNative || !JRNative.setPlayback) return;
+    var s = pipState(), k = s[0] + "|" + s[1]; if (k === lastRep) return; lastRep = k;
+    try { JRNative.setPlayback(s[0], s[1]); } catch (e) {}
+  }
+  setInterval(nativeReport, 500);
+  JP.state = pipState; JP.report = nativeReport;
+  JP.set = function (on) {
+    on = !!on; JP.on = on;
+    document.body.classList.toggle("native-pip-mode", on);
+    if (on) { hideUpNext(); ctl.classList.add("hide"); }
+    else {
+      placeHostSoon();
+      if (document.hidden) { try { if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } catch (e) {} }   /* PiP closed / screen off: never play hidden */
+    }
+    try { window.dispatchEvent(new CustomEvent("jr-pip", { detail: { on: on } })); } catch (e) {}
+  };
+
+  /* ---------- phone Back button (APK MainActivity calls window.jrHandleBack(); false = leave the app) ---------- */
+  var backAt = 0;
+  window.jrHandleBack = function () {
+    try {
+      if (readerOpen()) { closeReader(false); return true; }
+      if (PL.fs) { fsExit(false); return true; }
+      if (!$("#modal").classList.contains("hidden")) { closeModal(); return true; }
+      if ($("#main").classList.contains("hidden")) return false;
+      if (PL.ctx) { closeSeries(false); return true; }
+      if (curTab !== "reels") { switchTab("reels"); return true; }
+      if (Date.now() - backAt < 2000) return false;
+      backAt = Date.now(); toast("Press back again to exit", 2000); return true;
+    } catch (e) { return false; }
+  };
+
+  /* ---------- JesusReels share / deep links: /app/?v=<id>, /app/?series=<id>&part=N, /app/v/<id>, JRDeepLink.open(id) ---------- */
+  var DL = (function () {
+    try {
+      var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v");
+      if (!v) { var m = location.pathname.match(/\/v\/([\w:.-]{4,60})/); if (m) v = m[1]; }
+      if (v && !/^[\w:.-]{4,60}$/.test(v)) v = null;
+      return sid || v ? { sid: sid, part: Math.max(1, parseInt(q.get("part") || "1", 10) || 1), v: v } : null;
+    } catch (e) { return null; }
+  })();
+  function consumeDeepLink() {
+    var d = DL; DL = null; if (!d || !P) return false;
+    if (d.sid && /^[a-z0-9-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
+    if (!d.v) return false;
+    var hit = D.reels.concat(D.clips).filter(function (x) { return x.id === d.v || x.v === d.v; })[0];
+    if (!hit && /^[\w-]{11}$/.test(d.v)) hit = { type: "reel", id: "yt:" + d.v, v: d.v, t: "Shared on JesusReels", a: "", tier: 2 };
+    if (!hit || !okForProfile(hit)) return false;
+    hit = Object.assign({}, hit); hit.lanes = lanesOf(hit); hit.tier = hit.tier || tierOf(hit);
+    var items = buildFeed().filter(function (x) { return x.v !== hit.v; }); items.unshift(hit);
+    render(items, 0); return true;
+  }
+  window.JRDeepLink = { open: function (id) {
+    DL = /^[\w:.-]{4,60}$/.test(String(id || "")) ? { v: String(id) } : null;
+    if (P && D.ready) { if (PL.ctx) closeSeries(true); switchTab("reels", true); consumeDeepLink(); }
+  } };
+
+  /* ---------- ➕ Add a Channel or Preacher (Search + Profile) -> POST /watch/api/church-submit (validated, rate-limited, deduped) ---------- */
+  function ytLinkKind(u) {
+    u = String(u || "").trim(); if (!u) return null;
+    if (/^@[\w.-]{3,60}$/.test(u)) return "channel";
+    if (/^UC[\w-]{22}$/.test(u)) return "channel";
+    var x; try { x = new URL(/^https?:\/\//i.test(u) ? u : "https://" + u); } catch (e) { return null; }
+    var h = x.hostname.toLowerCase().replace(/^(www|m|music)\./, ""), p = x.pathname.replace(/\/+$/, "");
+    if (h === "youtu.be") return /^\/[\w-]{11}$/.test(p) ? "video" : null;
+    if (h !== "youtube.com") return null;
+    if (/^\/channel\/UC[\w-]{22}(\/|$)/.test(p) || /^\/@[\w.-]{3,60}(\/|$)/.test(p) || /^\/(c|user)\/[\w.-]{2,60}(\/|$)/i.test(p)) return "channel";
+    if (p === "/watch" && /^[\w-]{11}$/.test(x.searchParams.get("v") || "")) return "video";
+    if (/^\/(shorts|live|embed)\/[\w-]{11}$/.test(p)) return "video";
+    return null;
+  }
+  function openAddChannel(from) {
+    if (P && P.kids) { toast("Ask a grown-up to suggest channels 🙂"); return; }
+    var type = "church";
+    openModal('<div class="ac"><div class="ac-ic">➕</div><h3>Add a Channel or Preacher</h3>' +
+      "<p>Know a church, pastor or Christian creator who points people to Jesus? Paste their YouTube link. Every suggestion is checked for Bible-based, family-safe content before anything goes live.</p>" +
+      '<div class="ac-kind" role="radiogroup"><button type="button" class="on" data-k="church">⛪ Church</button><button type="button" data-k="preacher">🎤 Preacher / Creator</button></div>' +
+      '<label class="ac-l" for="acUrl">YouTube @handle, channel or sermon link</label>' +
+      '<input id="acUrl" class="ac-in" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="@yourchurch  or  youtube.com/@pastor">' +
+      '<div id="acHint" class="ac-hint"></div>' +
+      '<input id="acName" class="ac-in" type="text" maxlength="80" placeholder="Name (optional)">' +
+      '<textarea id="acNote" class="ac-in" rows="2" maxlength="200" placeholder="Why should families watch them? (optional)"></textarea>' +
+      '<input id="acHp" class="ac-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<div id="acMsg" class="ac-msg" role="status"></div>' +
+      '<div class="mbtns"><button type="button" data-ac="x">Cancel</button><button type="button" class="pri" data-ac="go">Submit</button></div></div>',
+      function () { $("#modal").classList.remove("ac-modal"); });
+    $("#modal").classList.add("ac-modal");
+    var card = $("#modalCard"), u = $("#acUrl"), hint = $("#acHint"), msg = $("#acMsg"), go = card.querySelector('[data-ac="go"]');
+    var check = function () {
+      var k = ytLinkKind(u.value); u.classList.toggle("ok", !!k); u.classList.toggle("bad", !!u.value.trim() && !k);
+      hint.textContent = !u.value.trim() ? "" : k === "video" ? "✓ YouTube sermon / video link" : k ? "✓ YouTube channel" : "That doesn't look like a YouTube channel or video link yet";
+      hint.className = "ac-hint" + (k ? " ok" : u.value.trim() ? " bad" : ""); return k;
+    };
+    u.addEventListener("input", check);
+    card.addEventListener("click", function (e) {
+      var kb = e.target.closest("[data-k]"); if (kb) { type = kb.dataset.k; card.querySelectorAll("[data-k]").forEach(function (b) { b.classList.toggle("on", b === kb); }); return; }
+      var b = e.target.closest("[data-ac]"); if (!b) return;
+      if (b.dataset.ac === "x") return closeModal();
+      if (b.dataset.ac === "done") return closeModal();
+      if (!check()) { msg.textContent = "Please paste a YouTube @handle, channel link or sermon video link."; msg.className = "ac-msg err"; u.focus(); return; }
+      go.disabled = true; go.textContent = "Checking…"; msg.textContent = ""; msg.className = "ac-msg";
+      var body = { url: u.value.trim(), name: $("#acName").value.trim(), note: $("#acNote").value.trim(), type: type, src: "app-" + BUILD + "-" + (from || ""), hp: $("#acHp").value };
+      if (window.JRM_AC_DRY) body.dry = true;
+      fetch(API + "church-submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j || {} }; }); })
+        .then(function (x) {
+          if (x.ok && x.j.ok) {
+            card.innerHTML = '<div class="ac ac-done"><div class="ac-ic">🙏</div><h3>' + (x.j.duplicate ? "Already on our list" : x.j.dry ? "Link checked ✓" : "Thank you!") + "</h3><p>" +
+              esc(x.j.duplicate ? "Someone already suggested this channel. We bumped it up the list." : (x.j.message || "We'll check their videos and add the best ones to JesusReels.")) +
+              (x.j.resolved ? "<br><b>" + esc(x.j.resolved) + "</b>" : "") + '</p><div class="mbtns"><button type="button" class="pri" data-ac="done">Done</button></div></div>';
+          } else { msg.textContent = (x.j && x.j.message) || (x.j && x.j.error === "slow_down" ? "Too many suggestions for now. Please try again later." : "Couldn't submit right now. Please try again."); msg.className = "ac-msg err"; go.disabled = false; go.textContent = "Submit"; }
+        })
+        .catch(function () { msg.textContent = "Couldn't submit. Check your connection."; msg.className = "ac-msg err"; go.disabled = false; go.textContent = "Submit"; });
+    });
+    setTimeout(function () { try { u.focus(); } catch (e) {} }, 250);
+  }
+  $("#addChBtn").addEventListener("click", function () { openAddChannel("search"); });
+
   /* expose a tiny test hook (read-only state) */
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
-    goTo: function (i) { goTo(i); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
+    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
   showPicker(false);
 })();

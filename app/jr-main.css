@@ -248,8 +248,6 @@ body{background:radial-gradient(120% 60% at 50% -10%,#1a1530 0%,#07080c 55%) fix
 #fsTap{display:none;position:fixed;inset:0;z-index:41}
 #fsExit{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:43;padding:7px 13px;border-radius:999px;background:rgba(10,8,3,.7);border:1px solid rgba(245,197,66,.4);color:#ffd166;font-size:12px;font-weight:800;backdrop-filter:blur(12px);transition:opacity .35s}
 #fsExit.hide{opacity:0;pointer-events:none}
-body.fs-mode .yt-host{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0;z-index:40;opacity:1;visibility:visible}
-body.fs-mode #fsTap,body.fs-mode #fsExit{display:block}
 body.fs-mode .ctl{position:fixed;display:flex;left:12px!important;right:12px;width:auto!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));z-index:42}
 body.fs-mode .ctl-hair{display:none}
 body.pip-mode .yt-host{position:fixed;left:auto;top:auto;right:10px;bottom:calc(var(--nav) + 14px);width:var(--pw,128px)!important;height:var(--ph,228px)!important;transform:translate3d(var(--dx,0px),var(--dy,0px),0)!important;opacity:1;visibility:visible;z-index:30;border-radius:14px;border:1.5px solid rgba(245,197,66,.6);box-shadow:0 16px 40px rgba(0,0,0,.65),0 0 20px rgba(245,197,66,.28);animation:pipIn .25s cubic-bezier(.34,1.4,.64,1)}
@@ -282,3 +280,48 @@ body.pip-mode .ctl,body.pip-mode .ctl-hair{display:none}
 .rd-nav button:disabled{opacity:.3}
 .rd-nav span{color:#9aa0ae;font-size:12px}
 .ctl button.pipb{font-size:10.5px;font-weight:900;letter-spacing:.2px;padding:0 5px;border:1px solid rgba(245,197,66,.45);border-radius:8px;height:24px;min-width:30px}
+
+/* ================= TA-30 main app ================= */
+/* caption never slips under the gold control bar (ctl = 44px at the slide bottom) */
+:root{--cap:150px}
+.slide:not(.vibe) .cap{padding-bottom:52px}
+/* full screen = whole shell (old /app/ fullscreen.js pattern): chrome hidden, feed keeps scroll-snap swiping, player follows the slide */
+body.fs-mode #topbar,body.fs-mode #tabs,body.fs-mode #seriesLane,body.fs-mode #upNext{display:none!important}
+body.fs-mode #views{top:0!important;bottom:0!important}
+body.fs-mode .slide:not(.vibe){grid-template-columns:1fr!important;grid-template-rows:1fr!important}
+body.fs-mode .slide .rail,body.fs-mode .slide .cap{display:none!important}
+body.fs-mode .vbox{margin:0!important;border-radius:0!important;grid-column:1;grid-row:1}
+body.fs-mode .yt-host{border-radius:0!important}
+body.fs-mode #fsExit{display:block}
+body.fs-mode .ctl{position:fixed;display:flex;left:12px!important;right:12px;width:auto!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));z-index:42}
+body.fs-mode .ctl-hair{display:none}
+body.jr-fs-rot .yt-host{position:fixed!important;left:50%!important;top:50%!important;width:100vh!important;height:100vw!important;transform:translate(-50%,-50%) rotate(90deg)!important;z-index:40}
+/* Android home-screen PiP: only the video */
+body.native-pip-mode{background:#000}
+body.native-pip-mode #main>:not(#ytHost),body.native-pip-mode #picker,body.native-pip-mode #reader,body.native-pip-mode #modal,body.native-pip-mode #toast{visibility:hidden!important}
+body.native-pip-mode .yt-host{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;z-index:9999}
+body.native-pip-mode .yt-host .pip-ui{display:none!important}
+/* Add a Channel or Preacher */
+.addch-btn{display:flex;flex-direction:column;gap:2px;width:calc(100% - 28px);margin:2px 14px 14px;padding:12px 14px;border-radius:16px;text-align:left;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,159,67,.07));border:1px solid rgba(245,197,66,.38);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.addch-btn b{color:var(--gold);font-size:14.5px}
+.addch-btn span{color:#c9cdd6;font-size:12.5px}
+.addch-btn:active{transform:scale(.98)}
+.addch-btn.hidden{display:none}
+.prow.addch-row span{color:var(--gold);font-weight:700}
+.modal.ac-modal{background:rgba(3,4,8,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.modal.ac-modal .modal-card{max-width:370px;background:linear-gradient(160deg,rgba(34,28,14,.78),rgba(14,15,22,.82));backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(245,197,66,.32);box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 30px rgba(245,197,66,.12)}
+.ac-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.4);margin-bottom:10px}
+.ac-kind{display:flex;gap:8px;margin:0 0 12px}
+.ac-kind button{flex:1;padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid #2f3442;font-size:13px;font-weight:700;color:#dfe2ea}
+.ac-kind button.on{background:rgba(245,197,66,.18);border-color:var(--gold);color:var(--gold)}
+.ac-l{display:block;font-size:12px;color:var(--mute);margin:0 0 5px}
+.ac-in{display:block;width:100%;box-sizing:border-box;margin:0 0 9px;padding:11px 12px;border-radius:12px;border:1px solid #2f3442;background:rgba(8,9,14,.7);color:#fff;font:inherit;font-size:15px;outline:none;resize:none}
+.ac-in:focus{border-color:var(--gold)}
+.ac-in.ok{border-color:#3ecf8e}.ac-in.bad{border-color:#f0628c}
+.ac-hint{font-size:12px;min-height:0;margin:-4px 0 8px}.ac-hint:empty{display:none}
+.ac-hint.ok{color:#3ecf8e}.ac-hint.bad{color:#f0628c}
+.ac-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ac-msg{font-size:13px;margin:2px 0 8px}.ac-msg:empty{display:none}.ac-msg.err{color:#ff8fb0}
+.ac-done{text-align:center}.ac-done .ac-ic{margin:0 auto 10px}.ac-done p b{color:var(--gold)}
+.sr-spin{padding:14px;text-align:center;color:var(--gold);font-size:13px;opacity:.85}
+.sr-more{height:1px}

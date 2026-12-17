@@ -1,4 +1,4 @@
-/* web bundle ?v=1217m */
+/* web bundle ?v=1217n (TA-30: mock-v3 promoted to the main app) */
 /* live-update.js - Build 9 auto-update for the Android app.
  * The APK opens its bundled copy instantly (origin https://localhost, so saved progress stays).
  * In the background it fetches the live /app/ page from the Worker (max 1.5 s wait for the page). If the live version
