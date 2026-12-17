@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217o", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217p", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -125,7 +125,7 @@
       var ref = b.dataset.ref, p = window.JRVerses && JRVerses.parse(ref); b.removeAttribute("data-fill"); if (!p || !p.v1) return;
       JRVerses.load(p.b).then(function (d) {
         var ch = d.c[p.c - 1]; if (!ch) return; var t = ch.slice(p.v1 - 1, p.v2).join(" ").trim(); if (!t) return; VT[ref] = t;
-        var e = b.querySelector(".vtxt"); if (e) e.textContent = "“" + (t.length > 70 ? t.slice(0, 68).replace(/\s+\S*$/, "") + "…" : t) + "”";
+        var e = b.querySelector(".vtxt"); if (e) e.innerHTML = vtxtHTML(t); tuneVerses();
       }).catch(function () {});
     });
   }
@@ -197,18 +197,26 @@
   }
   /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
   function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRVerses ? window.JRVerses.verseFor(v) : null; }
-  function verseHTML(v) { var x = verseOf(v); if (!x) return ""; if (!x.text) return '<button class="vline" data-a="verse" data-fill="1" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">Tap to read</span></button>'; var t = x.text.length > 70 ? x.text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : x.text;
-    return '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">“' + esc(t) + '”</span></button>'; }
+  /* TA-31: full verse text scrolls as a horizontal ticker; a small X collapses the bar into a compact chip (preference kept in localStorage jr_verse_off) */
+  function verseOff() { return LS.get("jr_verse_off", false) === true; }
+  function vtxtHTML(t) { var q = "“" + esc(t) + "”"; return '<span class="vrun"><span class="vseg">' + q + '</span><span class="vseg vdup" aria-hidden="true">' + q + "</span></span>"; }
+  function verseHTML(v) { var x = verseOf(v); if (!x) return "";
+    var inner = !x.text ? '<button class="vline" data-a="verse" data-fill="1" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt"><span class="vrun"><span class="vseg">Tap to read</span></span></span></button>'
+      : '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">' + vtxtHTML(x.text) + "</span></button>";
+    return '<div class="vbar' + (verseOff() ? " off" : "") + '">' + inner + '<button class="vx" data-a="vx" type="button" aria-label="Hide Bible verse bar">✕</button><button class="vchip" data-a="von" type="button" aria-label="Show Bible verse bar">📖 ' + esc(x.ref) + "</button></div>"; }
+  function tuneVerses() { feedEl.querySelectorAll(".vbar").forEach(function (bar) { var t = bar.querySelector(".vtxt"), g = bar.querySelector(".vseg"); if (t && g) bar.classList.toggle("ticker", g.scrollWidth > t.clientWidth + 2); }); }
+  function setVerseOff(off) { LS.set("jr_verse_off", !!off); document.querySelectorAll(".vbar").forEach(function (b) { b.classList.toggle("off", !!off); }); if (!off) tuneVerses(); if (curTab === "profile") renderProfile(); }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
     var pill = v.type === "clip" ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + (PL.ctx && PL.ctx.sid ? esc(v.series) : "Series ›") + "</button>" : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
-    if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))">💛 Donate · 501(c)(3) ↗</a>';
+    if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : "TOP") + "</span>" : "";
     return '<div class="slide" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + railHTML(v) +
       '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div>' + (v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>") + "</div></div>";
   }
   function render(items, start) {
+    setTimeout(tuneVerses, 60);
     parkPlayer(false); hideUpNext();
     PL.items = items; PL.active = -1;
     feedEl.innerHTML = items.length ? items.map(slideHTML).join("") : '<div class="empty" style="padding-top:40%">' + (D.ready ? "Nothing here yet. Try another lane." : "Loading Reels…") + "</div>";
@@ -218,7 +226,7 @@
     requestAnimationFrame(function () { activate(i); });
   }
   function bindPosters() {
-    setTimeout(fillVerses, 0);
+    setTimeout(fillVerses, 0); setTimeout(tuneVerses, 30);
     feedEl.querySelectorAll(".slide .poster").forEach(function (img) {
       if (img.dataset.b) return; img.dataset.b = "1";
       var chk = function () { if (img.naturalWidth && img.naturalWidth <= 120) dead(img); };
@@ -586,6 +594,8 @@
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
     else if (a === "verse") openReader(b.dataset.ref);
+    else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
+    else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
     else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } catch (er) {} }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
     else if (a === "more") openMore(v);
@@ -669,6 +679,9 @@
     if (!fromPop) try { history.back(); } catch (e) {}
   }
   $("#slClose").addEventListener("click", function () { closeSeries(false); });
+  /* TA-31: ▲/▼ collapses only the Part thumbnail strip; the Series keeps playing on the same part */
+  function setStripFold(off) { document.body.classList.toggle("series-strip-off", !!off); var f = $("#slFold"); f.textContent = off ? "▼" : "▲"; f.setAttribute("aria-expanded", off ? "false" : "true"); placeHostSoon(); }
+  $("#slFold").addEventListener("click", function (e) { e.stopPropagation(); setStripFold(!document.body.classList.contains("series-strip-off")); });
   window.addEventListener("popstate", function () {
     if (popSkip) { popSkip--; return; }
     if (readerOpen()) return closeReader(true);
@@ -791,12 +804,14 @@
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow addch-row" data-p="addch" type="button"><span>➕ Add a Channel or Preacher</span><small>Suggest a church ›</small></button>') +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
+      '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
       '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
   }
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
-    if (a === "addch") openAddChannel("profile");
+    if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
+    else    if (a === "addch") openAddChannel("profile");
     else if (a === "switch") requestSwitch();
     else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
