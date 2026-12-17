@@ -1,0 +1,170 @@
+{
+ "_about": "Church/ministry YouTube channels watched by pipeline/auto_clip_churches.py through their free RSS feeds (https://www.youtube.com/feeds/videos.xml?channel_id=...). No YouTube API quota is used. Add a church by appending an entry; set enabled=false to pause one.",
+ "defaults": {
+  "lookbackDays": 14,
+  "minMinutes": 15,
+  "maxPerRun": 5,
+  "sleepSeconds": 2.5,
+  "row": "clips"
+ },
+ "channels": [
+  {
+   "name": "York Christian Fellowship",
+   "channelId": "UCwWCcJaes1hSAlTUyWCB6DQ",
+   "handle": "@yorkchristianfellowship8230",
+   "kind": "church",
+   "enabled": true,
+   "website": "https://ycf.com",
+   "featured": true,
+   "note": "Sunday sermons, ~1h30-1h45 full services; first church partner"
+  },
+  {
+   "name": "Billy Graham Evangelistic Association",
+   "channelId": "UC29BKw2DaNMQe2B90QRVCNw",
+   "handle": "@BillyGrahamEvangelisticAssociation",
+   "kind": "ministry",
+   "enabled": true,
+   "note": "classic crusade sermons"
+  },
+  {
+   "name": "Jesus Film",
+   "channelId": "UCCtcQHR6-mQHQh6G06IPlDA",
+   "handle": "@jesusfilm",
+   "kind": "film",
+   "enabled": true
+  },
+  {
+   "name": "BibleProject",
+   "channelId": "UCVfwlh9XpX2Y_tQfjeln9QA",
+   "handle": "@bibleproject",
+   "kind": "teaching",
+   "enabled": true,
+   "note": "mostly short animations; long-form classes/podcasts pass the 15-min filter"
+  },
+  {
+   "name": "Ascension Presents",
+   "channelId": "UCVdGX3N-WIJ5nUvklBTNhAw",
+   "handle": "@AscensionPresents",
+   "kind": "catholic-teaching",
+   "enabled": true
+  },
+  {
+   "name": "Bryce Crawford",
+   "channelId": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "handle": "@BryceCrawford",
+   "kind": "teaching",
+   "enabled": true
+  },
+  {
+   "name": "The Bible: A Cinematic Series",
+   "channelId": "UCCn8ej8zn_aldxS1B_GN0Rw",
+   "handle": "@TheBibleACinematicSeries",
+   "kind": "film",
+   "enabled": true
+  },
+  {
+   "name": "David Pawson - Official",
+   "channelId": "UCHcMzsUck5hwRHE77AOTNSA",
+   "handle": "@DavidPawsonMinistry",
+   "kind": "teaching",
+   "enabled": true
+  },
+  {
+   "name": "TBN: Full Sermons & Teachings",
+   "channelId": "UCIz3m_blG-pogl8twkUtuXA",
+   "handle": "@TBNFullSermons",
+   "kind": "sermons",
+   "enabled": true
+  },
+  {
+   "name": "LouisvilleMensBSF",
+   "channelId": "UCOeYhw2I2vMb3RDjsMYE_jw",
+   "handle": "@LouisvilleMensBSF",
+   "kind": "bible-study",
+   "enabled": true
+  },
+  {
+   "name": "Through the Bible with Pastor Paul",
+   "channelId": "UChnVoek_V6NgBi0wSjapYmA",
+   "handle": "@Through-the-Bible",
+   "kind": "bible-study",
+   "enabled": true
+  },
+  {
+   "name": "Vista Bible Church",
+   "channelId": "UCgsBj7l1IqdSZydfId3_FLQ",
+   "handle": "@VistaBibleChurch",
+   "kind": "church",
+   "enabled": true
+  },
+  {
+   "name": "Alfred Street Baptist Church",
+   "channelId": "UCKFkEcTQsLP7j6DFo-O4xrg",
+   "handle": "@AlfredStreetBaptistChurch",
+   "kind": "church",
+   "enabled": true
+  },
+  {
+   "name": "Saint Helena Catholic Church",
+   "channelId": "UC0D9felafKacV-OAmwQKJGg",
+   "handle": "@StHelenaCatholicChurch",
+   "kind": "church",
+   "enabled": true,
+   "minMinutes": 10,
+   "note": "homilies are 10-20 min"
+  },
+  {
+   "name": "Manila Cathedral",
+   "channelId": "UCVn72wymDqu5A3ZCC8GEXLA",
+   "handle": "@ManilaCathedral",
+   "kind": "church",
+   "enabled": true,
+   "minMinutes": 10,
+   "note": "some homilies are Filipino; clipper needs English captions"
+  },
+  {
+   "name": "Catholic Productions",
+   "channelId": "UCONSMaVH6PuXBKQ00aPANpQ",
+   "handle": "@CatholicProductions",
+   "kind": "catholic-teaching",
+   "enabled": true
+  },
+  {
+   "name": "Steubenville Youth Conferences",
+   "channelId": "UCM0iYW3fxqttfAnTh8nUzAg",
+   "handle": "@SteubenvilleYouthConferences",
+   "kind": "conference",
+   "enabled": true
+  },
+  {
+   "name": "Word on Fire Institute",
+   "channelId": "UCeWNza4IvFXpVYANBcTXNFg",
+   "handle": "@word-on-fire",
+   "kind": "catholic-teaching",
+   "enabled": true
+  },
+  {
+   "name": "MECCA: The Series",
+   "channelId": "UCYNep7z1xNw5bDyEzF9Nm7w",
+   "handle": "",
+   "kind": "web-series",
+   "enabled": true
+  },
+  {
+   "name": "VISUAL BIBLE",
+   "channelId": "UCZWfQevSXMkVSlDTZUhE25g",
+   "handle": "",
+   "kind": "film",
+   "enabled": false,
+   "note": "paused: check each video for end-times framing before enabling"
+  },
+  {
+   "name": "Bishop Barron Sunday Sermon",
+   "channelId": "UCP5WQG0_ylsrJaRBtytItUg",
+   "handle": "@BishopBarronSundaySermon",
+   "kind": "re-upload",
+   "enabled": false,
+   "note": "paused: appears to be a re-upload channel with clickbait titles"
+  }
+ ]
+}

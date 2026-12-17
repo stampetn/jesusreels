@@ -98,6 +98,46 @@ async function rankByLearning(env, body) {
   } catch { return body; }
 }
 
+/* ---------- clip-series parts in the main Reels feed (self-cleaning) ----------
+ * Every clip-series part has a stable learning id "clip:<videoId>:<start>-<end>" (episode.cid). The app sends the same anonymous
+ * signals for it as for any Reel (view, complete, fast skip < 2 s, replay, share, like), from the Series player and the main feed.
+ * Promotion rules (aggregate, decayed 14-day half-life, no user ids):
+ *   - sunk:      >= 5 views and fast-skip rate >= 45 % (or quality < 0.30)  -> never promoted (still playable inside its series)
+ *   - promoted:  each series' best_clip (AI pick) while it is not sunk, plus any part with >= 5 views and quality >= 0.55
+ *   - order:     learned quality once a part has >= 5 views, else a prior from the AI hook/impact score; max 2 parts per series. */
+export const SEED_V = String(SERIES_SEED.builtAt || "") + "|" + String(SERIES_SEED.clipsAt || "");
+export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 2, max: 16 };
+export function clipId(e) { return e.cid || ("clip:" + e.v + ":" + e.start + "-" + e.end); }
+export function rankClips(all, lq) {
+  const R = CLIP_RULES, out = [];
+  for (const s of all) {
+    if (!s || s.source !== "clip-series" || s.hidden || s.audience === "kids") continue;
+    const eps = (s.episodes || []).filter((e) => typeof e.start === "number" && typeof e.end === "number" && e.end > e.start);
+    const bestN = eps.findIndex((e) => e.best);
+    eps.forEach((e, i) => {
+      const id = clipId(e), x = lq[id] || null, n = x ? +x[1] || 0 : 0, q = x ? +x[0] || 0 : 0, sk = x ? +x[2] || 0 : 0;
+      const sunk = n >= R.minViews && (sk >= R.sinkSkip || q < R.sinkQ);
+      const best = i === (bestN >= 0 ? bestN : 0);
+      const learned = n >= R.minViews && q >= R.promoteQ;
+      if (sunk || !(best || learned)) return;
+      const prior = 0.45 + (typeof e.q === "number" ? (e.q - 7) * 0.03 : 0) + (best ? 0.05 : 0);
+      const score = n >= R.minViews ? q + (best ? 0.03 : 0) : prior;
+      out.push({ id, v: e.v, start: e.start, end: e.end, t: e.t, verse: e.verse || "", tags: e.tags || [], sid: s.id, series: s.title, channel: s.channel, website: s.website || "", n: i + 1, m: eps.length, best, score: Math.round(score * 1000) / 1000, views: Math.round(n * 10) / 10, skip: sk, featured: !!s.featured });
+    });
+  }
+  out.sort((a, b) => (b.score - a.score) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
+  const per = {}, res = [];
+  for (const c of out) { per[c.sid] = (per[c.sid] || 0) + 1; if (per[c.sid] <= R.perSeries) res.push(c); if (res.length >= R.max) break; }
+  return res;
+}
+async function promotedClips(env, audience) {
+  if (audience === "kids") return { ok: true, clips: [] };
+  let lq = {};
+  try { const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; } catch {}
+  const idx = await loadIndex(env); const all = await loadAll(env, idx);
+  return { ok: true, rules: CLIP_RULES, clips: rankClips(Object.values(all).filter((s) => !idx.blocked[s.id]), lq) };
+}
+
 /* ---------- catalog ---------- */
 function buildCatalog(all, idx, audience) {
   const now = Date.now();
@@ -131,12 +171,15 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const got = await sget(env, [key]);
     body = got[key];
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
-    if (!body) { const idx = await loadIndex(env); body = buildCatalog(await loadAll(env, idx), idx, audience); await sput(env, { [key]: body }); }
+    if (body && body.seedV !== SEED_V) body = null;   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
+    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V }); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));
       body = Object.assign({}, body, { rows: body.rows.map((r) => r.key === "clips" ? Object.assign({}, r, { ids: (r.ids || []).filter((id) => feat.has(id)).concat((r.ids || []).filter((id) => !feat.has(id))) }) : r) });
     }
+  } else if (op === "series/clips") {
+    body = await promotedClips(env, audience);
   } else {
     const id = op.slice("series/".length);
     if (!/^[a-z0-9-]{2,48}$/.test(id)) return json({ ok: false, error: "bad_id" }, 400, h);

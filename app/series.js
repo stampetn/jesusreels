@@ -55,6 +55,10 @@ function index(s){ Series.full[s.id]=s; (s.episodes||[]).forEach(function(e,i){ 
 /* clip-series parts: one long YouTube video cut into parts with start/end (seconds of the full video) */
 Series.isClip = function(e){ return !!e && typeof e.start==="number" && typeof e.end==="number" && e.end>e.start; };
 Series.pkey = function(e){ return Series.isClip(e) ? e.v+":"+e.start : e.v; };   /* progress key: parts of one video must not share progress */
+Series.cid = function(e){ return e.cid || ("clip:"+e.v+":"+e.start+"-"+e.end); };   /* stable learning id of a clip-series part (same as the server) */
+/* anonymous learning signals for clip-series parts: view, complete, fast skip (< 2 s), replay; same queue as the Reels feed */
+Series.sig = function(t, e, p){ try{ if(e&&Series.isClip(e)&&window.Watch&&Watch.learnPush) Watch.learnPush(t, {id:Series.cid(e)}, typeof p==="number"?{p:Math.max(0,Math.min(1,p))}:null); }catch(x){} };
+Series.leavePart = function(P){ if(!P||P.i<0) return; var e=P.s.episodes[P.i]; if(!e||!Series.isClip(e)||P.partDone) return; var dw=(Date.now()-(P.partAt||Date.now()))/1000, p=P.dur?P.cur/P.dur:0; Series.sig(dw<2?"skip":"watch", e, p); };
 Series.clipLen = function(e){ return Series.isClip(e) ? e.end-e.start : (e&&e.d)||0; };
 /* Merge the bundled clip-series into a catalog (the Worker catalog normally already has them; this covers old caches/offline). */
 Series.withClips = function(cat){
@@ -218,6 +222,7 @@ Series.openPlayer = function(s, start, from){
 Series.activate = function(i){
   var P=Series.player; if(!P||i===P.i) return; var s=P.s; Series.cancelCountdown();
   if(P.i>=0 && P.cur>3) Series.save(s,P.i,P.cur,P.dur);
+  Series.leavePart(P);
   if(P.fr){ P.fr.remove(); P.fr=null; }
   P.i=i; P.cur=0; P.dur=Series.clipLen(s.episodes[i])||0; P.playing=false; P.ready=false; P.clipEnded=false;
   var sl=P.feed.children[i]; if(!sl) return; var stage=sl.querySelector(".srp-stage");
@@ -227,6 +232,7 @@ Series.activate = function(i){
   fr.addEventListener("load",function(){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(x){} });
   stage.appendChild(fr); stage.appendChild(P.touch); P.fr=fr;
   P.touch.onclick=function(){ Series.cmd(P.playing?"pauseVideo":"playVideo"); };
+  P.partAt=Date.now(); P.partDone=false; P.seenParts=P.seenParts||{}; if(clip){ Series.sig(P.seenParts[i]?"replay":"view", e); P.seenParts[i]=1; }
   P.hd.textContent=s.title; Series.bar();
   var last=Series.last(); last[s.id]={i:i,v:e.v,t:Math.floor(start),d:e.d||0,at:Date.now()}; lsPut("jr_series_last",last);
 };
@@ -242,7 +248,7 @@ window.addEventListener("message",function(ev){
   if(typeof inf.currentTime==="number"){ P.cur=isClip?Math.max(0,Math.min(Series.clipLen(ce),inf.currentTime-ce.start)):inf.currentTime; if(Date.now()-P.saveAt>4000){ P.saveAt=Date.now(); Series.save(P.s,P.i,P.cur,P.dur); } }
   if(isClip) P.dur=Series.clipLen(ce); else if(typeof inf.duration==="number"&&inf.duration>0) P.dur=inf.duration;
   /* clip part reached its end: stop here (never run on into the next part of the long sermon) and advance straight to the next part (no countdown) */
-  if(isClip && !P.clipEnded && typeof inf.currentTime==="number" && inf.currentTime>=ce.end-0.3 && inf.currentTime<ce.end+30){ P.clipEnded=true; Series.cmd("pauseVideo");
+  if(isClip && !P.clipEnded && typeof inf.currentTime==="number" && inf.currentTime>=ce.end-0.3 && inf.currentTime<ce.end+30){ P.clipEnded=true; Series.cmd("pauseVideo"); P.partDone=true; Series.sig("complete", ce, 1);
     Series.save(P.s,P.i,P.dur,P.dur); try{ if(window.Watch&&Watch.learnPush) Watch.learnPush("series", {id: ce.v}, {s: P.s.id, done: true}); }catch(x){} Series.countdown(); Series.bar(); return; }
   if(typeof inf.playerState==="number"){ P.playing=inf.playerState===1; P.ov.classList.toggle("paused",inf.playerState===2);
     if(inf.playerState===0 && isClip && P.clipEnded){ Series.bar(); return; }
@@ -259,7 +265,7 @@ Series.cancelCountdown = function(){ var P=Series.player; if(!P||!P.cd) return; 
 Series.next = function(){ var P=Series.player; if(!P) return; Series.cancelCountdown(); var n=P.i+1; if(n>=P.s.episodes.length) return; P.feed.scrollTo({top:n*P.feed.clientHeight,behavior:"smooth"}); setTimeout(function(){ if(Series.player===P) Series.activate(n); },450); };
 Series.closePlayer = function(silent){
   if(window.JRFull&&JRFull.on) JRFull.exit(true);
-  var P=Series.player; if(!P) return; if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.cancelCountdown(); if(P.obs) P.obs.disconnect(); if(P.fr) P.fr.remove();
+  var P=Series.player; if(!P) return; if(P.i>=0&&P.cur>3) Series.save(P.s,P.i,P.cur,P.dur); Series.leavePart(P); Series.cancelCountdown(); if(P.obs) P.obs.disconnect(); if(P.fr) P.fr.remove();
   var ov=P.ov; Series.player=null; ov.classList.remove("on"); setTimeout(function(){ ov.remove(); },200);
   if(!silent){ if(P.from==="feed"&&window.Watch){ var a=Series.feedActive; Watch.active=-1; try{ Watch.setActive(a); }catch(e){} } if(document.body.classList.contains("srtab")) Series.render(); var d=document.getElementById("srDetail"); if(d) Series.openDetail(P.s.id); }
 };

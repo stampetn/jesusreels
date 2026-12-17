@@ -192,7 +192,7 @@ export class WatchHub {
         const comp = (co + 1.2) / (v + 3), skip = (k + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3);
         const q = Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20)));
         return { q: Math.round(q * 1000) / 1000, n: Math.round(v * 10) / 10 }; };
-      const lq = {}; for (const [key, c] of await st.list({ prefix: "lq:" })) { const x = qual(c, f(c.ts)); lq[key.slice(3)] = [x.q, x.n]; }
+      const lq = {}; for (const [key, c] of await st.list({ prefix: "lq:" })) { const ff = f(c.ts), x = qual(c, ff), vv = (c.v || 0) * ff; lq[key.slice(3)] = [x.q, x.n, vv > 0 ? Math.round(Math.min(1, ((c.k || 0) * ff) / vv) * 1000) / 1000 : 0]; }   /* [quality, decayed views, fast-skip rate] */
       const ls = {}; for (const [key, c] of await st.list({ prefix: "ls:" })) { const ff = f(c.ts); const v = (c.v || 0) * ff, co = (c.c || 0) * ff; ls[key.slice(3)] = [Math.round(((co + 1) / (v + 3)) * 1000) / 1000, Math.round(v * 10) / 10, Math.round(co * 10) / 10]; }
       if (op === "learn/get") return j({ ok: true, q: lq, s: ls });
       const rows = Object.entries(lq).map(([id, x]) => ({ id, q: x[0], n: x[1] })).sort((a, b) => b.q - a.q);

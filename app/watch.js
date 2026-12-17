@@ -27,7 +27,8 @@ Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" :
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
   var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
-  return Promise.all([local, remote]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); });
+  var clips = fetch(apiUrl("/watch/api/series/clips")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&Array.isArray(d.clips)){ Watch.clipPromos=d.clips; lsSet("jr_clip_promos",d.clips); } }).catch(function(){});
+  return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
 };
 Watch.sources = function(){
   var m=Watch.mode(), all=(Watch.feed&&Watch.feed.length)?Watch.feed:(Watch.toons||[]), toons=all.filter(function(v){ return v.channel==="cartoons"; });
@@ -65,7 +66,7 @@ Watch.signal = function(action, v){
   if(!v) return; Watch.profile=FeedAlgo.record(Watch.profile,{ action:action, topics:tagsOf(v), creator:Watch.creatorOf(v), id:v.id });
   clearTimeout(Watch.profT); Watch.profT=setTimeout(function(){ lsSet("jesus_feed",Watch.profile); },800);
   if(action==="view"||action==="complete"||action==="rewatch"||action==="share"||action==="like") Watch.learnPush(action==="rewatch"?"replay":action, v);
-  if((action==="view"||action==="complete") && !v.circle && !v.bundled) fetch(apiUrl("/watch/api/pop"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:action})}).catch(function(){});
+  if((action==="view"||action==="complete") && !v.circle && !v.bundled && !v.clip) fetch(apiUrl("/watch/api/pop"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:action})}).catch(function(){});
 };
 Watch.resetFeed = function(){ Watch.profile=FeedAlgo.reset(); lsSet("jesus_feed",Watch.profile); toast(t("feedResetOk")); };
 Watch.build = function(){
@@ -75,7 +76,34 @@ Watch.build = function(){
   if(!vids.length) items.push({type:"empty"});
   else if(APP.FEED_BUDDY_CARDS) items.push({type:"card",after:vids[vids.length-1]||null,k:k++});
   try{ var badL=JSON.parse(localStorage.getItem("jr_unplayable")||"{}"); items=items.filter(function(x){ return !(x.type==="video"&&badL[x.v.id]); }); }catch(e){}
+  try{ items=Watch.mixClips(items); }catch(e){}
   Watch.items=items;
+};
+/* ===== Clip-series parts in the main Reels feed (server picks them: /watch/api/series/clips; weak parts sink by themselves) =====
+ * A promoted part plays like any Reel through the official embed with start/end, carries the same anonymous learning signals
+ * under its stable id clip:<videoId>:<start>-<end>, and shows a gold "Part N of M" pill in the caption that opens its series. */
+Watch.clipVideo = function(c){
+  return { id:c.id, provider:"youtube", vidId:c.v, title:String(c.t||"").replace(/^part\s*\d+\s*[:.\-–]\s*/i,""), author:c.channel, handle:"", channel:"all", status:"approved",
+    url:"https://www.youtube.com/watch?v="+encodeURIComponent(c.v)+"&t="+(c.start|0)+"s", thumb:"https://i.ytimg.com/vi/"+encodeURIComponent(c.v)+"/hqdefault.jpg",
+    clip:{ start:c.start, end:c.end, sid:c.sid, n:c.n, m:c.m, series:c.series, best:!!c.best } };
+};
+Watch.clipOff = function(it){ return it&&it.v&&it.v.clip ? it.v.clip.start : 0; };
+Watch.mixClips = function(items){
+  var P=Watch.clipPromos||[]; if(!P.length || Watch.mode()!=="all" || (window.Parent&&Parent.active&&Parent.active())) return items;
+  var seen=(Watch.profile&&Watch.profile.seen)||{}, have={}; items.forEach(function(x){ if(x.type==="video") have[x.v.id]=1; });
+  var fresh=P.filter(function(c){ return !have[c.id] && !seen[c.id]; }), old=P.filter(function(c){ return !have[c.id] && seen[c.id]; });
+  var pool=fresh.concat(old).slice(0,8); if(!pool.length) return items;
+  var out=[], vids=0, gap=4, last="";
+  items.forEach(function(x){ out.push(x); if(x.type!=="video") return; vids++;
+    if(vids>=gap && pool.length){ var k=0; while(k<pool.length-1 && pool[k].sid===last) k++; var c=pool.splice(k,1)[0]; last=c.sid; out.push({type:"video", v:Watch.clipVideo(c)}); vids=0; gap=gap===4?6:7; } });
+  return out;
+};
+Watch.clipPill = function(m, v){
+  if(!v||!v.clip) return; var c=v.clip;
+  var b=el("button","clippill","Part "+c.n+" of "+c.m+" \u25B6"); b.setAttribute("aria-label","Open the series: "+(c.series||"")+", part "+c.n+" of "+c.m);
+  b.addEventListener("click",function(e){ e.stopPropagation(); try{ Watch.learnPush("series", {id:v.vidId}, {s:c.sid, done:false}); }catch(x){} if(window.Series&&Series.play) Series.play(c.sid, c.n-1, "feed"); });
+  m.insertBefore(b, m.firstChild);
+  if(c.series) m.appendChild(el("div","clipfrom","From \u201C"+c.series+"\u201D"));
 };
 Watch.render = function(){
   var f=$("#wfeed"); if(Watch.obs) Watch.obs.disconnect(); f.innerHTML=""; Watch.active=-1; Watch.build();
@@ -144,7 +172,7 @@ Watch.embedUrl = function(v, auto){
   var muted = !Watch.sound;
   if(v.provider==="facebook") return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(v.url)+"&show_text=false&autoplay="+(auto?"true":"false")+(muted?"&mute=1":"")+"&allowfullscreen=true";
   if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
-  return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1&origin="+encodeURIComponent(location.origin);
+  return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
 };
 Watch.cmd = function(it, what, args, who){ if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&it.node.querySelector("iframe"); if(!fr||!fr.contentWindow) return; try{
   if(it.v.provider==="tiktok") fr.contentWindow.postMessage(what==="seekTo"?{type:"seekTo",value:args,"x-tiktok-player":true}:{type:what,"x-tiktok-player":true},"*");
@@ -278,6 +306,7 @@ Watch.videoSlide = function(s, v){
   var who=(v.handle&&v.author&&nm(v.handle)===nm(v.author))?(v.handle.charAt(0)==="@"?v.handle:"@"+v.handle):(v.handle||"")+(v.author&&v.author!==v.handle?(v.handle?" · ":"")+v.author:"");
   var hl=el("div","vhandle",(who?who+" · ":"")+src);
   m.appendChild(hl);
+  if(v.clip) Watch.clipPill(m, v);
   if(v.channel==="cartoons"&&v.story) m.appendChild(el("div","sb","🎨 "+fmt(t("story"),{s:L2(v.story)})));
   if(v.sharedBy||v.nick) m.appendChild(el("div","sb",fmt(t("sharedBy"),{n:v.sharedBy||v.nick})));
   s.appendChild(m);
@@ -301,6 +330,14 @@ Watch.flashIcon = function(s, txt){ var f=el("div","pp flash",txt); s.appendChil
 Watch.burst = function(s, e){ var h=el("div","burst","❤️"); var r=s.getBoundingClientRect(); h.style.left=((e.clientX||r.left+r.width/2)-r.left)+"px"; h.style.top=((e.clientY||r.top+r.height/2)-r.top)+"px"; s.appendChild(h); setTimeout(function(){ h.remove(); },900); };
 /* Real reaction counts only (server). Tap Heart toggles; long-press opens the other reactions. */
 Watch.react = function(v, k, onlyOn){
+  if(v.clip){   /* clip-series part: hearts stay on this device; the like still feeds the anonymous learning signals */
+    var mn=(Watch.rxMine[v.id]||[]).slice(), on=mn.indexOf(k)<0; if(onlyOn&&!on) return;
+    if(on) mn.push(k); else mn=mn.filter(function(x){ return x!==k; }); Watch.rxMine[v.id]=mn; lsSet("tampo_rx",Watch.rxMine);
+    v.rx=v.rx||{}; v.rx[k]=Math.max(0,(v.rx[k]||0)+(on?1:-1));
+    document.querySelectorAll('[data-vid="'+v.id+'"] .rb.heart').forEach(function(b){ Watch.paintHeart(b,v); });
+    if(on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} }
+    return;
+  }
   if(v.bundled&&!Watch.feed){ toast(t("offline")); return; }
   var mine=(Watch.rxMine[v.id]||[]); if(onlyOn && mine.indexOf(k)>=0) return;
   fetch(apiUrl("/watch/api/react"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:k})}).then(function(r){ return r.json(); }).then(function(j){
@@ -702,7 +739,8 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
     var fr=it.node.querySelector("iframe");
     if(isYT && d.event==="onError"){ Watch.unplayable(it,"yt_error_"+d.info); return; }
     if(isYT && d.info && typeof d.info==="object" && typeof d.info.muted==="boolean"){ if(it.mutedNow!==d.info.muted) Watch.diag("ytmuted", String(d.info.muted)+(Watch.items[Watch.active]===it?"":" [neighbour]")); it.mutedNow=d.info.muted; }   /* 1.0.10: real mute state from the player */
-    if(isYT && d.info && typeof d.info==="object"){ if(typeof d.info.currentTime==="number") it.cur=d.info.currentTime; if(typeof d.info.duration==="number"&&d.info.duration>0) it.dur=d.info.duration; if(typeof d.info.currentTime==="number") Watch.scrubUpdate(it); }
+    if(isYT && d.info && typeof d.info==="object"){ var co=Watch.clipOff(it); if(typeof d.info.currentTime==="number") it.cur=Math.max(0,d.info.currentTime-co); if(it.v.clip) it.dur=it.v.clip.end-it.v.clip.start; else if(typeof d.info.duration==="number"&&d.info.duration>0) it.dur=d.info.duration; if(typeof d.info.currentTime==="number") Watch.scrubUpdate(it);
+      if(it.v.clip && typeof d.info.currentTime==="number" && Watch.items[Watch.active]===it && (d.info.currentTime>=it.v.clip.end-0.3 || d.info.currentTime<co-2)){ if(!it.loopAt || Date.now()-it.loopAt>1500){ it.loopAt=Date.now(); Watch.cmd(it,"seekTo",[co,true]); Watch.cmd(it,"play"); it.cur=0; } } }
     if(isYT && d.event==="onReady"){ it.ready=true; if(fr) fr.ytListening=true; Watch.applySound(it, true); if(Watch.items[Watch.active]===it){ Watch.resumePos(it); Watch.cmd(it,"play"); } return; }
     var st=null;
     if(isYT && d.info && typeof d.info.playerState==="number") st=d.info.playerState;
@@ -718,7 +756,7 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
       else { Watch.cmd(it,"pause"); if(isYT) Watch.cmd(it,"mute"); it.playing=false; }   /* a neighbour started: stop it */
     } else if(st===0){   /* ended: shorts replay by themselves */
       it.playing=false;
-      if(Watch.items[Watch.active]===it){ if(isYT){ Watch.cmd(it,"seekTo",[0,true]); } else { Watch.cmd(it,"seekTo",0); } Watch.cmd(it,"play"); Watch.applySound(it); it.cur=0; }
+      if(Watch.items[Watch.active]===it){ if(isYT){ Watch.cmd(it,"seekTo",[Watch.clipOff(it),true]); } else { Watch.cmd(it,"seekTo",0); } Watch.cmd(it,"play"); Watch.applySound(it); it.cur=0; }
     } else if(st===2){ it.playing=false; }
   });
 })();
@@ -742,7 +780,7 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
     if(mode==="drag"){ pend=frac(e); show(pend,active()); } });
   function end(e){ if(mode==="maybe" && e && e.type==="pointerup"){ pend=frac(e); dragging=true; }   /* a tap seeks to that spot */ mode="";
     if(!dragging) return; dragging=false; bar.classList.remove("drag"); var it=active();
-    if(it&&it.dur&&pend!==null){ var to=pend*it.dur; if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to,true]); else if(it.v.provider==="tiktok") Watch.cmd(it,"seekTo",to); Watch.cmd(it,"play"); it.cur=to; }
+    if(it&&it.dur&&pend!==null){ var to=pend*it.dur; if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to+Watch.clipOff(it),true]); else if(it.v.provider==="tiktok") Watch.cmd(it,"seekTo",to); Watch.cmd(it,"play"); it.cur=to; }
     pend=null; if(e) e.stopPropagation(); }
   bar.addEventListener("pointerup",end); bar.addEventListener("pointercancel",end);
 })();
@@ -770,7 +808,7 @@ Watch.savePos = function(it){ if(!it||it.type!=="video") return; var c=it.cur||0
 Watch.resumePos = function(it){
   if(!it||it.type!=="video") return; var p=Watch.pos[it.v.id]; if(!p || p<1) return;
   var d=it.dur||0; if(d && p>=d-1){ p=0; }
-  if(it.v.provider==="youtube"){ if(!it.ready) return; Watch.cmd(it,"seekTo",[p,true]); }
+  if(it.v.provider==="youtube"){ if(!it.ready) return; Watch.cmd(it,"seekTo",[p+Watch.clipOff(it),true]); }
   else if(it.v.provider==="tiktok"){ if(!it.ready) return; Watch.cmd(it,"seekTo",p); }
   else return;
   it.cur=p;
