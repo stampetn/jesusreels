@@ -306,6 +306,7 @@ Watch.videoSlide = function(s, v){
   var who=(v.handle&&v.author&&nm(v.handle)===nm(v.author))?(v.handle.charAt(0)==="@"?v.handle:"@"+v.handle):(v.handle||"")+(v.author&&v.author!==v.handle?(v.handle?" · ":"")+v.author:"");
   var hl=el("div","vhandle",(who?who+" · ":"")+src);
   m.appendChild(hl);
+  try{ if(window.Series && Series.whoBadge && (v.author||v.handle) && v.channel!=="cartoons"){ var wb=Series.whoBadge(Series.whoOf(null, v), "infeed"); if(wb) m.appendChild(wb); } }catch(x){}
   if(v.clip) Watch.clipPill(m, v);
   if(v.channel==="cartoons"&&v.story) m.appendChild(el("div","sb","🎨 "+fmt(t("story"),{s:L2(v.story)})));
   if(v.sharedBy||v.nick) m.appendChild(el("div","sb",fmt(t("sharedBy"),{n:v.sharedBy||v.nick})));

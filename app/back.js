@@ -6,6 +6,7 @@
   var lastRootBack = 0;
   function visible(e){ return !!e && !e.hidden && e.offsetParent !== null || (!!e && !e.hidden && getComputedStyle(e).position === "fixed"); }
   function closeOverlays(){
+    if(window.Series && Series.sheetOpen && Series.sheetOpen()){ Series.closeSheet(); return true; }
     var sh = document.getElementById("sheet");
     if(sh && sh.classList.contains("open")){ if(typeof closeSheet === "function") closeSheet(); else sh.classList.remove("open"); return true; }
     var fu = document.getElementById("full");

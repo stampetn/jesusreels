@@ -116,6 +116,7 @@ Series.render = function(){
   var box=document.getElementById("seriesBody"); if(!box) return; var st=box.scrollTop; box.innerHTML="";
   var top=el("div","sr-top"); var lg=el("div","sr-logo"); var li=el("img",""); li.src="icons/icon-192.png"; li.alt=""; lg.appendChild(li); lg.appendChild(el("span","",t("srHome"))); top.appendChild(lg); box.appendChild(top);
   if(!Series.cat){ skeleton(box); return; }
+  try{ var dev=Series.dailyCard(); if(dev) box.appendChild(dev); }catch(e){}
   var cat=Series.cat;
   /* hero */
   var heroIds=(cat.hero||[]).filter(function(id){ return Series.card(id); }); if(!heroIds.length && cat.series.length) heroIds=[cat.series[0].id];
@@ -146,7 +147,9 @@ Series.row = function(title, ids, cont){
     b.appendChild(el("div","sr-cm", cont&&L ? "E"+(L.i+1)+" "+t("srOf")+" "+c.count+(L.d&&L.t?" · "+fmt(L.d-L.t)+" "+t("srLeft"):"") : c.count+" "+t("srEpisodes")));
     b.addEventListener("click",function(){ if(cont&&L) Series.play(id, L.i); else Series.openDetail(id); });
     sc.appendChild(b); });
-  row.appendChild(sc); return row;
+  row.appendChild(sc);
+  if(ids.length && Series.card(ids[0]) && (!cont && /^Sermon Clips/.test(title))){ var rh=el("div","sr-rh"); rh.appendChild(row.querySelector(".sr-rt")); rh.appendChild(Series.addChurchBtn()); row.insertBefore(rh, sc); }
+  return row;
 };
 
 /* ---------- detail page ---------- */
@@ -170,7 +173,7 @@ Series.openDetail = function(id){
     s.episodes.forEach(function(e,i){ var r=el("button","sr-ep"); var th=el("div","sr-eth"); th.appendChild(img(thumb(e.v,"mqdefault"),"","")); var p=prog[Series.pkey(e)];
       if(p&&(p.t||p.done)){ var pr=el("div","sr-prog"); var f=el("i",""); f.style.width=(p.done?100:p.d?Math.round(p.t/p.d*100):5)+"%"; pr.appendChild(f); th.appendChild(pr); }
       if(e.d) th.appendChild(el("span","sr-dur",fmt(e.d))); r.appendChild(th);
-      var tx=el("div","sr-etx"); tx.appendChild(el("div","sr-en",(i+1)+". "+Series.cleanTitle(e.t,s,i))); r.appendChild(tx);
+      var tx=el("div","sr-etx"); tx.appendChild(el("div","sr-en",(i+1)+". "+Series.cleanTitle(e.t,s,i))); r.appendChild(tx); var vr=Series.verseOf(e); if(vr) tx.appendChild(Series.versePill(vr,true));
       r.addEventListener("click",function(){ Series.play(id,i); }); list.appendChild(r); }); });
 };
 
@@ -209,7 +212,7 @@ Series.openPlayer = function(s, start, from){
   var feed=el("div","srp-feed"); P.feed=feed; ov.appendChild(feed);
   s.episodes.forEach(function(e,i){ var sl=el("div","srp-slide"); sl.setAttribute("data-i",i);
     var stage=el("div","srp-stage"); var po=el("div","srp-poster"); po.style.backgroundImage="url('"+thumb(e.v)+"')"; posterBg(po, thumb(e.v,s.vertical?"hqdefault":"maxresdefault")); stage.appendChild(po); sl.appendChild(stage);
-    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var pc=Series.promoCard(s,e); if(pc) info.appendChild(pc); sl.appendChild(info);
+    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); if(pc) info.appendChild(pc); var wb=Series.whoBadge(Series.whoOf(s),"inplayer"); if(wb) info.appendChild(wb); sl.appendChild(info);
     feed.appendChild(sl); });
   var touch=el("div","srp-touch"); P.touch=touch; /* tap = play/pause; lives above the iframe only inside the stage */
   var bar=el("div","srp-bar"); var tl=el("span","srp-time","0:00"); var tr=el("div","srp-track"); var fill=el("i",""); tr.appendChild(fill); bar.appendChild(tl); bar.appendChild(tr); P.bar={el:bar,fill:fill,tl:tl}; ov.appendChild(bar);
@@ -283,5 +286,163 @@ Series.decorateSlide = function(sl, v){
 };
 Series.decorateFeed = function(){ if(!window.Watch||!Watch.items) return; Watch.items.forEach(function(it){ if(it.type==="video"&&it.node) Series.decorateSlide(it.node,it.v); }); };
 if(window.Watch && Watch.videoSlide){ var orig=Watch.videoSlide; Watch.videoSlide=function(s,v){ var r=orig.apply(this,arguments); try{ Series.decorateSlide(s,v); }catch(e){} return r; }; }
+/* ================= Dec 17: Add my church, verse tags, daily devotional, speaker/church badge ================= */
+Series.verseOf = function(e){ var v=e && (e.verse||e.bible_verse||e.vref); return v ? String(v).trim() : ""; };
+Series.norm = function(x){ return String(x||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9]/g,""); };
+Series.verseParts = function(ref){ var m=/^\s*((?:[1-3]\s*)?[A-Za-z]+(?:\s+[A-Za-z]+)?)\s+(\d+)/.exec(String(ref||"")); return m?{book:m[1].trim(),ch:+m[2]}:null; };
+Series.sheet = function(title){
+  Series.closeSheet();
+  var bg=el("div","sr-sheetbg"); bg.id="srSheetBg"; bg.addEventListener("click",function(){ Series.closeSheet(); });
+  var sh=el("div","sr-sheet"); sh.id="srSheet"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-label",title);
+  var hd=el("div","sr-sheet-hd"); hd.appendChild(el("b","",title)); var x=el("button","sr-sheet-x","✕"); x.setAttribute("aria-label","Close"); x.addEventListener("click",function(){ Series.closeSheet(); }); hd.appendChild(x); sh.appendChild(hd);
+  var bd=el("div","sr-sheet-bd"); sh.appendChild(bd);
+  ["touchstart","touchend","click"].forEach(function(n){ sh.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
+  document.body.appendChild(bg); document.body.appendChild(sh);
+  requestAnimationFrame(function(){ bg.classList.add("on"); sh.classList.add("on"); });
+  return bd;
+};
+Series.closeSheet = function(){ ["srSheet","srSheetBg"].forEach(function(id){ var n=document.getElementById(id); if(n){ n.classList.remove("on"); setTimeout(function(){ n.remove(); },200); } }); };
+Series.sheetOpen = function(){ return !!document.getElementById("srSheet"); };
+/* pause series playback while a sheet is open */
+function openFromPlayer(fn){ var P=Series.player; if(P) Series.cmd("pauseVideo"); fn(); }
+function goPlay(sid, i){ Series.closeSheet(); if(Series.player) Series.closePlayer(true); Series.play(sid, i, "series"); }
+function itemRow(o){
+  var r=el("button","sr-si"); var th=el("div","sr-si-th"); th.appendChild(img(thumb(o.v,"mqdefault"),"","")); r.appendChild(th);
+  var tx=el("div","sr-si-tx"); tx.appendChild(el("div","sr-si-t",o.title)); tx.appendChild(el("div","sr-si-s",o.sub)); r.appendChild(tx);
+  if(o.verse){ var vp=el("span","sr-verse sm","📖 "+o.verse); tx.appendChild(vp); }
+  r.appendChild(el("span","sr-si-p","▶"));
+  r.addEventListener("click",o.onClick); return r;
+}
+function allSeries(){ var out=[], seen={}; var cat=(Series.cat&&Series.cat.series)||[];
+  Object.keys(Series.full).forEach(function(id){ seen[id]=1; out.push(Series.full[id]); });
+  cat.forEach(function(c){ if(!seen[c.id]){ seen[c.id]=1; out.push(c); } });
+  (Series.clips||[]).forEach(function(s){ if(!seen[s.id]){ seen[s.id]=1; out.push(s); } });
+  return out; }
+
+/* ---------- 1. Add my church ---------- */
+Series.addChurchBtn = function(){ var b=el("button","sr-addch","+ Add my church"); b.addEventListener("click",function(){ Series.openAddChurch(); }); return b; };
+Series.openAddChurch = function(){
+  var bd=Series.sheet("Add my church");
+  bd.appendChild(el("p","sr-sheet-p","Paste your church's YouTube channel link (or a Sunday sermon link). We'll check its Sunday sermons for the clip engine."));
+  function field(ph, type){ var i=el("input","sr-in"); i.type=type||"text"; i.placeholder=ph; i.autocomplete="off"; i.autocapitalize="off"; i.spellcheck=false; bd.appendChild(i); return i; }
+  var u=field("youtube.com/@yourchurch"); u.setAttribute("aria-label","Church YouTube link");
+  var n=field("Church name (optional)"); var w=field("Church website (optional)","url");
+  var hp=field(""); hp.className="sr-hp"; hp.tabIndex=-1; hp.setAttribute("aria-hidden","true");
+  var msg=el("div","sr-msg"); 
+  var go=el("button","sr-btn gold wide","Submit");
+  go.addEventListener("click",function(){
+    var url=u.value.trim(); if(!url){ msg.textContent="Please paste your church's YouTube link."; msg.className="sr-msg err"; return; }
+    go.disabled=true; go.textContent="Sending…"; msg.textContent="";
+    fetch(apiUrl("/watch/api/church-submit"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url,name:n.value.trim(),website:w.value.trim(),hp:hp.value})})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(x){ if(x.ok&&x.j.ok){ msg.textContent=x.j.message||"Submitted! We'll check your church's Sunday sermons for the clip engine."; msg.className="sr-msg ok"; go.textContent="✓ Submitted"; u.disabled=n.disabled=w.disabled=true; }
+        else { msg.textContent=(x.j&&x.j.message)||"Couldn't submit right now. Please try again."; msg.className="sr-msg err"; go.disabled=false; go.textContent="Submit"; } })
+      .catch(function(){ msg.textContent="Couldn't submit. Check your connection."; msg.className="sr-msg err"; go.disabled=false; go.textContent="Submit"; });
+  });
+  bd.appendChild(go); bd.appendChild(msg);
+  setTimeout(function(){ try{ u.focus(); }catch(e){} },250);
+};
+
+/* ---------- 2. Verse tags ---------- */
+Series.versePill = function(ref, small){
+  var b=el("span","sr-verse"+(small?" sm":"")); b.setAttribute("role","button"); b.tabIndex=0; b.appendChild(el("span","","📖 ")); b.appendChild(el("span","",ref));
+  b.setAttribute("aria-label","More clips on "+ref);
+  function open(ev){ ev.stopPropagation(); ev.preventDefault(); openFromPlayer(function(){ Series.openVerse(ref); }); }
+  b.addEventListener("click",open); b.addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" ") open(ev); });
+  return b;
+};
+Series.openVerse = function(ref){
+  var vp=Series.verseParts(ref); var bd=Series.sheet("📖 "+ref);
+  if(window.Bible && Bible.parse && Bible.parse(ref)){ var rb=el("button","sr-btn ghost sr-readb","📖 Read "+ref+" in the Bible"); rb.addEventListener("click",function(){ Series.closeSheet(); Bible.open(ref); }); bd.appendChild(rb); }
+  var list=el("div","sr-sil"); bd.appendChild(list); list.appendChild(el("div","sr-sheet-p","Finding clips…"));
+  var ids=allSeries().map(function(s){ return s.id; });
+  Promise.all(ids.map(function(id){ return Series.get(id).catch(function(){ return null; }); })).then(function(all){
+    var exact=[], book=[];
+    all.forEach(function(s){ if(!s||!s.episodes) return; s.episodes.forEach(function(e,i){ var v=Series.verseOf(e); if(!v) return; var p=Series.verseParts(v);
+      var o={s:s,e:e,i:i,v:v};
+      if(Series.norm(v)===Series.norm(ref)) exact.push(o); else if(vp&&p&&Series.norm(p.book)===Series.norm(vp.book)) book.push(o); }); });
+    book.sort(function(a,b){ var pa=Series.verseParts(a.v), pb=Series.verseParts(b.v); return (Math.abs(pa.ch-vp.ch)-Math.abs(pb.ch-vp.ch)); });
+    list.innerHTML="";
+    function add(o){ list.appendChild(itemRow({ v:o.e.v, title:Series.cleanTitle(o.e.t,o.s,o.i), sub:(o.s.source==="clip-series"?"Part "+(o.i+1)+" · ":"")+(o.s.channel||o.s.title), verse:o.v, onClick:function(){ goPlay(o.s.id,o.i); } })); }
+    if(exact.length){ list.appendChild(el("div","sr-sheet-h","Clips on "+ref)); exact.forEach(add); }
+    if(book.length){ list.appendChild(el("div","sr-sheet-h","More from "+(vp?vp.book:"this book"))); book.slice(0,30).forEach(add); }
+    if(!exact.length&&!book.length) list.appendChild(el("p","sr-sheet-p","No other clips on this passage yet."));
+  });
+};
+
+/* ---------- 3. Daily 60-second devotional ---------- */
+Series.manilaDay = function(){ return new Date(Date.now()+8*3600000).toISOString().slice(0,10); };
+Series.dailyPick = function(){
+  var pool=[];
+  allSeries().forEach(function(s){ if(s.source!=="clip-series"||!s.episodes||s.audience==="kids"||s.hidden) return;
+    s.episodes.forEach(function(e,i){ if(!Series.isClip(e)) return; var d=e.end-e.start; if(d<25||d>100) return; var sc=(typeof e.q==="number"?e.q:7)+(e.best?1.5:0); pool.push({s:s,e:e,i:i,sc:sc}); }); });
+  if(!pool.length) return null;
+  pool.sort(function(a,b){ return (b.sc-a.sc) || (Series.cid(a.e)<Series.cid(b.e)?-1:1); });
+  var top=pool.slice(0, Math.max(5, Math.min(21, Math.ceil(pool.length*0.5))));
+  var day=Series.manilaDay(), h=2166136261; for(var k=0;k<day.length;k++){ h^=day.charCodeAt(k); h=Math.imul(h,16777619)>>>0; }
+  var pick=top[h%top.length]; pick.day=day; return pick;
+};
+Series.devLink = function(p){ return "https://jr.vumda.workers.dev/app/?series="+encodeURIComponent(p.s.id)+"&part="+(p.i+1); };
+Series.dailyCard = function(){
+  var p=Series.dailyPick(); if(!p) return null;
+  var c=el("section","sr-dev");
+  var th=el("button","sr-dev-th"); th.setAttribute("aria-label","Play today's devotional"); th.appendChild(img(thumb(p.e.v,"hqdefault"),"","")); th.appendChild(el("span","sr-play","▶")); th.appendChild(el("span","sr-dur",fmt(p.e.end-p.e.start)));
+  th.addEventListener("click",function(){ Series.play(p.s.id,p.i,"series"); }); c.appendChild(th);
+  var tx=el("div","sr-dev-tx"); tx.appendChild(el("div","sr-kicker","Today's 60-Second Devotional"));
+  tx.appendChild(el("div","sr-dev-t",Series.cleanTitle(p.e.t,p.s,p.i)));
+  var m=el("div","sr-dev-m"); m.appendChild(el("span","sr-dev-ch",p.s.channel||"")); var vr=Series.verseOf(p.e); if(vr){ var vw0=el("span","sr-vwrap"); vw0.appendChild(Series.versePill(vr,true)); m.appendChild(vw0); } tx.appendChild(m);
+  var bt=el("div","sr-dev-btns"); var pb=el("button","sr-btn gold sm","▶ Play"); pb.addEventListener("click",function(){ Series.play(p.s.id,p.i,"series"); });
+  var sb=el("button","sr-btn ghost sm","↗ Share"); sb.addEventListener("click",function(){ var link=Series.devLink(p); var text="Today's 60-second devotional on JesusReels: "+Series.cleanTitle(p.e.t,p.s,p.i)+(vr?" ("+vr+")":"");
+    if(typeof shareText==="function") shareText("JesusReels devotional",text,link); else if(navigator.share) navigator.share({text:text,url:link}).catch(function(){}); });
+  bt.appendChild(pb); bt.appendChild(sb); tx.appendChild(bt); c.appendChild(tx); return c;
+};
+Series.deepLink = function(){
+  try{ var q=new URLSearchParams(location.search); var sid=q.get("series"); if(!sid||!/^[a-z0-9-]{2,48}$/.test(sid)) return; var part=Math.max(1, parseInt(q.get("part")||"1",10)||1);
+    Series.load().then(function(){ return Series.get(sid); }).then(function(s){ if(s&&s.episodes&&s.episodes.length) Series.openPlayer(s, Math.min(part-1,s.episodes.length-1), "series"); }); }catch(e){}
+};
+Series.load().then(function(){ Series.deepLink(); });
+
+/* ---------- 4. Speaker / church avatar badge ---------- */
+Series.initials = function(name){ var w=String(name||"").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean); if(!w.length) return "✝"; return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(); };
+Series.whoOf = function(s, v){
+  if(s) return { name:s.channel||s.title, channelId:s.channelId||"", website:s.website||"", social:s.social||null };
+  if(v){ var nm=v.author||v.handle||""; var hit=null; allSeries().forEach(function(x){ if(!hit && nm && Series.norm(x.channel)===Series.norm(nm)) hit=x; });
+    return { name:nm, channelId:hit?hit.channelId||"":"", website:hit?hit.website||"":"", social:hit?hit.social||null:null, handle:v.handle||"" }; }
+  return null;
+};
+Series.whoBadge = function(who, cls){
+  if(!who||!who.name) return null;
+  var b=el("button","sr-who"+(cls?" "+cls:"")); b.setAttribute("aria-label","More from "+who.name);
+  b.appendChild(el("span","sr-who-av",Series.initials(who.name))); b.appendChild(el("span","sr-who-n",who.name)); b.appendChild(el("span","sr-who-m","›"));
+  b.addEventListener("click",function(ev){ ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); });
+  ["touchstart","touchend"].forEach(function(n){ b.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
+  return b;
+};
+Series.sameWho = function(s, who){
+  if(who.channelId && s.channelId) return s.channelId===who.channelId;
+  var a=Series.norm(s.channel); return !!a && (a===Series.norm(who.name) || (!!who.handle && a===Series.norm(who.handle)));
+};
+Series.openWho = function(who){
+  var bd=Series.sheet("More from "+who.name);
+  var links=el("div","sr-who-links");
+  function link(text, href){ if(!href||!/^https:\/\//.test(href)) return; var a=el("a","srp-promo-b",text); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; links.appendChild(a); }
+  if(who.channelId && /^UC[\w-]{22}$/.test(who.channelId)) link("▶ YouTube channel", "https://www.youtube.com/channel/"+who.channelId);
+  else if(who.handle) link("▶ YouTube channel", "https://www.youtube.com/"+(who.handle.charAt(0)==="@"?"":"@")+encodeURIComponent(who.handle.replace(/^@/,"")));
+  link("🌐 Website", who.website);
+  if(who.social) Object.keys(who.social).forEach(function(k){ link(k, who.social[k]); });
+  if(links.childNodes.length) bd.appendChild(links);
+  var list=el("div","sr-sil"); bd.appendChild(list);
+  var mine=allSeries().filter(function(s){ return Series.sameWho(s, who); });
+  var seenV={};
+  mine.forEach(function(c){ var s=Series.full[c.id]||c; var isClip=s.source==="clip-series";
+    if(isClip && s.episodes){ s.episodes.forEach(function(e,i){ seenV[Series.pkey(e)]=1; list.appendChild(itemRow({ v:e.v, title:Series.cleanTitle(e.t,s,i), sub:"Part "+(i+1)+" of "+s.episodes.length+" · "+s.title, verse:Series.verseOf(e), onClick:function(){ goPlay(s.id,i); } })); }); }
+    else { var v0=(s.episodes&&s.episodes[0]&&s.episodes[0].v)||null; list.appendChild(itemRow({ v:v0||String(s.poster||"").replace(/^.*\/vi\/([^\/]+).*$/,"$1"), title:s.title, sub:(s.count||(s.episodes||[]).length)+" "+t("srEpisodes")+" · Series", onClick:function(){ Series.closeSheet(); if(Series.player) Series.closePlayer(true); Series.openDetail(s.id); } })); }
+  });
+  /* shorts by the same creator currently in the Reels feed */
+  var shorts=[]; try{ if(window.Watch&&Watch.items) Watch.items.forEach(function(it,idx){ if(it.type!=="video"||!it.v||it.v.clip) return; var nm=it.v.author||it.v.handle||""; if(!nm) return; var a=Series.norm(nm); if(a && (a===Series.norm(who.name)||(who.handle&&a===Series.norm(who.handle))) && !seenV[it.v.vidId]){ seenV[it.v.vidId]=1; shorts.push({it:it,idx:idx}); } }); }catch(e){}
+  if(shorts.length){ list.appendChild(el("div","sr-sheet-h","Shorts in Reels")); shorts.slice(0,20).forEach(function(x){ list.appendChild(itemRow({ v:x.it.v.vidId, title:x.it.v.title||"Short", sub:"Short · Reels", onClick:function(){ Series.closeSheet(); if(Series.player) Series.closePlayer(true);
+      if(typeof switchTab==="function" && typeof curTab!=="undefined" && curTab!=="watch") switchTab("watch"); try{ x.it.node.scrollIntoView(); Watch.setActive(x.idx); }catch(e){} } })); }); }
+  if(!list.childNodes.length) list.appendChild(el("p","sr-sheet-p","More from "+who.name+" is coming soon."));
+};
 setTimeout(function(){ Series.load(); }, 1200);   /* warm the catalog + episode index after the feed has started */
 })();

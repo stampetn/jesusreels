@@ -25,7 +25,7 @@ import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
 import { ingestForSearch } from "./searchlive.js";
-import { handleSeriesApi, runSeriesCron, seriesAdmin } from "./series.js";
+import { handleSeriesApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
@@ -190,6 +190,7 @@ export default {
     if (path.startsWith("/watch/api/")) {
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
+      if (op === "church-submit" && req.method === "POST") { const ip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("cs|" + ip, 5, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many submissions. Please try again later." }, 429, h); if (Number(req.headers.get("Content-Length") || 0) > 4096) return json({ ok: false, error: "too_large" }, 413, h); const [jb, st] = await churchSubmit(req, env); return json(jb, st, h); }
       if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
@@ -299,12 +300,13 @@ export default {
     }
     /* ---------- Admin API ---------- */
     /* jr has no ADMIN_TOKEN: forward the diagnostics read to tampo-live (which holds the secret) over the internal service binding. */
-    if ((path === "/admin/api/diag" || path === "/admin/api/learn") && req.method === "GET" && !env.ADMIN_TOKEN && env.OLD) return env.OLD.fetch(new Request("https://jr-internal.assets" + path, { method: "GET", headers: { "X-JR-Internal": "1", Authorization: req.headers.get("Authorization") || "" } }));
+    if ((path === "/admin/api/diag" || path === "/admin/api/learn" || path === "/admin/api/church-submissions") && req.method === "GET" && !env.ADMIN_TOKEN && env.OLD) return env.OLD.fetch(new Request("https://jr-internal.assets" + path, { method: "GET", headers: { "X-JR-Internal": "1", Authorization: req.headers.get("Authorization") || "" } }));
     if (path.startsWith("/admin/api/")) {
       if (!env.ADMIN_TOKEN) return json({ error: "admin_disabled" }, 503);
       const auth = req.headers.get("Authorization") || "";
       if (!safeEq(auth, "Bearer " + env.ADMIN_TOKEN)) return json({ error: "unauthorized" }, 401);
       const op = path.slice("/admin/api/".length);
+      if (op === "church-submissions" && req.method === "GET") return json(await churchSubmissions(env), 200, { "Cache-Control": "no-store" });
       if (op === "learn") { const r = await call(watchStub(env), "/learn/stats", {}); return json(r.j, 200, { "Cache-Control": "no-store" }); }
       if (op === "diag") { const r = await call(watchStub(env), "/diag/get", {}); return json(r.j, 200, { "Cache-Control": "no-store" }); }
       if (op.startsWith("watch/")) {

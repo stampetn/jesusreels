@@ -361,3 +361,73 @@ export async function seriesAdmin(env, sub, body, method) {
   }
   return { ok: false, error: "unknown_op" };
 }
+
+/* ---------- "Add my church" submissions (Dec 17) ----------
+ * POST /watch/api/church-submit { url, name?, website?, hp? } -> stored under ser:churchsubs in WatchHub (max 500, newest first).
+ * Deduplicated by normalized key; rate-limited per IP (in index.js). Optional quick RSS check when we have a channel id. */
+const SUB_MSG = "Submitted! We'll check your church's Sunday sermons for the clip engine.";
+export function parseChurchLink(raw) {
+  let s = String(raw || "").trim().slice(0, 300); if (!s) return null;
+  if (/^@[\w.-]{3,60}$/.test(s)) return { kind: "handle", key: "h:" + s.toLowerCase(), url: "https://www.youtube.com/" + s };
+  if (/^UC[\w-]{22}$/.test(s)) return { kind: "channel", key: "c:" + s, channelId: s, url: "https://www.youtube.com/channel/" + s };
+  let u; try { u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
+  const vid = (x) => (/^[\w-]{11}$/.test(x || "") ? x : null);
+  if (host === "youtu.be") { const v = vid(u.pathname.slice(1).split("/")[0]); return v ? { kind: "video", key: "v:" + v, videoId: v, url: "https://www.youtube.com/watch?v=" + v } : null; }
+  if (host !== "youtube.com") return null;
+  const p = u.pathname.replace(/\/+$/, "");
+  let m;
+  if ((m = /^\/channel\/(UC[\w-]{22})/.exec(p))) return { kind: "channel", key: "c:" + m[1], channelId: m[1], url: "https://www.youtube.com/channel/" + m[1] };
+  if ((m = /^\/(@[\w.-]{3,60})/.exec(p))) return { kind: "handle", key: "h:" + m[1].toLowerCase(), url: "https://www.youtube.com/" + m[1] };
+  if ((m = /^\/(c|user)\/([\w.-]{2,60})/i.exec(p))) return { kind: m[1].toLowerCase(), key: m[1].toLowerCase() + ":" + m[2].toLowerCase(), url: "https://www.youtube.com/" + m[1] + "/" + m[2] };
+  let v = null;
+  if (p === "/watch") v = vid(u.searchParams.get("v"));
+  else if ((m = /^\/(shorts|live|embed)\/([\w-]{11})$/.exec(p))) v = m[2];
+  return v ? { kind: "video", key: "v:" + v, videoId: v, url: "https://www.youtube.com/watch?v=" + v } : null;
+}
+async function quickText(url, ms) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal, headers: UA }); return { status: r.status, text: r.status === 200 ? (await r.text()).slice(0, 400000) : "" }; } catch { return null; } finally { clearTimeout(to); }
+}
+export async function churchSubmit(req, env) {
+  let b = null; try { b = await req.json(); } catch {}
+  if (!b || typeof b !== "object") return [{ ok: false, error: "bad_json", message: "Please paste your church's YouTube link." }, 400];
+  if (b.hp) return [{ ok: true, message: SUB_MSG }, 200];   /* honeypot for bots */
+  const link = parseChurchLink(b.url);
+  if (!link) return [{ ok: false, error: "bad_link", message: "Please paste a YouTube channel link (@handle or /channel/UC...) or a sermon video link." }, 400];
+  const clean = (x, n) => String(x || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
+  const name = clean(b.name, 80);
+  let website = clean(b.website, 200);
+  if (website && !/^https?:\/\//i.test(website)) website = "https://" + website;
+  if (website && !/^https?:\/\/[\w.-]+\.[a-z]{2,}/i.test(website)) website = "";
+  let channelId = link.channelId || "", resolved = "", rss = "skipped";
+  if (link.kind === "video") {
+    const o = await quickText("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(link.url), 2500);
+    if (o && (o.status === 404 || o.status === 401 || o.status === 403)) return [{ ok: false, error: "not_found", message: "We couldn't find that YouTube video. Please check the link." }, 422];
+    if (o && o.text) { try { const j = JSON.parse(o.text); resolved = clean(j.author_name, 80); const m = /\/channel\/(UC[\w-]{22})/.exec(j.author_url || ""); if (m) channelId = m[1]; } catch {} }
+  } else if (!channelId && link.kind === "handle") {
+    const pg = await quickText(link.url, 2500);
+    if (pg && pg.status === 404) return [{ ok: false, error: "not_found", message: "We couldn't find that YouTube channel. Please check the link." }, 422];
+    const m = pg && pg.text ? /"(?:externalId|channelId)":"(UC[\w-]{22})"/.exec(pg.text) : null; if (m) channelId = m[1];
+  }
+  if (channelId) {
+    const f = await quickText("https://www.youtube.com/feeds/videos.xml?channel_id=" + channelId, 2500);
+    if (f && f.status === 404) return [{ ok: false, error: "not_found", message: "We couldn't find that YouTube channel. Please check the link." }, 422];
+    rss = f && f.status === 200 ? "ok" : "unchecked";
+    if (!resolved && f && f.text) { const m = /<title>([^<]{1,120})<\/title>/.exec(f.text); if (m) resolved = clean(m[1].replace(/&amp;/g, "&"), 80); }
+  }
+  const key = channelId ? "c:" + channelId : link.key;
+  const got = await sget(env, ["churchsubs"]);
+  const list = Array.isArray(got.churchsubs) ? got.churchsubs : [];
+  const prev = list.find((x) => x.key === key || x.key === link.key);
+  if (prev) { prev.n = (prev.n || 1) + 1; prev.lastAt = Date.now(); if (!prev.name && name) prev.name = name; if (!prev.website && website) prev.website = website; await sput(env, { churchsubs: list }); return [{ ok: true, duplicate: true, message: SUB_MSG }, 200]; }
+  list.unshift({ key, url: link.url, kind: link.kind, channelId: channelId || undefined, name: name || undefined, resolved: resolved || undefined, website: website || undefined, rss, at: Date.now(), n: 1, status: "new" });
+  await sput(env, { churchsubs: list.slice(0, 500) });
+  return [{ ok: true, message: SUB_MSG }, 200];
+}
+export async function churchSubmissions(env) {
+  const got = await sget(env, ["churchsubs"]);
+  const list = Array.isArray(got.churchsubs) ? got.churchsubs : [];
+  return { ok: true, count: list.length, submissions: list };
+}
+
