@@ -122,8 +122,8 @@ async function rankByLearning(env, body) {
 export const SEED_V = String(SERIES_SEED.builtAt || "") + "|" + String(SERIES_SEED.clipsAt || "");
 export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 3, max: 40, newDays: 7, newQ: 7.5 };
 export function clipId(e) { return e.cid || ("clip:" + e.v + ":" + e.start + "-" + e.end); }
-export function rankClips(all, lq, sb) {
-  sb = sb || {}; const nowT = Date.now();
+export function rankClips(all, lq, sb, tr) {
+  sb = sb || {}; tr = tr || {}; const nowT = Date.now();
   const R = CLIP_RULES, out = [];
   for (const s of all) {
     if (!s || s.source !== "clip-series" || s.hidden || s.audience === "kids" || s.theme) continue;
@@ -138,9 +138,10 @@ export function rankClips(all, lq, sb) {
       const fresh = (s.featured || nowT - (s.addedAt || 0) < R.newDays * 86400000) && typeof e.q === "number" && e.q >= R.newQ && n < R.minViews;
       if (sunk || !(best || learned || fresh)) return;
       const prior = 0.45 + (typeof e.q === "number" ? (e.q - 7) * 0.03 : 0) + (best ? 0.05 : 0);
-      const cs = sb[s.id] || null, comm = cs ? Math.min(0.2, 0.01 * (cs.a || 0) + 0.04 * (cs.s || 0)) : 0;   /* community Amen + My List lift */
+      const cs = sb[s.id] || null, tc = tr[id] || null, ts = tc ? tc[0] + 2 * tc[1] + tc[2] : 0;
+      const comm = (cs ? Math.min(0.2, 0.01 * (cs.a || 0) + 0.04 * (cs.s || 0)) : 0) + Math.min(0.25, 0.03 * ts);   /* community Amen + My List lift, + TA-20 rolling 24h boosts */
       const score = (n >= R.minViews ? q + (best ? 0.03 : 0) : prior) + comm + (nowT - (s.addedAt || 0) < R.newDays * 86400000 ? 0.04 : 0);
-      out.push({ id, v: e.v, start: e.start, end: e.end, t: e.t, verse: e.verse || "", tags: e.tags || [], sid: s.id, series: s.title, channel: s.channel, website: s.website || "", n: i + 1, m: eps.length, best, score: Math.round(score * 1000) / 1000, views: Math.round(n * 10) / 10, skip: sk, featured: !!s.featured });
+      out.push({ id, v: e.v, start: e.start, end: e.end, t: e.t, verse: e.verse || "", tags: e.tags || [], sid: s.id, series: s.title, channel: s.channel, website: s.website || "", n: i + 1, m: eps.length, best, score: Math.round(score * 1000) / 1000, views: Math.round(n * 10) / 10, skip: sk, featured: !!s.featured, hot: ts > 0 });
     });
   }
   out.sort((a, b) => (b.score - a.score) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
@@ -151,10 +152,78 @@ export function rankClips(all, lq, sb) {
 async function promotedClips(env, audience) {
   if (audience === "kids") return { ok: true, clips: [] };
   let lq = {};
-  let sb = {};
-  try { const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; sb = (d && d.sb) || {}; } catch {}
+  let sb = {}, tr = {};
+  const stub = env.WATCH.get(env.WATCH.idFromName("global"));
+  try { const lg = await stub.fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; sb = (d && d.sb) || {}; } catch {}
+  try { const tg = await stub.fetch(new Request("https://do/trends/get")); const d = await tg.json(); tr = (d && d.d) || {}; } catch {}
   const idx = await loadIndex(env); const all = await loadAll(env, idx);
-  return { ok: true, rules: CLIP_RULES, clips: rankClips(Object.values(all).filter((s) => !idx.blocked[s.id]), lq, sb) };
+  return { ok: true, rules: CLIP_RULES, clips: rankClips(Object.values(all).filter((s) => !idx.blocked[s.id]), lq, sb, tr) };
+}
+
+/* ---------- TA-20: Daily (24h) / Weekly (7d) Trends ----------
+ * GET /watch/api/trends -> { ok, updatedAt, daily:[item], weekly:[item] }   item = { k:"clip"|"series"|"reel", id, t, by, v, thumb, score, why, ... }
+ * score = rollingAmens + 2*saves + completions + aiQualityBoost (clip: AI hook/impact q, featured, best pick; series: featured/new; reel: learned quality).
+ * Community items (score from real engagement) rank first; AI picks (high-hook clip parts from featured/new church series, newest series, newest Reels)
+ * fill each list so neither is ever empty. Max 2 parts per series per list. Edge-cached 2 minutes. */
+const TREND_N = 12;
+export async function trendsData(env) {
+  let lq = {}, raw = { d: {}, w: {}, vids: {}, fresh: [], q: {} };
+  const stub = env.WATCH.get(env.WATCH.idFromName("global"));
+  try { const lg = await stub.fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; } catch {}
+  try { const tg = await stub.fetch(new Request("https://do/trends/get")); const d = await tg.json(); if (d && d.ok) raw = d; } catch {}
+  const idx = await loadIndex(env); const all = await loadAll(env, idx), nowT = Date.now();
+  const okS = (s) => s && !s.hidden && !idx.blocked[s.id] && s.audience !== "kids" && (s.episodes || []).length >= MIN_EPISODES;
+  const parts = {}, sers = {};
+  for (const s of Object.values(all)) {
+    if (!okS(s)) continue;
+    const fresh = nowT - (s.addedAt || 0) < NEW_DAYS * 86400000;
+    sers["s:" + s.id] = { k: "series", id: s.id, t: s.title, by: s.channel || "", thumb: s.poster || thumb((s.episodes[0] || {}).v), m: s.episodes.length, clip: s.source === "clip-series", addedAt: s.addedAt || 0, ai: (s.featured ? 0.6 : 0) + (fresh ? 0.4 : 0) + (s.source === "clip-series" ? 0.2 : 0) };
+    if (s.source !== "clip-series" || s.theme) continue;
+    const eps = s.episodes.filter((e) => typeof e.start === "number" && typeof e.end === "number" && e.end > e.start);
+    eps.forEach((e, i) => {
+      const id = clipId(e), x = lq[id] || null, n = x ? +x[1] || 0 : 0;
+      if (n >= CLIP_RULES.minViews && ((+x[2] || 0) >= CLIP_RULES.sinkSkip || (+x[0] || 0) < CLIP_RULES.sinkQ)) return;   /* sunk parts never trend */
+      const q = typeof e.q === "number" ? e.q : 7;
+      parts[id] = { k: "clip", id, t: String(e.t || "").replace(/^part\s*\d+\s*[:.\-–]\s*/i, ""), by: s.channel || "", v: e.v, thumb: thumb(e.v), start: e.start, end: e.end, sid: s.id, series: s.title, n: i + 1, m: eps.length, verse: e.verse || "", featured: !!s.featured, addedAt: s.addedAt || 0, q,
+        ai: Math.max(0, q - 7) * 0.5 + (s.featured ? 0.3 : 0) + (e.best ? 0.2 : 0) + (n >= CLIP_RULES.minViews ? ((+x[0] || 0) - 0.5) : 0) };
+    });
+  }
+  const reels = {}; const rq = raw.q || {};
+  for (const v of Object.values(raw.vids || {}).concat(raw.fresh || [])) if (v && v.id && !reels[v.id]) reels[v.id] = { k: "reel", id: v.id, t: v.title || "", by: v.author || v.handle || "", v: v.provider === "youtube" ? v.vidId : "", provider: v.provider, vidId: v.vidId, thumb: v.thumb || (v.provider === "youtube" && v.vidId ? thumb(v.vidId) : ""), ts: v.ts || 0, ai: rq[v.id] || 0 };
+  const meta = (id) => (id.startsWith("clip:") ? parts[id] : id.startsWith("s:") ? sers[id] : reels[id]) || null;
+  const pub = (x, score, why) => { const o = Object.assign({}, x, { score: Math.round(score * 100) / 100, why }); delete o.ai; delete o.addedAt; delete o.ts; delete o.clip; return o; };
+  const build = (sums, fallback) => {
+    const out = [], have = new Set(), per = {};
+    const push = (x, score, why) => { if (!x || have.has(x.k + ":" + x.id) || out.length >= TREND_N) return; const sk = x.sid || (x.k === "series" ? x.id : ""); if (sk && x.k === "clip") { if ((per[sk] || 0) >= 2) return; per[sk] = (per[sk] || 0) + 1; } have.add(x.k + ":" + x.id); out.push(pub(x, score, why)); };
+    Object.entries(sums || {}).map(([id, c]) => { const x = meta(id); const comm = (+c[0] || 0) + 2 * (+c[1] || 0) + (+c[2] || 0); return x && comm > 0 ? [x, comm + x.ai] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]).forEach(([x, sc]) => push(x, sc, "community"));
+    fallback().forEach((x) => push(x, x.ai, "ai"));
+    return out;
+  };
+  const P = Object.values(parts), S = Object.values(sers), R = Object.values(reels);
+  const daily = build(raw.d, () => {   /* AI picks for today: newest church clip series first (strong parts), newest series, newest Reels mixed in */
+    const ps = P.filter((x) => x.q >= 8 || x.featured).sort((a, b) => (b.addedAt - a.addedAt) || (b.ai - a.ai));
+    const firsts = [], seconds = [], seen = {}; for (const x of ps) { seen[x.sid] = (seen[x.sid] || 0) + 1; (seen[x.sid] === 1 ? firsts : seconds).push(x); }
+    const rs = R.slice().sort((a, b) => b.ts - a.ts).slice(0, 4), out = [];
+    firsts.concat(seconds).forEach((x, i) => { out.push(x); if (i % 3 === 2 && rs.length) out.push(rs.shift()); });
+    return out.concat(S.filter((x) => x.clip).sort((a, b) => b.addedAt - a.addedAt), rs);
+  });
+  const dTop = new Set(daily.slice(0, 6).map((x) => x.k + ":" + x.id));   /* keep This Week visibly different from Today */
+  const weekly = build(raw.w, () => {   /* AI picks for the week: highest-hook parts across all church clip series, then featured series, then Reels */
+    const ps = P.slice().sort((a, b) => (dTop.has("clip:" + a.id) - dTop.has("clip:" + b.id)) || (b.ai - a.ai) || (b.addedAt - a.addedAt));
+    const ss = S.filter((x) => x.clip).sort((a, b) => (b.ai - a.ai) || (b.addedAt - a.addedAt)).slice(0, 3);
+    const out = ps.slice(0, 4).concat(ss.slice(0, 1), ps.slice(4, 8), ss.slice(1), ps.slice(8));
+    return out.concat(R.slice().sort((a, b) => b.ai - a.ai));
+  });
+  return { ok: true, updatedAt: nowT, daily, weekly };
+}
+export async function handleTrendsApi(env, url, h, ctx) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const ck = new Request(url.origin + "/__trends_cache/v1");
+  if (cache) { const hit = await cache.match(ck); if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(h || {})) r.headers.set(k, v); return r; } }
+  let body; try { body = await trendsData(env); } catch (e) { body = { ok: false, daily: [], weekly: [], error: "trends" }; }
+  const res = new Response(JSON.stringify(body), { status: 200, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (body.ok ? 120 : 30) }, h || {}) });
+  if (cache && body.ok) { const put = cache.put(ck, res.clone()); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
+  return res;
 }
 
 /* ---------- catalog ---------- */
@@ -190,8 +259,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const got = await sget(env, [key]);
     body = got[key];
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
-    if (body && body.seedV !== SEED_V + "|m2") body = null;   /* |m2: seed-over-stored merge (Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
-    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m2" }); await sput(env, { [key]: body }); }
+    if (body && body.seedV !== SEED_V + "|m3") body = null;   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
+    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m3" }); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));

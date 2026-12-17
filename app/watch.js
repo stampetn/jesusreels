@@ -27,7 +27,7 @@ var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel:
 Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" : "family"; return Watch.channel==="cartoons" ? "cartoons" : "all"; };
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
-  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
+  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; Watch.hot=d.hot||[]; Watch.hotw=d.hotw||[]; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
   var clips = fetch(apiUrl("/watch/api/series/clips")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&Array.isArray(d.clips)){ Watch.clipPromos=d.clips; lsSet("jr_clip_promos",d.clips); setTimeout(Watch.injectClips,1500); } }).catch(function(){});
   return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
 };
@@ -38,8 +38,20 @@ Watch.sources = function(){
   if(m==="family") return Watch.rankFeed((window.Circle?Circle.okVideos():[]).map(function(v){ return Object.assign({circle:true},v); }));
   var pool=all.filter(function(v){ return !(window.JRMulti && v && JRMulti.spam(v)); }).slice(); if(window.JRMulti) JRMulti.mixFeed(pool); var extra=window.Circle?Circle.okVideos().map(function(v){ return Object.assign({circle:true},v); }):[];
   extra.forEach(function(v){ if(!pool.some(function(x){ return x.id===v.id; })) pool.push(v); });
-  return Watch.rankFeed(pool);
+  return Watch.promoteHot(Watch.rankFeed(pool));
 };
+/* TA-20: community-boosted Reels (rolling 24h first, then 7d; server list d.hot / d.hotw) move near the top: slots 2 and 4 after any
+ * owner pins, max 2, never one this device already watched, never two from the same creator. The rest of the For You order stays. */
+Watch.promoteHot = function(list){ try{
+  var H=(Watch.hot||[]).concat(Watch.hotw||[]); if(!H.length||!list||list.length<6) return list;
+  var seen=(Watch.profile&&Watch.profile.seen)||{}, pick=[], who={};
+  H.forEach(function(id){ if(pick.length>=2||seen[id]) return; var v=null; for(var i=0;i<list.length;i++) if(list[i]&&list[i].id===id){ v=list[i]; break; }
+    if(!v||v.pinned) return; var c=Watch.creatorOf(v); if(c&&who[c]) return; who[c]=1; pick.push(v); });
+  if(!pick.length) return list;
+  var out=list.filter(function(v){ return pick.indexOf(v)<0; }), base=0; while(base<out.length&&out[base].pinned) base++;
+  pick.forEach(function(v,i){ out.splice(Math.min(out.length,base+1+i*2),0,v); });
+  return out;
+}catch(e){ return list; } };
 /* On-device "For You" ranking (feed-algo.js). Parent Mode topics are a hard filter inside it; assignments and owner pins come first. */
 Watch.profile = lsGet("jesus_feed",null) || FeedAlgo.emptyProfile();
 Watch.creatorOf = function(v){ return v.handle || v.author || v.authorUrl || ""; };
@@ -103,7 +115,7 @@ Watch.mixClips = function(items){
   var seen=(Watch.profile&&Watch.profile.seen)||{}, have={}; items.forEach(function(x){ if(x.type==="video") have[x.v.id]=1; });
   var fresh=P.filter(function(c){ return !have[c.id] && !seen[c.id]; }), old=P.filter(function(c){ return !have[c.id] && seen[c.id]; });
   var pool=fresh.concat(old).slice(0,14); if(!pool.length) return items;
-  var out=[], vids=0, gap=4, last="";
+  var out=[], vids=0, gap=(pool[0]&&(pool[0].hot||pool[0].featured))?3:4, last="";   /* TA-20: a boosted / featured church clip lands near the top */
   items.forEach(function(x){ out.push(x); if(x.type!=="video") return; vids++;
     if(vids>=gap && pool.length){ var k=0; while(k<pool.length-1 && pool[k].sid===last) k++; var c=pool.splice(k,1)[0]; last=c.sid; out.push({type:"video", v:Watch.clipVideo(c)}); vids=0; gap=gap===4?6:7; } });
   return out;
@@ -342,6 +354,7 @@ Watch.videoSlide = function(s, v){
   try{ if(window.Series && Series.openRelated && v.channel!=="cartoons"){ var rc=el("button","vrel","Related ›"); rc.setAttribute("aria-label","Related videos and more from "+(v.author||v.handle||"this creator"));
     rc.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault(); Series.openRelated(v); }); ["touchstart","touchend","pointerdown","pointerup"].forEach(function(n){ rc.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); }); hl.appendChild(rc); } }catch(x){}
   if(v.clip) Watch.clipPill(m, v);
+  try{ if(window.JRTrends) JRTrends.tag(m, v); }catch(x){}   /* TA-20: tiny Trending tag in the caption (never over the player) */
   if(v.channel==="cartoons"&&v.story) m.appendChild(el("div","sb","🎨 "+fmt(t("story"),{s:L2(v.story)})));
   if(v.sharedBy||v.nick) m.appendChild(el("div","sb",fmt(t("sharedBy"),{n:v.sharedBy||v.nick})));
   s.appendChild(m);
@@ -1004,6 +1017,7 @@ Watch.openFind = function(prefill){
   function chip(label, cls, fn){ var b=el("button","wfchip "+(cls||""),label); b.addEventListener("click",fn); return b; }
   function home(){
     body.innerHTML="";
+    try{ if(window.JRTrends){ body.appendChild(el("div","wfh","Browse")); body.appendChild(JRTrends.searchChips()); } }catch(e){}   /* TA-20 */
     var rec=Watch.recent();
     if(rec.length){ var h=el("div","wfh"); h.appendChild(el("span","","Recent")); var c=el("button","wfclear","Clear"); c.addEventListener("click",function(){ try{ localStorage.removeItem("jr_recent_q"); }catch(e){} home(); }); h.appendChild(c); body.appendChild(h);
       var row=el("div","wfchips"); rec.forEach(function(q){ row.appendChild(chip("🕘 "+q,"",function(){ submit(q); })); }); body.appendChild(row); }

@@ -121,6 +121,38 @@ export class WatchHub {
     return { pinned: !!v.pinned, channel: v.channel || "main", story: v.story || null, lesson: v.lesson || null, id: v.id, provider: v.provider, vidId: v.vidId, url: v.url, title: v.title, author: v.author, handle: v.handle, authorUrl: v.authorUrl, thumb: v.thumb,
       verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedBy: v.src === "community" ? v.nick : null, ts: v.approvedAt || v.ts };
   }
+  /* TA-20: rolling community engagement for Daily (24h) / Weekly (7d) Trends. Tiny time buckets, self-pruning:
+   *   trh:<hourIndex> = { id: [amens, saves, completions] }  (kept 25 h)     trd:<dayIndex> = same per UTC day (kept 8 days)
+   * ids: Reel video id, clip part id "clip:<v>:<start>-<end>", or "s:<seriesId>". Max 400 ids per bucket (lowest dropped). */
+  async trBump(add) {
+    const ids = Object.keys(add || {}).filter((id) => add[id] && add[id].some((x) => x)).slice(0, 60);
+    if (!ids.length) return;
+    const st = this.ctx.storage, t = Date.now(), H = Math.floor(t / 3600000), D = Math.floor(t / 86400000);
+    const hk = "trh:" + H, dk = "trd:" + D;
+    const got = await st.get([hk, dk]); const w = {};
+    for (const k of [hk, dk]) {
+      const m = got.get(k) || {};
+      for (const id of ids) { const c = m[id] || [0, 0, 0]; for (let i = 0; i < 3; i++) c[i] = Math.max(0, Math.round(((+c[i] || 0) + Math.max(-3, Math.min(7, +add[id][i] || 0))) * 10) / 10); if (c[0] || c[1] || c[2]) m[id] = c; else delete m[id]; }
+      const keys = Object.keys(m);
+      if (keys.length > 400) keys.sort((a, b) => (m[a][0] + 2 * m[a][1] + m[a][2]) - (m[b][0] + 2 * m[b][1] + m[b][2])).slice(0, keys.length - 400).forEach((id) => delete m[id]);
+      w[k] = m;
+    }
+    await st.put(w);
+    if (!got.get(hk)) {   /* first write in a new hour: prune old buckets */
+      const del = [];
+      for (const [k] of await st.list({ prefix: "trh:" })) if (+k.slice(4) < H - 24) del.push(k);
+      for (const [k] of await st.list({ prefix: "trd:" })) if (+k.slice(4) < D - 7) del.push(k);
+      if (del.length) await st.delete(del.slice(0, 128));
+    }
+  }
+  async trSums() {
+    const st = this.ctx.storage, t = Date.now(), H = Math.floor(t / 3600000), D = Math.floor(t / 86400000);
+    const d = {}, w = {};
+    const add = (m, src) => { for (const [id, c] of Object.entries(src || {})) { const x = m[id] || (m[id] = [0, 0, 0]); for (let i = 0; i < 3; i++) x[i] = Math.round((x[i] + (+c[i] || 0)) * 10) / 10; } };
+    for (const [k, m] of await st.list({ prefix: "trh:" })) if (+k.slice(4) > H - 24) add(d, m);
+    for (const [k, m] of await st.list({ prefix: "trd:" })) if (+k.slice(4) > D - 7) add(w, m);
+    return { d, w };
+  }
   async fetch(req) {
     const url = new URL(req.url); const op = url.pathname.replace(/^\/+/, "");
     let b = {}; if (req.method === "POST") { try { b = await req.json(); } catch {} }
@@ -177,6 +209,11 @@ export class WatchHub {
         else if (t === "like") c.l++;
         if (typeof e.p === "number" && isFinite(e.p) && t !== "view") c.d += Math.max(0, Math.min(1, e.p));
       }
+      const tb = {};   /* TA-20: completions, clip likes (Amen) and saves feed the rolling Daily / Weekly Trends */
+      for (const e of evs) { const t = String(e && e.t || ""), id = String(e && e.id || "").slice(0, 40); if (!/^[A-Za-z0-9_:.-]{2,40}$/.test(id)) continue;
+        if (t === "series") { const sid = String(e.s || "").slice(0, 60); if (e.done && /^[a-z0-9-]{2,60}$/.test(sid)) { const x = tb["s:" + sid] || (tb["s:" + sid] = [0, 0, 0]); x[2] = Math.min(3, x[2] + 1); } continue; }
+        const f = t === "complete" ? 2 : t === "like" ? 0 : t === "save" ? 1 : -1; if (f < 0) continue; const x = tb[id] || (tb[id] = [0, 0, 0]); x[f] = Math.min(3, x[f] + 1); }
+      try { await this.trBump(tb); } catch {}
       const vk = Object.keys(vids), sk = Object.keys(sers);
       if (!vk.length && !sk.length) return j({ ok: true, n: 0 });
       const w = {};
@@ -206,7 +243,22 @@ export class WatchHub {
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
       const boosts = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts });
+      /* TA-20: community-boosted Reels for the near-top promotion in the app (rolling 24h, then 7d) */
+      const inFeed = new Set(list.map((v) => v.id)); const tr = await this.trSums();
+      const hotOf = (m) => Object.entries(m).filter(([id]) => inFeed.has(id)).map(([id, c]) => [id, c[0] + 2 * c[1] + c[2] + (lq[id] ? lq[id][0] : 0)]).filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
+      const hot = hotOf(tr.d), hotw = hotOf(tr.w).filter((id) => !hot.includes(id)).slice(0, 6);
+      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, hot, hotw });
+    }
+    if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
+      const tr = await this.trSums();
+      const ok = (v) => v && v.status === "approved" && !v.hidden && v.channel !== "cartoons" && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author);
+      const lite = (v) => ({ id: v.id, provider: v.provider, vidId: v.vidId, title: v.title, author: v.author, handle: v.handle, thumb: v.thumb, ts: v.approvedAt || v.ts || 0 });
+      const ids = [...new Set([...Object.keys(tr.d), ...Object.keys(tr.w)].filter((id) => !id.includes(":")))].slice(0, 120);
+      const vids = {}; if (ids.length) for (const [, v] of await st.get(ids.map((id) => "v:" + id))) if (ok(v)) vids[v.id] = lite(v);
+      const fresh = (await this.all()).filter(ok).sort((x, y) => (y.approvedAt || 0) - (x.approvedAt || 0)).slice(0, 12).map(lite);
+      const qk = [...new Set([...Object.keys(vids), ...fresh.map((v) => v.id)])].slice(0, 120); const q = {};
+      if (qk.length) for (const [k, c] of await st.get(qk.map((id) => "lq:" + id))) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff; q[k.slice(3)] = Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * ((co + 1.2) / (v + 3) - 0.40) - 0.8 * ((kk + 0.6) / (v + 3) - 0.20))) * 1000) / 1000; }
+      return j({ ok: true, d: tr.d, w: tr.w, vids, fresh, q });
     }
     /* Anonymous aggregate counts per video (views / completes) for the small "Popular" boost in the on-device feed ranking. No user id is stored. */
     if (op === "pop") {
@@ -278,7 +330,7 @@ export class WatchHub {
       let add = 0, ds = 0;
       if (b.n) { add = Math.max(0, Math.min(7, Math.floor(Number(b.n) || 0), 21 - (me.a || 0))); me.a = (me.a || 0) + add; c.a = (c.a || 0) + add; }
       if (b.save === 1 || b.save === -1) { const want = b.save === 1 ? 1 : 0; ds = want - (me.s || 0); me.s = want; c.s = Math.max(0, (c.s || 0) + ds); }
-      if (add || ds) { c.ts = now(); await st.put(uk, me); await st.put("sb:" + id, c); }
+      if (add || ds) { c.ts = now(); await st.put(uk, me); await st.put("sb:" + id, c); try { await this.trBump({ ["s:" + id]: [add, ds, 0] }); } catch {} }
       return j({ ok: true, amen: c.a || 0, saves: c.s || 0 });
     }
     if (op === "boost") {
@@ -288,7 +340,7 @@ export class WatchHub {
       const v = await st.get("v:" + id); if (!v || v.status !== "approved" || v.hidden) return j({ ok: false, error: "not_found" }, 404);
       const uk = "bu:" + id + ":" + uid; const mine = (await st.get(uk)) || 0; const add = Math.max(0, Math.min(n, 7 - mine));
       const c = (await st.get("bst:" + id)) || { n: 0, k: {} };
-      if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + add; c.ts = now(); await st.put(uk, mine + add); await st.put("bst:" + id, c); }
+      if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + add; c.ts = now(); await st.put(uk, mine + add); await st.put("bst:" + id, c); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
       return j({ ok: true, boosts: c.n || 0, mine: mine + add, added: add });
     }
     if (op === "report") {
@@ -316,6 +368,7 @@ export class WatchHub {
       const on = !mine.includes(k);
       if (on) { mine.push(k); c[k] = (c[k] || 0) + 1; } else { mine.splice(mine.indexOf(k), 1); c[k] = Math.max(0, (c[k] || 0) - 1); }
       await st.put(uk, mine); await st.put("rx:" + id, c);
+      if (k === "amen") try { await this.trBump({ [id]: [on ? 1 : -1, 0, 0] }); } catch {}
       return j({ ok: true, rx: c, mine, on });
     }
     if (op === "takeaway") {

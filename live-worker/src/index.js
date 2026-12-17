@@ -25,7 +25,7 @@ import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
-import { handleSeriesApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
+import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
@@ -215,6 +215,7 @@ export default {
         } catch (e) { out.relatedError = String(e && e.message || e).slice(0, 80); }
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
+      if (op === "trends" && req.method === "GET") return handleTrendsApi(env, url, h, ctx);   /* TA-20: Daily (24h) / Weekly (7d) Trends */
       if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);

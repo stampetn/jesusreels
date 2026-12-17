@@ -13,6 +13,7 @@
     if(fu && fu.classList.contains("open")){ if(typeof closeFull === "function") closeFull(); else fu.classList.remove("open"); return true; }
     var br = document.getElementById("bibleR");
     if(br && !br.hidden){ br.hidden = true; br.innerHTML = ""; if(window.Watch && typeof curTab !== "undefined" && curTab === "watch") Watch.enter(); return true; }
+    if(document.getElementById("trSheet")){ if(window.JRTrends) JRTrends.close(); else document.getElementById("trSheet").remove(); return true; }
     if(document.getElementById("wfind")){ if(window.Watch) Watch.closeFind(); return true; }
     if(window.Watch && Watch.S && Watch.S.active){ Watch.exitSearch(); return true; }
     return false;

@@ -181,6 +181,7 @@ Series.render = function(){
     var last=Series.last(), cw=Object.keys(last).filter(function(id){ return Series.card(id); }).sort(function(a,b){ return last[b].at-last[a].at; }).slice(0,12);
     if(cw.length) box.appendChild(row(t("srCont"), cw.map(function(id){ return {c:Series.card(id), last:last[id]}; }), {cls:"cont"}));
     var ja=justAdded(); if(ja.length) box.appendChild(row("✨ Just Added", ja, {cls:"just"}));
+    try{ if(window.JRTrends) box.appendChild(JRTrends.seriesRows()); }catch(e){}   /* TA-20: 🔥 Trending Today / 📈 Top This Week */
     var topIds=((Series.cat.top)||[]).filter(function(id){ return Series.card(id); }).slice(0,10);
     if(topIds.length<5){ ja.concat(cards().filter(function(c){ return c.source==="clip-series"; })).forEach(function(c){ if(topIds.length<10&&topIds.indexOf(c.id)<0) topIds.push(c.id); }); }
     if(topIds.length) box.appendChild(row("🔥 Top Community Picks", topIds.map(function(id){ return Series.card(id); }), {ranked:true, cls:"top"}));
