@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JesusReels"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="app.css?v=1217c">
-<link rel="stylesheet" href="series.css?v=1217c">
-<link rel="stylesheet" href="fullscreen.css">
-<link rel="stylesheet" href="pip.css">
+<link rel="stylesheet" href="app.css?v=1217d">
+<link rel="stylesheet" href="series.css?v=1217d">
+<link rel="stylesheet" href="fullscreen.css?v=1217d">
+<link rel="stylesheet" href="pip.css?v=1217d">
 <script src="config.js"></script>
 </head>
 <body>
@@ -47,14 +47,11 @@
     <section class="view on" id="v-watch">
       <div id="wfeed"></div>
       <div id="wtop"><div class="jrmark" id="jrMark" aria-label="JesusReels"><img src="icons/icon-192.png" alt=""><span>JesusReels</span></div><div class="wchs" id="wChs" hidden></div><button class="wsearch" id="wSearchBtn" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
-      <div id="wprog" aria-hidden="true"><i></i></div>
+      <div id="wctl" aria-label="Video controls"></div>
     </section>
 
     <!-- SERIES (Netflix-style; series.js) -->
     <section class="view" id="v-series"><div id="seriesBody"></div></section>
-
-    <!-- DISCOVER -->
-    <section class="view" id="v-discover"><div id="discoverBody"></div></section>
 
     <!-- CIRCLE -->
     <section class="view" id="v-circle"><button class="subback" data-back="1">‹ <span data-s="tMe"></span></button><div id="circleBody" style="display:flex;flex-direction:column;gap:8px"></div></section>
@@ -86,7 +83,6 @@
   <nav id="tabs">
     <button data-tab="watch"><span class="ic">▶</span><span data-s="tReels"></span></button>
     <button data-tab="series"><span class="ic">&#127916;</span><span data-s="tSeries"></span></button>
-    <button data-tab="discover"><span class="ic">🔍</span><span data-s="tDiscover"></span></button>
     <button data-tab="learn"><span class="ic">📖</span><span data-s="tBible"></span></button>
     <button data-tab="me"><span class="ic">🙂</span><span data-s="tMe"></span></button>
   </nav>
@@ -98,21 +94,21 @@
 
 <script src="data.js"></script>
 <script src="mascot.js"></script>
-<script src="app.js?v=1217c"></script>
+<script src="app.js?v=1217d"></script>
 <script src="bible.js"></script>
 <script src="learn.js"></script>
-<script src="feed-algo.js?v=1217c"></script>
+<script src="feed-algo.js?v=1217d"></script>
 <script src="topics.js"></script>
-<script src="watch.js?v=1217c"></script>
+<script src="watch.js?v=1217d"></script>
 <script src="fullscreen.js"></script>
 <script src="pip.js"></script>
-<script src="series.js?v=1217c"></script>
-<script src="back.js?v=1217c"></script>
+<script src="series.js?v=1217d"></script>
+<script src="back.js?v=1217d"></script>
 <script src="circle.js"></script>
 <script src="shop.js"></script>
 <script src="room.js"></script>
 <script src="onboard.js"></script>
-<script src="boot.js?v=1217c"></script>
+<script src="boot.js?v=1217d"></script>
 <script src="live-update.js"></script>
 </body>
 </html>

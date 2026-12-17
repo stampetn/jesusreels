@@ -15,3 +15,7 @@ body.pip-mode #srPlayer .srp-slide:not(.jr-pip-active){visibility:hidden!importa
 body.pip-mode #srPlayer .srp-stage{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important}
 /* Full screen: keep our own controls off the video */
 body.jr-fs-on .slide .side, body.jr-fs-on #wtop, body.jr-fs-on .slide .meta{visibility:hidden!important}
+
+/* v1.0.14: Reels control strip hidden in PiP; the active video fills the window */
+body.pip-mode #wctl{display:none!important}
+body.pip-mode #wfeed{bottom:0!important}

@@ -843,3 +843,17 @@ body.jr-needsunmute .slide.playing .sndbadge::after{content:"Tap for sound";font
 .jr-enc-g{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--sun1)}
 .jr-enc-v{margin-top:4px;font-size:14.5px;line-height:1.4;color:#fff8e8}
 .jr-enc-v b{display:inline-block;margin-left:4px;font-size:12px;color:#ffd99a;font-weight:800}
+
+/* ===== v1.0.14: Reels control strip in its own band under the feed (never over the player / creator pill / right rail) ===== */
+#wfeed{bottom:58px}
+#wctl{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:8;display:flex;align-items:center;gap:6px;padding:0 10px 0 8px;background:linear-gradient(180deg,#0b1024,#05080f);border-top:1px solid rgba(255,211,107,.2)}
+#wctl .srp-tb{width:40px;height:40px}
+#wctl .srp-pp{width:46px;height:46px}
+#wctl .srp-track{flex:1;min-width:0;height:40px;touch-action:none;margin:0 4px}
+#wctl .srp-tip{bottom:auto;top:-3px;padding:1px 7px;font-size:11px}
+#wctl .wc-time{flex:none;width:84px;text-align:right;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#fff3d6;white-space:nowrap}
+#wctl .wc-track.drag ~ .wc-time{color:#ffd36b}
+#wctl.off .srp-tb:not(.srp-pp),#wctl.off .srp-track{opacity:.35;pointer-events:none}
+#wctl .srp-pp:disabled{opacity:.35}
+body.jr-fs-on #wctl{display:none}
+body.jr-fs-on #wfeed{bottom:0}

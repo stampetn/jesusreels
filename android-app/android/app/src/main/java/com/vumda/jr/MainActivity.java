@@ -116,6 +116,9 @@ public class MainActivity extends BridgeActivity {
 
     /** Nothing left to go back to: send the app to the background (like Home), keeping it in memory. */
     private void leaveApp(OnBackPressedCallback cb) {
+        // 1.0.14: leaving with Back while a video plays continues it in the visible PiP window (same rule as Home).
+        enterPipIfPlaying();
+        if (pipRequested) return;
         if (!moveTaskToBack(true)) {
             cb.setEnabled(false);
             getOnBackPressedDispatcher().onBackPressed();

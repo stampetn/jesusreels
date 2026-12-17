@@ -226,7 +226,7 @@ Series.openPlayer = function(s, start, from){
   P.bar={el:bar,fill:fill,tl:tl,knob:knob,pp:pp,tip:tip,tr:tr}; ov.appendChild(bar);
   var segOff=function(){ var ep=P.s.episodes[P.i]; return Series.isClip(ep)?ep.start:0; };
   var seek=function(t){ if(!P.dur) return; t=Math.max(0,Math.min(Math.max(0,P.dur-0.5),t)); P.clipEnded=false; P.cur=t; Series.cmd("seekTo",[segOff()+t,true]); Series.bar(); };
-  var hap=function(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} };
+  var hap=function(){};   /* v1.0.14: no haptics (owner heard buzz/noise feedback) */
   bar.addEventListener("pointerdown",function(e){ e.stopPropagation(); }); bar.addEventListener("click",function(e){ e.stopPropagation(); });
   bk.addEventListener("click",function(){ hap(); seek((P.cur||0)-10); });
   fw.addEventListener("click",function(){ hap(); seek((P.cur||0)+10); });
@@ -253,7 +253,7 @@ Series.activate = function(i){
   var sl=P.feed.children[i]; if(!sl) return; var stage=sl.querySelector(".srp-stage");
   var e=s.episodes[i], clip=Series.isClip(e), start=Series.resumeT(Series.pkey(e)), _lr=(function(){ try{ if(window.Watch&&Watch.learnPush) Watch.learnPush("series", {id: e.v}, {s: s.id, done: false}); }catch(x){} return 0; })(), muted=window.Watch?!Watch.sound:false;
   var fr=document.createElement("iframe"); fr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; fr.setAttribute("allowfullscreen",""); fr.title=e.t;
-  fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=1&mute="+(muted?1:0)+(clip?"&start="+Math.floor(e.start+(start>5&&start<Series.clipLen(e)-5?start:0))+"&end="+Math.floor(e.end):(start>5?"&start="+Math.floor(start):""))+"&origin="+encodeURIComponent(location.origin);
+  fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute="+(muted?1:0)+(clip?"&start="+Math.floor(e.start+(start>5&&start<Series.clipLen(e)-5?start:0))+"&end="+Math.floor(e.end):(start>5?"&start="+Math.floor(start):""))+"&origin="+encodeURIComponent(location.origin);
   fr.addEventListener("load",function(){ try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(x){} });
   stage.appendChild(fr); stage.appendChild(P.touch); P.fr=fr;
   P.touch.onclick=function(){ Series.cmd(P.playing?"pauseVideo":"playVideo"); };

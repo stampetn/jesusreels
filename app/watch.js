@@ -259,6 +259,7 @@ Watch.setActive = function(i){
 };
 /* Load (or restart) the active card's player with autoplay. */
 Watch.activateFrame = function(it){
+  if(curTab!=="watch" || (window.Series&&Series.player)) return;   /* v1.0.14: never start a Reel while Series (or another tab) is showing */
   var fr=it.node&&it.node.querySelector("iframe");
   var pv=it.v.provider;
   if(fr && it.framed && !it.framed.auto && pv==="youtube" && !it.ready){ Watch.dropFrame(it); fr=null; }   /* 1.0.10: cued preload never got ready -> fresh autoplay player */
@@ -372,7 +373,6 @@ Watch.boostTap = function(b, v, k){ k=k||"amen"; var mine=Watch.boostMine(v.id);
   mine++; Watch.bMine[v.id]=mine; Watch.saveBMine(); Watch.boostN[v.id]=(Watch.boostN[v.id]||0)+1;
   if(mine===1 && (Watch.rxMine[v.id]||[]).indexOf("heart")<0){ try{ Watch.react(v,"heart",true); }catch(e){} }
   Watch.floaters(b,k,mine>=7?7:3); Watch.combo(b,mine);
-  try{ if(navigator.vibrate) navigator.vibrate(mine>=7?[16,40,24,40,36]:12); }catch(e){}
   Watch.queueBoost(v,k); Watch.paintBoost(v); };
 Watch.queueBoost = function(v,k){ var q=Watch.bq[v.id]||(Watch.bq[v.id]={v:v,n:0,k:k}); q.n++; q.k=k; clearTimeout(Watch.bqT); Watch.bqT=setTimeout(Watch.flushBoosts,650); };
 Watch.flushBoosts = function(){ clearTimeout(Watch.bqT); var q=Watch.bq; Watch.bq={}; Object.keys(q).forEach(function(id){ var e=q[id]; if(!e.n||e.v.clip||e.v.bundled||e.v.circle) return;
@@ -577,7 +577,9 @@ Watch.enter = function(){
     if(cached&&cached.length){ Watch.feed=cached; Watch.fromCache=true; Watch.render(); Watch.fetchFeed().then(Watch.applyFresh); }
     else Watch.fetchFeed().then(Watch.render);
     return; }
-  if(Watch.dirty){ Watch.dirty=false; Watch.render(); }
+  if(Watch.dirty){ Watch.dirty=false; Watch.render(); return; }
+  /* v1.0.14: back on Reels -> resume the one active reel (its player was dropped on leave); nothing else plays */
+  var it=Watch.items[Watch.active]; if(it&&it.type==="video"&&!it.userPaused) setTimeout(function(){ if(curTab==="watch"&&Watch.items[Watch.active]===it&&!(it.node&&it.node.querySelector("iframe"))) Watch.activateFrame(it); },60);
 };
 Watch.leave = function(){ Watch.items.forEach(function(it){ if(it.type==="video"){ Watch.cmd(it,"pause"); Watch.dropFrame(it); } }); };   /* drop = pause for Facebook too */
 Watch.reload = function(){ Watch.syncSearchBtn(); Watch.relabel(); if(curTab==="watch") Watch.render(); else Watch.dirty=true; };
@@ -705,7 +707,7 @@ Object.assign(S.en,{ sGentle:"Let's look for something that blesses you. Try a t
 Object.assign(S.tl,{ sGentle:"Maghanap tayo ng bagay na pagpapala sa iyo. Subukan ang paksa tulad ng Panalangin, Kabaitan o Tapang." });
 Watch.openSearch = function(){
   if(Watch.searchHidden()) return;
-  switchTab("discover");
+  switchTab("watch"); Watch.openFind();   /* v1.0.14: Discover tab removed */
 };
 var Discover = {
   render: function(){
@@ -808,28 +810,48 @@ Object.assign(S.tl,{ fbTap:"I-tap para i-play" });
   });
 })();
 
-/* ===== Build 9: TikTok-style progress / scrub bar (replaces the old feed-position sliver) ===== */
+/* ===== v1.0.14: Reels control strip (same design as the Series player): -10s / Play-Pause / +10s, a 40px scrub hitbox around a
+ * glowing sunrise-gold rail with a draggable knob + live time preview, fixed-width timestamp. It sits in its own band UNDER the
+ * feed (#wfeed ends above it), so it never covers the YouTube player, its logo or ads, the creator pill or the right rail. ===== */
 (function(){
-  var bar=document.getElementById("wprog"); if(!bar) return;
-  bar.removeAttribute("aria-hidden"); bar.setAttribute("role","slider"); bar.setAttribute("aria-label","Video progress");
-  bar.innerHTML='<div class="trk"><i></i><b class="thumb"></b></div><div class="tl"></div>';
-  var fill=bar.querySelector("i"), thumb=bar.querySelector(".thumb"), tl=bar.querySelector(".tl"), dragging=false, pend=null;
+  var bar=document.getElementById("wctl"); if(!bar) return;
+  var SV=function(p){ return "<svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+p+"</svg>"; };
+  var PLAY="<svg viewBox='0 0 24 24' width='24' height='24' fill='currentColor'><path d='M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z'/></svg>";
+  var PAUSE="<svg viewBox='0 0 24 24' width='24' height='24' fill='currentColor'><rect x='6' y='5' width='4.2' height='14' rx='1.2'/><rect x='13.8' y='5' width='4.2' height='14' rx='1.2'/></svg>";
+  bar.innerHTML='<button class="srp-tb wc-bk" aria-label="Back 10 seconds">'+SV("<path d='M3.5 12a8.5 8.5 0 1 0 2.8-6.3'/><path d='M3 4v5h5'/>")+'<em>10</em></button>'+
+    '<button class="srp-tb srp-pp wc-pp" aria-label="Play">'+PLAY+'</button>'+
+    '<button class="srp-tb wc-fw" aria-label="Forward 10 seconds">'+SV("<path d='M20.5 12a8.5 8.5 0 1 1-2.8-6.3'/><path d='M21 4v5h-5'/>")+'<em>10</em></button>'+
+    '<div class="srp-track wc-track" role="slider" aria-label="Seek"><div class="srp-rail"><i></i><b class="srp-knob"></b></div><span class="srp-tip"></span></div>'+
+    '<span class="wc-time">0:00</span>';
+  var bk=bar.querySelector(".wc-bk"), pp=bar.querySelector(".wc-pp"), fw=bar.querySelector(".wc-fw"), tr=bar.querySelector(".wc-track"), rail=tr.querySelector(".srp-rail"),
+      fill=rail.querySelector("i"), knob=rail.querySelector(".srp-knob"), tip=tr.querySelector(".srp-tip"), tl=bar.querySelector(".wc-time"), dragging=false, pf=null, ppState=null;
   function fmtT(x){ x=Math.max(0,Math.floor(x||0)); var m=Math.floor(x/60), ss=x%60; return m+":"+(ss<10?"0":"")+ss; }
   function active(){ var it=Watch.items&&Watch.items[Watch.active]; return it&&it.type==="video"?it:null; }
-  function seekable(it){ return it && (it.v.provider==="youtube" || (it.v.provider==="tiktok" && it.dur)); }
-  Watch.scrubBind=function(it){ bar.style.display=(it&&it.type==="video")?"":"none"; fill.style.width="0%"; thumb.style.left="0%"; };
-  Watch.scrubUpdate=function(it){ if(dragging||!it||Watch.items[Watch.active]!==it) return; var d=it.dur||0, c=it.cur||0; var pc=d?Math.min(100,100*c/d):0; fill.style.width=pc+"%"; thumb.style.left=pc+"%"; bar.style.display=seekable(it)||d?"":"none"; };
-  function frac(e){ var r=bar.getBoundingClientRect(); var x=(e.clientX-r.left)/Math.max(1,r.width); return Math.max(0,Math.min(1,x)); }
-  function show(f,it){ fill.style.width=(f*100)+"%"; thumb.style.left=(f*100)+"%"; if(it&&it.dur) tl.textContent=fmtT(f*it.dur)+" / "+fmtT(it.dur); }
-  var sx=0, sy=0, mode="";
-  bar.addEventListener("pointerdown",function(e){ var it=active(); if(!seekable(it)) return; mode="maybe"; sx=e.clientX; sy=e.clientY; pend=null; });
-  bar.addEventListener("pointermove",function(e){ if(mode==="maybe"){ var dx=Math.abs(e.clientX-sx), dy=Math.abs(e.clientY-sy); if(dy>8&&dy>=dx){ mode=""; return; } if(dx>6){ mode="drag"; dragging=true; bar.classList.add("drag"); try{ bar.setPointerCapture(e.pointerId); }catch(x){} } }
-    if(mode==="drag"){ pend=frac(e); show(pend,active()); } });
-  function end(e){ if(mode==="maybe" && e && e.type==="pointerup"){ pend=frac(e); dragging=true; }   /* a tap seeks to that spot */ mode="";
-    if(!dragging) return; dragging=false; bar.classList.remove("drag"); var it=active();
-    if(it&&it.dur&&pend!==null){ var to=pend*it.dur; if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to+Watch.clipOff(it),true]); else if(it.v.provider==="tiktok") Watch.cmd(it,"seekTo",to); Watch.cmd(it,"play"); it.cur=to; }
-    pend=null; if(e) e.stopPropagation(); }
-  bar.addEventListener("pointerup",end); bar.addEventListener("pointercancel",end);
+  function seekable(it){ return !!(it && it.dur && (it.v.provider==="youtube" || it.v.provider==="tiktok")); }
+  function paint(f,it){ var pc=(Math.max(0,Math.min(1,f))*100)+"%"; fill.style.width=pc; knob.style.left=pc; tip.style.left=pc; var d=(it&&it.dur)||0; tip.textContent=fmtT(f*d); tl.textContent=fmtT(f*d)+(d?" / "+fmtT(d):""); }
+  function seek(it,to){ if(!seekable(it)) return; to=Math.max(0,Math.min(Math.max(0,it.dur-0.5),to));
+    if(it.v.provider==="youtube") Watch.cmd(it,"seekTo",[to+Watch.clipOff(it),true]); else Watch.cmd(it,"seekTo",to);
+    if(!it.userPaused) Watch.cmd(it,"play"); it.cur=to; paint(to/it.dur,it); }
+  Watch.ctlSync=function(it){ it=it||active(); var on=!!(it&&!it.userPaused&&it.playing);
+    if(ppState!==on){ ppState=on; pp.innerHTML=on?PAUSE:PLAY; pp.setAttribute("aria-label",on?"Pause":"Play"); }
+    bar.classList.toggle("off",!seekable(it)); pp.disabled=!it||it.v.provider==="facebook"; };
+  Watch.scrubBind=function(it){ dragging=false; tr.classList.remove("drag"); paint(0,it&&it.type==="video"?it:null); Watch.ctlSync(it&&it.type==="video"?it:null); };
+  Watch.scrubUpdate=function(it){ if(dragging||!it||Watch.items[Watch.active]!==it) return; var d=it.dur||0, c=it.cur||0; paint(d?Math.min(1,c/d):0,it); Watch.ctlSync(it); };
+  bk.addEventListener("click",function(){ var it=active(); if(it) seek(it,(it.cur||0)-10); });
+  fw.addEventListener("click",function(){ var it=active(); if(it) seek(it,(it.cur||0)+10); });
+  pp.addEventListener("click",function(){ var it=active(); if(!it||!it.node||it.v.provider==="facebook") return;
+    var playing=!it.userPaused&&!!it.playing;
+    if(playing) Watch.togglePause(it.node,it.v);
+    else if(it.userPaused) Watch.togglePause(it.node,it.v);
+    else Watch.cmd(it,"play");
+    Watch.ctlSync(it); });
+  function frac(e){ var r=rail.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))); }
+  tr.addEventListener("pointerdown",function(e){ var it=active(); if(!seekable(it)) return; e.preventDefault(); dragging=true; tr.classList.add("drag"); try{ tr.setPointerCapture(e.pointerId); }catch(x){} pf=frac(e); paint(pf,it); });
+  tr.addEventListener("pointermove",function(e){ if(!dragging) return; pf=frac(e); paint(pf,active()); });
+  function done(ok){ if(!dragging) return; dragging=false; tr.classList.remove("drag"); var it=active(); if(ok&&it&&pf!==null) seek(it,pf*it.dur); else if(it) Watch.scrubUpdate(it); pf=null; }
+  tr.addEventListener("pointerup",function(){ done(true); }); tr.addEventListener("pointercancel",function(){ done(false); });
+  tr.addEventListener("touchmove",function(e){ if(dragging) e.preventDefault(); },{passive:false});
+  setInterval(function(){ if(document.body.classList.contains("watching")) Watch.ctlSync(); },500);   /* keeps Play/Pause right when YouTube's own controls pause it */
 })();
 
 /* Background refresh after a cached cold start: never interrupt what the user is watching.
@@ -893,7 +915,7 @@ Watch.tabTogglePlay = function(){ if(!document.body.classList.contains("watching
 Watch.syncTabPP = function(){ var b=document.querySelector('#tabs button[data-tab="watch"]'); if(!b) return; var it=Watch.items&&Watch.items[Watch.active];
   var p=!!(it&&it.type==="video"&&it.userPaused&&document.body.classList.contains("watching")); b.classList.toggle("paused",p);
   var lb=b.querySelector("[data-s]"); if(lb){ if(p){ if(!lb.hasAttribute("data-orig")) lb.setAttribute("data-orig",lb.textContent); lb.textContent="Paused"; } else if(lb.hasAttribute("data-orig")){ lb.textContent=lb.getAttribute("data-orig"); lb.removeAttribute("data-orig"); } }
-  b.setAttribute("aria-label", p?"Reels paused. Tap to play":"Reels"); };
+  b.setAttribute("aria-label", p?"Reels paused. Tap to play":"Reels"); try{ Watch.ctlSync(); }catch(e){} };
 Watch.togglePause = function(s, v){
   var it=Watch.items[Watch.active]; if(!it||it.v!==v||v.provider==="facebook") return;
   var icon=s.querySelector(".pp");
@@ -908,7 +930,7 @@ Watch.togglePause = function(s, v){
 Watch.S = { active: null, savedIdx: 0, seq: 0, grid: false };
 Watch.recent = function(){ try{ return JSON.parse(localStorage.getItem("jr_recent_q")||"[]"); }catch(e){ return []; } };
 Watch.addRecent = function(q){ q=String(q||"").trim().slice(0,60); if(q.length<2) return; var r=Watch.recent().filter(function(x){ return x.toLowerCase()!==q.toLowerCase(); }); r.unshift(q); try{ localStorage.setItem("jr_recent_q", JSON.stringify(r.slice(0,8))); }catch(e){} };
-Watch.hap = function(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||8); }catch(e){} };
+Watch.hap = function(){};   /* v1.0.14: haptics off everywhere (owner heard buzz/noise feedback on taps) */
 Watch.searchBtnSync = function(){ var b=document.getElementById("wSearchBtn"); if(b) b.hidden=Watch.searchHidden(); };
 Watch.openFind = function(prefill){
   if(Watch.searchHidden()) return;

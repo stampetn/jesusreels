@@ -151,6 +151,9 @@ function drawHeader(){
 function switchTab(id){
   if(id==="plus") return;   /* Build 9: "Share a video that blessed you" removed (broken) */
   if(id==="me") id="home";
+  if(id==="discover") id="watch";   /* v1.0.14: Discover tab removed (search lives in the Reels top bar) */
+  /* v1.0.14: only ONE player may ever make sound: a tab switch always closes the Series player first */
+  if(window.Series&&Series.player) Series.closePlayer(true);
   if(id==="room"&&Safe.on()) id="home";
   var prev=curTab; curTab=id;
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id==="v-"+id); });
@@ -163,7 +166,6 @@ function switchTab(id){
   if(id==="learn"&&window.Learn) Learn.render();
   if(id==="circle"&&window.Circle) Circle.render();
   if(id==="home"){ drawHome(); drawMeTop(); }
-  if(id==="discover"&&window.Discover) Discover.render();
   if(id==="room") startRoom();
 }
 function startRoom(){ if(roomStarted||Safe.on()) return; roomStarted=true; Room.init(); drawChips(); Room.drawMode(); $("#bellBtn").hidden=false; }
