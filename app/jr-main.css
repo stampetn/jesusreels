@@ -379,8 +379,11 @@ body.series-donate.series-mode #views{top:calc(var(--top) + 138px)}
 .cap .vbar .vseg{flex:none;white-space:nowrap}
 .cap .vbar .vdup{display:none;padding-left:2.5em}
 .cap .vbar.ticker .vdup{display:inline}
-.cap .vbar.ticker .vrun{animation:jrVerseTick 18s linear infinite}
-.cap .vbar:active .vrun{animation-play-state:paused}
+.cap .vbar.ticker .vrun{animation:none}   /* TA-36: driven by JS (Web Animations) at a constant px/s with a user speed setting */
+.cap .vbar .vspd{flex:none;min-width:34px;height:22px;padding:0 6px;border-radius:999px;border:1px solid rgba(245,197,66,.4);background:rgba(245,197,66,.10);color:#ffd166;font:700 11px/1 inherit;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;touch-action:manipulation}
+.cap .vbar .vspd[hidden]{display:none}
+.cap .vbar .vspd.paused{font-size:9.5px;padding:0 5px;color:#ffe6a3}
+.cap .vbar.off .vspd{display:none!important}
 @keyframes jrVerseTick{0%,12%{transform:translateX(0)}100%{transform:translateX(calc(-50% - 1.25em))}}
 .cap .vbar .vx{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid rgba(245,197,66,.35);background:rgba(20,16,6,.45);color:#ffe1a3;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;opacity:.8}
 .cap .vbar .vchip{display:none;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;border:1px solid rgba(245,197,66,.4);background:rgba(20,16,6,.5);color:#ffd166;font-size:11.5px;font-weight:700;font-family:inherit;white-space:nowrap;max-width:100%;overflow:hidden}
@@ -475,3 +478,23 @@ body.series-strip-off.series-donate.series-mode #views{top:calc(var(--top) + 88p
 .np-card .mbtns{margin-top:14px}
 .np-card .mbtns button{border-radius:14px}
 @media (max-height:700px){.np-prev{width:54px;height:54px}.np-avs{gap:8px}.np-card .field{margin-bottom:10px}}
+
+/* TA-36: always-visible numbered episode pills above the Series player (replaces dark thumbnails + fold button) */
+.sl-fold{display:none!important}
+body.series-mode .series-lane{height:64px;grid-template-rows:20px 1fr}
+body.series-mode #views{top:calc(var(--top) + 64px)}
+body.series-donate.series-mode .series-lane{height:124px;grid-template-rows:20px 1fr 56px}
+body.series-donate.series-mode #views{top:calc(var(--top) + 124px)}
+.sl-strip{align-items:center;scroll-snap-type:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 2px}
+.sl-strip .sl-part{width:auto;min-width:58px;height:32px;padding:0 12px;border-radius:999px;background:#161923;background-image:none!important;border:1px solid rgba(245,197,66,.45);color:#ffe1a3;font:700 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;scroll-snap-align:none;display:inline-flex;align-items:center;justify-content:center}
+.sl-strip .sl-part.on{background:var(--gold);border-color:#ffe08a;color:#1c1400;box-shadow:0 0 12px rgba(245,197,66,.55)}
+
+/* TA-36: Series-complete card after the last part (swipe up past the last part to leave the Series) */
+.slide.endcard{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1d1a10 0,#0b0d13 60%,#07080c 100%)}
+.endcard .ec-in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 28px;text-align:center;max-width:360px}
+.endcard .ec-ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#1c1400;background:var(--gold);box-shadow:0 0 24px rgba(245,197,66,.45)}
+.endcard h2{margin:0;font-size:24px;color:#ffe6a3}
+.endcard p{margin:0;color:#c9cdd8;font-size:14px}
+.endcard .ec-btn{min-width:220px;padding:12px 18px;border-radius:999px;border:1px solid rgba(245,197,66,.5);background:#161923;color:#ffe1a3;font:700 15px/1 inherit;font-family:inherit}
+.endcard .ec-btn.gold{background:var(--gold);border-color:var(--gold);color:#1c1400}
+.endcard .hint{font-size:12.5px;color:var(--mute);margin-top:6px}

@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-35 ?v=1217t: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-36 ?v=1217u: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217u: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217t", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217u", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -228,11 +228,49 @@
   function verseHTML(v) { var x = verseOf(v); if (!x) return "";
     var inner = !x.text ? '<button class="vline" data-a="verse" data-fill="1" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt"><span class="vrun"><span class="vseg">Tap to read</span></span></span></button>'
       : '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">' + vtxtHTML(x.text) + "</span></button>";
-    return '<div class="vbar' + (verseOff() ? " off" : "") + '">' + inner + '<button class="vx" data-a="vx" type="button" aria-label="Hide Bible verse bar">✕</button><button class="vchip" data-a="von" type="button" aria-label="Show Bible verse bar">📖 ' + esc(x.ref) + "</button></div>"; }
-  function tuneVerses() { feedEl.querySelectorAll(".vbar").forEach(function (bar) { var t = bar.querySelector(".vtxt"), g = bar.querySelector(".vseg"); if (t && g) bar.classList.toggle("ticker", g.scrollWidth > t.clientWidth + 2); }); }
+    return '<div class="vbar' + (verseOff() ? " off" : "") + '">' + inner + '<button class="vspd" data-a="vspd" type="button" aria-label="Verse scroll speed" hidden>1\u00d7</button><button class="vx" data-a="vx" type="button" aria-label="Hide Bible verse bar">✕</button><button class="vchip" data-a="von" type="button" aria-label="Show Bible verse bar">📖 ' + esc(x.ref) + "</button></div>"; }
+  /* TA-36: ticker runs at a steady reading pace (~36 px/s at 1x) no matter how long the passage is (was a fixed 18 s loop: Luke 10:30-37 = 5,577 px raced by at ~353 px/s).
+   * A compact pill on the verse bar cycles 1x -> 1.5x -> 0.5x -> 0.75x -> Paused -> 1x, kept in localStorage jr_verse_speed for every Reel. */
+  var VSPD = [1, 1.5, 0.5, 0.75, 0], VPXPS = 36, VPAUSE = 1.5;
+  function verseSpeed() { var x = LS.get("jr_verse_speed", 1); x = x === "paused" ? 0 : +x; return VSPD.indexOf(x) >= 0 ? x : 1; }
+  function spdLabel(x) { return x === 0 ? "Paused" : x + "\u00d7"; }
+  function tuneVerses() { feedEl.querySelectorAll(".vbar").forEach(tuneBar); }
+  function tuneBar(bar) {
+    var t = bar.querySelector(".vtxt"), g = bar.querySelector(".vseg"), run = bar.querySelector(".vrun"); if (!t || !g || !run) return;
+    var tick = g.scrollWidth > t.clientWidth + 2; bar.classList.toggle("ticker", tick);
+    var sb = bar.querySelector(".vspd"); if (sb) { sb.hidden = !tick; sb.textContent = spdLabel(verseSpeed()); sb.classList.toggle("paused", verseSpeed() === 0); }
+    if (!tick) { if (run._va) { run._va.cancel(); run._va = null; } return; }
+    var em = parseFloat(getComputedStyle(run).fontSize) || 12.5, dist = g.scrollWidth + 2.5 * em;   /* one loop = one copy + the 2.5em gap (matches the old keyframes) */
+    if (run._va && run._dist === dist) return applyVSpeed(run);
+    var prog = 0; if (run._va) { var d0 = run._va.effect.getComputedTiming().duration; if (d0) prog = ((run._va.currentTime || 0) % d0) / d0; run._va.cancel(); }
+    var total = VPAUSE + dist / VPXPS, hold = VPAUSE / total;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { run._va = null; return; }
+    run._dist = dist; run.dataset.dist = Math.round(dist); run.dataset.dur = total.toFixed(2);
+    run._va = run.animate([{ transform: "translateX(0)", offset: 0 }, { transform: "translateX(0)", offset: hold }, { transform: "translateX(" + (-dist) + "px)", offset: 1 }], { duration: total * 1000, iterations: Infinity, easing: "linear" });
+    if (prog) run._va.currentTime = prog * total * 1000;
+    applyVSpeed(run);
+  }
+  function applyVSpeed(run) { var a = run._va; if (!a) return; var sp = verseSpeed(); if (!sp) { a.pause(); return; } a.playbackRate = sp; if (a.playState !== "running" && !run._held) a.play(); }
+  function cycleVSpeed() {
+    var nx = VSPD[(VSPD.indexOf(verseSpeed()) + 1) % VSPD.length]; LS.set("jr_verse_speed", nx === 0 ? "paused" : nx);
+    document.querySelectorAll(".vrun").forEach(applyVSpeed);
+    document.querySelectorAll(".vspd").forEach(function (b) { b.textContent = spdLabel(nx); b.classList.toggle("paused", nx === 0); });
+    toast(nx === 0 ? "Verse scrolling paused" : "Verse scroll speed " + spdLabel(nx), 1100);
+  }
+  /* hold a finger on the verse to pause it (was CSS :active on the old animation) */
+  feedEl.addEventListener("pointerdown", function (e) { var bar = e.target.closest(".vbar.ticker"); if (!bar || e.target.closest(".vspd,.vx")) return; var run = bar.querySelector(".vrun"); if (run && run._va) { run._held = true; run._va.pause(); } });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { feedEl.addEventListener(ev, function () { feedEl.querySelectorAll(".vrun").forEach(function (run) { if (run._held) { run._held = false; applyVSpeed(run); } }); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(tuneVerses, 0); });
   function setVerseOff(off) { LS.set("jr_verse_off", !!off); document.querySelectorAll(".vbar").forEach(function (b) { b.classList.toggle("off", !!off); }); if (!off) tuneVerses(); if (curTab === "profile") renderProfile(); }
+  /* TA-36: the last Series part used to be the last slide, so swiping up did nothing ("cannot swipe out"). A Series-complete card now follows it. */
+  function endHTML(v, i) {
+    return '<div class="slide endcard" data-i="' + i + '"><div class="ec-in"><div class="ec-ico">\u271d</div><h2>Series complete \ud83d\ude4f</h2><p>' + esc(v.title || "") + ' \u00b7 ' + v.m + ' parts</p>' +
+      '<button class="ec-btn gold" data-a="ecback" type="button">\u2190 Back to Reels</button><button class="ec-btn" data-a="ecreplay" type="button">\u21ba Watch Part 1 again</button>' +
+      '<p class="hint">\u2193 Swipe down to rewatch Part ' + v.m + '</p></div></div>';
+  }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
+    if (v.type === "end") return endHTML(v, i);
     var pill = v.type === "clip" ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + (PL.ctx && PL.ctx.sid ? esc(v.series) : "Series ›") + "</button>" : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
@@ -272,7 +310,7 @@
   }, { passive: true });
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   function leaveActive() {
-    var v = PL.items[PL.active]; if (!v || v.type === "vibe" || !PL.t0) return;
+    var v = PL.items[PL.active]; if (!v || v.type === "vibe" || v.type === "end" || !PL.t0) return;
     var dwell = (Date.now() - PL.t0) / 1000;
     if (dwell > 4) { trainLanes(v.lanes || lanesOf(v), 1); S.seen[v.id] = 1; S.hist.unshift({ id: v.id, v: v.v, t: v.t, a: v.a, ts: Date.now() }); S.hist = S.hist.slice(0, 200); save(); PL.tick++; }
     PL.t0 = 0;
@@ -282,7 +320,7 @@
     leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
     if (PL.ctx) syncLane();
-    if (!v || v.type === "vibe") { if (PL.pip) pipEnd(true); return; }
+    if (!v || v.type === "vibe" || v.type === "end") { if (PL.pip) pipEnd(true); return; }
     PL.t0 = Date.now();
     if (curTab === "reels" || PL.pip) mount(i);
     setTimeout(nativeReport, 0); if (PL.fs) fsLandscape();
@@ -304,7 +342,7 @@
   function placeHostSoon() { if (!PL.raf) PL.raf = requestAnimationFrame(placeHost); }
   window.addEventListener("resize", placeHostSoon);
   function mount(i) {
-    var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe") return;
+    var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
     PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false;
     host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon();
     if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
@@ -390,7 +428,7 @@
     if (PL.ended || PL.active !== i || PL.on !== i) return; PL.ended = true;
     var v = PL.items[i];
     if (PL.ctx && PL.ctx.sid && i < PL.items.length - 1 && PL.items[i + 1].type === "clip") return showUpNext(i + 1);
-    if (PL.ctx && PL.ctx.sid) { toast("Series complete 🙏 Swipe down to rewatch"); return; }
+    if (PL.ctx && PL.ctx.sid) { if (PL.items[i + 1] && PL.items[i + 1].type === "end") return goTo(i + 1); toast("Series complete 🙏 Swipe down to rewatch"); return; }
     /* standalone Reels (and clip parts in the main feed) loop cleanly */
     try { PL.yt.seekTo(v.start || 0, true); PL.yt.playVideo(); } catch (e) {}
     setTimeout(function () { PL.ended = false; }, 1500);
@@ -630,6 +668,8 @@
     if (!b) { if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = bring the control bar back */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
+    if (b.dataset.a === "ecback") return closeSeries(false);
+    if (b.dataset.a === "ecreplay") return goTo(0);
     if (b.dataset.vp) { sl.querySelectorAll(".vibe-pills button").forEach(function (x) { x.classList.toggle("on", x === b); }); sl.querySelector(".vibe-row").innerHTML = vibeCards(b.dataset.vp); return; }
     var a = b.dataset.a;
     if (a === "amen") { if (holdFired) { holdFired = false; return; } amen(sl, 1); }
@@ -638,6 +678,7 @@
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
     else if (a === "verse") openReader(b.dataset.ref);
+    else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
     else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
@@ -687,7 +728,9 @@
       if (!s) { toast("That series isn't available"); return; }
       var items = s.episodes.map(function (e, i) { return partItem(s, e, i, kids); }).filter(function (x) { return !DEAD.has(x.v); });
       items.forEach(function (x) { x.lanes = lanesOf(x); x.tier = 1; });
-      openList(items, clamp(part || 0, 0, items.length - 1), s.title, sid);
+      var at = clamp(part || 0, 0, items.length - 1), m = items.length;
+      if (items.length) items = items.concat([{ type: "end", id: "end:" + sid, sid: sid, title: s.title, m: m }]);
+      openList(items, at, s.title, sid);
       showDonate(s);
     });
   }
@@ -705,13 +748,16 @@
     if (!PL.ctx) { leaveActive(); PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); try { history.pushState({ jrm: "series" }, ""); } catch (e) {} }
     PL.ctx = { sid: sid || null, title: title }; showDonate(null);
     document.body.classList.add("series-mode"); $("#seriesLane").classList.remove("hidden");
-    $("#slTitle").textContent = title; $("#slSub").textContent = sid ? items.length + " parts · swipe sideways" : "Swipe up for more";
-    $("#slStrip").innerHTML = items.map(function (v, i) { return '<button class="sl-part" type="button" data-p="' + i + '" style="background-image:url(\'' + thumbOf(v.v) + '\')"><span>' + (sid ? "Part " + (i + 1) : esc((v.a || "").slice(0, 12))) + "</span></button>"; }).join("");
+    $("#slTitle").textContent = title; $("#slSub").textContent = sid ? items.filter(function (x) { return x.type !== "end"; }).length + " parts · swipe sideways" : "Swipe up for more";
+    /* TA-36: always-visible, easy-to-read numbered episode pills (was dark thumbnails + a fold button that could hide them) */
+    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + (sid ? "Part " + (i + 1) : "Video " + (i + 1)) + '">' + (sid ? "Part " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
+    setStripFold(false);
     switchTab("reels", true);
     requestAnimationFrame(function () { render(items, idx); });
   }
   function syncLane() {
     var s = $("#slStrip"); s.querySelectorAll(".sl-part").forEach(function (b) { b.classList.toggle("on", +b.dataset.p === PL.active); });
+    if (PL.items[PL.active] && PL.items[PL.active].type === "end") { var lp = s.querySelector('.sl-part[data-p="' + (PL.active - 1) + '"]'); if (lp) lp.classList.add("on"); }
     var on = s.querySelector(".sl-part.on"); if (on) s.scrollTo({ left: on.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2, behavior: "smooth" });
   }
   $("#slStrip").addEventListener("click", function (e) { var b = e.target.closest(".sl-part"); if (b) goTo(+b.dataset.p); });
