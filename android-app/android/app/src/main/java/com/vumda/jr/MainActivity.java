@@ -14,6 +14,7 @@ import android.util.Rational;
 import android.webkit.JavascriptInterface;
 import android.view.KeyEvent;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -59,6 +60,18 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().addJavascriptInterface(pipBridge, "JRNative");
         }
+        // 1.0.13: phone Back button / swipe-back gesture goes to the web app first (window.jrHandleBack):
+        // full screen -> overlays -> Series player -> Series detail -> other tab -> Reels (double Back to exit).
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                final WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                if (wv == null) { leaveApp(this); return; }
+                wv.evaluateJavascript("(function(){ try { return window.jrHandleBack ? !!window.jrHandleBack() : false; } catch(e) { return false; } })()", value -> {
+                    if (!"true".equals(value)) leaveApp(this);
+                });
+            }
+        });
         pendingVideo = videoIdFrom(getIntent());
         if (pendingVideo != null) scheduleDeepLink();
     }
@@ -99,6 +112,14 @@ public class MainActivity extends BridgeActivity {
     public void onUserLeaveHint() {
         super.onUserLeaveHint();
         enterPipIfPlaying();
+    }
+
+    /** Nothing left to go back to: send the app to the background (like Home), keeping it in memory. */
+    private void leaveApp(OnBackPressedCallback cb) {
+        if (!moveTaskToBack(true)) {
+            cb.setEnabled(false);
+            getOnBackPressedDispatcher().onBackPressed();
+        }
     }
 
     private void enterPipIfPlaying() {

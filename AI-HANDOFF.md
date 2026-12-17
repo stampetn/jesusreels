@@ -102,3 +102,9 @@ Only **one AI should edit at a time**. Pull before you start, keep changes small
 - Series thumbnails: `img()` steps down maxresdefault -> sddefault -> hqdefault -> mqdefault when the image errors or loads as YouTube's 120x90 placeholder; the hero also tries episode 2. Player posters use `posterBg()`.
 - Cron triggers on tampo-live: `0 2,8,14,20 * * *` (Shorts ingest) and `30 1,7,13,19 * * *` (Series refresh).
 - APK 1.0.12 SHA-256 fae729c8fb48a32eec3818c21b7bd2faacc57b7fbe3263ffc8672bc396ec0cae.
+
+## Build 13 (1.0.13) phone Back button + no Series countdown (Dec 17)
+- `app/back.js` defines `window.jrHandleBack()`: full screen -> exit; open sheet / full overlay / Bible reader / search -> close; Series player -> close; Series detail -> close; other tab -> Reels; on Reels: first Back shows "Press back again to exit" (2 s), second Back within 2 s returns false. In mobile browsers one guard history entry makes browser Back follow the same steps.
+- `MainActivity` registers an `OnBackPressedCallback` (manifest `enableOnBackInvokedCallback=true`) that calls `jrHandleBack()` and only moves the app to the background when it returns false.
+- Series player: the 3-second "Next episode" countdown overlay is removed. When an episode or clip-series part ends (ENDED or clip `end`), it advances straight to the next one; on the last one it stops cleanly.
+- APK 1.0.13 SHA-256 df13a761497083f36be49632de7b1011de279c669e2b2157b5bd06bdf5b785f1.

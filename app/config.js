@@ -5,9 +5,9 @@ var APP = {
   PACKAGE: "com.vumda.jr",
   BASE: "https://jr.vumda.workers.dev",   /* Cloudflare Worker (workers.dev) */
   SUPPORT: "support@vumda.com",
-  VERSION: "1.0.12",
+  VERSION: "1.0.13",
   FEED_BUDDY_CARDS: false,   /* Buddy quiz/verse/game cards between Reels videos: OFF (kept for a future Trivia Room). Set true to bring them back. */
-  VERSION_CODE: 12,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
+  VERSION_CODE: 13,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
   /* TEST BUILD ONLY: shows a "Preview JesusReels+" switch in the Shop so JesusReels+ features can be tried before the Play products exist.
      Set to false before the Play Store release. */
   PLUS_PREVIEW: true

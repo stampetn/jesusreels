@@ -241,7 +241,7 @@ window.addEventListener("message",function(ev){
   var ce=P.s.episodes[P.i], isClip=Series.isClip(ce);
   if(typeof inf.currentTime==="number"){ P.cur=isClip?Math.max(0,Math.min(Series.clipLen(ce),inf.currentTime-ce.start)):inf.currentTime; if(Date.now()-P.saveAt>4000){ P.saveAt=Date.now(); Series.save(P.s,P.i,P.cur,P.dur); } }
   if(isClip) P.dur=Series.clipLen(ce); else if(typeof inf.duration==="number"&&inf.duration>0) P.dur=inf.duration;
-  /* clip part reached its end: stop here (never run on into the next part of the long sermon) and start the normal 3-s auto-next countdown */
+  /* clip part reached its end: stop here (never run on into the next part of the long sermon) and advance straight to the next part (no countdown) */
   if(isClip && !P.clipEnded && typeof inf.currentTime==="number" && inf.currentTime>=ce.end-0.3 && inf.currentTime<ce.end+30){ P.clipEnded=true; Series.cmd("pauseVideo");
     Series.save(P.s,P.i,P.dur,P.dur); try{ if(window.Watch&&Watch.learnPush) Watch.learnPush("series", {id: ce.v}, {s: P.s.id, done: true}); }catch(x){} Series.countdown(); Series.bar(); return; }
   if(typeof inf.playerState==="number"){ P.playing=inf.playerState===1; P.ov.classList.toggle("paused",inf.playerState===2);
@@ -249,17 +249,11 @@ window.addEventListener("message",function(ev){
     if(inf.playerState===0){ if(isClip) P.clipEnded=true; Series.save(P.s,P.i,P.dur||P.cur,P.dur||P.cur); try{ var ep=P.s.episodes[P.i]; if(window.Watch&&Watch.learnPush&&ep) Watch.learnPush("series", {id: ep.v || ep.id || "ep"}, {s: P.s.id, done: true}); }catch(e){} Series.countdown(); } }
   Series.bar();
 });
-/* Netflix-style "Next episode" countdown: 3 seconds, Cancel or Play now */
+/* 1.0.13: no countdown overlay (owner request). When an episode or clip-series part ends, go straight to the next one;
+   on the last part/episode, stop cleanly. Kept the name so existing callers (ENDED, clip part end) need no change. */
 Series.countdown = function(){
-  var P=Series.player; if(!P||P.cd) return; var n=P.i+1, s=P.s;
-  var box=el("div","srp-cd"); P.ov.appendChild(box);
-  if(n>=s.episodes.length){ box.appendChild(el("div","srp-cdt",t("srDone"))); var b=el("button","sr-btn gold",t("srBack")); b.addEventListener("click",function(){ Series.closePlayer(); }); box.appendChild(b); P.cd={box:box}; return; }
-  var e=s.episodes[n]; var th=img(thumb(e.v,"mqdefault"),"srp-cdimg",""); box.appendChild(th);
-  var tx=el("div","srp-cdtx"); var lab=el("div","srp-cdl",t("srNext")+" "+t("srIn")+" 3"); tx.appendChild(lab); tx.appendChild(el("div","srp-cdt",(n+1)+". "+Series.cleanTitle(e.t,s,n))); box.appendChild(tx);
-  var ring=el("div","srp-ring"); box.appendChild(ring);
-  var bt=el("div","srp-cdb"); var go=el("button","sr-btn gold","▶ "+t("srPlayNow")); var no=el("button","sr-btn ghost",t("srCancel")); bt.appendChild(go); bt.appendChild(no); box.appendChild(bt);
-  var left=3; var tick=setInterval(function(){ left--; lab.textContent=t("srNext")+" "+t("srIn")+" "+Math.max(0,left); if(left<=0){ Series.next(); } },1000);
-  P.cd={box:box,tick:tick}; go.addEventListener("click",function(){ Series.next(); }); no.addEventListener("click",function(){ Series.cancelCountdown(); });
+  var P=Series.player; if(!P) return; Series.cancelCountdown();
+  if(P.i+1 < P.s.episodes.length) Series.next();
 };
 Series.cancelCountdown = function(){ var P=Series.player; if(!P||!P.cd) return; clearInterval(P.cd.tick); P.cd.box.remove(); P.cd=null; };
 Series.next = function(){ var P=Series.player; if(!P) return; Series.cancelCountdown(); var n=P.i+1; if(n>=P.s.episodes.length) return; P.feed.scrollTo({top:n*P.feed.clientHeight,behavior:"smooth"}); setTimeout(function(){ if(Series.player===P) Series.activate(n); },450); };
