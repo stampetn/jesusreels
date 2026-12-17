@@ -24,7 +24,7 @@ import { GET_HTML } from "./pages/get.js";
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
-import { ingestForSearch, liveChristianSearch } from "./searchlive.js";
+import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
 import { handleSeriesApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
@@ -195,6 +195,24 @@ export default {
         const name = String(url.searchParams.get("name") || "").slice(0, 80), handle = String(url.searchParams.get("handle") || "").slice(0, 80), channelId = String(url.searchParams.get("channelId") || "").slice(0, 30);
         const [r, series] = await Promise.all([call(watchStub(env), "/creator", { name, handle, channelId }), creatorSeries(env, { name, handle, channelId }).catch(() => [])]);
         const out = Object.assign({ ok: true, name, videos: [], series: [] }, r.j || {}, { series: series || [] });
+        /* Dec 17g: never an (almost) empty sheet. Fewer than 6 local videos -> blend this creator's live YouTube Shorts; plus "Related" =
+         * topic-matched Christian videos (local search + live) and matching Series parts. ?title= gives the topic, ?id= is excluded. */
+        try {
+          const curId = String(url.searchParams.get("id") || ""), curVid = String(url.searchParams.get("vid") || "");
+          const notCur = (v) => v && v.id !== curId && (!curVid || v.vidId !== curVid || v.clip);
+          if ((out.videos || []).filter(notCur).length < 6 && name) {
+            const live = await creatorLive(name, ctx, out.channelId || channelId, handle).catch(() => []); const have = new Set((out.videos || []).map((v) => v.vidId));
+            out.videos = (out.videos || []).concat(live.filter((v) => !have.has(v.vidId))); out.liveCreator = live.length;
+          }
+          const topic = String(url.searchParams.get("topic") || "") || topicOf(url.searchParams.get("title") || "");
+          if (url.searchParams.has("title") || url.searchParams.has("topic")) {
+            const [loc, live, ser] = await Promise.all([call(watchStub(env), "/search", { q: topic }).catch(() => null), liveChristianSearch(topic, ctx, 0).catch(() => []), searchSeries(env, topic).catch(() => [])]);
+            const seen = new Set((out.videos || []).map((v) => v.vidId + (v.clip ? ":" + v.clip.start : ""))); if (curVid) seen.add(curVid);
+            const rel = [];
+            for (const v of [].concat(((loc && loc.j && loc.j.results) || []).filter((v) => v.match !== false), ser, live)) { const k = v.vidId + (v.clip ? ":" + v.clip.start : ""); if (!v || !v.vidId || seen.has(k) || v.id === curId) continue; seen.add(k); rel.push(v); if (rel.length >= 24) break; }
+            out.related = rel; out.topic = topic;
+          }
+        } catch (e) { out.relatedError = String(e && e.message || e).slice(0, 80); }
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
       if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
@@ -202,6 +220,11 @@ export default {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
         const nq = normQ(q);
         if (!nq) return json({ ok: true, results: [], mode: "empty", q }, 200, h);
+        const page = Math.max(0, Math.min(8, parseInt(url.searchParams.get("page") || "0", 10) || 0));
+        if (page > 0) {   /* Dec 17g: endless live Christian results while the user swipes (page 1..8, 2 more query variations each) */
+          const more = await liveChristianSearch(nq, ctx, page).catch(() => []);
+          return json({ ok: true, q, page, results: more, more: page < 8 }, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
+        }
         const intent = await faithIntent(env, nq);
         const mapped = intent && intent.key !== "default" && ["leaders", "identity"].includes(intent.key);
         let r = await call(watchStub(env), "/search", { q: nq, intent });
@@ -219,7 +242,7 @@ export default {
          * and drop the unrelated "related faith videos" filler so results stay about what the user typed. */
         try {
           let localDirect = (out.results || []).filter((v) => v.match);
-          if (localDirect.length < 6) {   /* also for intent-mapped queries like "trump" (leaders) */
+          if (true) {   /* Dec 17g: ALWAYS blend live Christian YouTube results (not only under 6 local matches); more pages via ?page= */
             const live = await liveChristianSearch(nq, ctx);
             const seriesHits = await searchSeries(env, nq).catch(() => []);
             const seen = new Set(localDirect.map((v) => v.vidId));
@@ -230,7 +253,7 @@ export default {
               localDirect = localDirect.slice().sort((a, b) => sc(b) - sc(a)); extra.sort((a, b) => sc(b) - sc(a));
             }
             if (extra.length) {
-              out.results = localDirect.concat(extra).slice(0, 30);
+              out.results = localDirect.concat(extra).slice(0, 80); out.more = true;
               out.directCount = out.results.length; out.directIds = localDirect.map((v) => v.id);
               out.mode = "direct"; out.live = live.length; out.seriesHits = seriesHits.length;
             }
@@ -296,6 +319,7 @@ export default {
       const b = await readJson(req); if (!b || !DID_RE.test(b.did || "")) return json({ ok: false, error: "bad_device" }, 400, h);
       const uid = await uidOf(b.did);
       if (op === "report") { if (tooFast("wr|" + uid, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/report", { uid, id: String(b.id || ""), reason: String(b.reason || ""), note: String(b.note || "").slice(0, 240) }); return json(r.j, r.status, h); }
+      if (op === "sboost") { if (tooFast("wsb|" + uid, 200, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/sboost", { uid, id: String(b.id || ""), n: Number(b.n) || 0, save: Number(b.save) || 0 }); return json(r.j, r.status, h); }
       if (op === "boost") { if (tooFast("wb|" + uid, 150, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/boost", { uid, id: String(b.id || ""), n: Number(b.n) || 1, k: String(b.k || "") }); return json(r.j, r.status, h); }
       if (op === "pop" && req.method === "POST") { if (tooFast("wp|" + uid, 400, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/pop", { id: String(b.id || ""), k: String(b.k || "") }); return json(r.j, r.status, h); }
       if (op === "social") { if (tooFast("wx|" + uid, 240, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/social", { uid, id: String(b.id || "") }); return json(r.j, r.status, h); }

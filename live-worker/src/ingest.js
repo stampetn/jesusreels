@@ -53,10 +53,16 @@ function stripCreator(title, creator) {
 /* Dec 17f: Shorts spam-farm gate. Rejects hashtag-stuffed titles, #viral/#trending/#fyp, ALL-CAPS emoji-spam titles and generic farm channel names. */
 export const SPAM_PURGE = new Set(["8ca5ecef30a0", "105ce5688f49", "514f43a2a97d", "aed128764c04"]);
 const FARM_CHANNEL_RE = /\b(usa shorts|crazy vip|yt shorts|shorts usa|all in one shorts|fact shorts|viral shorts)\b/i;
+/* Dec 17g precision: normal faith hashtags (#bible #christian #faith #shorts) are fine, even 4-5 of them (Sean McDowell, Minno,
+ * Jason Wilson Ministries). Blocked: spam tags (#viral #trending #fyp #shortsfeed #ytshorts ...), 6+ hashtags, ALL-CAPS emoji+hashtag clickbait, farm channels. */
+export const SPAM_TAG_RE = /#(viral\w*|trending\w*|fyp\w*|foryou\w*|shortsfeed|ytshorts|youtubeshorts|shortvideo|shortsviral|viralvideo|explore\w*|tiktok\w*)\b/i;
+/* Dec 17g: AI-generated Jesus "slop" (owner: "I love Jesus but I don't want AI, I want shorts from their church video") */
+export const AI_SLOP_RE = /(#ai\b|#aiart\w*|#aivideo\w*|#aigenerated|#aijesus|\bai[- ]generated\b|\bai jesus\b|\bjesus ai\b|\bsora\b|midjourney|runway ?ai|kling ?ai|\bveo ?3\b|\bai animation\b|\bai art\b|made with ai|\bai video\b)/i;
 export function shortsFarmSpam(title, author) {
   const t = String(title || "");
-  if ((t.match(/#\S+/g) || []).length >= 4) return true;
-  if (/#(viral|trending|fyp)\b/i.test(t)) return true;
+  if (AI_SLOP_RE.test(t + " " + String(author || ""))) return true;
+  if ((t.match(/#[^\s#]+/g) || []).length >= 6) return true;
+  if (SPAM_TAG_RE.test(t)) return true;
   if (FARM_CHANNEL_RE.test(String(author || ""))) return true;
   const letters = t.replace(/[^A-Za-z]/g, "");
   const emoji = (t.match(/\p{Extended_Pictographic}/gu) || []).length;

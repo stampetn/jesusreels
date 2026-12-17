@@ -2,7 +2,7 @@
  * Ranking helpers + on-demand ingest: when the stored library has few good matches for a search, look up YouTube Shorts
  * for that search, run every candidate through the per-clip gate (keyword rules + AI gate), store the passing ones with
  * search keys, and return. Searches never end empty: related faith videos fill the rest. */
-import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE } from "./ingest.js";
+import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE, shortsFarmSpam } from "./ingest.js";
 
 /* ---------- text ---------- */
 export function lev(a, b) {
@@ -72,8 +72,8 @@ export const AI_JUNK = /\b(ai[- ]generated|made with ai|seedance|sora|midjourney
 
 /* ---------- YouTube Shorts search (public results page, Shorts filter) ---------- */
 function decodeEntities(s) { return String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); }
-export async function ytShortsSearch(q) {
-  const u = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&sp=EgIQCQ%253D%253D&hl=en";
+export async function ytShortsSearch(q, pageUrl) {
+  const u = pageUrl || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&sp=EgIQCQ%253D%253D&hl=en");
   const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } });
   if (!r.ok) return [];
   const s = await r.text();
@@ -160,27 +160,65 @@ export async function ingestForSearch(env, q, opts = {}) {
 /* Dec 17: live Christian YouTube results for a search with few local matches. Public results page, browser UA, cached 1 h. No AI, no API quota. */
 const LIVE_FAITH = /\b(jesus|christ|christian\w*|god|bible|biblical|pastor|church|faith|pray\w*|gospel|lord|holy|worship|sermon|amen|catholic|scripture)\b/i;
 const LIVE_BAD = /\b(porn\w*|nude|naked|sex\w*|onlyfans|nsfw|hentai|xxx|horny)\b/i;
-export async function liveChristianSearch(q, ctx) {
+/* Dec 17g: always blended + endless. page 0 = "<q> christian" + "<q> christian shorts"; each next page asks YouTube two more
+ * Christian variations of the same query (worship song, sermon, testimony, prayer, bible, gospel, church, praise, devotional ...). */
+/* note: YouTube's Shorts filter often returns NOTHING for "<q> christian ..." queries, so variations use faith words that do return Shorts */
+const LIVE_VARIANTS = ["jesus", "god", "worship song", "bible", "prayer", "gospel", "sermon", "testimony", "church", "praise", "faith", "bible verse", "pastor", "hymn", "revival", "devotional", "christian", "holy spirit"];
+export async function liveChristianSearch(q, ctx, page) {
   q = String(q || "").trim().toLowerCase().slice(0, 60); if (!q) return [];
+  page = Math.max(0, Math.min(8, page | 0));
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ck = new Request("https://jr-live-search.cache/v1?q=" + encodeURIComponent(q));
+  const ck = new Request("https://jr-live-search.cache/v3?q=" + encodeURIComponent(q) + "&p=" + page);
   if (cache) { try { const hit = await cache.match(ck); if (hit) return await hit.json(); } catch {} }
-  const qs = /deliver/.test(q) ? [q + " prayer testimony christian", q + " prayer christian shorts"] : [q + " christian", q + " christian shorts"];
+  const vs = page === 0 ? (/deliver/.test(q) ? ["", "prayer", "testimony"] : ["", "jesus", "god"]) : LIVE_VARIANTS.slice(page * 2, page * 2 + 2);
+  if (!vs.length) return [];
+  const qs = vs.map((v) => (!v ? q : q.split(/\s+/).every((w) => v.includes(w)) ? v : q + " " + v));
   const lists = await Promise.all(qs.map((x) => ytShortsSearch(x).catch(() => [])));
   const words = q.split(/\s+/).filter((w) => w.length > 1);
   const seen = new Set(), out = [];
-  const n = Math.max(lists[0].length, lists[1].length);
+  const n = Math.max(...lists.map((l) => l.length), 0);
   for (let i = 0; i < n; i++) for (const l of lists) {
     const c = l[i]; if (!c || seen.has(c.vidId)) continue; seen.add(c.vidId);
     const hay = (c.title || "") + " " + (c.creator || "");
-    if (LIVE_BAD.test(hay)) continue;
+    if (LIVE_BAD.test(hay) || AI_JUNK.test(hay)) continue;
+    if (shortsFarmSpam(c.title, c.creator)) continue;
     const low = hay.toLowerCase();
     if (!words.every((w) => low.includes(w))) continue;          /* must really be about the query */
     if (!LIVE_FAITH.test(hay)) continue;                         /* must be Christian / faith content */
     out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
       thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
   }
+  const res = out.slice(0, 40);
+  if (cache) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (res.length ? 3600 : 300) } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
+  return res;
+}
+/* Dec 17g: "Related & More from @Creator". Topic of a video from its title (faith topics first), for related live results. */
+const TOPICS = ["baptism", "baptized", "testimony", "worship", "prayer", "healing", "salvation", "deliverance", "forgiveness", "grace", "faith", "hope", "love", "anxiety", "fear", "peace", "holy spirit", "cross", "resurrection", "heaven", "marriage", "family", "repentance", "revival", "miracle", "gospel", "bible", "sermon", "jesus"];
+export function topicOf(title) {
+  const t = String(title || "").toLowerCase();
+  for (const k of TOPICS) if (t.includes(k)) return k === "baptized" ? "baptism" : k;
+  const tag = (t.match(/#([a-z]{4,20})/) || [])[1];
+  return tag && !/^(shorts?|christian|viral|fyp|youtube)$/.test(tag) ? tag : "jesus";
+}
+export async function creatorLive(name, ctx, channelId, handle) {
+  name = String(name || "").trim().slice(0, 60); if (name.length < 2) return [];
+  const hd = String(handle || "").replace(/^@/, "") || name.replace(/\s+/g, "");
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const ck = new Request("https://jr-live-search.cache/creator2?n=" + encodeURIComponent(name.toLowerCase()) + "&c=" + encodeURIComponent(channelId || ""));
+  if (cache) { try { const hit = await cache.match(ck); if (hit) return await hit.json(); } catch {} }
+  const norm = (x) => String(x || "").toLowerCase().replace(/^@/, "").replace(/[^\p{L}\p{N}]/gu, "");
+  const nn = norm(name);
+  /* the creator's own Shorts tab (official channel page; every item is theirs) */
+  const page = /^UC[\w-]{22}$/.test(String(channelId || "")) ? "https://www.youtube.com/channel/" + channelId + "/shorts?hl=en" : (/^[\w.-]{3,40}$/.test(hd) ? "https://www.youtube.com/@" + encodeURIComponent(hd) + "/shorts?hl=en" : "");
+  const list = page ? await ytShortsSearch("", page).catch(() => []) : [];
+  const out = [];
+  for (const c of list) {
+    c.creator = c.creator || name;
+    if (LIVE_BAD.test(c.title || "") || shortsFarmSpam(c.title, c.creator)) continue;
+    out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || name, handle: "", authorUrl: "",
+      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, ts: 0 });
+  }
   const res = out.slice(0, 20);
-  if (cache && res.length) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
+  if (cache) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
   return res;
 }

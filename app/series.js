@@ -75,7 +75,7 @@ function catFromSeed(list){
   var rows=[]; ROWS.forEach(function(r){ var l=list.filter(function(s){ return s.row===r[0]; }); if(r[0]==="clips") l=l.filter(function(s){ return s.featured; }).concat(l.filter(function(s){ return !s.featured; })); var ids=l.map(function(s){ return s.id; }); if(ids.length) rows.push({key:r[0],title:r[1],ids:ids}); });
   var pool=list.filter(function(s){ return /jesus|stories|animated|dramas/.test(s.row); }).map(function(s){ return s.id; });
   var day=Math.floor(Date.now()/86400000), hero=[]; for(var i=0;i<5&&pool.length;i++){ var id=pool[(day*3+i*7)%pool.length]; if(hero.indexOf(id)<0) hero.push(id); }
-  return { rows:rows, hero:hero, series:list.map(function(s){ return {id:s.id,title:s.title,channel:s.channel,curator:s.curator,row:s.row,ages:s.ages,count:(s.episodes||[]).length,poster:s.poster,desc:s.desc,vertical:!!s.vertical,list:s.list}; }) };
+  return { rows:rows, hero:hero, series:list.map(function(s){ return {id:s.id,title:s.title,channel:s.channel,curator:s.curator,row:s.row,ages:s.ages,count:(s.episodes||[]).length,poster:s.poster,desc:s.desc,vertical:!!s.vertical,list:s.list,addedAt:s.addedAt||0,source:s.source,featured:!!s.featured,channelId:s.channelId,website:s.website}; }) };
 }
 Series.load = function(){
   if(Series.ready) return Series.ready;
@@ -84,7 +84,7 @@ Series.load = function(){
   }).catch(function(){});
   var cached=ls("jr_series_cat",null); if(cached&&cached.rows) Series.cat=Series.withClips(cached);
   var remote = fetch(apiUrl("/watch/api/series")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.rows&&d.series){ Series.cat=Series.withClips(d); lsPut("jr_series_cat",d); } }).catch(function(){});
-  Series.ready = seed.then(function(){ return Promise.race([remote, new Promise(function(res){ setTimeout(res, Series.cat?150:2500); })]); }).then(function(){ Series.decorateFeed(); return Series.cat; });
+  Series.ready = seed.then(function(){ return Promise.race([remote, new Promise(function(res){ setTimeout(res, Series.cat?150:2500); })]); }).then(function(){ try{ Series.decorateFeed(); }catch(e){} return Series.cat; }, function(){ return Series.cat; });
   remote.then(function(){ if(document.body.classList.contains("srtab")) Series.render(); });
   return Series.ready;
 };
@@ -183,14 +183,14 @@ Series.openDetail = function(id){
  * Links open the church's own YouTube video / channel / website outside the app. */
 Series.promoCard = function(s, e){
   if(!s || s.source!=="clip-series") return null;
-  var vid=(s.clip&&s.clip.videoId)||(e&&e.v); if(!vid) return null;
+  var vid=(e&&e.v)||(s.clip&&s.clip.videoId); if(!vid) return null; var chN=(e&&e.ch)||s.channel, chI=(e&&e.chId)||s.channelId;   /* Dec 17g: Theme Series credit each part's own church */
   var c=el("div","srp-promo");
-  var nm=el("div","srp-promo-ch"); nm.appendChild(el("span","srp-promo-ic","⛪")); nm.appendChild(el("b","",s.channel||"")); c.appendChild(nm);
+  var nm=el("div","srp-promo-ch"); nm.appendChild(el("span","srp-promo-ic","⛪")); nm.appendChild(el("b","",chN||"")); c.appendChild(nm);
   var bt=el("div","srp-promo-btns");
   function link(cls, text, href){ if(!href || !/^https:\/\//.test(href)) return; var a=el("a","srp-promo-b "+cls,text); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; a.addEventListener("click",function(ev){ ev.stopPropagation(); }); bt.appendChild(a); }
   link("gold", "▶ "+t("srFullSermon"), "https://www.youtube.com/watch?v="+encodeURIComponent(vid));
-  if(s.channelId && /^UC[\w-]{22}$/.test(s.channelId)) link("", t("srSubscribe"), "https://www.youtube.com/channel/"+s.channelId);
-  link("", t("srVisitChurch"), s.website);
+  if(chI && /^UC[\w-]{22}$/.test(chI)) link("", t("srSubscribe"), "https://www.youtube.com/channel/"+chI);
+  if(!(e&&e.ch) || e.ch===s.channel) link("", t("srVisitChurch"), s.website);
   c.appendChild(bt);
   ["touchstart","touchend","click"].forEach(function(n){ c.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
   return c;
@@ -213,7 +213,7 @@ Series.openPlayer = function(s, start, from){
   var feed=el("div","srp-feed"); P.feed=feed; ov.appendChild(feed);
   s.episodes.forEach(function(e,i){ var sl=el("div","srp-slide"); sl.setAttribute("data-i",i);
     var stage=el("div","srp-stage"); var po=el("div","srp-poster"); po.style.backgroundImage="url('"+(e.thumb||thumb(e.v))+"')"; if(e.thumb) posterBg(po, e.thumb); else posterBg(po, thumb(e.v,s.vertical?"hqdefault":"maxresdefault")); stage.appendChild(po); sl.appendChild(stage);
-    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); var who=Series.whoOf(s); if(pc) info.appendChild(pc);
+    var info=el("div","srp-info"); info.appendChild(el("div","srp-ep",t("srEpisode")+" "+(i+1)+" "+t("srOf")+" "+s.episodes.length)); info.appendChild(el("div","srp-t",Series.cleanTitle(e.t,s,i))); info.appendChild(el("div","srp-s",s.title)); var vr=Series.verseOf(e); if(vr){ var vw=el("div","sr-vwrap"); vw.appendChild(Series.versePill(vr)); info.appendChild(vw); } var pc=Series.promoCard(s,e); var who=Series.whoOf(s,null,e); if(pc) info.appendChild(pc);
       /* Dec 17e polish: one creator block only. When the promo card shows the church, the "More from" pill moves INTO that card instead of repeating the name below it. */
       var merged=false; if(pc && who && who.name){ var nm=pc.querySelector(".srp-promo-ch"); if(nm){ var mb=el("button","srp-promo-more","More ›"); mb.setAttribute("aria-label","More from "+who.name);
         mb.addEventListener("click",function(ev){ ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); }); nm.appendChild(mb); nm.classList.add("has-more");
@@ -321,7 +321,7 @@ document.addEventListener("visibilitychange",function(){ if(document.hidden&&Ser
 /* ---------- Reels feed: "Episode N of M ▶" pill on clips that are part of a series ---------- */
 Series.decorateSlide = function(sl, v){
   if(!sl||!v||v.provider!=="youtube"||sl.querySelector(".srpill")) return; var m=Series.epIndex[v.vidId]; if(!m) return; var s=Series.full[m.id]; if(!s) return;
-  var b=el("button","srpill"); b.appendChild(el("span","",t("srEpisode")+" "+(m.i+1)+" "+t("srOf")+" "+s.episodes.length)); b.appendChild(el("b","","▶")); b.setAttribute("aria-label",s.title+": "+t("srEpisode")+" "+(m.i+1));
+  var b=el("button","srpill"); b.appendChild(el("span","cpn","E"+(m.i+1)+"/"+s.episodes.length)); b.appendChild(el("b","","Watch Full Series ›")); b.setAttribute("aria-label",s.title+": "+t("srEpisode")+" "+(m.i+1));
   b.addEventListener("click",function(e){ e.stopPropagation(); Series.openPlayer(s, m.i, "feed"); }); sl.classList.add("has-series"); sl.appendChild(b);
   /* optional: swipe left on a series clip opens the same series mode */
   var sx=0, sy=0; sl.addEventListener("touchstart",function(e){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
@@ -439,15 +439,33 @@ Series.dailyCard = function(){
     if(typeof shareText==="function") shareText("JesusReels devotional",text,link); else if(navigator.share) navigator.share({text:text,url:link}).catch(function(){}); });
   bt.appendChild(pb); bt.appendChild(sb); tx.appendChild(bt); c.appendChild(tx); return c;
 };
+/* Dec 17g: ?series=<id>&part=<n> opens THAT church video part, front and centre, with zero Reels audio behind it.
+ * Waits for boot (which calls switchTab("watch") and would close the player) and for first-run onboarding to finish. */
+Series.dl = (function(){ try{ var q=new URLSearchParams(location.search); var sid=q.get("series"); if(!sid||!/^[a-z0-9-]{2,48}$/.test(sid)) return null; return { sid:sid, part:Math.max(1, parseInt(q.get("part")||"1",10)||1) }; }catch(e){ return null; } })();
+if(Series.dl){ document.documentElement.classList.add("dl-series"); }
 Series.deepLink = function(){
-  try{ var q=new URLSearchParams(location.search); var sid=q.get("series"); if(!sid||!/^[a-z0-9-]{2,48}$/.test(sid)) return; var part=Math.max(1, parseInt(q.get("part")||"1",10)||1);
-    Series.load().then(function(){ return Series.get(sid); }).then(function(s){ if(s&&s.episodes&&s.episodes.length) Series.openPlayer(s, Math.min(part-1,s.episodes.length-1), "series"); }); }catch(e){}
+  var D=Series.dl; if(!D||D.done) return; D.done=true;
+  var t0=Date.now(), opened=false;
+  var kill=function(){ try{ if(window.Watch&&Watch.leave) Watch.leave(); }catch(e){} try{ if(window.__jrKillMedia) window.__jrKillMedia("series-player"); }catch(e){} };
+  var booted=function(){ return !!(window.Watch && ((Watch.items&&Watch.items.length&&document.querySelector("#wfeed .slide")) || Date.now()-t0>9000)); };   /* boot calls switchTab("watch"), which closes any Series player */
+  var ready=function(){ return document.readyState!=="loading" && typeof curTab!=="undefined" && curTab && !document.getElementById("onb") && booted() && Date.now()-t0>500; };
+  var go=function(){
+    if(!ready()){ if(Date.now()-t0<120000) { kill(); setTimeout(go,250); } return; }
+    kill(); if(typeof switchTab==="function" && curTab!=="series") switchTab("series");
+    var ld=Series.load(); Promise.race([ld, new Promise(function(r){ setTimeout(r,4000); })]).catch(function(){}).then(function(){ return Series.get(D.sid); }).then(function(s){ if(!s||!s.episodes||!s.episodes.length){ try{ toast(t("srErr")); }catch(e){} return; }
+      kill(); opened=true; Series.openPlayer(s, Math.min(D.part-1,s.episodes.length-1), "series");
+      [600,1500,3000].forEach(function(ms){ setTimeout(function(){ if(Series.player) Array.prototype.forEach.call(document.querySelectorAll("#v-watch iframe, #wfeed iframe"),function(f){ try{ f.src="about:blank"; }catch(e){} f.remove(); }); },ms); });
+      try{ history.replaceState(history.state, "", location.pathname); }catch(e){}
+      document.documentElement.classList.remove("dl-series"); });
+  };
+  go();
 };
-Series.load().then(function(){ Series.deepLink(); });
+if(Series.dl) Series.deepLink();
 
 /* ---------- 4. Speaker / church avatar badge ---------- */
 Series.initials = function(name){ var w=String(name||"").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean); if(!w.length) return "✝"; return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(); };
-Series.whoOf = function(s, v){
+Series.whoOf = function(s, v, ep){
+  if(s && ep && ep.ch) return { name:ep.ch, channelId:ep.chId||"", website:"", social:null, cur:Series.pkey(ep) };
   if(s) return { name:s.channel||s.title, channelId:s.channelId||"", website:s.website||"", social:s.social||null, cur:Series.player&&Series.player.s===s&&s.episodes&&s.episodes[Series.player.i] ? Series.pkey(s.episodes[Series.player.i]) : "" };
   if(v){ var nm=v.author||v.handle||""; var hit=null; allSeries().forEach(function(x){ if(!hit && nm && Series.norm(x.channel)===Series.norm(nm)) hit=x; });
     var cid=(v.channelId||"") || (hit?hit.channelId||"":""); var au=String(v.authorUrl||"");
@@ -653,6 +671,7 @@ Series.pvCard = function(card, id){
     return r; };
   var op=Series.openPlayer; Series.openPlayer=function(){ Series.stopPreview(); return op.apply(this,arguments); };
 })();
+Series.u = { img:img, thumb:thumb, fmt:fmt, ls:ls, lsPut:lsPut, rowTitle:rowTitle, ageLabel:ageLabel };   /* Dec 17g: shared with series-nx.js */
 setTimeout(function(){ Series.load(); }, 1200);   /* warm the catalog + episode index after the feed has started */
 /* strict preview guard: a preview iframe may only exist while the Series tab is showing and no Series player is open */
 setInterval(function(){ if(Series.pv && (!document.body.classList.contains("srtab") || Series.player || document.hidden)) Series.stopPreview(); }, 800);

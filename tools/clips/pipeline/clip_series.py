@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""JesusReels clip-series pipeline (v4: best-moment scoring + pause/sentence snapping).
+"""JesusReels clip-series pipeline (v5: cold-open hooks, varied beats, open-loop endings, clean titles, plain playback).
+
+v5 over v4:
+  * cold-open hooks : start on the gripping sentence/question/testimony line; leading throat-clearing sentences
+                      ("um, so, anyway, like I was saying...") are skipped at word level.
+  * varied beats    : each part is a "hook" beat (35-55 s) or an "arc" beat (60-90 s) so a series has rhythm.
+  * open-loop ends  : endings scored for a strong emotional/spiritual landing; weak tails (amen / let's pray /
+                      next week / thank you) are penalised.
+  * clean titles    : 4-7 words, sentence-honest, no ALL-CAPS, emoji, hashtags or clickbait words.
+  * plain playback  : output is only sentence-aligned start/end on the official embed; no overlay/effect fields.
+
 
 Turns ANY long Christian YouTube video (sermon, testimony, Bible movie, talk, homily, Bible study)
 into an in-app short series: "Part 1, Part 2, ..." played through the official YouTube embed with
@@ -23,7 +33,8 @@ import argparse, json, math, os, re, subprocess, sys, time, urllib.request, urll
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPS = os.path.join(ROOT, "caps")
-MIN_S, MAX_S = 35, 80          # sweet spot for a Reels-style part (v4: was 30-90)
+MIN_S, MAX_S = 35, 90          # v5: overall bounds; each part uses its beat range below
+BEATS = {"hook": (35, 55), "arc": (60, 90)}   # v5: punchy hooks vs deeper story arcs
 SCORE_MIN = 7                   # v4: AI hook_score AND impact_score must both be >= 7
 LEAD_IN, TAIL_PAD, PAUSE_GAP = 0.25, 0.40, 0.35
 YTDLP = ["yt-dlp", "--no-update", "--skip-download"]
@@ -226,7 +237,12 @@ WHAT A KILLER CLIP NEEDS
    - "takeaway": a punchy practical takeaway a viewer can live out this week.
    It must make full sense with zero context and END on the landing line (the punchline / application), never mid-thought.
 3. Points TOWARD Jesus and strengthens faith (honest struggle is fine if the moment as a whole points to Jesus).
-4. 35-80 seconds of spoken content (sweet spot 45-70).
+4. PACING (v5): each clip is one of two beats, and a series should MIX them (never all the same length):
+   - "hook": 35-55 s, one punchy truth, question or line that lands fast;
+   - "arc": 60-90 s, a deeper story/testimony arc with setup, turn and landing.
+   Aim for roughly half hooks and half arcs, alternating where the content allows.
+5. COLD OPEN (v5): start ON the gripping sentence itself - the question, the bold claim, the first line of the testimony. Skip throat-clearing ("um", "so", "anyway", "like I was saying", "okay", "let me just say") even if it is part of the same thought.
+6. OPEN-LOOP ENDING (v5): end on a strong emotional or spiritual beat (the landing line, a promise of God, a turning point) that makes the viewer want the next part. Never end on "amen", "let's pray", "all right", "next week" or a dangling set-up.
 
 HARD REJECT (never pick, never let a clip touch these): announcements, greetings/welcome/banter, housekeeping, offering/giving/tithing plugs ("you can give online"), event/sign-up plugs, "turn to your neighbor", slow transitions ("let's move on", "where was I"), reading long passages with no point, repetitive filler, crowd-work, music/worship-only stretches, prayer lists, politics, attacks on other churches, denominational disputes, fear-bait, occult/Nephilim/"banned book of Enoch" (Enoch = the Bible's Enoch only), and anything confusing out of context.
 
@@ -239,14 +255,15 @@ QUALITY OVER QUANTITY
 PER CLIP ALSO EXTRACT (from the transcript only, never invent):
 - bible_verse: the main Bible reference actually quoted/taught in that moment (e.g. "Luke 10:37"), else "".
 - topic_tags: 1-4 short lowercase life/faith topics (e.g. ["compassion","slowing down"], ["anxiety"], ["forgiveness"], ["marriage"], ["grief"]).
-- title: 3-8 words, faithful, curiosity-building but no clickbait, no ALL CAPS, no "Part N".
+- title: 4-7 words, honest and specific, curiosity-building but no clickbait, no ALL CAPS, no emoji, no hashtags, no "Part N".
+- beat: "hook" or "arc" (must match the clip length).
 - hook: the exact opening sentence (as spoken).
 
 CUT POINTS
 Timestamps in the outline are seconds from the start in [brackets]. startQuote: copy EXACTLY the first 5-8 words of the hook sentence as written in the outline (the start of a NEW sentence). endQuote: copy EXACTLY the last 5-8 words of the landing sentence (the end of a FINISHED sentence; include the final word of the punchline).
 
 Return ONLY JSON:
-{"parts":[{"start":<sec>,"end":<sec>,"startQuote":"...","endQuote":"...","hook":"...","title":"...","kind":"story|turning_point|takeaway","hook_score":<1-10>,"impact_score":<1-10>,"best_clip":false,"bible_verse":"","topic_tags":["..."],"why":"short"}], "rejectedNote":"what you skipped and why, short"}"""
+{"parts":[{"start":<sec>,"end":<sec>,"startQuote":"...","endQuote":"...","hook":"...","title":"...","kind":"story|turning_point|takeaway","beat":"hook|arc","hook_score":<1-10>,"impact_score":<1-10>,"best_clip":false,"bible_verse":"","topic_tags":["..."],"why":"short"}], "rejectedNote":"what you skipped and why, short"}"""
 
 def gemini(system, user, model="gemini-flash-latest"):
     key = os.environ.get("GEMINI_API_KEY")
@@ -399,6 +416,12 @@ def _start_pen(W, b, info, punctuated):
         if END_PUNCT.search(W[k]["raw"]): break
         k += 1
     if n <= 3: pen += 2.5
+    six = " ".join(_bare(w["raw"]) for w in W[b:b + 6])
+    if THROAT_RE.match(six): pen += 4.0                                          # v5: throat-clearing opener
+    if COLD_OPEN_RE.match(six): pen -= 2.5                                       # v5: gripping cold open
+    k2 = b
+    while k2 < min(len(W), b + 22) and not END_PUNCT.search(W[k2]["raw"]): k2 += 1
+    if k2 < len(W) and W[k2]["raw"].rstrip("\"\u201d\u2019')").endswith("?") and k2 - b >= 3: pen -= 1.5   # v5: opens on a real question
     return pen
 
 def _end_pen(W, b, info, punctuated):
@@ -413,6 +436,12 @@ def _end_pen(W, b, info, punctuated):
     tail = " ".join(_bare(w["raw"]) for w in W[b - n:b])
     if n <= 4 and last.rstrip("\"”’')").endswith("?"): pen += 4.0              # "You know what?" = lead-in, the punchline is cut
     if re.match(r"^(all right|alright|amen|okay|ok|right|yeah|come on|so)$", tail): pen += 3.0
+    last_sent = " ".join(w["raw"] for w in W[max(0, b - n):b])
+    if END_WEAK_RE.search(last_sent): pen += 4.0                                  # v5: weak tail
+    if SETUP_END_RE.search(last_sent) or last.endswith(":"): pen += 5.0          # v5: dangling set-up ("notice ... verse 11")
+    elif OPEN_LOOP_RE.search(last_sent) or LANDING_RE.search(last_sent) or JESUS_RE.search(last_sent): pen -= 2.0    # v5: strong landing
+    elif FAITH_RE.search(last_sent) or last.rstrip("\"\u201d\u2019')").endswith("!"): pen -= 1.0
+    if n >= 5 and last.rstrip("\"\u201d\u2019')").endswith("?"): pen -= 1.0      # v5: rhetorical open loop
     return pen
 
 def _int_start(W, b):
@@ -429,6 +458,88 @@ def _int_end(W, b):
     cut = max(0.0, last_end - (E - 0.3))       # never > 0 by construction
     bleed = max(0.0, (E - 0.2) - nxt)          # next sentence we would hear
     return E, bleed + cut * 10
+
+
+# ---------------- v5: cold opens, open-loop endings, clean titles ----------------
+THROAT_RE = re.compile(r"^(?:so+|anyway|anyways|like i (?:was saying|said)|as i (?:was saying|said)|where was i|okay|ok|all right|alright|um+|uh+|well|now|you know|i mean|let me (?:just )?(?:say|tell you|read|pray|share)|let's (?:see|go|pray|look)|so yeah|and so|but anyway|moving on|real quick|first of all|good morning|hello|hi|hey|thank you|thanks|check this out|this is so (?:cool|good|great)|isn't that (?:cool|crazy|interesting)|here's where i (?:need|want) to|i hope (?:it|that)|some guys do|interesting|look at this|you guys)\b", re.I)
+COLD_OPEN_RE = re.compile(r"^(?:imagine|have you ever|what if|here's the thing|the truth is|nobody|most people|some of you|i was|i had|i remember|i never|i used to|when i|my (?:doctor|mom|dad|mother|father|wife|husband|son|daughter|friend)|the doctor|one day|there was|god (?:told|said|spoke|showed)|jesus (?:said|says)|the bible says|do you know|did you know|why|what|how|who|you are|you're not|never|don't)\b", re.I)
+END_WEAK_RE = re.compile(r"\b(?:amen|let's pray|let us pray|turn (?:with me|to)|go ahead and|we'll (?:talk|get to|look at)|next week|any questions|thank you(?: so much)?|you can be seated|bow (?:your|our) heads|all right|okay|what do you think(?: about that)?|interesting)(?:\s+[\w']+){0,2}\W*$", re.I)
+OPEN_LOOP_RE = re.compile(r"\b(?:and that's when|but god|everything changed|i'll never forget|here's why|that's not the end|and he (?:did|was)|he is (?:a person|faithful|good|with you|there)|you are (?:loved|not alone|his)|he will|he's not done|jesus (?:loves|is)|in jesus'? name)\b", re.I)
+SETUP_END_RE = re.compile(r"\b(?:notice|look at|let me show you|i want to show you|turn (?:to|with me)|(?:in )?verse \d+|here's (?:what|the)|watch this|listen to this|the next (?:verse|thing|point)|i'm going to|we're going to|let's look)\b", re.I)
+LANDING_RE = re.compile(r"\b(?:that's the (?:real thing|point|gospel|good news|stuff)|ought to|how (?:we|you|i) live|never (?:leave|forsake)|is with you|loves you|set (?:you|me) free|you are (?:forgiven|free)|changed (?:my|your) life)\b", re.I)
+CLICKBAIT_RE = re.compile(r"\b(?:shocking|insane|you won'?t believe|must watch|mind[- ]?blowing|unbelievable|viral|fyp|crazy|epic|exposed|watch till the end|wait for it)\b", re.I)
+SMALL = set("a an and as at but by for in of on or the to vs with from".split())
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
+
+def clean_title(t, fallback_text=""):
+    """v5: 4-7 word, honest, non-clickbait title. No ALL-CAPS, emoji, hashtags or 'Part N'."""
+    t = EMOJI_RE.sub("", str(t or ""))
+    t = re.sub(r"#\w+", "", t)
+    t = re.sub(r"^part\s*\d+\s*[:.\-\u2013]\s*", "", t, flags=re.I)
+    t = CLICKBAIT_RE.sub("", t)
+    t = re.sub(r"[!]{1,}", "", t)
+    t = re.sub(r"\s+", " ", t).strip(" -:|.,;")
+    words = t.split()
+    if len(words) < 2 and fallback_text:
+        return clean_title(heuristic_title(fallback_text))
+    if len(words) > 7:
+        words = words[:7]
+        while len(words) > 4 and words[-1].lower().strip(",:;") in SMALL | {"is", "are", "was", "your", "our", "my", "his", "her", "their"}:
+            words.pop()
+    out = []
+    for k, w in enumerate(words):
+        core = re.sub(r"[^A-Za-z]", "", w)
+        if len(core) > 3 and core.isupper() and core not in ("LORD", "YHWH"):   # de-shout ALL-CAPS words (keep LORD)
+            w = w.lower()
+        if k == 0 or (w.lower() not in SMALL):
+            w = w[:1].upper() + w[1:]
+        out.append(w)
+    return " ".join(out).strip(" ,;:")
+
+def _sentence_end(W, a, b):
+    """Index just past the first sentence that starts at a (capped at b)."""
+    k = a
+    while k < b and not END_PUNCT.search(W[k]["raw"]): k += 1
+    return min(k + 1, b)
+
+def cold_open(W, B, a, b, lo):
+    """v5: skip up to two leading throat-clearing sentences so the clip opens on the gripping line."""
+    for _ in range(2):
+        k = _sentence_end(W, a, b)
+        first = " ".join(_bare(w["raw"]) for w in W[a:k])
+        n = k - a
+        throat = bool(THROAT_RE.match(first)) and n <= 12 and not COLD_OPEN_RE.match(" ".join(_bare(w["raw"]) for w in W[a + 1:k]))
+        stub = n <= 3 and not W[k - 1]["raw"].rstrip("\"\u201d\u2019')").endswith("?") and not COLD_OPEN_RE.match(first)   # "I I didn't."
+        throat = throat or stub
+        filler = all(FILLER_WORD_RE.match(w["raw"].strip(".,!?")) or _bare(w["raw"]) in TRUE_FILLER for w in W[a:k])
+        if not (throat or filler): break
+        nb = next((x for x in range(k, b) if x in B), None)
+        if nb is None or W[b - 1]["e"] - W[nb]["s"] < lo - 3: break
+        a = nb
+    return a
+
+def landing_trim(W, B, a, b, floor=30):
+    """v5: drop up to two weak trailing sentences ("Interesting. We'll talk more.") so the part ends on its landing."""
+    for _ in range(2):
+        k = b - 2
+        while k > a and not END_PUNCT.search(W[k]["raw"]): k -= 1
+        if k <= a: break
+        last_sent = " ".join(w["raw"] for w in W[k + 1:b])
+        weak = bool(END_WEAK_RE.search(last_sent)) or bool(SETUP_END_RE.search(last_sent)) or \
+               (b - (k + 1) <= 2 and not JESUS_RE.search(last_sent) and not FAITH_RE.search(last_sent))
+        if not weak or (k + 1) not in B or W[k]["e"] - W[a]["s"] < floor: break
+        b = k + 1
+    return b
+
+def beat_for(c):
+    """v5: 'hook' (35-55 s) or 'arc' (60-90 s) from the AI beat/kind, else from the target length."""
+    bt = str(c.get("beat", "") or "").lower()
+    if bt in BEATS: return bt
+    kind = str(c.get("kind", "") or "").lower()
+    span = float(c["end"]) - float(c["start"])
+    if kind in ("story", "turning_point", "testimony") and span >= 52: return "arc"
+    if kind == "takeaway" and span <= 62: return "hook"
+    return "hook" if span < 58 else "arc"
 
 LEAD_FILLER = set("all right alright okay ok so um uh well yeah but and hey he now".split())
 TRUE_FILLER = set("right alright okay ok um uh hey yeah well".split())
@@ -451,11 +562,11 @@ def snap_to_pauses(W, B, S, E, punctuated, prev_end=None, lo=None, hi=None, ws_=
             for b in ends:
                 if b <= a: continue
                 dur = W[b - 1]["e"] - W[a]["s"]
-                if dur < lo or dur > hi: continue
+                if dur < lo - 4 or dur > hi: continue          # v5: up to 4 s under the beat floor if it buys a clean landing
                 ep = _end_pen(W, b, B[b], punctuated)
                 Ei, ebleed = _int_end(W, b)
                 if FILLER_WORD_RE.match(W[a]["raw"]): continue
-                cost = abs(W[a]["s"] - S) * ws_ + abs(W[b - 1]["e"] - E) * we_ + sp + ep + sbleed * 3 + ebleed * 3
+                cost = abs(W[a]["s"] - S) * ws_ + abs(W[b - 1]["e"] - E) * we_ + sp + ep + sbleed * 3 + ebleed * 3 + max(0.0, lo - dur) * 0.6
                 if best is None or cost < best[0]: best = (cost, a, b)
         if best: break
     if not best: return None
@@ -466,6 +577,9 @@ def snap_to_pauses(W, B, S, E, punctuated, prev_end=None, lo=None, hi=None, ws_=
         saw = saw or _bare(W[k]["raw"]) in TRUE_FILLER
         k += 1
     if saw and k > a and W[b - 1]["e"] - W[k]["s"] >= MIN_S - 5: a = k
+    a0 = a
+    a = cold_open(W, B, a, b, lo)                                            # v5
+    b = landing_trim(W, B, a, b)                                             # v5
     first, last = W[a], W[b - 1]
     prev_end_w = W[a - 1]["e"] if a > 0 else 0.0
     nxt = W[b]["s"] if b < len(W) else last["e"] + 5
@@ -475,7 +589,7 @@ def snap_to_pauses(W, B, S, E, punctuated, prev_end=None, lo=None, hi=None, ws_=
     return {"a": a, "b": b, "startF": round(sf, 2), "endF": round(ef, 2), "start": Si, "end": Ei,
             "startBleed": round(_int_start(W, a)[1], 2), "endBleed": round(_int_end(W, b)[1], 2),
             "openLine": " ".join(w["raw"] for w in W[a:a + 14]), "closeLine": " ".join(w["raw"] for w in W[max(a, b - 14):b]),
-            "text": " ".join(w["raw"] for w in W[a:b])}
+            "text": " ".join(w["raw"] for w in W[a:b]), "coldOpenSkipped": " ".join(w["raw"] for w in W[a0:a])}
 
 def _clean(t):
     return re.sub(r"^>>\s*", "", t or "").strip()
@@ -531,8 +645,12 @@ STOP = set("the a an and or but of to in on at for with is are was were be been 
 def heuristic_title(text):
     sents = re.split(r"(?<=[.?!])\s+", text)
     best = max(sents, key=lambda s: (len(JESUS_RE.findall(s)) * 2 + len(FAITH_RE.findall(s)), -len(s)))
+    best = re.split(r"[,;:]", best)[0] if len(re.split(r"[,;:]", best)[0].split()) >= 4 else best   # v5: first clause
     ws = [w for w in re.findall(r"[A-Za-z'’-]+", best)]
-    t = " ".join(ws[:8]).strip()
+    while ws and ws[0].lower() in {"and", "but", "so", "because", "or", "then", "well", "yeah", "okay", "ok", "um", "uh", "now", "also", "while"} and len(ws) > 5: ws.pop(0)   # v5: no "But/And/While..." openers
+    ws = ws[:7]
+    while len(ws) > 4 and ws[-1].lower() in SMALL | {"that", "it", "every", "when", "my", "your", "is", "are", "was", "i", "we", "you", "this", "these", "be", "not"}: ws.pop()
+    t = " ".join(ws).strip()
     t = t[:1].upper() + t[1:].lower() if t.isupper() or True else t
     return t or "Moment"
 
@@ -573,7 +691,7 @@ def process(vid, args):
                 "Heuristic candidate windows (start-end sec, for reference only): %s\n\nTranscript outline:\n%s" % (
             meta["title"], meta["channel"], fmt_ts(meta["duration"]),
             ", ".join("%d-%d" % (c["start"], c["end"]) for c in sorted(heur, key=lambda c: c["start"])), outline(units)))
-        cache = os.path.join(a_out_dir(args), "ai-cache", vid + ".v4.json")
+        cache = os.path.join(a_out_dir(args), "ai-cache", vid + ".v5.json")
         if getattr(args, "reuse_ai", False) and os.path.exists(cache):
             ans, st = json.load(open(cache)), "cached"
         else:
@@ -599,9 +717,10 @@ def process(vid, args):
                               "hook": str(p.get("hook", "") or "")[:200],
                               "hook_score": _sc("hook_score"), "impact_score": _sc("impact_score"), "aiBest": bool(p.get("best_clip")),
                               "topic_tags": [re.sub(r"\s+", " ", str(t)).strip().lower()[:24] for t in tags if str(t).strip()][:4],
-                              "startQuote": str(p.get("startQuote", "") or ""), "endQuote": str(p.get("endQuote", "") or "")})
+                              "startQuote": str(p.get("startQuote", "") or ""), "endQuote": str(p.get("endQuote", "") or ""),
+                              "beat": str(p.get("beat", "") or "")})
             picks.sort(key=lambda c: c["start"])
-            method = "gemini-v4+pause-snap"
+            method = "gemini-v5+coldopen+beat-snap"
     if not picks:
         picks = [dict(c) for c in heur]
         for c in picks: c["hook_score"] = c["impact_score"] = None
@@ -622,8 +741,20 @@ def process(vid, args):
         prev_end = parts[-1]["endF"] if parts else None
         qa = c.get("quoteAlign") or {}
         # the AI's hook sentence is the point of the clip: when its start quote aligned, prefer lengthening the end
-        sn = snap_to_pauses(W, B, S0, E0, punctuated, prev_end=prev_end,
-                            ws_=1.2 if "startQuote" in qa else 0.6, we_=0.8 if "endQuote" in qa else 0.5)
+        # v5: an explicit AI beat ("hook"/"arc") sets the snap range; without one the part is only labelled by length
+        sn = None
+        if str(c.get("beat", "")).lower() in BEATS:
+            lo, hi = BEATS[str(c["beat"]).lower()]
+            sn = snap_to_pauses(W, B, S0, E0, punctuated, prev_end=prev_end, lo=lo, hi=hi,
+                                ws_=1.2 if "startQuote" in qa else 0.6, we_=0.8 if "endQuote" in qa else 0.5)
+        # v5: also snap in the full 35-90 s window; pacing never beats a clean cold open / landing
+        full = snap_to_pauses(W, B, S0, E0, punctuated, prev_end=prev_end,
+                              ws_=1.2 if "startQuote" in qa else 0.6, we_=0.8 if "endQuote" in qa else 0.5)
+        def _q(x):
+            return _start_pen(W, x["a"], B.get(x["a"], {"punct": True, "pause": 1, "speaker": False}), punctuated) + \
+                   _end_pen(W, x["b"], B.get(x["b"], {"punct": True, "pause": 1, "speaker": False}), punctuated)
+        if full and (not sn or _q(full) + 1.5 < _q(sn)): sn = full
+        if sn: c["beat"] = "hook" if (sn["endF"] - sn["startF"]) < 58 else "arc"
         if not sn:
             dropped.append({"start": int(S0), "title": c.get("title"), "reason": "no_clean_boundary"}); continue
         text = sn["text"]
@@ -652,13 +783,13 @@ def process(vid, args):
     out_parts, eps = [], []
     for n, c in enumerate(parts, 1):
         S, E = c["start"], c["end"]
-        title = c.get("title") or heuristic_title(c["text"])
-        title = re.sub(r"^part\s*\d+\s*[:.\-–]\s*", "", title, flags=re.I).strip().rstrip(".")
+        title = clean_title(c.get("title") or heuristic_title(c["text"]), c["text"])   # v5
         full = "Part %d: %s" % (n, title)
         p = {"n": n, "title": full, "start": S, "end": E, "verse": c.get("verse", ""), "bible_verse": c.get("verse", ""),
              "topic_tags": c.get("topic_tags", []), "hook_score": c.get("hook_score"), "impact_score": c.get("impact_score"),
              "best_clip": bool(c.get("best_clip")), "kind": c.get("kind", ""),
-             "startPrecise": c["startF"], "endPrecise": c["endF"], "clipId": "clip:%s:%d-%d" % (vid, S, E)}
+             "startPrecise": c["startF"], "endPrecise": c["endF"], "clipId": "clip:%s:%d-%d" % (vid, S, E),
+             "beat": c.get("beat", ""), "coldOpenSkipped": c.get("coldOpenSkipped", "")}
         p["embed"] = "https://www.youtube.com/embed/%s?start=%d&end=%d" % (vid, S, E)
         p["watch"] = "https://www.youtube.com/watch?v=%s&t=%ds" % (vid, S)
         if c.get("why"): p["why"] = c["why"]
@@ -689,7 +820,8 @@ def process(vid, args):
             "episodes": eps,
         },
         "bestClip": next((p["n"] for p in out_parts if p["best_clip"]), None),
-        "pipeline": {"version": 4, "method": method, "captions": kind, "scoreMin": SCORE_MIN, "candidates": len(cands), "dropped": dropped, "aiNote": ai_note},
+        "rhythm": [p["beat"] for p in out_parts],
+        "pipeline": {"version": 5, "playback": "plain-embed (start/end only, no overlays/effects)", "beats": BEATS, "method": method, "captions": kind, "scoreMin": SCORE_MIN, "candidates": len(cands), "dropped": dropped, "aiNote": ai_note},
     }
     res["series"] = series
     return res

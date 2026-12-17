@@ -70,7 +70,12 @@ async function loadAll(env, idx) {
   const stored = {};
   for (let i = 0; i < ids.length; i += 60) Object.assign(stored, await sget(env, ids.slice(i, i + 60).map((id) => "s:" + id)));
   const all = Object.assign({}, base);
-  for (const [k, v] of Object.entries(stored)) if (v && v.id) all[k.slice(2)] = v;
+  for (const [k, v] of Object.entries(stored)) {
+    if (!v || !v.id) continue;
+    const sd = base[k.slice(2)];
+    /* Dec 17g: a re-merged seed record (newer addedAt, e.g. York clip series) wins over an older stored copy; admin hide stays */
+    all[k.slice(2)] = sd && (sd.addedAt || 0) > (v.addedAt || 0) ? Object.assign({}, v, sd, v.hidden ? { hidden: true } : {}) : v;
+  }
   return all;
 }
 async function saveSeries(env, idx, list) {
@@ -86,10 +91,19 @@ async function saveSeries(env, idx, list) {
 async function rankByLearning(env, body) {
   try {
     const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get"));
-    const d = await lg.json(); const ls = (d && d.s) || {};
-    if (!Object.keys(ls).length || !body || !Array.isArray(body.rows)) return body;
+    const d = await lg.json(); const ls = (d && d.s) || {}, sb = (d && d.sb) || {};
+    if (!body || !Array.isArray(body.rows)) return body;
+    /* Dec 17g: Top Community Picks = Amen boosts + My List saves + episode completions (aggregate, anonymous) */
+    const known = new Set((body.series || []).map((c) => c.id)), community = {}, scored = [];
+    for (const id of known) { const x = sb[id] || {}, l = ls[id] || null; const a = x.a || 0, sv = x.s || 0, co = l ? l[2] || 0 : 0, st = l ? l[1] || 0 : 0;
+      const score = Math.round((a * 1 + sv * 4 + co * 3 + st * 0.5) * 10) / 10; if (score > 0) { community[id] = { amen: a, saves: sv, completes: Math.round(co * 10) / 10, score }; scored.push([id, score]); } }
+    scored.sort((x, y) => y[1] - x[1]);
+    let ctop = scored.map((x) => x[0]).slice(0, 10);
+    if (ctop.length < 6) for (const r of body.rows) for (const id of r.ids || []) if (ctop.length < 10 && !ctop.includes(id) && (r.key === "clips" || r.key === "new")) ctop.push(id);
+    body = Object.assign({}, body, { community, top: ctop });
+    if (!Object.keys(ls).length) return body;
     const sc = (id) => (ls[id] ? ls[id][0] : 1 / 3);
-    const rows = body.rows.map((r) => Object.assign({}, r, { ids: (r.ids || []).map((id, i) => ({ id, i })).sort((a, b) => (sc(b.id) - sc(a.id)) || (a.i - b.i)).map((x) => x.id) }));
+    const rows = body.rows.map((r) => r.key === "new" ? r : Object.assign({}, r, {   /* Just Added stays newest-first */ ids: (r.ids || []).map((id, i) => ({ id, i })).sort((a, b) => (sc(b.id) - sc(a.id)) || (a.i - b.i)).map((x) => x.id) }));
     const hero = Array.isArray(body.hero) ? body.hero.slice() : [];
     const pool = [...new Set(rows.flatMap((r) => r.ids || []))];
     const top = pool.filter((id) => ls[id]).sort((a, b) => sc(b) - sc(a)).slice(0, 3);
@@ -106,12 +120,13 @@ async function rankByLearning(env, body) {
  *   - promoted:  each series' best_clip (AI pick) while it is not sunk, plus any part with >= 5 views and quality >= 0.55
  *   - order:     learned quality once a part has >= 5 views, else a prior from the AI hook/impact score; max 2 parts per series. */
 export const SEED_V = String(SERIES_SEED.builtAt || "") + "|" + String(SERIES_SEED.clipsAt || "");
-export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 2, max: 16 };
+export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 3, max: 40, newDays: 7, newQ: 7.5 };
 export function clipId(e) { return e.cid || ("clip:" + e.v + ":" + e.start + "-" + e.end); }
-export function rankClips(all, lq) {
+export function rankClips(all, lq, sb) {
+  sb = sb || {}; const nowT = Date.now();
   const R = CLIP_RULES, out = [];
   for (const s of all) {
-    if (!s || s.source !== "clip-series" || s.hidden || s.audience === "kids") continue;
+    if (!s || s.source !== "clip-series" || s.hidden || s.audience === "kids" || s.theme) continue;
     const eps = (s.episodes || []).filter((e) => typeof e.start === "number" && typeof e.end === "number" && e.end > e.start);
     const bestN = eps.findIndex((e) => e.best);
     eps.forEach((e, i) => {
@@ -119,9 +134,12 @@ export function rankClips(all, lq) {
       const sunk = n >= R.minViews && (sk >= R.sinkSkip || q < R.sinkQ);
       const best = i === (bestN >= 0 ? bestN : 0);
       const learned = n >= R.minViews && q >= R.promoteQ;
-      if (sunk || !(best || learned)) return;
+      /* Dec 17g: brand-new / featured church clip series also surface their strong parts in Reels (AI quality >= 7.5) */
+      const fresh = (s.featured || nowT - (s.addedAt || 0) < R.newDays * 86400000) && typeof e.q === "number" && e.q >= R.newQ && n < R.minViews;
+      if (sunk || !(best || learned || fresh)) return;
       const prior = 0.45 + (typeof e.q === "number" ? (e.q - 7) * 0.03 : 0) + (best ? 0.05 : 0);
-      const score = n >= R.minViews ? q + (best ? 0.03 : 0) : prior;
+      const cs = sb[s.id] || null, comm = cs ? Math.min(0.2, 0.01 * (cs.a || 0) + 0.04 * (cs.s || 0)) : 0;   /* community Amen + My List lift */
+      const score = (n >= R.minViews ? q + (best ? 0.03 : 0) : prior) + comm + (nowT - (s.addedAt || 0) < R.newDays * 86400000 ? 0.04 : 0);
       out.push({ id, v: e.v, start: e.start, end: e.end, t: e.t, verse: e.verse || "", tags: e.tags || [], sid: s.id, series: s.title, channel: s.channel, website: s.website || "", n: i + 1, m: eps.length, best, score: Math.round(score * 1000) / 1000, views: Math.round(n * 10) / 10, skip: sk, featured: !!s.featured });
     });
   }
@@ -133,9 +151,10 @@ export function rankClips(all, lq) {
 async function promotedClips(env, audience) {
   if (audience === "kids") return { ok: true, clips: [] };
   let lq = {};
-  try { const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; } catch {}
+  let sb = {};
+  try { const lg = await env.WATCH.get(env.WATCH.idFromName("global")).fetch(new Request("https://do/learn/get")); const d = await lg.json(); lq = (d && d.q) || {}; sb = (d && d.sb) || {}; } catch {}
   const idx = await loadIndex(env); const all = await loadAll(env, idx);
-  return { ok: true, rules: CLIP_RULES, clips: rankClips(Object.values(all).filter((s) => !idx.blocked[s.id]), lq) };
+  return { ok: true, rules: CLIP_RULES, clips: rankClips(Object.values(all).filter((s) => !idx.blocked[s.id]), lq, sb) };
 }
 
 /* ---------- catalog ---------- */
@@ -144,9 +163,9 @@ function buildCatalog(all, idx, audience) {
   const list = Object.values(all).filter((s) => !s.hidden && !idx.blocked[s.id] && (s.episodes || []).length >= MIN_EPISODES && (audience === "kids" ? s.audience === "kids" : s.audience !== "kids"));
   const cards = list.map(card);
   const rows = [];
-  const fresh = list.filter((s) => s.source !== "clip-series" && ((s.source !== "seed" && now - (s.addedAt || 0) < NEW_DAYS * 86400000) || now - (s.newEpAt || 0) < NEW_DAYS * 86400000))
+  const fresh = list.filter((s) => ((s.source !== "seed" && now - (s.addedAt || 0) < NEW_DAYS * 86400000) || now - (s.newEpAt || 0) < NEW_DAYS * 86400000))
     .sort((a, b) => Math.max(b.addedAt || 0, b.newEpAt || 0) - Math.max(a.addedAt || 0, a.newEpAt || 0)).slice(0, 20);
-  if (fresh.length) rows.push({ key: "new", title: "New This Week", ids: fresh.map((s) => s.id) });
+  if (fresh.length) rows.push({ key: "new", title: "Just Added", ids: fresh.map((s) => s.id) });
   /* clip-series row, right after Continue Watching / New This Week; featured (York Christian Fellowship) first */
   const clips = list.filter((s) => s.source === "clip-series").sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   if (clips.length) rows.push({ key: "clips", title: "Sermon Clips & Short Series", ids: clips.map((s) => s.id) });
@@ -171,8 +190,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const got = await sget(env, [key]);
     body = got[key];
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
-    if (body && body.seedV !== SEED_V) body = null;   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
-    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V }); await sput(env, { [key]: body }); }
+    if (body && body.seedV !== SEED_V + "|m2") body = null;   /* |m2: seed-over-stored merge (Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
+    if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m2" }); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));

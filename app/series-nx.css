@@ -1,0 +1,83 @@
+/* ===== series-nx.css (Dec 17g): Netflix + Prime Video Series ===== */
+.nx-top{flex-direction:column;align-items:stretch;gap:9px;padding-bottom:8px;background:linear-gradient(180deg,#0b1a3c 0%,#0b1a3c 86%,rgba(11,26,60,0) 100%)}
+.nx-pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px;scroll-snap-type:x proximity}
+.nx-pills::-webkit-scrollbar{display:none}
+.nx-pill{flex:none;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;color:#e9eeff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);scroll-snap-align:start;transition:background .15s,color .15s,transform .1s}
+.nx-pill:active{transform:scale(.95)}
+.nx-pill.on{color:#2a1500;background:linear-gradient(135deg,#ffe29a,#ffb347);border-color:transparent;box-shadow:0 3px 12px rgba(255,170,60,.35)}
+/* hero billboard */
+.nx-hero{position:relative;margin:4px 12px 4px;border-radius:18px;overflow:hidden;background:#071028;box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 0 1px rgba(242,193,78,.22)}
+.nx-hero.sk{aspect-ratio:16/11;background:linear-gradient(110deg,#11234d 30%,#1a3166 50%,#11234d 70%)}
+.nx-hero-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.nx-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nx-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,transparent 55%,rgba(4,10,28,.55) 100%),linear-gradient(180deg,transparent 60%,rgba(7,16,40,.95) 100%)}
+.nx-hero-media.nx-pvon .nx-vig,.nx-hero-media.nx-pvon .nx-hero-img{opacity:0}
+.nx-htx{padding:10px 14px 2px;background:linear-gradient(180deg,#071028,#0a1735)}
+.nx-kick{font-size:11.5px;font-weight:850;letter-spacing:.04em;color:var(--sr-gold);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-ht{margin:3px 0 6px;font-size:21px;line-height:1.15;font-weight:900;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-hmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nx-badge{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:850;color:#fff3d6;background:rgba(255,211,107,.12);border:1px solid rgba(255,211,107,.4)}
+.nx-hbtns{display:flex;gap:7px;padding:10px 12px 12px;background:#0a1735;flex-wrap:nowrap}
+.nx-btn{flex:none;height:38px;padding:0 13px;border-radius:11px;font-size:13.5px;font-weight:850;color:#fff3d6;background:rgba(255,255,255,.08);border:1px solid rgba(255,211,107,.38);white-space:nowrap;transition:transform .1s}
+.nx-btn:active{transform:scale(.95)}
+.nx-btn.gold{color:#2a1500;background:linear-gradient(135deg,#ffe29a,#ffb347);border-color:transparent;box-shadow:0 4px 14px rgba(255,170,60,.38)}
+.nx-hbtns .nx-btn.gold{flex:1}
+.nx-btn.on{color:#2a1500;background:linear-gradient(135deg,#fff0c4,#ffd36b);border-color:transparent}
+.nx-info{width:38px;padding:0}
+.nx-dots{position:absolute;top:10px;right:12px;display:flex;gap:4px;z-index:4}
+.nx-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
+.nx-dots i.on{background:var(--sr-gold);width:14px;border-radius:3px}
+.nx-new{position:absolute;top:6px;left:6px;z-index:2;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:950;letter-spacing:.08em;color:#2a1500;background:linear-gradient(135deg,#fff1b8,#f2c14e);box-shadow:0 2px 8px rgba(242,193,78,.55)}
+.nx-new.big{top:10px;left:10px;font-size:11.5px;padding:3px 9px}
+.nx-new.inl{position:static;display:inline-block;margin-right:6px}
+/* rows + uniform cards */
+.nx-row{margin-top:16px}
+.nx-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;margin-bottom:8px}
+.nx-rt{margin:0;font-size:16.5px;font-weight:900;color:#fff;letter-spacing:.01em}
+.nx-rh .sr-addch{margin:0}
+.nx-scroll{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:14px;padding:0 14px 6px;scrollbar-width:none;align-items:flex-start}
+.nx-scroll::-webkit-scrollbar{display:none}
+.nx-card{flex:none;position:relative;display:flex;width:clamp(150px,44vw,190px);scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.nx-cb{display:flex;flex-direction:column;width:100%;min-width:0}
+.nx-th{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(110deg,#11234d 30%,#1a3166 50%,#11234d 70%);box-shadow:0 4px 14px rgba(0,0,0,.38);transition:box-shadow .2s}
+.nx-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nx-th.nx-pvon img,.nx-th.nx-pvon .nx-new{visibility:hidden}
+.nx-card.nx-active .nx-th{box-shadow:0 0 0 2px var(--sr-gold),0 8px 22px rgba(242,193,78,.28)}
+.nx-ct{margin-top:6px;height:2.5em;font-size:13px;font-weight:780;line-height:1.25;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nx-cm{height:28px;display:flex;align-items:center;font-size:11.5px;font-weight:700;color:var(--sr-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22)}
+.nx-prog i{display:block;height:100%;background:linear-gradient(90deg,#ffd36b,#f2a93b);box-shadow:0 0 6px rgba(242,193,78,.8)}
+.nx-pvctl{display:flex;gap:6px;width:100%}
+.nx-snd,.nx-watch{height:26px;border-radius:999px;font-size:11.5px;font-weight:850;padding:0 10px;color:#fff3d6;background:rgba(255,255,255,.08);border:1px solid rgba(255,211,107,.45)}
+.nx-snd.on,.nx-watch{color:#2a1500;background:linear-gradient(135deg,#ffe29a,#ffb347);border-color:transparent}
+.nx-watch{flex:1}
+/* ranked (Top Community Picks) */
+.nx-card.nx-ranked{width:clamp(176px,52vw,214px)}
+.nx-rank{flex:none;width:34px;margin-right:-4px;align-self:flex-start;font-size:58px;line-height:.9;font-weight:950;color:#0a1735;-webkit-text-stroke:2px var(--sr-gold);text-shadow:0 2px 10px rgba(242,193,78,.35);font-family:Georgia,serif;text-align:center;z-index:1;padding-top:6px}
+/* filter grid */
+.nx-gh{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px 8px}
+.nx-gn{font-size:12px;color:var(--sr-dim);font-weight:700}
+.nx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;padding:0 14px}
+.nx-grid .nx-card{width:auto}
+.nx-empty{padding:24px 18px;color:var(--sr-dim);font-size:14px;text-align:center}
+/* X-Ray */
+.nx-xray{margin:12px 0 4px;padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(242,193,78,.25)}
+.nx-xh{font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--sr-gold);margin-bottom:7px}
+.nx-xv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.nx-xa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nx-xa .nx-btn{height:32px;padding:0 11px;font-size:12.5px;border-radius:999px}
+.nx-xa .sr-who{margin:0}
+.nx-amen small{font-size:10.5px;opacity:.85}
+.nx-xray.compact{margin:8px 0 0;padding:7px 8px;pointer-events:auto}
+.nx-xray.compact .nx-xv{display:none}
+.nx-xray.compact .nx-xh{margin-bottom:5px}
+.srp-info .nx-xray{position:relative;z-index:6}
+.nx-epm{margin-top:3px;font-size:11.5px;font-weight:750;color:var(--sr-dim)}
+.nx-epm.done{color:#8fe3a1}
+.nx-float{position:fixed;z-index:9999;pointer-events:none;font-size:20px;animation:nxUp 1.4s cubic-bezier(.2,.7,.3,1) forwards;opacity:0;filter:drop-shadow(0 0 6px rgba(255,200,90,.85))}
+@keyframes nxUp{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(-14px) scale(1.15)}100%{opacity:0;transform:translateY(-110px) scale(.9)}}
+
+/* Related sheet + Reels chips */
+.nx-rsec{margin-bottom:6px}
+.nx-rsh{margin:6px 2px 8px;font-size:14px;font-weight:900;color:var(--sr-gold);letter-spacing:.01em}
+.nx-ytlink{display:block;margin:10px auto 4px;width:max-content;font-size:12.5px;font-weight:700;color:rgba(238,243,255,.6);text-decoration:none;padding:6px 12px}

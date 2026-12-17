@@ -857,3 +857,28 @@ body.jr-needsunmute .slide.playing .sndbadge::after{content:"Tap for sound";font
 #wctl .srp-pp:disabled{opacity:.35}
 body.jr-fs-on #wctl{display:none}
 body.jr-fs-on #wfeed{bottom:0}
+
+/* ===== Dec 17g: Reels polish ===== */
+.slide .meta .vhandle{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.slide .meta .vhandle .vh-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slide .meta .vrel{flex:none;pointer-events:auto;position:relative;z-index:6;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:rgba(0,0,0,.28);border:1px solid rgba(255,225,160,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
+.slide .meta .vrel:active{transform:scale(.95);background:rgba(255,211,107,.2)}
+.slide .meta .clippill{gap:7px}
+.slide .meta .clippill .cpn{font-weight:750;opacity:.78;font-size:11.5px}
+.slide .meta .clippill .cpnew{font-size:9.5px;font-weight:950;letter-spacing:.08em;padding:1px 5px;border-radius:4px;background:#2b1b00;color:#ffd76a}
+#wresbar .wrcnt.live{background:none;color:#ffd76a;font-weight:800;font-size:11px;padding:2px 4px;letter-spacing:.02em}
+.slide .side button.rb.heart{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.slide .side button.rb.heart .haura{position:absolute;left:50%;top:22px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(1);transition:transform .28s ease,opacity .2s ease;background:radial-gradient(circle,rgba(255,214,110,.55) 0%,rgba(255,170,60,.25) 45%,rgba(255,170,60,0) 70%);box-shadow:0 0 0 2px rgba(255,211,107,.55)}
+.slide .side button.rb.heart.charging .haura{opacity:1;transform:scale(calc(1 + var(--chg,0) * .16));animation:hauraP .6s ease-in-out infinite alternate}
+.slide .side button.rb.heart.charging .ri{transform:scale(calc(1 + var(--chg,0) * .04));transition:transform .2s}
+@keyframes hauraP{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.lovepill{position:absolute;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:7px;opacity:0;transform:translateX(10px) scale(.96);transition:opacity .3s ease,transform .3s ease;pointer-events:auto}
+.lovepill.on{opacity:1;transform:none}
+.lovepill.off{opacity:0;transform:translateX(8px);transition:opacity .35s ease,transform .35s ease}
+.lovepill .love-share{height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:900;color:#2a1500;background:linear-gradient(135deg,#ffe29a,#ffb347);box-shadow:0 6px 20px rgba(255,170,60,.5);white-space:nowrap;animation:loveIn .5s ease}
+.lovepill .love-rx{display:flex;gap:5px;padding:5px;border-radius:999px;background:rgba(24,16,4,.82);border:1px solid rgba(255,211,107,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lovepill .love-o{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:46px;border-radius:14px;color:#fff3d6}
+.lovepill .love-o .e{font-size:18px;line-height:1}
+.lovepill .love-o b{font-size:9px;font-weight:800;margin-top:2px;white-space:nowrap}
+.lovepill .love-o.on,.lovepill .love-o:active{background:rgba(255,211,107,.25)}
+@keyframes loveIn{0%{transform:scale(.7)}60%{transform:scale(1.06)}100%{transform:scale(1)}}

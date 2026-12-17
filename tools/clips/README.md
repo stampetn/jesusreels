@@ -1,4 +1,4 @@
-# JesusReels clip engine (v4)
+# JesusReels clip engine (v5)
 
 Copied from the working folder /workspace/jr-clips. v4 adds best-moment scoring (hook/impact >= 7, best_clip, bible_verse, topic_tags), pause/sentence-boundary snapping (35-80 s) and the RSS church watcher pipeline/auto_clip_churches.py + church_channels.json. See AI-HANDOFF.md section Clip-series v4. Needs yt-dlp, and GEMINI_API_KEY in the environment (never commit keys).
 
@@ -56,3 +56,17 @@ episodes[] keeps the existing {v, t, d} fields and adds start/end (seconds). d =
 - tools_channel_shorts.sh        counts Shorts on a channel's Shorts tab (used for the untapped-sources list)
 - shorts-scan.txt                raw scan results
 - REPORT.md                      quality note, clipper promo plan, untapped sources, merge note
+
+## Clip Engine v5 (TA-15, 2026-12-17)
+pipeline/clip_series.py is now v5 (v4 kept as pipeline/clip_series.v4.py). Same CLI, same output schema; AI cache files are <out>/ai-cache/<id>.v5.json.
+- Cold-open hooks: start penalty for throat-clearing openers (so / anyway / like I was saying / okay / check this out...), bonus for
+  gripping openers (questions, "I was...", "When I...", "What if...", testimony lines); cold_open() skips up to two leading
+  throat-clearing or 1-3 word stub sentences at word level.
+- Varied beats: each part is a "hook" (35-55 s) or an "arc" (60-90 s). The AI prompt asks for a mix; an explicit AI beat sets the
+  snap range, but a cleaner cold open / landing in the full 35-90 s window wins (pacing never beats a clean cut). series.rhythm lists the beats.
+- Open-loop endings: end penalty for weak tails (amen, let's pray, next week, we'll talk more, what do you think) and dangling set-ups
+  ("notice... in verse 11", "let me show you"); bonus for strong spiritual landings. landing_trim() drops weak trailing sentences.
+- Clean titles: clean_title() forces 4-7 words, removes emoji, hashtags, ALL-CAPS shouting (keeps LORD), clickbait words, "Part N".
+- Plain playback: output is only sentence-aligned start/end on the official embed; no overlay/effect fields (pipeline.playback says so).
+Offline re-run from cached metadata + local captions (no yt-dlp): python3 /workspace/jr-clips/ta15/run_v5_offline.py --ai --reuse-ai --out DIR <ids>
+Theme Series (cross-creator playlists): python3 /workspace/jr-clips/ta15/build_theme_series.py -> /workspace/jr-clips/ta15/theme-series-records.json

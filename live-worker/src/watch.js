@@ -195,7 +195,8 @@ export class WatchHub {
         return { q: Math.round(q * 1000) / 1000, n: Math.round(v * 10) / 10 }; };
       const lq = {}; for (const [key, c] of await st.list({ prefix: "lq:" })) { const ff = f(c.ts), x = qual(c, ff), vv = (c.v || 0) * ff; lq[key.slice(3)] = [x.q, x.n, vv > 0 ? Math.round(Math.min(1, ((c.k || 0) * ff) / vv) * 1000) / 1000 : 0]; }   /* [quality, decayed views, fast-skip rate] */
       const ls = {}; for (const [key, c] of await st.list({ prefix: "ls:" })) { const ff = f(c.ts); const v = (c.v || 0) * ff, co = (c.c || 0) * ff; ls[key.slice(3)] = [Math.round(((co + 1) / (v + 3)) * 1000) / 1000, Math.round(v * 10) / 10, Math.round(co * 10) / 10]; }
-      if (op === "learn/get") return j({ ok: true, q: lq, s: ls });
+      const sb = {}; for (const [key, c] of await st.list({ prefix: "sb:" })) sb[key.slice(3)] = { a: c.a || 0, s: Math.max(0, c.s || 0) };   /* Dec 17g: series Amen + My List */
+      if (op === "learn/get") return j({ ok: true, q: lq, s: ls, sb });
       const rows = Object.entries(lq).map(([id, x]) => ({ id, q: x[0], n: x[1] })).sort((a, b) => b.q - a.q);
       return j({ ok: true, videos: rows.length, top: rows.slice(0, 25), bottom: rows.slice(-10).reverse(), series: Object.entries(ls).map(([id, x]) => ({ id, completion: x[0], starts: x[1], completes: x[2] })).sort((a, b) => b.completion - a.completion) });
     }
@@ -269,6 +270,17 @@ export class WatchHub {
       return j({ ok: true, hidden: true });
     }
     /* Dec 17: Amen Boost. Up to 7 boosts per clip per user; community total feeds the Popular ranking boost. */
+    /* Dec 17g: community signals for a whole series: Amen boosts (cap 21 per user per series) and My List saves (0/1 per user). */
+    if (op === "sboost") {
+      const id = str(b.id, 48), uid = str(b.uid, 32);
+      if (!uid || !/^[a-z0-9-]{2,48}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
+      const uk = "sbu:" + id + ":" + uid; const me = (await st.get(uk)) || { a: 0, s: 0 }; const c = (await st.get("sb:" + id)) || { a: 0, s: 0 };
+      let add = 0, ds = 0;
+      if (b.n) { add = Math.max(0, Math.min(7, Math.floor(Number(b.n) || 0), 21 - (me.a || 0))); me.a = (me.a || 0) + add; c.a = (c.a || 0) + add; }
+      if (b.save === 1 || b.save === -1) { const want = b.save === 1 ? 1 : 0; ds = want - (me.s || 0); me.s = want; c.s = Math.max(0, (c.s || 0) + ds); }
+      if (add || ds) { c.ts = now(); await st.put(uk, me); await st.put("sb:" + id, c); }
+      return j({ ok: true, amen: c.a || 0, saves: c.s || 0 });
+    }
     if (op === "boost") {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
       const n = Math.max(1, Math.min(7, Math.floor(Number(b.n) || 1)));
