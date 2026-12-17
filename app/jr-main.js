@@ -91,7 +91,7 @@
     });
     D.lq = F.lq || {}; D.pop = F.popular || {};
     (F.hot || []).concat(F.hotw || []).forEach(function (id) { D.hot.add(id); });
-    D.clips = (C.clips || []).map(function (c) { return { type: "clip", id: c.id, v: c.v, start: c.start | 0, end: c.end | 0, t: c.t, a: c.channel, series: c.series, sid: c.sid, n: c.n, m: c.m, tags: c.tags || [], hot: !!c.hot }; });
+    D.clips = (C.clips || []).map(function (c) { return { type: "clip", id: c.id, v: c.v, start: c.start | 0, end: c.end | 0, t: c.t, a: c.channel, series: c.series, sid: c.sid, n: c.n, m: c.m, tags: c.tags || [], hot: !!c.hot, verse: epVerse(c.verse) }; });
     D.series = Sx.series || []; D.rows = Sx.rows || []; D.hero = Sx.hero;
     D.kidsSeries = K.series || []; D.kidsRows = K.rows || [];
     D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
@@ -117,8 +117,20 @@
     if (D.full[key]) return Promise.resolve(D.full[key]);
     return getJSON("series/" + encodeURIComponent(id) + (kids ? "?audience=kids" : "")).then(function (d) { if (d && d.series && d.series.episodes) { D.full[key] = d.series; return d.series; } return null; });
   }
+  /* TA-30: Series parts carry their own connected verse (seed "verse" ref); the verse text is filled from the WEB Bible on screen */
+  var VT = {};
+  function epVerse(ref) { if (!ref || typeof ref !== "string") return null; return { ref: ref, text: VT[ref] || "" }; }
+  function fillVerses() {
+    feedEl.querySelectorAll(".vline[data-fill]").forEach(function (b) {
+      var ref = b.dataset.ref, p = window.JRVerses && JRVerses.parse(ref); b.removeAttribute("data-fill"); if (!p || !p.v1) return;
+      JRVerses.load(p.b).then(function (d) {
+        var ch = d.c[p.c - 1]; if (!ch) return; var t = ch.slice(p.v1 - 1, p.v2).join(" ").trim(); if (!t) return; VT[ref] = t;
+        var e = b.querySelector(".vtxt"); if (e) e.textContent = "“" + (t.length > 70 ? t.slice(0, 68).replace(/\s+\S*$/, "") + "…" : t) + "”";
+      }).catch(function () {});
+    });
+  }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids };
+    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse) };
   }
   function seriesList() { return P && P.kids ? D.kidsSeries : D.series; }
 
@@ -184,7 +196,7 @@
   }
   /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
   function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRVerses ? window.JRVerses.verseFor(v) : null; }
-  function verseHTML(v) { var x = verseOf(v); if (!x) return ""; var t = x.text.length > 70 ? x.text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : x.text;
+  function verseHTML(v) { var x = verseOf(v); if (!x) return ""; if (!x.text) return '<button class="vline" data-a="verse" data-fill="1" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">Tap to read</span></button>'; var t = x.text.length > 70 ? x.text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : x.text;
     return '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">“' + esc(t) + '”</span></button>'; }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
@@ -203,6 +215,7 @@
     requestAnimationFrame(function () { activate(i); });
   }
   function bindPosters() {
+    setTimeout(fillVerses, 0);
     feedEl.querySelectorAll(".slide .poster").forEach(function (img) {
       if (img.dataset.b) return; img.dataset.b = "1";
       var chk = function () { if (img.naturalWidth && img.naturalWidth <= 120) dead(img); };
@@ -1038,7 +1051,7 @@
     $("#modal").classList.add("ac-modal");
     var card = $("#modalCard"), u = $("#acUrl"), hint = $("#acHint"), msg = $("#acMsg"), go = card.querySelector('[data-ac="go"]');
     var check = function () {
-      var k = ytLinkKind(u.value); u.classList.toggle("ok", !!k); u.classList.toggle("bad", !!u.value.trim() && !k);
+      var k = ytLinkKind(u.value); if (k) { msg.textContent = ""; msg.className = "ac-msg"; } u.classList.toggle("ok", !!k); u.classList.toggle("bad", !!u.value.trim() && !k);
       hint.textContent = !u.value.trim() ? "" : k === "video" ? "✓ YouTube sermon / video link" : k ? "✓ YouTube channel" : "That doesn't look like a YouTube channel or video link yet";
       hint.className = "ac-hint" + (k ? " ok" : u.value.trim() ? " bad" : ""); return k;
     };

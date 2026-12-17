@@ -158,5 +158,6 @@ Only **one AI should edit at a time**. Pull before you start, keep changes small
 - Add a Channel or Preacher (Search tab button + Profile row, adults only): frosted modal -> POST /watch/api/church-submit {url, name, note, type church|preacher, src, hp}. Client + server validation (YouTube @handle / channel / c / user / video / shorts / live). Server: per-isolate 5/h IP limit, persistent daily caps (8 new per hashed IP, 150 total, key churchrl), dedupe by channel/video key, optional note/type stored. {dry:true} validates and resolves but stores nothing (used by tests).
 - Caption clearance: --cap 150px + 52px bottom padding so the title never sits under the gold control bar.
 - Blocklist: @rhymesandpraisekids (author/title regex) + video rT2KmD4dxOI.
+- Series parts and Reels clips use the seed episode verse (e.verse ref); the verse text is filled from bible/en on screen (fillVerses).
 - Series: "Who Is Passion for Prison?" (clip-yodytnlag4a, 12 parts, TA-29) appended to both seeds, clipsAt 2026-12-17T09:20:00Z, catalog key |m4. York stays featured.
 - Deploy: assets upload session (7 changed files) + PUT tampo-live (assets + DO classes) and PUT jr (API handler, OLD service) with the same wrangler --dry-run bundle; non-secret bindings resent from current settings + keep_bindings secret_text/secret_key; crons unchanged.
