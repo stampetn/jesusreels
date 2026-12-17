@@ -6,6 +6,7 @@ var APP = {
   BASE: "https://jr.vumda.workers.dev",   /* Cloudflare Worker (workers.dev) */
   SUPPORT: "support@vumda.com",
   VERSION: "1.0.14",
+  HEALING_ROOM: false,   /* TA-22 (Dec 17): Healing Room hidden from the UI for now. Set true (and nothing else) to bring it back; backend HealingRoom DO untouched. */
   FEED_BUDDY_CARDS: false,   /* Buddy quiz/verse/game cards between Reels videos: OFF (kept for a future Trivia Room). Set true to bring them back. */
   VERSION_CODE: 14,                                  /* Android versionCode of this build (scripts/ship-test.sh bumps it) */
   /* TEST BUILD ONLY: shows a "Preview JesusReels+" switch in the Shop so JesusReels+ features can be tried before the Play products exist.
@@ -21,3 +22,8 @@ var APP = {
   document.documentElement.lang = "en";
   try { localStorage.removeItem("tampo_lang"); } catch (e) {}
 })();
+/* TA-22: Healing Room hidden for now (APP.HEALING_ROOM=false). Old Healing Room links (?room=, ?tab=room, #room) fall back to Reels. */
+(function(){ if(APP.HEALING_ROOM){ document.documentElement.classList.add("jr-room-on"); return; }
+  try{ var q=new URLSearchParams(location.search), h=(location.hash||"").toLowerCase();
+    if(q.has("room")||q.get("tab")==="room"||q.get("view")==="room"||h==="#room"||h.indexOf("#room")===0||h==="#/room"){ q.delete("room"); if(q.get("tab")==="room") q.delete("tab"); if(q.get("view")==="room") q.delete("view");
+      var qs=q.toString(); history.replaceState(history.state, "", location.pathname+(qs?"?"+qs:"")); } }catch(e){} })();

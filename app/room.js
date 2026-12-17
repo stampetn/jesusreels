@@ -65,6 +65,8 @@ var R = {
 var STICKER_EMOJI = {pray:"🙏",dove:"🕊️",heart:"❤️",cross:"✝️",sunrise:"🌅",anchor:"⚓",light:"🕯️",shepherd:"🐑",rainbow:"🌈",candle:"🕯️",loved:"💖",peace:"🕊️",forgiven:"🤍",together:"🙌",risen:"🌄",amen:"🙏"};
 var STICKER_PACKS = {basic:["pray","dove","heart","cross"],stickers_hope:["sunrise","anchor","light","shepherd","rainbow","candle"],stickers_love:["loved","peace","forgiven","together","risen","amen"]};
 var NAME_COLORS = {gold:"#ffd166",rose:"#ff8fab",sky:"#7fdbff",mint:"#7ef2c4",lavender:"#c3a6ff"};
+/* TA-22: while the Healing Room is hidden, the nickname sheet (needed to post Takeaways) no longer names the room. */
+if(!APP.HEALING_ROOM){ R.en.joinTitle="Pick a nickname"; R.tl.joinTitle="Pumili ng palayaw"; }
 function r(k){ var o=R[lang]; return o[k]!==undefined?o[k]:R.en[k]; }
 function lvColor(n){ n=clamp(n||60); var p=(n-1)/119; var a=[39,217,255], b=[138,92,255], c=[255,61,46]; var x=p<.5?a:b, y=p<.5?b:c, q=p<.5?p*2:(p-.5)*2; return "rgb("+x.map(function(v,i){return Math.round(v+(y[i]-v)*q);}).join(",")+")"; }
 

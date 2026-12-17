@@ -146,3 +146,5 @@ Circle.renderSafe = function(b){
   if(window.Parent&&Parent.panel) Parent.panel(b);
 };
 Circle.init = function(){ if(Circle.st) Circle.connect(); setInterval(function(){ if(Safe.on()&&!Safe.locked()===false){} }, 60000); };
+/* TA-22: while the Healing Room is hidden, Family Safe Mode text does not mention it. */
+if(!APP.HEALING_ROOM){ S.en.safeDesc=S.en.safeDesc.replace("the public Healing Room and posting are hidden","posting is hidden"); S.tl.safeDesc=S.tl.safeDesc.replace("nakatago ang pampublikong Healing Room at pag-post","nakatago ang pag-post"); }

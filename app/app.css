@@ -890,3 +890,5 @@ body.jr-fs-on #wfeed{bottom:0}
 .slide.playing iframe.vf{z-index:1}
 .slide iframe.jr-dying,.slide iframe.vf.jr-dying{opacity:0!important;pointer-events:none!important;z-index:0!important}
 .slide .poster{pointer-events:none}
+/* TA-22: Healing Room hidden for now (config.js adds html.jr-room-on only when APP.HEALING_ROOM=true) */
+html:not(.jr-room-on) #v-room,html:not(.jr-room-on) #bellBtn{display:none!important}

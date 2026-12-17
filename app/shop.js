@@ -63,3 +63,5 @@ Shop.draw = function(){
   if(Shop.tab==="tips"){ b.appendChild(el("p","",t("tipsDesc"))); PRODUCTS.tips.forEach(function(pid){ var bt=el("button","btn fire big","💝 "+t("p_"+pid)+" · "+price(pid)); bt.style.marginBottom="8px"; bt.addEventListener("click",function(){ Shop.purchase(pid,"inapp"); }); b.appendChild(bt); }); }
   var rs=el("button","btn",t("restore")); rs.style.marginTop="10px"; rs.addEventListener("click",Shop.restore); b.appendChild(rs);
 };
+/* TA-22: while the Healing Room is hidden, tips text does not mention it. */
+if(!APP.HEALING_ROOM){ S.en.tipsDesc="Say thanks with a tip and get a 💝 heart badge for a day."; S.tl.tipsDesc="Magpasalamat sa pamamagitan ng tip at may 💝 heart badge ka nang isang araw."; }
