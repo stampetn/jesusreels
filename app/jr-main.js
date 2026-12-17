@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-36 ?v=1217u: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217u: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217u", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217v", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -761,12 +761,28 @@
     var on = s.querySelector(".sl-part.on"); if (on) s.scrollTo({ left: on.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2, behavior: "smooth" });
   }
   $("#slStrip").addEventListener("click", function (e) { var b = e.target.closest(".sl-part"); if (b) goTo(+b.dataset.p); });
+  /* TA-37: nearest standalone Reel at or after (then before) index i; skips Series clips and vibe shelves */
+  function reelIdx(items, i) {
+    var ok = function (k) { var x = items[k]; return !!x && x.type !== "clip" && x.type !== "vibe" && x.type !== "end"; };
+    i = clamp(i || 0, 0, Math.max(0, items.length - 1));
+    for (var k = i; k < items.length; k++) if (ok(k)) return k;
+    for (var j = i - 1; j >= 0; j--) if (ok(j)) return j;
+    return 0;
+  }
+  function cleanSeriesUrl() { try { var u = new URL(location.href); if (u.searchParams.has("series") || u.searchParams.has("part")) { u.searchParams.delete("series"); u.searchParams.delete("part"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); } } catch (e) {} }
   function closeSeries(fromPop) {
     if (!PL.ctx) return; leaveActive(); PL.ctx = null;
     document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
-    var items = PL.feedItems || buildFeed(), i = PL.feedIdx; PL.feedItems = null;
+    showDonate(null);
+    /* TA-37: "Back to Reels" always lands on a standalone Reel of the main Reels feed. Before, it restored the saved feed spot, which is
+     * often a Series-part clip woven into the feed (or a "Pick Your Next Vibe" shelf), so it looked like it opened another Series. */
+    var items = PL.feedItems && PL.feedItems.length ? PL.feedItems : buildFeed(), i = Math.max(0, PL.feedIdx | 0); PL.feedItems = null;
+    if (!items.some(function (x) { return x && x.type === "reel"; })) items = buildFeed();
+    i = reelIdx(items, i);
+    switchTab("reels", true);
     requestAnimationFrame(function () { render(items, i); });
-    if (!fromPop) try { history.back(); } catch (e) {}
+    if (!fromPop) { try { history.back(); } catch (e) {} }
+    cleanSeriesUrl(); setTimeout(cleanSeriesUrl, 80);   /* history.back() is async: clean again once it lands */
   }
   $("#slClose").addEventListener("click", function () { closeSeries(false); });
   /* TA-31: ▲/▼ collapses only the Part thumbnail strip; the Series keeps playing on the same part */
