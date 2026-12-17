@@ -104,9 +104,12 @@ function buildCatalog(all, idx, audience) {
   const list = Object.values(all).filter((s) => !s.hidden && !idx.blocked[s.id] && (s.episodes || []).length >= MIN_EPISODES && (audience === "kids" ? s.audience === "kids" : s.audience !== "kids"));
   const cards = list.map(card);
   const rows = [];
-  const fresh = list.filter((s) => (s.source !== "seed" && now - (s.addedAt || 0) < NEW_DAYS * 86400000) || now - (s.newEpAt || 0) < NEW_DAYS * 86400000)
+  const fresh = list.filter((s) => s.source !== "clip-series" && ((s.source !== "seed" && now - (s.addedAt || 0) < NEW_DAYS * 86400000) || now - (s.newEpAt || 0) < NEW_DAYS * 86400000))
     .sort((a, b) => Math.max(b.addedAt || 0, b.newEpAt || 0) - Math.max(a.addedAt || 0, a.newEpAt || 0)).slice(0, 20);
   if (fresh.length) rows.push({ key: "new", title: "New This Week", ids: fresh.map((s) => s.id) });
+  /* clip-series row, right after Continue Watching / New This Week; featured (York Christian Fellowship) first */
+  const clips = list.filter((s) => s.source === "clip-series").sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  if (clips.length) rows.push({ key: "clips", title: "Sermon Clips & Short Series", ids: clips.map((s) => s.id) });
   for (const r of ROWS) if (ROW_KEYS.includes(r.key)) { const ids = list.filter((s) => s.row === r.key).map((s) => s.id); if (ids.length) rows.push({ key: r.key, title: r.title, ids }); }
   /* hero: a few strong, all-ages-friendly picks, rotated daily */
   const heroPool = list.filter((s) => s.hero || ["dramas", "jesus", "stories", "animated"].includes(s.row)).map((s) => s.id);
@@ -127,8 +130,13 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     const key = audience === "kids" ? "catalog:kids" : "catalog";
     const got = await sget(env, [key]);
     body = got[key];
+    if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
     if (!body) { const idx = await loadIndex(env); body = buildCatalog(await loadAll(env, idx), idx, audience); await sput(env, { [key]: body }); }
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
+    if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
+      const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));
+      body = Object.assign({}, body, { rows: body.rows.map((r) => r.key === "clips" ? Object.assign({}, r, { ids: (r.ids || []).filter((id) => feat.has(id)).concat((r.ids || []).filter((id) => !feat.has(id))) }) : r) });
+    }
   } else {
     const id = op.slice("series/".length);
     if (!/^[a-z0-9-]{2,48}$/.test(id)) return json({ ok: false, error: "bad_id" }, 400, h);

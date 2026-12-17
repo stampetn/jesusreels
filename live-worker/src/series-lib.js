@@ -168,6 +168,7 @@ export function parsePlaylistRss(xml) {
 export const ROWS = [
   { key: "continue", title: "Continue Watching", local: true },
   { key: "new", title: "New This Week", computed: true },
+  { key: "clips", title: "Sermon Clips & Short Series", computed: true },
   { key: "dramas", title: "Faith Dramas" },
   { key: "jesus", title: "Jesus' Life" },
   { key: "animated", title: "Animated Bible" },
@@ -182,5 +183,5 @@ export const thumb = (v, q = "hqdefault") => "https://i.ytimg.com/vi/" + v + "/"
 export function slug(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48); }
 /** Public, light card for the catalog (no episode list). */
 export function card(s) {
-  return { id: s.id, title: s.title, channel: s.channel, curator: s.curator || undefined, row: s.row, ages: s.ages, count: (s.episodes || []).length || s.count || 0, poster: s.poster || (s.episodes && s.episodes[0] ? thumb(s.episodes[0].v) : ""), desc: String(s.desc || "").slice(0, 240), vertical: !!s.vertical, updatedAt: s.updatedAt || 0, addedAt: s.addedAt || 0, by: s.orderBy || "playlist", list: s.list };
+  return { id: s.id, title: s.title, channel: s.channel, curator: s.curator || undefined, row: s.row, ages: s.ages, count: (s.episodes || []).length || s.count || 0, poster: s.poster || (s.episodes && s.episodes[0] ? thumb(s.episodes[0].v) : ""), desc: String(s.desc || "").slice(0, 240), vertical: !!s.vertical, updatedAt: s.updatedAt || 0, addedAt: s.addedAt || 0, by: s.orderBy || "playlist", list: s.list, channelId: s.channelId || undefined, source: s.source === "clip-series" ? "clip-series" : undefined, website: s.website || undefined, sourceUrl: s.sourceUrl || undefined };
 }
