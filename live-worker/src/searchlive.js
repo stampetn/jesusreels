@@ -156,3 +156,31 @@ export async function ingestForSearch(env, q, opts = {}) {
   await doCall(env, "/search/mark", { q: n, found: cands.length, added: (saved.added || []).length });
   return { key, candidates: cands.length, checked: decisions.length, saved };
 }
+
+/* Dec 17: live Christian YouTube results for a search with few local matches. Public results page, browser UA, cached 1 h. No AI, no API quota. */
+const LIVE_FAITH = /\b(jesus|christ|christian\w*|god|bible|biblical|pastor|church|faith|pray\w*|gospel|lord|holy|worship|sermon|amen|catholic|scripture)\b/i;
+const LIVE_BAD = /\b(porn\w*|nude|naked|sex\w*|onlyfans|nsfw|hentai|xxx|horny)\b/i;
+export async function liveChristianSearch(q, ctx) {
+  q = String(q || "").trim().toLowerCase().slice(0, 60); if (!q) return [];
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const ck = new Request("https://jr-live-search.cache/v1?q=" + encodeURIComponent(q));
+  if (cache) { try { const hit = await cache.match(ck); if (hit) return await hit.json(); } catch {} }
+  const qs = /deliver/.test(q) ? [q + " prayer testimony christian", q + " prayer christian shorts"] : [q + " christian", q + " christian shorts"];
+  const lists = await Promise.all(qs.map((x) => ytShortsSearch(x).catch(() => [])));
+  const words = q.split(/\s+/).filter((w) => w.length > 1);
+  const seen = new Set(), out = [];
+  const n = Math.max(lists[0].length, lists[1].length);
+  for (let i = 0; i < n; i++) for (const l of lists) {
+    const c = l[i]; if (!c || seen.has(c.vidId)) continue; seen.add(c.vidId);
+    const hay = (c.title || "") + " " + (c.creator || "");
+    if (LIVE_BAD.test(hay)) continue;
+    const low = hay.toLowerCase();
+    if (!words.every((w) => low.includes(w))) continue;          /* must really be about the query */
+    if (!LIVE_FAITH.test(hay)) continue;                         /* must be Christian / faith content */
+    out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
+      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
+  }
+  const res = out.slice(0, 20);
+  if (cache && res.length) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
+  return res;
+}

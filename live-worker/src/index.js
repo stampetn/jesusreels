@@ -24,8 +24,8 @@ import { GET_HTML } from "./pages/get.js";
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
-import { ingestForSearch } from "./searchlive.js";
-import { handleSeriesApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions } from "./series.js";
+import { ingestForSearch, liveChristianSearch } from "./searchlive.js";
+import { handleSeriesApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
@@ -191,6 +191,12 @@ export default {
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
       if (op === "church-submit" && req.method === "POST") { const ip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("cs|" + ip, 5, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many submissions. Please try again later." }, 429, h); if (Number(req.headers.get("Content-Length") || 0) > 4096) return json({ ok: false, error: "too_large" }, 413, h); const [jb, st] = await churchSubmit(req, env); return json(jb, st, h); }
+      if (op === "creator" && req.method === "GET") {   /* Dec 17: all videos + series by one creator (More from [Creator] sheet) */
+        const name = String(url.searchParams.get("name") || "").slice(0, 80), handle = String(url.searchParams.get("handle") || "").slice(0, 80), channelId = String(url.searchParams.get("channelId") || "").slice(0, 30);
+        const [r, series] = await Promise.all([call(watchStub(env), "/creator", { name, handle, channelId }), creatorSeries(env, { name, handle, channelId }).catch(() => [])]);
+        const out = Object.assign({ ok: true, name, videos: [], series: [] }, r.j || {}, { series: series || [] });
+        return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
+      }
       if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
@@ -209,6 +215,36 @@ export default {
           r = await call(watchStub(env), "/search", { q: nq, intent });
         }
         const out = Object.assign(r.j || {}, { q });
+        /* Dec 17: fewer than 6 genuine local matches -> add live Christian YouTube results for this query (cached 1 h, no AI, no API quota),
+         * and drop the unrelated "related faith videos" filler so results stay about what the user typed. */
+        try {
+          let localDirect = (out.results || []).filter((v) => v.match);
+          if (localDirect.length < 6) {   /* also for intent-mapped queries like "trump" (leaders) */
+            const live = await liveChristianSearch(nq, ctx);
+            const seriesHits = await searchSeries(env, nq).catch(() => []);
+            const seen = new Set(localDirect.map((v) => v.vidId));
+            const extra = seriesHits.concat(live).filter((v) => { if (seen.has(v.vidId + (v.clip ? ":" + v.clip.start : ""))) return false; seen.add(v.vidId + (v.clip ? ":" + v.clip.start : "")); return true; });
+            if (/deliver/.test(nq)) {   /* prefer deliverance prayer & testimony over lectures */
+              const good = /\b(pray\w*|testimon\w*|set free|freed?|freedom|healed|healing|deliver(ed|ance))\b/i, lecture = /\b(lecture|sermon|teaching|bible study|explained|what is|podcast|ep(isode)?\.? ?\d+)\b/i;
+              const sc = (v) => (good.test(v.title || "") ? 2 : 0) - (lecture.test(v.title || "") ? 2 : 0);
+              localDirect = localDirect.slice().sort((a, b) => sc(b) - sc(a)); extra.sort((a, b) => sc(b) - sc(a));
+            }
+            if (extra.length) {
+              out.results = localDirect.concat(extra).slice(0, 30);
+              out.directCount = out.results.length; out.directIds = localDirect.map((v) => v.id);
+              out.mode = "direct"; out.live = live.length; out.seriesHits = seriesHits.length;
+            }
+          } else if (localDirect.length) {
+            const seriesHits = await searchSeries(env, nq).catch(() => []);
+            const ids = new Set(localDirect.map((v) => v.vidId));
+            out.results = localDirect.concat(seriesHits.filter((v) => !ids.has(v.vidId)));
+          }
+          if (/deliver/.test(nq) && Array.isArray(out.results) && out.results.length > 1) {
+            const good = /\b(pray\w*|testimon\w*|set free|freed?|freedom|healed|healing|delivered)\b/i, lecture = /\b(lecture|sermon|teaching|bible study|explained|what is|podcast|episode)\b/i;
+            const sc = (v) => (good.test(v.title || "") ? 2 : 0) - (lecture.test(v.title || "") ? 2 : 0);
+            out.results = out.results.map((v, i) => ({ v, i, s: sc(v) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.v);
+          }
+        } catch (e) { out.liveError = String(e && e.message || e).slice(0, 80); }
         if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
         return json(out, 200, h);
       }

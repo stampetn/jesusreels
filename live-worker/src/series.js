@@ -431,3 +431,55 @@ export async function churchSubmissions(env) {
   return { ok: true, count: list.length, submissions: list };
 }
 
+
+/* Dec 17: series (incl. clip-series with their parts) by one creator, for the "More from [Creator]" sheet. */
+export async function creatorSeries(env, q) {
+  const norm = (x) => String(x || "").toLowerCase().replace(/^@/, "").replace(/[^\p{L}\p{N}]/gu, "");
+  const names = new Set([norm(q.name), norm(q.handle)].filter((x) => x.length >= 2));
+  const cid = /^UC[\w-]{22}$/.test(String(q.channelId || "")) ? String(q.channelId) : "";
+  if (!names.size && !cid) return [];
+  const idx = await loadIndex(env);
+  const all = await loadAll(env, idx);
+  const out = [];
+  for (const s of Object.values(all)) {
+    if (!s || s.hidden || idx.blocked[s.id] || s.audience === "kids") continue;
+    const hit = (cid && s.channelId === cid) || names.has(norm(s.channel));
+    if (!hit) continue;
+    const c = { id: s.id, title: s.title, channel: s.channel, channelId: s.channelId || "", source: s.source || "", poster: s.poster || "", count: s.count || (s.episodes || []).length, website: s.website || "", social: s.social || null };
+    if (s.source === "clip-series") c.episodes = (s.episodes || []).map((e) => ({ v: e.v, t: e.t, start: e.start, end: e.end, verse: e.verse || e.bible_verse || "" }));
+    else c.v = (s.episodes && s.episodes[0] && s.episodes[0].v) || "";
+    out.push(c);
+  }
+  return out.slice(0, 30);
+}
+
+/* Dec 17: Search also matches Series titles / channels and clip-series parts (title, verse tags), e.g. "York", "Luke 10". Returns Reel-playable items. */
+export async function searchSeries(env, q) {
+  const norm = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}:]+/gu, " ").trim();
+  const nq = norm(q); if (nq.length < 2) return [];
+  const words = nq.split(" ").filter(Boolean);
+  const idx = await loadIndex(env);
+  const all = await loadAll(env, idx);
+  const out = [];
+  for (const s of Object.values(all)) {
+    if (!s || s.hidden || idx.blocked[s.id] || s.audience === "kids") continue;
+    const head = norm((s.title || "") + " " + (s.channel || ""));
+    const headHit = words.every((w) => head.includes(w));
+    const eps = s.episodes || [];
+    if (s.source === "clip-series") {
+      eps.forEach((e, i) => {
+        const verse = String(e.verse || e.bible_verse || "");
+        const hay = norm((e.t || "") + " " + verse + " " + (e.topic_tags || []).join(" "));
+        if (!headHit && !words.every((w) => hay.includes(w))) return;
+        out.push({ id: e.cid || ("clip:" + e.v + ":" + e.start + "-" + e.end), provider: "youtube", vidId: e.v, url: "https://www.youtube.com/watch?v=" + e.v + "&t=" + (e.start | 0) + "s",
+          title: String(e.t || "").replace(/^part\s*\d+\s*[:.\-\u2013]\s*/i, ""), author: s.channel || "", handle: "", authorUrl: "", thumb: "https://i.ytimg.com/vi/" + e.v + "/hqdefault.jpg", channel: "main", pinned: false,
+          clip: { start: e.start, end: e.end, sid: s.id, n: i + 1, m: eps.length, series: s.title, best: !!e.best_clip }, verse: verse ? { ref: verse } : null, match: true, seriesHit: true });
+      });
+    } else if (headHit || eps.some((e) => words.every((w) => norm((e.t || "") + " " + (e.verse || "")).includes(w)))) {
+      const e0 = eps.find((e) => e && e.v && words.every((w) => norm(e.t || "").includes(w))) || eps[0];
+      if (e0 && e0.v) out.push({ id: "sr_" + s.id, provider: "youtube", vidId: e0.v, url: "https://www.youtube.com/watch?v=" + e0.v, title: s.title + (e0.t && e0.t !== s.title ? " \u00b7 " + e0.t : ""), author: s.channel || "", handle: "", authorUrl: "",
+        thumb: "https://i.ytimg.com/vi/" + e0.v + "/hqdefault.jpg", channel: "main", pinned: false, match: true, seriesHit: true, seriesId: s.id });
+    }
+  }
+  return out.slice(0, 12);
+}

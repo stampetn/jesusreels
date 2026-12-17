@@ -794,3 +794,8 @@ body.jr-needsunmute .slide.playing .sndbadge::after{content:"Tap for sound";font
 #wgrid .wstile .cap{z-index:1;padding:26px 7px 7px;font-size:11.5px;line-height:1.25;-webkit-line-clamp:2;background:linear-gradient(transparent,rgba(0,0,0,.55) 35%,rgba(0,0,0,.88));text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #wgrid .wstile:active{transform:scale(.97)}
 #wresbar .wrg.on{border-color:rgba(241,200,107,.8);color:#f3d38a}
+
+/* Dec 17: persistent search result count inside the results pill */
+#wresbar .wrcnt{flex:none;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:#1a1204;background:linear-gradient(135deg,#f3cf7a,#d9a441)}
+#wresbar .wrcnt:empty{display:none}
+#wresbar .wrq .qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -902,23 +902,25 @@ Watch.closeFind = function(keepHist){
 };
 Watch.runSearch = function(q){
   var seq=++Watch.S.seq;
-  if(!Watch.S.active){ Watch.S.savedIdx=Math.max(0,Watch.active); Watch.S.savedScroll=(document.getElementById("wfeed")||{}).scrollTop||0;
+  if(!Watch.S.snapOn){ Watch.S.snapOn=true; var fd0=document.getElementById("wfeed"); var ai=Watch.active;   /* snapshot ONCE per search session */
+    if((ai<0 || !Watch.items[ai]) && fd0 && fd0.clientHeight) ai=Math.round(fd0.scrollTop/fd0.clientHeight);
+    Watch.S.savedIdx=Math.max(0,ai); Watch.S.savedScroll=(fd0||{}).scrollTop||0;
     var curIt=Watch.items[Watch.S.savedIdx]; Watch.S.savedId=(curIt&&curIt.v)?curIt.v.id:null; Watch.S.savedItems=Watch.items.slice(); Watch.S.picked=false; }   /* Dec 17: remember the exact feed + video so exiting search returns to it (the feed re-ranks on every render) */
   Watch.S.active={q:q, loading:true};
   Watch.showResultsBar(q, null);
   Watch.renderSkeleton();
   var local=[]; try{ local=Watch.search(q).filter(function(v){ return !Watch.localBad(q,v); }); }catch(e){}
-  if(local.length>=3){ Watch.S.active.loading=false; Watch.showResultFeed(q, local, null, true); }
+  /* Dec 17: no partial local render before the server answer (it flashed a different list, e.g. "deliverance"); keep the skeleton. Slow server: show local after 2.5 s. */
+  var partialT=setTimeout(function(){ if(seq!==Watch.S.seq || !Watch.S.active || !Watch.S.active.loading) return; if(local.length){ Watch.S.active.loading=false; Watch.showResultFeed(q, local, null, true); } }, 2500);
   var t0=Date.now();
   fetch(apiUrl("/watch/api/search?q="+encodeURIComponent(q))).then(function(r){ return r.ok?r.json():null; }).then(function(d){
-    if(seq!==Watch.S.seq || !Watch.S.active) return;
+    if(seq!==Watch.S.seq || !Watch.S.active) return; clearTimeout(partialT);
     var list=d&&Array.isArray(d.results)?d.results.filter(function(v){ return Parent.allows(v); }):[];
-    if(!list.length) list=local;
-    if(!list.length) list=Watch.library().slice(0,20);
+    if(!list.length) list=local;   /* Dec 17: never pad with unrelated library videos */
     Watch.S.active={q:q, list:list, mode:d&&d.mode, intent:d&&d.intent};
     Watch.showResultFeed(q, list, d);
     Watch.logSearch(q, list.length>0);
-  }).catch(function(){ if(seq!==Watch.S.seq) return; var list=local.length?local:Watch.library().slice(0,20); Watch.S.active={q:q,list:list}; Watch.showResultFeed(q, list, null); });
+  }).catch(function(){ if(seq!==Watch.S.seq || !Watch.S.active) return; clearTimeout(partialT); var list=local; Watch.S.active={q:q,list:list}; Watch.showResultFeed(q, list, null); });
 };
 Watch.localBad = function(q, v){ var t=String(v.title||""); if(/\b(nephilim|book of enoch|banned|scary|horror)\b/i.test(t)) return true; if(/\btogi\b/i.test(q) && !/\btogi\b/i.test(t)) return true; if(/\benoch\b/i.test(q) && !/\benoch\b/i.test(t)) return true; return false; };
 Watch.renderSkeleton = function(){
@@ -951,7 +953,7 @@ Watch.showResultsBar = function(q, info){
   top.classList.add("results");
   b=el("div",""); b.id="wresbar";
   var x=el("button","wrx","✕"); x.setAttribute("aria-label","Close search results"); x.addEventListener("click",function(){ Watch.exitSearch(); });
-  var t=el("button","wrq"); t.appendChild(el("span","qi","🔍")); t.appendChild(el("span","qt",q)); t.addEventListener("click",function(){ Watch.openFind(q); });
+  var t=el("button","wrq"); t.appendChild(el("span","qi","🔍")); t.appendChild(el("span","qt",q)); t.appendChild(el("span","wrcnt","")); t.addEventListener("click",function(){ Watch.openFind(q); });
   var g=el("button","wrg","▦"); g.setAttribute("aria-label","Grid view"); g.addEventListener("click",function(){ Watch.hap(8); var gd=document.getElementById("wgrid"); if(gd){ gd.remove(); Watch.S.grid=false; Watch.syncGridBtn(); } else { Watch.S.grid=true; Watch.showGrid((Watch.S.active&&Watch.S.active.list)||[]); } });
   b.appendChild(x); b.appendChild(t); b.appendChild(g); top.appendChild(b);
   var note=document.getElementById("wresnote"); if(note) note.remove();
@@ -959,7 +961,9 @@ Watch.showResultsBar = function(q, info){
     var txt="";
     if(info.d && info.direct===0 && info.d.intent && info.d.intent.label) txt="Related faith videos: "+(info.d.intent.label.en||"");
     else if(info.d && info.direct>0 && info.direct<info.n) txt=info.direct+" for “"+q+"” · more related faith videos below";
-    if(txt){ note=el("div","",txt); note.id="wresnote"; document.getElementById("v-watch").appendChild(note); setTimeout(function(){ if(note) note.classList.add("fade"); },4000); }
+    if(info.d && info.direct>0) txt=info.direct+" video"+(info.direct===1?"":"s");
+    else if(info.n) txt=info.n+" video"+(info.n===1?"":"s");
+    var cn=document.querySelector("#wresbar .wrcnt"); if(cn) cn.textContent=txt;   /* Dec 17: persistent result count (the old note faded out after 4 s) */
   }
 };
 Watch.showGrid = function(list){
@@ -986,14 +990,21 @@ Watch.exitSearch = function(fromPop){
   var top=document.getElementById("wtop"); if(top) top.classList.remove("results");
   Watch.leave();
   var snap=Watch.S.savedItems; Watch.S.savedItems=null;
+  if(Watch.obs) Watch.obs.disconnect();   /* don't let the observer activate slide 0 before the scroll lands */
   if(snap&&snap.length){ var origBuild=Watch.build;   /* restore the exact feed order the user had before searching */
     Watch.build=function(){ Watch.items=snap.map(function(x){ var c={}; for(var k in x) c[k]=x[k]; c.node=null; return c; }); };
     try{ Watch.render(); } finally { Watch.build=origBuild; }
   } else Watch.render();
-  var idx=-1, sid=Watch.S.savedId; Watch.S.savedId=null;
+  if(Watch.obs) Watch.obs.disconnect();
+  var idx=-1, sid=Watch.S.savedId; Watch.S.savedId=null; Watch.S.snapOn=false;
   if(sid){ for(var q2=0;q2<Watch.items.length;q2++){ var y=Watch.items[q2]; if(y.type==="video"&&y.v&&y.v.id===sid){ idx=q2; break; } } }
-  if(idx<0) idx=Math.min(Watch.S.savedIdx||0, Watch.items.length-1); var it=Watch.items[idx];
-  if(it&&it.node){ it.node.scrollIntoView(); Watch.setActive(idx); }
+  if(idx<0) idx=Math.min(Watch.S.savedIdx||0, Watch.items.length-1);
+  var f=document.getElementById("wfeed");
+  var land=function(){ var it=Watch.items[idx]; if(!it||!it.node||!f) return; f.scrollTop=it.node.offsetTop; };
+  land(); Watch.active=-1; Watch.setActive(idx);
+  requestAnimationFrame(function(){ land(); if(Watch.active!==idx){ Watch.active=-1; Watch.setActive(idx); } });
+  setTimeout(function(){ if(Watch.S.active) return; land(); if(Watch.active!==idx){ Watch.active=-1; Watch.setActive(idx); }
+    if(Watch.obs) Watch.items.forEach(function(x){ if(x.node) Watch.obs.observe(x.node); }); },180);
   if(Watch.findHist && !fromPop){ Watch.findHist=false; try{ history.back(); }catch(e){} }
 };
 window.addEventListener("popstate", function(){

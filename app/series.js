@@ -405,44 +405,100 @@ Series.load().then(function(){ Series.deepLink(); });
 /* ---------- 4. Speaker / church avatar badge ---------- */
 Series.initials = function(name){ var w=String(name||"").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean); if(!w.length) return "✝"; return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(); };
 Series.whoOf = function(s, v){
-  if(s) return { name:s.channel||s.title, channelId:s.channelId||"", website:s.website||"", social:s.social||null };
+  if(s) return { name:s.channel||s.title, channelId:s.channelId||"", website:s.website||"", social:s.social||null, cur:Series.player&&Series.player.s===s&&s.episodes&&s.episodes[Series.player.i] ? Series.pkey(s.episodes[Series.player.i]) : "" };
   if(v){ var nm=v.author||v.handle||""; var hit=null; allSeries().forEach(function(x){ if(!hit && nm && Series.norm(x.channel)===Series.norm(nm)) hit=x; });
-    return { name:nm, channelId:hit?hit.channelId||"":"", website:hit?hit.website||"":"", social:hit?hit.social||null:null, handle:v.handle||"" }; }
+    var cid=(v.channelId||"") || (hit?hit.channelId||"":""); var au=String(v.authorUrl||"");
+    return { name:nm, channelId:cid, website:hit?hit.website||"":"", social:hit?hit.social||null:null, handle:v.handle||"", authorUrl:/^https:\/\/(www\.)?youtube\.com\//.test(au)?au:"", cur:v.clip?Series.pkey({v:v.vidId,start:v.clip.start}):(v.vidId||v.id) }; }
   return null;
 };
 Series.whoBadge = function(who, cls){
   if(!who||!who.name) return null;
   var b=el("button","sr-who"+(cls?" "+cls:"")); b.setAttribute("aria-label","More from "+who.name);
   b.appendChild(el("span","sr-who-av",Series.initials(who.name))); b.appendChild(el("span","sr-who-n",who.name)); b.appendChild(el("span","sr-who-m","›"));
-  b.addEventListener("click",function(ev){ ev.stopPropagation(); openFromPlayer(function(){ Series.openWho(who); }); });
-  ["touchstart","touchend"].forEach(function(n){ b.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
+  b.addEventListener("click",function(ev){ ev.stopPropagation(); ev.preventDefault(); openFromPlayer(function(){ Series.openWho(who); }); });
+  ["touchstart","touchend","pointerdown","pointerup"].forEach(function(n){ b.addEventListener(n,function(ev){ ev.stopPropagation(); },{passive:true}); });
   return b;
 };
 Series.sameWho = function(s, who){
   if(who.channelId && s.channelId) return s.channelId===who.channelId;
   var a=Series.norm(s.channel); return !!a && (a===Series.norm(who.name) || (!!who.handle && a===Series.norm(who.handle)));
 };
+Series.creatorCache = {};
+Series.fetchCreator = function(who){
+  var key=Series.norm(who.name)+"|"+(who.channelId||"");
+  if(Series.creatorCache[key]) return Promise.resolve(Series.creatorCache[key]);
+  var u=apiUrl("/watch/api/creator?name="+encodeURIComponent(who.name||"")+(who.channelId?"&channelId="+encodeURIComponent(who.channelId):"")+(who.handle?"&handle="+encodeURIComponent(who.handle):""));
+  return fetch(u).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.ok!==false) Series.creatorCache[key]=d; return d; }).catch(function(){ return null; });
+};
+/* Play one video from the creator sheet in Reels: jump if it is already in the feed, otherwise load this creator's videos as the feed. */
+Series.playInReels = function(target, list){
+  if(Series.player) Series.closePlayer(true);
+  if(typeof switchTab==="function" && typeof curTab!=="undefined" && curTab!=="watch") switchTab("watch");
+  if(!window.Watch) return;
+  var key=function(v){ return v ? (v.clip ? v.vidId+":"+v.clip.start : (v.vidId||v.id)) : ""; };
+  var tk=key(target), idx=-1;
+  Watch.items.forEach(function(it,i){ if(idx<0 && it.type==="video" && (key(it.v)===tk || it.v.id===target.id)) idx=i; });
+  var gd=document.getElementById("wgrid"); if(gd){ gd.remove(); if(Watch.S) Watch.S.grid=false; }
+  if(idx>=0){ var it=Watch.items[idx]; if(it.node){ it.node.scrollIntoView(); } Watch.active=-1; Watch.setActive(idx); return; }
+  var vids=(list||[]).filter(function(v){ return v && v.provider; });
+  if(!vids.some(function(v){ return key(v)===tk; })) vids.unshift(target);
+  if(Watch.S && Watch.S.active){ Watch.S.active={q:Watch.S.active.q, list:vids}; }   /* inside search results: keep the results bar, swap the list */
+  Watch.leave();
+  var f=document.getElementById("wfeed"); if(Watch.obs) Watch.obs.disconnect(); f.innerHTML=""; Watch.active=-1;
+  var origBuild=Watch.build; Watch.build=function(){ Watch.items=vids.map(function(v){ return {type:"video", v:v}; }); };
+  try{ Watch.render(); } finally { Watch.build=origBuild; }
+  idx=0; Watch.items.forEach(function(it,i){ if(key(it.v)===tk) idx=i; });
+  var t=Watch.items[idx]; if(t&&t.node){ f.scrollTop=t.node.offsetTop; Watch.setActive(idx); }
+};
 Series.openWho = function(who){
   var bd=Series.sheet("More from "+who.name);
-  var links=el("div","sr-who-links");
-  function link(text, href){ if(!href||!/^https:\/\//.test(href)) return; var a=el("a","srp-promo-b",text); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; links.appendChild(a); }
-  if(who.channelId && /^UC[\w-]{22}$/.test(who.channelId)) link("▶ YouTube channel", "https://www.youtube.com/channel/"+who.channelId);
-  else if(who.handle) link("▶ YouTube channel", "https://www.youtube.com/"+(who.handle.charAt(0)==="@"?"":"@")+encodeURIComponent(who.handle.replace(/^@/,"")));
-  link("🌐 Website", who.website);
+  var links=el("div","sr-who-links"); bd.appendChild(links);
+  function link(text, href, cls){ if(!href||!/^https:\/\//.test(href)) return null; var a=el("a","srp-promo-b"+(cls?" "+cls:""),text); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; links.appendChild(a); return a; }
+  function ytHref(cid, au){ if(cid && /^UC[\w-]{22}$/.test(cid)) return "https://www.youtube.com/channel/"+cid; if(au) return au;
+    if(who.handle) return "https://www.youtube.com/"+(who.handle.charAt(0)==="@"?"":"@")+encodeURIComponent(who.handle.replace(/^@/,""));
+    return "https://www.youtube.com/results?search_query="+encodeURIComponent(who.name); }
+  var yt=link("\u25B6 Open on YouTube \u2197", ytHref(who.channelId, who.authorUrl), "sr-yt-main");
+  link("\uD83C\uDF10 Website", who.website);
   if(who.social) Object.keys(who.social).forEach(function(k){ link(k, who.social[k]); });
-  if(links.childNodes.length) bd.appendChild(links);
+  var status=el("div","sr-sheet-p sr-who-load","Loading all videos from "+who.name+"\u2026"); bd.appendChild(status);
   var list=el("div","sr-sil"); bd.appendChild(list);
-  var mine=allSeries().filter(function(s){ return Series.sameWho(s, who); });
-  var seenV={};
-  mine.forEach(function(c){ var s=Series.full[c.id]||c; var isClip=s.source==="clip-series";
-    if(isClip && s.episodes){ s.episodes.forEach(function(e,i){ seenV[Series.pkey(e)]=1; list.appendChild(itemRow({ v:e.v, title:Series.cleanTitle(e.t,s,i), sub:"Part "+(i+1)+" of "+s.episodes.length+" · "+s.title, verse:Series.verseOf(e), onClick:function(){ goPlay(s.id,i); } })); }); }
-    else { var v0=(s.episodes&&s.episodes[0]&&s.episodes[0].v)||null; list.appendChild(itemRow({ v:v0||String(s.poster||"").replace(/^.*\/vi\/([^\/]+).*$/,"$1"), title:s.title, sub:(s.count||(s.episodes||[]).length)+" "+t("srEpisodes")+" · Series", onClick:function(){ Series.closeSheet(); if(Series.player) Series.closePlayer(true); Series.openDetail(s.id); } })); }
+  var cur=who.cur||"";
+  var keyOf=function(v){ return v.clip ? v.vidId+":"+v.clip.start : v.vidId; };
+  function render(videos, series){
+    list.innerHTML="";
+    var rows=[], seen={};
+    (series||[]).forEach(function(c){ var isClip=c.source==="clip-series";
+      if(isClip && c.episodes){ c.episodes.forEach(function(e,i){ var v=Watch.clipVideo({ id:e.cid||("clip:"+e.v+":"+e.start+"-"+e.end), v:e.v, t:e.t, start:e.start, end:e.end, sid:c.id, n:i+1, m:c.episodes.length, series:c.title, best:!!e.best_clip });
+        v.author=c.channel||who.name; var k=Series.pkey(e); if(seen[k]) return; seen[k]=1; rows.push({ v:v, thumb:e.v, title:Series.cleanTitle(e.t,c,i), sub:"Part "+(i+1)+" of "+c.episodes.length+" \u00b7 "+c.title, verse:Series.verseOf(e), key:k }); }); }
+      else rows.push({ series:c, thumb:c.v||String(c.poster||"").replace(/^.*\/vi\/([^\/]+).*$/,"$1"), title:c.title, sub:(c.count||0)+" "+t("srEpisodes")+" \u00b7 Series", key:"s:"+c.id });
+    });
+    (videos||[]).forEach(function(v){ if(!v||v.clip) return; try{ if(window.Parent && !Parent.allows(v)) return; }catch(e){} var k=v.vidId||v.id; if(seen[k]) return; seen[k]=1; rows.push({ v:v, thumb:v.vidId, title:v.title||"Video", sub:(v.provider==="tiktok"?"TikTok":v.provider==="facebook"?"Facebook":"Short")+" \u00b7 Reels", key:k }); });
+    var playable=rows.filter(function(r){ return r.v; }).map(function(r){ return r.v; });
+    rows.sort(function(a,b){ return (a.key===cur?0:1)-(b.key===cur?0:1); });   /* "Playing now" first, clearly labelled */
+    rows.forEach(function(r){ var now=r.key===cur;
+      var row=itemRow({ v:r.thumb, title:r.title, sub:(now?"\u25B6 Playing now \u00b7 ":"")+r.sub, verse:r.verse, onClick:function(){
+        Series.closeSheet();
+        if(r.series){ if(Series.player) Series.closePlayer(true); Series.openDetail(r.series.id); return; }
+        Series.playInReels(r.v, playable); } });
+      if(now) row.classList.add("now");
+      list.appendChild(row); });
+    if(!rows.length) list.appendChild(el("p","sr-sheet-p","More videos from "+who.name+" are coming soon. Tap \u201COpen on YouTube\u201D to see their channel."));
+    return rows.length;
+  }
+  /* local matches right away (instant), then the full server list */
+  var localSeries=allSeries().filter(function(s){ return Series.sameWho(s, who); }).map(function(c){ var s=Series.full[c.id]||c; return { id:s.id, title:s.title, channel:s.channel, channelId:s.channelId, source:s.source, poster:s.poster, count:s.count||(s.episodes||[]).length, episodes:s.episodes, v:(s.episodes&&s.episodes[0]&&s.episodes[0].v)||"" }; });
+  var localVids=[]; try{ var pool=(Watch.feed||[]).concat((Watch.items||[]).map(function(it){ return it.v; })); pool.forEach(function(v){ if(!v||v.clip) return; var a=Series.norm(v.author||v.handle); if(a && (a===Series.norm(who.name)||(who.handle&&a===Series.norm(who.handle)))) localVids.push(v); }); }catch(e){}
+  render(localVids, localSeries);
+  Series.fetchCreator(who).then(function(d){
+    if(!document.body.contains(list)) return;
+    if(!d){ status.textContent=""; status.hidden=true; return; }
+    var series=(d.series&&d.series.length)?d.series:localSeries;
+    series=series.map(function(c){ if(c.source==="clip-series" && !c.episodes && Series.full[c.id]) c.episodes=Series.full[c.id].episodes; return c; });
+    var n=render((d.videos&&d.videos.length)?d.videos:localVids, series);
+    status.hidden=true;
+    if(yt){ var cid=d.channelId || who.channelId || ((d.series||[]).filter(function(c){ return c.channelId; })[0]||{}).channelId; yt.href=ytHref(cid, d.authorUrl || who.authorUrl); }
+    (d.series||[]).forEach(function(c){ if(c.website && !links.querySelector("[data-web]")){ var a=link("\uD83C\uDF10 Website", c.website); if(a) a.setAttribute("data-web","1"); } });
   });
-  /* shorts by the same creator currently in the Reels feed */
-  var shorts=[]; try{ if(window.Watch&&Watch.items) Watch.items.forEach(function(it,idx){ if(it.type!=="video"||!it.v||it.v.clip) return; var nm=it.v.author||it.v.handle||""; if(!nm) return; var a=Series.norm(nm); if(a && (a===Series.norm(who.name)||(who.handle&&a===Series.norm(who.handle))) && !seenV[it.v.vidId]){ seenV[it.v.vidId]=1; shorts.push({it:it,idx:idx}); } }); }catch(e){}
-  if(shorts.length){ list.appendChild(el("div","sr-sheet-h","Shorts in Reels")); shorts.slice(0,20).forEach(function(x){ list.appendChild(itemRow({ v:x.it.v.vidId, title:x.it.v.title||"Short", sub:"Short · Reels", onClick:function(){ Series.closeSheet(); if(Series.player) Series.closePlayer(true);
-      if(typeof switchTab==="function" && typeof curTab!=="undefined" && curTab!=="watch") switchTab("watch"); try{ x.it.node.scrollIntoView(); Watch.setActive(x.idx); }catch(e){} } })); }); }
-  if(!list.childNodes.length) list.appendChild(el("p","sr-sheet-p","More from "+who.name+" is coming soon."));
 };
 setTimeout(function(){ Series.load(); }, 1200);   /* warm the catalog + episode index after the feed has started */
 })();

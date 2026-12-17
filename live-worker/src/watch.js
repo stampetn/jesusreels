@@ -537,6 +537,22 @@ export class WatchHub {
     }
     if (op === "search/mark") { await st.put("sq:" + str(b.q, 60), { t: now(), found: b.found | 0, added: b.added | 0 }); return j({ ok: true }); }
     if (op === "video") { const v = await st.get("v:" + str(b.id, 40)); if (!v || v.status !== "approved") return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
+    /* Dec 17: every approved video by one creator across the WHOLE catalog (not just the 300-video feed). Match by channelId or normalized author/handle. */
+    if (op === "creator") {
+      const norm = (x) => String(x || "").toLowerCase().replace(/^@/, "").replace(/[^\p{L}\p{N}]/gu, "");
+      const names = new Set([norm(b.name), norm(b.handle)].filter((x) => x.length >= 2));
+      const cid = /^UC[\w-]{22}$/.test(String(b.channelId || "")) ? String(b.channelId) : "";
+      const handleOf = (u) => { const m = String(u || "").match(/youtube\.com\/(?:@|channel\/|c\/|user\/)([^/?#]+)/i); return m ? m[1] : ""; };
+      if (!names.size && !cid) return j({ ok: true, videos: [], channelId: "", authorUrl: "" });
+      const cm = await this.counts();
+      const hits = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).filter((v) => {
+        if (cid && v.channelId && v.channelId === cid) return true;
+        return [v.author, v.handle, handleOf(v.authorUrl)].some((x) => { const n = norm(x); return n && names.has(n); });
+      }).sort((x, y) => (y.approvedAt || y.ts || 0) - (x.approvedAt || x.ts || 0)).slice(0, 80);
+      let channelId = "", authorUrl = "";
+      hits.forEach((v) => { if (!channelId && /^UC[\w-]{22}$/.test(String(v.channelId || ""))) channelId = v.channelId; if (!authorUrl && /^https:\/\/(www\.)?youtube\.com\//.test(String(v.authorUrl || ""))) authorUrl = v.authorUrl; });
+      return j({ ok: true, videos: hits.map((v) => this.pub(v, cm[v.id])), channelId, authorUrl });
+    }
     if (op === "ismod") return j({ mod: !!(await st.get("mod:" + str(b.uid, 32))) });
     return j({ error: "unknown_op" }, 404);
   }

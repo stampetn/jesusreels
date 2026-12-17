@@ -20,7 +20,7 @@
     var to = setTimeout(function(){ try { ctl && ctl.abort(); } catch(e) {} }, 1500);
     fetch(LIVE + "index.html", { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function(r){ clearTimeout(to); return r.ok ? r.text() : null; }).then(function(html){
       if (!html) return;
-      var files = [], re = /(?:src|href)="([\w.\/-]+\.(?:js|css))"/g, m;
+      var files = [], re = /(?:src|href)="([\w.\/-]+\.(?:js|css))(?:\?[\w.=-]*)?"/g, m;   /* ignore ?v= cache-busting */
       while ((m = re.exec(html))) if (files.indexOf(m[1]) < 0 && !/^https?:/.test(m[1])) files.push(m[1]);
       return Promise.all(files.map(function(f){ return fetch(LIVE + f, { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : Promise.reject(f); }).then(function(t){ return [f, t]; }); })).then(function(pairs){
         var assets = {}; pairs.forEach(function(p){ assets[p[0]] = p[1]; });
