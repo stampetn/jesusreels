@@ -86,6 +86,15 @@ async function saveSeries(env, idx, list) {
   await sput(env, entries);
 }
 
+/* TA-41 (?v=1218b): Save a freshly auto-sliced full-length ministry upload or finished live church replay as a clip-series */
+export async function addAutoSlicedSeries(env, seriesObj) {
+  if (!seriesObj || !seriesObj.id || !Array.isArray(seriesObj.episodes) || !seriesObj.episodes.length) return { ok: false, error: "bad_series" };
+  const idx = await loadIndex(env);
+  if (idx.blocked && idx.blocked[seriesObj.id]) return { ok: false, error: "blocked" };
+  await saveSeries(env, idx, [seriesObj]);
+  return { ok: true, id: seriesObj.id, count: seriesObj.episodes.length };
+}
+
 /* Learning feed: anonymous per-series episode starts/completions (ls:<id>) nudge row order and hero picks.
  * Score = smoothed completion; series with few signals stay near the prior, so new series are not buried. Stable within ties (seed order kept). */
 async function rankByLearning(env, body) {
@@ -120,7 +129,7 @@ async function rankByLearning(env, body) {
  *   - promoted:  each series' best_clip (AI pick) while it is not sunk, plus any part with >= 5 views and quality >= 0.55
  *   - order:     learned quality once a part has >= 5 views, else a prior from the AI hook/impact score; max 2 parts per series. */
 export const SEED_V = String(SERIES_SEED.builtAt || "") + "|" + String(SERIES_SEED.clipsAt || "");
-export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 3, max: 40, newDays: 7, newQ: 7.5 };
+export const CLIP_RULES = { minViews: 5, sinkSkip: 0.45, sinkQ: 0.30, promoteQ: 0.55, perSeries: 4, max: 80, newDays: 14, newQ: 7.5 };
 export function clipId(e) { return e.cid || ("clip:" + e.v + ":" + e.start + "-" + e.end); }
 export function rankClips(all, lq, sb, tr) {
   sb = sb || {}; tr = tr || {}; const nowT = Date.now();

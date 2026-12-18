@@ -25,6 +25,7 @@ import { GET_HTML } from "./pages/get.js";
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
+import { discoverLiveChurches } from "./livechurches.js";
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
@@ -289,6 +290,20 @@ export default {
         const ub = (await readJson(req, 2048)) || {};
         const r = await call(watchStub(env), "/unplayable", { id: String(ub.id || "").slice(0, 40) });
         return json(r.j, r.status, h);
+      }
+      if (op === "live-churches" && req.method === "GET") {
+        const cache = caches.default;
+        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches");
+        const hit = await cache.match(cKey);
+        if (hit) {
+          const rh = new Headers(hit.headers);
+          for (const [k, v] of Object.entries(h)) rh.set(k, v);
+          return new Response(hit.body, { status: 200, headers: rh });
+        }
+        const data = await discoverLiveChurches(env);
+        const resp = json(data, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
+        ctx.waitUntil(cache.put(cKey, resp.clone()).catch(() => {}));
+        return resp;
       }
       if (op === "trending" && req.method === "GET") {
         const lang = url.searchParams.get("lang") === "en" ? "en" : "tl";

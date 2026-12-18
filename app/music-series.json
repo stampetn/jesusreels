@@ -1,5 +1,5 @@
 {
- "v": "music-1218a",
+ "v": "music-1218b",
  "tracks": {
   "--CxJLc-cHE": {
    "t": "Disciple: Live in Ohio from Winter Jam 2026",
@@ -2840,5 +2840,399 @@
     "verse": "Luke 2:12"
    }
   ]
- }
+ },
+ "chorusShorts": [
+  {
+   "v": "sjnP_yTFOqM",
+   "sid": "mt-wo-hardrock",
+   "idx": 0,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "osWrcxnIV_I",
+   "sid": "mt-party-bigroom",
+   "idx": 0,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "M6p35kaRgbw",
+   "sid": "mt-party-dance",
+   "idx": 0,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "sLl_y47Abe4",
+   "sid": "mt-wo-edm",
+   "idx": 1,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "y9x2CHQClTU",
+   "sid": "mt-rock-skillet",
+   "idx": 1,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "U-4pUqojz2M",
+   "sid": "mt-rave-tracks",
+   "idx": 0,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "LYU9RWkvhwo",
+   "sid": "mt-wo-hiphop",
+   "idx": 0,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "dQdfs5S6jyA",
+   "sid": "mt-wo-worship",
+   "idx": 0,
+   "start": 60,
+   "end": 100
+  },
+  {
+   "v": "bcsr1R3nLKw",
+   "sid": "mt-rock-hard",
+   "idx": 0,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "klf_k_pxWoE",
+   "sid": "mt-dance-ck",
+   "idx": 1,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "T1LRsp8qBY0",
+   "sid": "mt-dance-pop",
+   "idx": 0,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "Jv8IqJm6q7w",
+   "sid": "mt-hh-lecrae",
+   "idx": 0,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "Uc_HxKMKB_E",
+   "sid": "mt-party-pop",
+   "idx": 1,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "BHao3Fhakps",
+   "sid": "mt-rock-metal",
+   "idx": 0,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "8y6sONFwOSw",
+   "sid": "mt-dance-edm",
+   "idx": 0,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "c1CQVg1-0iE",
+   "sid": "mt-dance-lz7ff5",
+   "idx": 0,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "OhoNShmCoaE",
+   "sid": "mt-wo-bl",
+   "idx": 0,
+   "start": 60,
+   "end": 100
+  },
+  {
+   "v": "5lyb3mDBEW0",
+   "sid": "mt-hh-new",
+   "idx": 0,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "5cJIvC6AAkc",
+   "sid": "mt-wo-dance",
+   "idx": 0,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "7RCZJIzNtc0",
+   "sid": "mt-wo-run",
+   "idx": 1,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "xN0FFK8JSYE",
+   "sid": "mt-rock-alt",
+   "idx": 0,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "HdnTSXUWd3E",
+   "sid": "mt-wo-hardrock",
+   "idx": 2,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "TVHp-6vHwZg",
+   "sid": "mt-party-bigroom",
+   "idx": 1,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "rT6FJNwprnU",
+   "sid": "mt-party-dance",
+   "idx": 4,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "Fzi1OmnRH9s",
+   "sid": "mt-wo-edm",
+   "idx": 2,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "2aJUnltwsqs",
+   "sid": "mt-rock-skillet",
+   "idx": 2,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "HevI_NQsOqE",
+   "sid": "mt-rave-tracks",
+   "idx": 1,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "N2mqbhpSfdg",
+   "sid": "mt-wo-hiphop",
+   "idx": 1,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "f2oxGYpuLkw",
+   "sid": "mt-wo-worship",
+   "idx": 1,
+   "start": 60,
+   "end": 100
+  },
+  {
+   "v": "7KzK-1M3QjE",
+   "sid": "mt-rock-hard",
+   "idx": 1,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "4wNpOeakhEM",
+   "sid": "mt-dance-pop",
+   "idx": 1,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "6iRTBh1gCjk",
+   "sid": "mt-hh-lecrae",
+   "idx": 1,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "8iDuZv_5MQk",
+   "sid": "mt-party-pop",
+   "idx": 3,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "jYmh4aFGhkA",
+   "sid": "mt-rock-metal",
+   "idx": 1,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "LwhaODWkRuk",
+   "sid": "mt-dance-edm",
+   "idx": 3,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "LRokJtE3ncw",
+   "sid": "mt-dance-lz7ff5",
+   "idx": 3,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "hefLdjeclSs",
+   "sid": "mt-wo-bl",
+   "idx": 2,
+   "start": 60,
+   "end": 100
+  },
+  {
+   "v": "CAKTH7HIX-w",
+   "sid": "mt-hh-new",
+   "idx": 1,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "UH5hUULu4Nk",
+   "sid": "mt-wo-dance",
+   "idx": 1,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "5ppxQF95sYo",
+   "sid": "mt-wo-run",
+   "idx": 2,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "Hp6Qh-wT3ys",
+   "sid": "mt-rock-alt",
+   "idx": 1,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "BSeLVsnuy78",
+   "sid": "mt-wo-hardrock",
+   "idx": 3,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "d5OAnzPWdgA",
+   "sid": "mt-party-bigroom",
+   "idx": 2,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "0rX23_xaWjU",
+   "sid": "mt-party-dance",
+   "idx": 7,
+   "start": 48,
+   "end": 88
+  },
+  {
+   "v": "xxI5Jq4w37Y",
+   "sid": "mt-wo-edm",
+   "idx": 7,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "mZe4HT9hCC8",
+   "sid": "mt-rave-tracks",
+   "idx": 2,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "-PNIeRbC4Dg",
+   "sid": "mt-wo-hiphop",
+   "idx": 2,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "qtvQNzPHn-w",
+   "sid": "mt-wo-worship",
+   "idx": 2,
+   "start": 60,
+   "end": 100
+  },
+  {
+   "v": "6lNBsqUtfKc",
+   "sid": "mt-rock-hard",
+   "idx": 2,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "Lu2C1Ep3MZ8",
+   "sid": "mt-dance-pop",
+   "idx": 2,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "KRqv9Dv5rJY",
+   "sid": "mt-hh-lecrae",
+   "idx": 2,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "zweTWjGa3rM",
+   "sid": "mt-party-pop",
+   "idx": 5,
+   "start": 45,
+   "end": 85
+  },
+  {
+   "v": "Tk3ipMfGGLI",
+   "sid": "mt-rock-metal",
+   "idx": 2,
+   "start": 50,
+   "end": 90
+  },
+  {
+   "v": "NGSjFcVi8q0",
+   "sid": "mt-dance-edm",
+   "idx": 5,
+   "start": 55,
+   "end": 95
+  },
+  {
+   "v": "cKJ8hlEmEB4",
+   "sid": "mt-hh-new",
+   "idx": 3,
+   "start": 42,
+   "end": 82
+  },
+  {
+   "v": "AL8ZGEyBuNs",
+   "sid": "mt-wo-run",
+   "idx": 3,
+   "start": 50,
+   "end": 90
+  }
+ ]
 }

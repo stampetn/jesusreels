@@ -4,6 +4,8 @@
  * admin API (POST /admin/api/watch/trusted). It is never committed to git and never sent to the app. */
 import { askChain } from "./providers.js";
 import * as C from "./core.js";
+import { probeReplayVideo, sliceReplayIntoSeries, processTrackedReplays, discoverLiveChurches } from "./livechurches.js";
+import { addAutoSlicedSeries } from "./series.js";
 
 /* ---------- text helpers ---------- */
 export function norm(s) {
@@ -155,9 +157,11 @@ export function edit1(a, b) {
 
 /* ---------- orchestration (Worker side; cron + admin "run now") ---------- */
 export const KIDS_CHANNELS = ["Superbook", "Saddleback Kids", "Minno Kids"];
+export const OFFICIAL_MUSIC_CH_RE = /\b(skillet|tobymac|forrest frank|brandon lake|elevation worship|lecrae|reach records|phil wickham|lauren daigle|crowder|thousand foot krutch|disciple|demon hunter|capital kings|hulvey|kb|red|p\.o\.d\.|family force 5|lz7|matthew parker|neon feather|rave jesus|vevo|capitol cmg|provident|gotee|tooth & nail|solid state)\b/i;
 const PER_CREATOR_DAY = 4;
-const MAX_AI_PER_RUN = 12;
-const CHANNELS_PER_RUN = 10;
+const MAX_AI_PER_RUN = 8;
+const CHANNELS_PER_RUN = 8;
+const MAX_SLICE_PER_RUN = 3;
 
 async function doCall(env, path, body) {
   const stub = env.WATCH.get(env.WATCH.idFromName("global"));
@@ -165,31 +169,98 @@ async function doCall(env, path, body) {
   try { return await r.json(); } catch { return {}; }
 }
 
+function isOfficialMusicChannel(ch) {
+  return !!(ch && (ch.music || OFFICIAL_MUSIC_CH_RE.test(String(ch.name || ""))));
+}
+
+/* TA-41 (?v=1218b): Freshness-first 6-hour Cloudflare cron ("Leading From The Front").
+ * - Rotates 8 trusted channels per run, sorting RSS newest-first by published timestamp.
+ * - Adult/Teen ministry channels: skips recycled /shorts/; probes newest full-length uploads (>= 4 min) and auto-slices them into fresh JesusReels Series + Shorts.
+ * - Official Christian Music channels (strictly gated by !AI_MUSIC_RE): pulls newest full-length official music releases into the feed.
+ * - Kids channels: stays strictly kid-safe.
+ * - Also advances the Live Event -> Finished Replay -> Auto-Sliced Series pipeline (up to 5 tracked live streams per run). */
 export async function runIngest(env, opts = {}) {
   const cfg = await doCall(env, "/ingest/plan", { channels: opts.channels || CHANNELS_PER_RUN, reset: !!opts.reset });
   const chans = cfg.channels || [];
   if (!chans.length) return { ok: false, error: "no_trusted_channels", hint: "load via admin POST /admin/api/watch/trusted" };
   const fetched = await Promise.all(chans.map(async (c) => Object.assign({ ch: c }, await fetchChannelRss(c))));
-  const shorts = [];
+
+  const musicAndKids = [];
+  const fullUploads = [];
   const rss = [];
   for (const f of fetched) {
-    rss.push({ name: f.ch.name, ok: f.ok, entries: f.items.length, shorts: f.items.filter((x) => x.short).length });
-    for (const it of f.items) if (it.short) shorts.push(Object.assign(it, { kids: !!f.ch.kids }));
+    const sorted = (f.items || []).slice().sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
+    const isMusic = isOfficialMusicChannel(f.ch);
+    rss.push({ name: f.ch.name, ok: f.ok, entries: sorted.length, music: isMusic, kids: !!f.ch.kids });
+    for (const it of sorted) {
+      if (AI_MUSIC_RE.test(it.title + " " + it.creator)) continue;
+      if (f.ch.kids) {
+        if (it.short) musicAndKids.push(Object.assign(it, { kids: true }));
+      } else if (isMusic) {
+        /* Official Christian Music: prefer newest full-length official music videos (skip short promos) */
+        if (!it.short) musicAndKids.push(Object.assign(it, { kids: false, music: true }));
+      } else {
+        /* Ministry / Sermon / Teen channels: skip recycled /shorts/; take newest full-length uploads to auto-slice */
+        if (!it.short) fullUploads.push(Object.assign(it, { kids: false }));
+      }
+    }
   }
-  const chk = await doCall(env, "/ingest/check", { ids: shorts.map((s) => s.vidId) });
+
+  /* 1. Fresh official Music + Kids items */
+  const chk = await doCall(env, "/ingest/check", { ids: musicAndKids.map((s) => s.vidId).concat(fullUploads.map((u) => u.vidId)) });
   const seen = new Set(chk.seen || []);
-  const fresh = shorts.filter((s) => !seen.has(s.vidId));
-  const batch = fresh.slice(0, opts.maxAi || MAX_AI_PER_RUN);
+  const freshItems = musicAndKids.filter((s) => !seen.has(s.vidId)).sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
+  const batch = freshItems.slice(0, opts.maxAi || MAX_AI_PER_RUN);
   const decisions = [];
   for (const it of batch) {
     const k = keywordGate(it.title, it.desc, it.creator);
     let g;
     if (k.pass === false) g = { pass: false, topics: [], reason: k.reason, by: "keywords" };
+    else if (it.music && !AI_MUSIC_RE.test(it.title + " " + it.creator)) g = { pass: true, topics: ["worship", "music"], reason: "official_music", by: "music_trusted" };
     else g = await aiGate(env, it);
-    decisions.push({ vidId: it.vidId, title: it.title, creator: it.creator, kids: it.kids, published: it.published, pass: !!g.pass, topics: g.topics, reason: g.reason, by: g.by, verse: pickVerse(g.topics) });
+    decisions.push({ vidId: it.vidId, title: it.title, creator: it.creator, kids: it.kids, music: !!it.music, published: it.published, pass: !!g.pass, topics: g.topics, reason: g.reason, by: g.by, verse: pickVerse(g.topics) });
   }
   const saved = await doCall(env, "/ingest/commit", { decisions, dryRun: !!opts.dryRun, perCreatorDay: PER_CREATOR_DAY });
-  return { ok: true, channels: chans.map((c) => c.name), rss, shortsFound: shorts.length, unseen: fresh.length, checked: decisions.length, decisions, saved, cursor: cfg.cursor, total: cfg.total };
+
+  /* 2. Auto-slice newest full-length ministry/teaching uploads (>= 4 min) into fresh JesusReels Series */
+  const freshUploads = fullUploads.filter((u) => !seen.has(u.vidId)).sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0)).slice(0, opts.maxSlice || MAX_SLICE_PER_RUN);
+  const slicedUploads = [];
+  for (const u of freshUploads) {
+    const k = keywordGate(u.title, u.desc, u.creator);
+    if (k.pass === false) continue;
+    const meta = await probeReplayVideo(u.vidId);
+    if (!meta || !meta.finished || meta.durationSec < 240) continue;
+    const series = sliceReplayIntoSeries({
+      id: u.vidId,
+      title: meta.title || u.title,
+      author: meta.author || u.creator,
+      channelId: u.channelId || meta.channelId || "",
+      durationSec: meta.durationSec,
+      published: u.published || meta.published,
+      topics: k.topics && k.topics.length ? k.topics : ["faith", "jesus", "bible"],
+      sourceKind: "fresh-upload"
+    }, { minDurationSec: 240 });
+    if (series && !opts.dryRun) {
+      await addAutoSlicedSeries(env, series);
+      await doCall(env, "/ingest/commit", { decisions: [{ vidId: u.vidId, title: u.title, creator: u.creator, pass: false, reason: "sliced_to_series" }], dryRun: false, perCreatorDay: PER_CREATOR_DAY }).catch(() => {});
+      slicedUploads.push({ id: u.vidId, sid: series.id, title: series.title, parts: series.episodes.length, durationSec: meta.durationSec });
+    }
+  }
+
+  /* 3. Live Event -> Finished Replay -> Auto-Sliced Series pipeline */
+  let liveReplays = null;
+  if (!opts.dryRun && !opts.skipLive) {
+    try {
+      liveReplays = await processTrackedReplays(env, addAutoSlicedSeries, { maxCheck: 5 });
+      if (liveReplays && liveReplays.trackedCount === 0) {
+        await discoverLiveChurches(env, { queries: ["church service live", "sunday church live"] }).catch(() => {});
+      }
+    } catch (e) {
+      liveReplays = { ok: false, error: String(e && e.message || e).slice(0, 80) };
+    }
+  }
+
+  return { ok: true, channels: chans.map((c) => c.name), rss, unseen: freshItems.length, checked: decisions.length, decisions, saved, slicedUploads, liveReplays, cursor: cfg.cursor, total: cfg.total };
 }
 
 /* ---------- faith search (Worker side) ---------- */

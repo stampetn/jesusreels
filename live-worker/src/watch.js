@@ -256,6 +256,30 @@ export class WatchHub {
     /* Series screen storage (series.js): plain values under "ser:" keys, read and written in batches */
     if (op === "series/get") { const keys = Array.isArray(b.keys) ? b.keys.slice(0, 64).map((k) => "ser:" + String(k).slice(0, 80)) : []; const out = {}; if (keys.length) for (const [k, v] of await st.get(keys)) out[k.slice(4)] = v; return j({ ok: true, values: out }); }
     if (op === "series/put") { const e = b.entries && typeof b.entries === "object" ? b.entries : {}; const w = {}; const del = []; for (const k of Object.keys(e).slice(0, 64)) { const key = "ser:" + String(k).slice(0, 80); if (e[k] === null) del.push(key); else w[key] = e[k]; } if (Object.keys(w).length) await st.put(w); if (del.length) await st.delete(del); return j({ ok: true }); }
+    /* TA-41 (?v=1218b): Live Church -> Replay -> Auto-Sliced Series tracking (capped at 30 tracked, 400 done) */
+    if (op === "live/track") {
+      const items = Array.isArray(b.items) ? b.items : [];
+      const tracked = (await st.get("live:tracked")) || [];
+      const done = new Set((await st.get("live:done")) || []);
+      const have = new Set(tracked.map((x) => x && x.id));
+      let added = 0;
+      for (const it of items.slice(0, 20)) {
+        const id = str(it && it.id, 16);
+        if (!/^[\w-]{11}$/.test(id) || done.has(id) || have.has(id)) continue;
+        tracked.unshift({ id, title: str(it.title, 160), author: str(it.author, 80), channelId: str(it.channelId || "", 32), seenAt: Number(it.seenAt) || now() });
+        have.add(id); added++;
+      }
+      await st.put("live:tracked", tracked.slice(0, 30));
+      return j({ ok: true, added, total: Math.min(30, tracked.length) });
+    }
+    if (op === "live/state") {
+      return j({ ok: true, tracked: (await st.get("live:tracked")) || [], done: (await st.get("live:done")) || [] });
+    }
+    if (op === "live/update") {
+      if (Array.isArray(b.tracked)) await st.put("live:tracked", b.tracked.slice(0, 30));
+      if (Array.isArray(b.done)) await st.put("live:done", b.done.slice(-400));
+      return j({ ok: true });
+    }
 
     /* ===== Learning feed (anonymous aggregate signals, no ids/IP stored) =====
      * lq:<videoId> = { v, c, k, r, h, l, d, ts } decayed counts: views, completes, fast skips (<2 s), replays, shares, likes, watch-% sum.
