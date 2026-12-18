@@ -7,6 +7,7 @@ import * as C from "./core.js";
 import { probeReplayVideo, sliceReplayIntoSeries, processTrackedReplays, discoverLiveChurches } from "./livechurches.js";
 import { hasYtApiKey, ytVideosBatch } from "./ytapi.js";
 import { addAutoSlicedSeries, promoteVolunteerChurch } from "./series.js";
+import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 
 /* TA-44 (?v=1218e): Verified official Bible Story channels rotated in the free 6-hour Cloudflare cron */
 export const BIBLE_STORY_CHANNELS = [
@@ -204,6 +205,7 @@ export async function runIngest(env, opts = {}) {
     rss.push({ name: f.ch.name, ok: f.ok, entries: sorted.length, music: isMusic, kids: !!f.ch.kids });
     for (const it of sorted) {
       if (AI_MUSIC_RE.test(it.title + " " + it.creator)) continue;
+      if (isAttackOrDramaVideo(it.title, it.creator, it.channelId, it.vidId)) continue;   /* TA-55 */
       if (f.ch.kids) {
         if (it.short) musicAndKids.push(Object.assign(it, { kids: true }));
       } else if (isMusic) {
@@ -320,6 +322,7 @@ export async function ingestBibleStoryChannels(env, opts = {}) {
   for (const u of fresh) {
     const checkText = [u.title, u.creator, u.handle].join(" ");
     if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) continue;
+    if (isAttackOrDramaVideo(u.title, u.creator, u.channelId, u.vidId)) continue;   /* TA-55 */
     const k = keywordGate(u.title, u.desc, u.creator);
     if (k.pass === false) continue;
     const am = apiMetaMap && apiMetaMap.get(u.vidId);
@@ -362,6 +365,11 @@ export async function promoteTrustedVolunteers(env, opts = {}) {
   for (const entry of items) {
     if (entry.status !== "trusted") continue;
     const checkText = [entry.title, entry.author, entry.authorUrl, entry.channelHandle, entry.url].join(" ");
+    if (isAttackOrDramaVideo(entry.title, [entry.author, entry.channelHandle].filter(Boolean).join(" "), entry.channelId, entry.vidId)) {
+      if (!opts.dryRun) await doCall(env, "/volunteer/mark", { id: entry.id, status: "rejected", reason: "attack_or_drama" });
+      rejected.push({ id: entry.id, reason: "attack_or_drama" });
+      continue;
+    }   /* TA-55 */
     if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) {
       if (!opts.dryRun) await doCall(env, "/volunteer/mark", { id: entry.id, status: "rejected", reason: "blocked_or_ai" });
       rejected.push({ id: entry.id, reason: "blocked_or_ai" });

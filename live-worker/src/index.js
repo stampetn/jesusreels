@@ -24,6 +24,8 @@ import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS, AI_MUSIC_RE } from "./ingest.js";
 import { discoverLiveChurches } from "./livechurches.js";
+import { isAttackVideoObj } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
+const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v)) : arr;
 import { buildPulse } from "./pulse.js";
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
@@ -240,6 +242,7 @@ export default {
             out.related = rel; out.topic = topic;
           }
         } catch (e) { out.relatedError = String(e && e.message || e).slice(0, 80); }
+        out.videos = dropAttacks(out.videos); if (Array.isArray(out.related)) out.related = dropAttacks(out.related);   /* TA-55 */
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
       if (op === "trends" && req.method === "GET") return handleTrendsApi(env, url, h, ctx);   /* TA-20: Daily (24h) / Weekly (7d) Trends */
@@ -253,7 +256,7 @@ export default {
         if (page > 0) {   /* Dec 17g: endless live Christian results while the user swipes (page 1..8, 2 more query variations each) */
           let more = await liveChristianSearch(nq, ctx, page, env).catch(() => []);
           more = await smartMore(nq, page, more).catch(() => more);
-          return json({ ok: true, q, page, results: more, more: page < 8 }, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
+          return json({ ok: true, q, page, results: dropAttacks(more), more: page < 8 }, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
         }
         const intent = await faithIntent(env, nq);
         const mapped = intent && intent.key !== "default" && ["leaders", "identity"].includes(intent.key);
@@ -300,6 +303,7 @@ export default {
         } catch (e) { out.liveError = String(e && e.message || e).slice(0, 80); }
         try { await smartSearch(env, ctx, nq, out); } catch (e) { out.smartError = String(e && e.message || e).slice(0, 80); }   /* TA-32 */
         if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
+        if (Array.isArray(out.results)) { out.results = dropAttacks(out.results); if (Array.isArray(out.directIds)) { const keep = new Set(out.results.map((v) => v.id)); out.directIds = out.directIds.filter((id) => keep.has(id)); } }   /* TA-55 */
         return json(out, 200, h);
       }
       if (PHASE2_ENABLED && op === "suggest" && req.method === "GET") {
@@ -362,7 +366,7 @@ export default {
         const r = await call(watchStub(env), "/learn/put", { events: evs });
         return json({ ok: !!(r.j && r.j.ok) }, 200, h);
       }
-      if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
+      if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); if (r.j && Array.isArray(r.j.videos)) r.j.videos = dropAttacks(r.j.videos);   /* TA-55 */ return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
       if (op === "mine" && req.method === "GET") {
         const did = url.searchParams.get("did") || ""; if (!DID_RE.test(did)) return json({ error: "bad_device" }, 400, h);
         const r = await call(watchStub(env), "/mine", { uid: await uidOf(did) }); return json(r.j, r.status, h);

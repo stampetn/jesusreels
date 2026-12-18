@@ -10,6 +10,7 @@ import { AI_MUSIC_RE } from "./ingest.js";
 import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
 import { shortsFarmSpam, SPAM_PURGE } from "./ingest.js";
+import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 import * as C from "./core.js";
 import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
 import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "./searchlive.js";
@@ -125,6 +126,21 @@ export class WatchHub {
       for (const c of TIER1.channels) if (!tl.some((x) => x.id === c.id)) tl.push({ id: c.id, name: str(c.name, 80), kids: false });
       await st.put("cfg:trusted", tl.slice(0, 200));
       await st.put(T1K, { ts: t0, n, up });
+    }
+    /* TA-55 (Dec 19 2026): purge attack / callout / drama / reaction hit-piece videos + the blocked
+     * "Real Talk with Jordan Riley" channel (and 7dDpDjqMOf0) from the WatchHub catalog (idempotent). */
+    const ATK = "purge:attack-drama-ta55b";
+    if (!(await st.get(ATK))) {
+      const removed = [];
+      for (const [k, v] of await st.list({ prefix: "v:" })) {
+        if (!v) continue;
+        if (isAttackVideoObj(v) || v.vidId === "7dDpDjqMOf0") {
+          removed.push({ id: v.id, vidId: v.vidId, title: String(v.title || "").slice(0, 120), author: String(v.author || "").slice(0, 60), status: v.status });
+          await st.delete(k);
+          if (v.provider && v.vidId) await st.put("ing:" + v.vidId, { s: "reject", r: "attack_or_drama", t: now() });
+        }
+      }
+      await st.put(ATK, { ts: now(), removed: removed.length, items: removed.slice(0, 300) });
     }
     /* TA-39 (?v=1217y): purge previously ingested AI-music farm videos from WatchHub DO (idempotent) */
     const AIPK = "purge:ai-music-1217y";
@@ -349,7 +365,7 @@ export class WatchHub {
     }
 
     if (op === "feed") {
-      const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
+      const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
       const boosts = {}, taps = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; taps[id] = Math.max(boosts[id], (c && c.t) || 0); pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
@@ -361,7 +377,7 @@ export class WatchHub {
     }
     if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
       const tr = await this.trSums();
-      const ok = (v) => v && v.status === "approved" && !v.hidden && v.channel !== "cartoons" && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author);
+      const ok = (v) => v && v.status === "approved" && !v.hidden && v.channel !== "cartoons" && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v);
       const lite = (v) => ({ id: v.id, provider: v.provider, vidId: v.vidId, title: v.title, author: v.author, handle: v.handle, thumb: v.thumb, ts: v.approvedAt || v.ts || 0 });
       const ids = [...new Set([...Object.keys(tr.d), ...Object.keys(tr.w)].filter((id) => !id.includes(":")))].slice(0, 120);
       const vids = {}; if (ids.length) for (const [, v] of await st.get(ids.map((id) => "v:" + id))) if (ok(v)) vids[v.id] = lite(v);
@@ -409,6 +425,7 @@ export class WatchHub {
     if (op === "submit") {
       const uid = str(b.uid, 32), nick = str(b.nick, 24), m = b.meta;
       if (!uid || !nick || !m || !m.vidId) return j({ ok: false, error: "bad_request" }, 400);
+      if (isAttackOrDramaVideo(m.title, m.author, m.channelId, m.vidId)) return j({ ok: false, error: "attack_or_drama", message: "Attack, callout or drama videos are not allowed on JesusReels." }, 400);   /* TA-55 */
       if (await st.get("wban:" + uid)) return j({ ok: false, error: "banned" }, 403);
       const day = C.phDayNum(); const dk = "sd:" + uid + ":" + day;
       const n = (await st.get(dk)) || 0;
@@ -526,6 +543,7 @@ export class WatchHub {
         const tn = String((tc && tc.name) || "").toLowerCase();
         return (th && handleLow && handleLow.includes(th)) || (tn && authLow && authLow === tn);
       });
+      if (isAttackOrDramaVideo(b.title, [b.author, channelHandle].filter(Boolean).join(" "), b.channelId, vidId)) return j({ ok: false, error: "attack_or_drama", message: "Attack, callout or drama videos are not allowed on JesusReels." }, 400);   /* TA-55 */
       const entry = {
         id: rid(),
         kind,
@@ -674,6 +692,7 @@ export class WatchHub {
     if (op === "admin/feed") { const all = await this.all(); return j({ videos: all.filter((v) => v.status === "approved").sort((x, y) => (y.approvedAt || 0) - (x.approvedAt || 0)) }); }
     if (op === "admin/add") {
       const m = b.meta; if (!m || !m.vidId) return j({ ok: false, error: "bad_video" }, 400);
+      if (isAttackOrDramaVideo(m.title, m.author, m.channelId, m.vidId)) return j({ ok: false, error: "attack_or_drama" }, 400);   /* TA-55 */
       const key = videoKey(m); const ex = await st.get("k:" + key);
       if (ex) { const ev = await st.get("v:" + ex); if (ev && ev.status === "approved") return j({ ok: false, error: "duplicate" }, 409); }
       const ch = chan(b, m); if (!ch) return j({ ok: false, error: "not_official_channel" }, 400);
@@ -743,6 +762,7 @@ export class WatchHub {
       const res = { added: [], rejected: [], capped: [], duplicate: [] };
       for (const d of (b.decisions || []).slice(0, 50)) {
         const id = String(d.vidId || ""); if (!/^[\w-]{6,20}$/.test(id)) continue;
+        if (d.pass && isAttackOrDramaVideo(d.title, d.creator, d.channelId, id)) { d.pass = false; d.reason = "attack_or_drama"; }   /* TA-55 */
         if (await st.get("k:youtube:" + id)) { res.duplicate.push(id); if (!b.dryRun) await st.put("ing:" + id, { s: "dup", t: now() }); continue; }
         if (!d.pass) { res.rejected.push({ id, title: d.title, creator: d.creator, reason: d.reason }); if (!b.dryRun) await st.put("ing:" + id, { s: "reject", r: d.reason, t: now() }); continue; }
         const ck = "ingday:" + day + ":" + normTerm(d.creator);
@@ -797,7 +817,7 @@ export class WatchHub {
     /* ---- Build 9 search (Dec 16 upgrade): ranked matches (title > creator > topics/verse, synonyms, typo tolerance),
      * query plans (togi, enoch, animated bible...), sensational filter, related faith videos fill the rest; never empty. ---- */
     if (op === "search") {
-      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden);
+      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !isAttackVideoObj(v));
       const cm = await this.counts();
       let q = normS2(b.q);
       const CORR = { jesis: "jesus", juses: "jesus", jebus: "jesus", hesus: "jesus", iesus: "jesus", crhistmas: "christmas", xtmas: "christmas", xmas: "christmas", prair: "prayer", prayer: "prayer", wroship: "worship", worshp: "worship", delivrance: "deliverance", enoc: "enoch", baptizm: "baptism", bapatism: "baptism" };
@@ -855,7 +875,7 @@ export class WatchHub {
     }
     if (op === "suggest") {
       const q = normS2(b.q); if (!q) return j({ ok: true, suggestions: [] });
-      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden);
+      const all = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !isAttackVideoObj(v));
       const pool = new Map();
       const bump = (term, w, kind) => { term = String(term || "").trim(); if (!term || term.length > 48) return; const k = term.toLowerCase(); const e = pool.get(k) || { term, w: 0, kind }; e.w += w; pool.set(k, e); };
       ["Jesus", "prayer", "worship", "Christmas", "baptism", "deliverance", "healing", "salvation", "faith", "hope", "Bible stories", "animated Bible", "Noah", "David and Goliath", "Enoch", "testimony", "forgiveness", "love", "peace", "Easter", "Advent"].forEach((x) => bump(x, 3, "topic"));
@@ -877,7 +897,7 @@ export class WatchHub {
       return j({ ok: true, suggestions: out.slice(0, 8).map((x) => ({ term: x.term, kind: x.kind })), titles: titles.slice(0, 3).map((v) => ({ id: v.id, title: v.title })) });
     }
     if (op === "search/mark") { await st.put("sq:" + str(b.q, 60), { t: now(), found: b.found | 0, added: b.added | 0 }); return j({ ok: true }); }
-    if (op === "video") { const v = await st.get("v:" + str(b.id, 40)); if (!v || v.status !== "approved") return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
+    if (op === "video") { const v = await st.get("v:" + str(b.id, 40)); if (!v || v.status !== "approved" || isAttackVideoObj(v)) return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
     /* Dec 17: every approved video by one creator across the WHOLE catalog (not just the 300-video feed). Match by channelId or normalized author/handle. */
     if (op === "creator") {
       const norm = (x) => String(x || "").toLowerCase().replace(/^@/, "").replace(/[^\p{L}\p{N}]/gu, "");
@@ -886,7 +906,7 @@ export class WatchHub {
       const handleOf = (u) => { const m = String(u || "").match(/youtube\.com\/(?:@|channel\/|c\/|user\/)([^/?#]+)/i); return m ? m[1] : ""; };
       if (!names.size && !cid) return j({ ok: true, videos: [], channelId: "", authorUrl: "" });
       const cm = await this.counts();
-      const hits = (await this.all()).filter((v) => v.status === "approved" && !v.hidden).filter((v) => {
+      const hits = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !isAttackVideoObj(v)).filter((v) => {
         if (cid && v.channelId && v.channelId === cid) return true;
         return [v.author, v.handle, handleOf(v.authorUrl)].some((x) => { const n = norm(x); return n && names.has(n); });
       }).sort((x, y) => (y.approvedAt || y.ts || 0) - (x.approvedAt || x.ts || 0)).slice(0, 80);

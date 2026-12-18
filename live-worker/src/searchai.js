@@ -5,6 +5,7 @@
  * - Nonsense queries that match nothing are flagged fallback:true so the app shows related picks + topic chips. */
 import { ytShortsSearch, AI_JUNK, fuzzyEq, lev, MUSIC_QUERY_RE } from "./searchlive.js";
 import { shortsFarmSpam } from "./ingest.js";
+import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 import { TIER1 } from "./tier1-seed.js";
 
 const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct"];
@@ -33,7 +34,7 @@ export function relevance(v, words) {
 }
 const isT1 = (v) => T1IDS.has(v.vidId) || T1.includes(String(v.author || "").toLowerCase());
 const ATTACK = /\b(false teacher|false prophet|false apostle|heresy|heretic\w*|cult|exposed|warning you about)\b/i;
-const junk = (v) => { if (ATTACK.test(String(v.title || ""))) return true; const hay = (v.title || "") + " " + (v.author || ""); return BAD.test(hay) || AI_JUNK.test(hay) || SLOP_CH.test(hay) || shortsFarmSpam(v.title, v.author); };
+const junk = (v) => { if (ATTACK.test(String(v.title || "")) || isAttackVideoObj(v)) return true; const hay = (v.title || "") + " " + (v.author || ""); return BAD.test(hay) || AI_JUNK.test(hay) || SLOP_CH.test(hay) || shortsFarmSpam(v.title, v.author); };
 const keyOf = (v) => v.vidId + (v.clip ? ":" + v.clip.start : "");
 
 function cacheReq(k) { return new Request("https://jr-search-ai.cache/x2?q=" + encodeURIComponent(k)); }

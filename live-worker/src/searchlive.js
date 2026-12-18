@@ -2,6 +2,7 @@
  * Ranking helpers + on-demand ingest: when the stored library has few good matches for a search, look up YouTube Shorts
  * for that search, run every candidate through the per-clip gate (keyword rules + AI gate), store the passing ones with
  * search keys, and return. Searches never end empty: related faith videos fill the rest. */
+import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE, shortsFarmSpam, AI_MUSIC_RE } from "./ingest.js";
 
 /* ---------- text ---------- */
@@ -140,6 +141,7 @@ export async function ingestForSearch(env, q, opts = {}) {
     const hay = it.title;
     if (plan && plan.need && !plan.need.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "off_topic_for_search", topics: [], skipMark: true })); return; }
     if (plan && plan.block && plan.block.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_offtopic", topics: [] })); return; }
+    if (isAttackOrDramaVideo(it.title, it.creator, "", it.vidId)) { decisions.push(Object.assign({}, it, { pass: false, reason: "attack_or_drama", topics: [] })); return; }   /* TA-55 */
     if (SENSATIONAL_RE.test(hay) || SENSATIONAL_EXTRA.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay + " " + it.creator)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_ai", topics: [] })); return; }
     const k = keywordGate(it.title, it.desc, it.creator);
     if (k.pass === false) { decisions.push(Object.assign({}, it, { pass: false, reason: k.reason, topics: [] })); return; }
@@ -263,6 +265,7 @@ export async function liveChristianSearch(q, ctx, page, env) {
           const creator = (m && m.author) || c.creator || "";
           const hay = title + " " + creator;
           if (LIVE_BAD.test(hay) || SENSATIONAL_RE.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay)) continue;
+          if (isAttackOrDramaVideo(title, creator, m && m.channelId, c.vidId)) continue;   /* TA-55 */
           if (isMus) {
             if (MUSIC_JUNK_RE.test(hay)) continue;
             if (!OFFICIAL_MUSIC_CH.test(creator) && !OFFICIAL_MUSIC_CH.test(title)) continue;
@@ -299,6 +302,7 @@ export async function liveChristianSearch(q, ctx, page, env) {
       const c = l[i]; if (!c || seen.has(c.vidId)) continue; seen.add(c.vidId);
       const hay = (c.title || "") + " " + (c.creator || "");
       if (LIVE_BAD.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay) || MUSIC_JUNK_RE.test(hay)) continue;
+      if (isAttackOrDramaVideo(c.title, c.creator, "", c.vidId)) continue;   /* TA-55 */
       if (shortsFarmSpam(c.title, c.creator)) continue;
       if (!OFFICIAL_MUSIC_CH.test(c.creator || "")) continue; /* 100% real official artist/label YouTube accounts */
       out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/watch?v=" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
@@ -320,6 +324,7 @@ export async function liveChristianSearch(q, ctx, page, env) {
     const hay = (c.title || "") + " " + (c.creator || "");
     if (LIVE_BAD.test(hay) || AI_JUNK.test(hay)) continue;
     if (shortsFarmSpam(c.title, c.creator)) continue;
+    if (isAttackOrDramaVideo(c.title, c.creator, "", c.vidId)) continue;   /* TA-55 */
     const low = hay.toLowerCase();
     if (!words.every((w) => low.includes(w))) continue;          /* must really be about the query */
     if (!LIVE_FAITH.test(hay)) continue;                         /* must be Christian / faith content */
@@ -353,6 +358,7 @@ export async function creatorLive(name, ctx, channelId, handle) {
   for (const c of list) {
     c.creator = c.creator || name;
     if (LIVE_BAD.test(c.title || "") || shortsFarmSpam(c.title, c.creator)) continue;
+    if (isAttackOrDramaVideo(c.title, c.creator || name, channelId, c.vidId)) continue;   /* TA-55 */
     out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || name, handle: "", authorUrl: "",
       thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, ts: 0 });
   }
