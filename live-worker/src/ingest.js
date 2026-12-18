@@ -5,7 +5,16 @@
 import { askChain } from "./providers.js";
 import * as C from "./core.js";
 import { probeReplayVideo, sliceReplayIntoSeries, processTrackedReplays, discoverLiveChurches } from "./livechurches.js";
-import { addAutoSlicedSeries } from "./series.js";
+import { addAutoSlicedSeries, promoteVolunteerChurch } from "./series.js";
+
+/* TA-44 (?v=1218e): Verified official Bible Story channels rotated in the free 6-hour Cloudflare cron */
+export const BIBLE_STORY_CHANNELS = [
+  { id: "UCVfwlh9XpX2Y_tQfjeln9QA", name: "BibleProject", handle: "@bibleproject", kids: false },
+  { id: "UCBXOFnNTULFaAnj24PAeblg", name: "The Chosen", handle: "@TheChosenSeries", kids: false },
+  { id: "UC9myjR0mb_wMEgOfdZHh__A", name: "LUMO Project", handle: "@LUMOProject", kids: false },
+  { id: "UCEbM1vIWVubIANRR54YuS0g", name: "Saddleback Kids", handle: "@SaddlebackKids", kids: true }
+];
+export const BLOCKED_VOL_RE = /rhymesandpraisekids|echoes\s+of\s+his\s+word\s+bible/i;
 
 /* ---------- text helpers ---------- */
 export function norm(s) {
@@ -260,7 +269,158 @@ export async function runIngest(env, opts = {}) {
     }
   }
 
-  return { ok: true, channels: chans.map((c) => c.name), rss, unseen: freshItems.length, checked: decisions.length, decisions, saved, slicedUploads, liveReplays, cursor: cfg.cursor, total: cfg.total };
+  /* 4. TA-44 (?v=1218e): Rotate verified Bible Story channels & auto-slice full-length uploads (>= 4 min) */
+  let bibleStories = [];
+  if (!opts.skipBibleStories) {
+    try {
+      bibleStories = await ingestBibleStoryChannels(env, opts);
+    } catch (e) {
+      bibleStories = [{ ok: false, error: String(e && e.message || e).slice(0, 80) }];
+    }
+  }
+
+  /* 5. TA-44 (?v=1218e): Auto-promote trusted volunteer submissions (unknown channels stay pending) */
+  let volunteersPromoted = null;
+  if (!opts.skipVolunteers) {
+    try {
+      volunteersPromoted = await promoteTrustedVolunteers(env, opts);
+    } catch (e) {
+      volunteersPromoted = { ok: false, error: String(e && e.message || e).slice(0, 80) };
+    }
+  }
+
+  return { ok: true, channels: chans.map((c) => c.name), rss, unseen: freshItems.length, checked: decisions.length, decisions, saved, slicedUploads, liveReplays, bibleStories, volunteersPromoted, cursor: cfg.cursor, total: cfg.total };
+}
+
+/* TA-44 (?v=1218e): Auto-slice full-length uploads from verified Bible Story channels */
+export async function ingestBibleStoryChannels(env, opts = {}) {
+  const slot = Math.floor((opts.nowMs || Date.now()) / (6 * 3600000));
+  const pool = opts.channels || BIBLE_STORY_CHANNELS;
+  const pickCount = Math.min(opts.bibleChannelCount || 2, pool.length);
+  const picked = [];
+  for (let i = 0; i < pickCount; i++) picked.push(pool[(slot * pickCount + i) % pool.length]);
+
+  const fetchRss = opts.fetchRss || fetchChannelRss;
+  const probe = opts.probe || probeReplayVideo;
+  const saveSer = opts.saveSeries || addAutoSlicedSeries;
+  const raw = [];
+  for (const ch of picked) {
+    const r = await fetchRss(ch).catch(() => ({ ok: false, items: [] }));
+    for (const it of (r.items || [])) {
+      if (!it.short) raw.push(Object.assign({}, it, { kids: !!ch.kids, handle: ch.handle || "" }));
+    }
+  }
+  if (!raw.length) return [];
+  const chk = await doCall(env, "/ingest/check", { ids: raw.map((x) => x.vidId) });
+  const seen = new Set((chk && chk.seen) || []);
+  const fresh = raw.filter((x) => !seen.has(x.vidId)).sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0)).slice(0, opts.maxBibleSlice || 2);
+  const sliced = [];
+  for (const u of fresh) {
+    const checkText = [u.title, u.creator, u.handle].join(" ");
+    if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) continue;
+    const k = keywordGate(u.title, u.desc, u.creator);
+    if (k.pass === false) continue;
+    const meta = await probe(u.vidId);
+    if (!meta || !meta.finished || meta.durationSec < 240) continue;
+    const ser = sliceReplayIntoSeries({
+      id: u.vidId,
+      title: meta.title || u.title,
+      author: meta.author || u.creator,
+      channelId: u.channelId || meta.channelId || "",
+      durationSec: meta.durationSec,
+      published: u.published || meta.published,
+      topics: ["bible", "bible stories", "jesus", "faith"],
+      sourceKind: "bible-story"
+    }, { minDurationSec: 240 });
+    if (!ser) continue;
+    ser.row = u.kids ? "kids_bible_stories" : "bible_stories";
+    ser.audience = u.kids ? "kids" : "adult_teen";
+    ser.addedAt = Date.now();
+    if (!opts.dryRun) {
+      await saveSer(env, ser);
+      await doCall(env, "/ingest/commit", {
+        decisions: [{ vidId: u.vidId, title: u.title, creator: u.creator, kids: !!u.kids, pass: false, reason: "sliced_bible_story" }],
+        dryRun: false, perCreatorDay: 6
+      }).catch(() => {});
+    }
+    sliced.push({ id: u.vidId, sid: ser.id, title: ser.title, channel: u.creator, kids: !!u.kids, parts: ser.episodes.length });
+  }
+  return sliced;
+}
+
+/* TA-44 (?v=1218e): Auto-promote trusted volunteer submissions inside the 6h cron (keeps unknown channels pending) */
+export async function promoteTrustedVolunteers(env, opts = {}) {
+  const probe = opts.probe || probeReplayVideo;
+  const saveSer = opts.saveSeries || addAutoSlicedSeries;
+  const saveChurch = opts.saveChurch || promoteVolunteerChurch;
+  const res = await doCall(env, "/volunteer/trusted-pending", {});
+  const items = (res && Array.isArray(res.items)) ? res.items.slice(0, opts.maxVolunteers || 4) : [];
+  const promoted = [], rejected = [];
+  for (const entry of items) {
+    if (entry.status !== "trusted") continue;
+    const checkText = [entry.title, entry.author, entry.authorUrl, entry.channelHandle, entry.url].join(" ");
+    if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) {
+      if (!opts.dryRun) await doCall(env, "/volunteer/mark", { id: entry.id, status: "rejected", reason: "blocked_or_ai" });
+      rejected.push({ id: entry.id, reason: "blocked_or_ai" });
+      continue;
+    }
+    const kg = entry.title ? keywordGate(entry.title, entry.note || "", entry.author || "") : { pass: true, topics: ["faith", "jesus"] };
+    if (kg.pass === false) {
+      if (!opts.dryRun) await doCall(env, "/volunteer/mark", { id: entry.id, status: "rejected", reason: kg.reason || "keyword_gate" });
+      rejected.push({ id: entry.id, reason: kg.reason || "keyword_gate" });
+      continue;
+    }
+    const sharedBy = entry.name || "Volunteer";
+    let seriesId = "";
+    if (entry.kind === "church" && !entry.vidId) {
+      if (!opts.dryRun) await saveChurch(env, entry);
+      if (!opts.dryRun) await doCall(env, "/volunteer/mark", { id: entry.id, status: "live", sharedBy });
+      promoted.push({ id: entry.id, kind: "church", author: entry.author, sharedBy });
+      continue;
+    }
+    if (entry.vidId) {
+      const meta = await probe(entry.vidId).catch(() => null);
+      if (meta && meta.finished && meta.durationSec >= 240) {
+        const ser = sliceReplayIntoSeries({
+          id: entry.vidId,
+          title: meta.title || entry.title || "Community Teaching",
+          author: meta.author || entry.author || "Ministry",
+          channelId: meta.channelId || "",
+          durationSec: meta.durationSec,
+          published: meta.published || new Date().toISOString(),
+          topics: (kg.topics && kg.topics.length) ? kg.topics : ["faith", "jesus"],
+          sourceKind: "volunteer"
+        }, { minDurationSec: 240 });
+        if (ser) {
+          ser.sharedBy = sharedBy;
+          ser.addedAt = Date.now();
+          seriesId = ser.id;
+          if (!opts.dryRun) await saveSer(env, ser);
+        }
+      }
+      if (!opts.dryRun) {
+        if (entry.kind === "church") await saveChurch(env, entry);
+        await doCall(env, "/ingest/commit", {
+          decisions: [{
+            vidId: entry.vidId,
+            title: (meta && meta.title) || entry.title || "Community Video",
+            creator: (meta && meta.author) || entry.author || "Ministry",
+            handle: entry.channelHandle || "",
+            verse: entry.verseRef || "",
+            topics: (kg.topics && kg.topics.length) ? kg.topics : ["faith", "jesus"],
+            kids: entry.category === "Kids",
+            sharedBy,
+            pass: true
+          }],
+          dryRun: false,
+          perCreatorDay: 6
+        });
+        await doCall(env, "/volunteer/mark", { id: entry.id, status: "live", sharedBy, seriesId });
+      }
+      promoted.push({ id: entry.id, kind: entry.kind, vidId: entry.vidId, seriesId, sharedBy });
+    }
+  }
+  return { ok: true, checked: items.length, promoted, rejected };
 }
 
 /* ---------- faith search (Worker side) ---------- */

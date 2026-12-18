@@ -110,7 +110,7 @@ export class WatchHub {
         if (exId) { const ex = await st.get("v:" + exId); if (ex) { if (!ex.handle) { ex.handle = d.handle; ex.authorUrl = url; } if (!ex.verse && d.verse) ex.verse = normVerse(d.verse); await st.put("v:" + exId, ex); up++; } continue; }
         const v = { id: rid(), status: "approved", src: "tier1", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: t0 - i * 1000, approvedAt: t0 - i * 1000, reports: [], provider: "youtube", vidId: id,
           url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: d.handle, authorUrl: url, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
-          verse: normVerse(d.verse), searchKeys: (d.searchKeys || []).map((x) => str(x, 40)).slice(0, 4), quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null, tier: 1 };
+          verse: normVerse(d.verse), sharedBy: d.sharedBy ? str(d.sharedBy, 40) : undefined, searchKeys: (d.searchKeys || []).map((x) => str(x, 40)).slice(0, 4), quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null, tier: 1 };
         v.reaction = fallbackReaction(v);
         await st.put("v:" + v.id, v); await st.put("k:youtube:" + id, v.id); await st.put("ing:" + id, { s: "added", t: t0, tier1: 1 }); n++;
       }
@@ -541,7 +541,33 @@ export class WatchHub {
       const q = (await st.get("vol:queue")) || [];
       const pending = q.filter((x) => x.status === "pending").length;
       const trusted = q.filter((x) => x.status === "trusted").length;
-      return j({ ok: true, total: q.length, pending, trusted, items: q.slice(0, 100) });
+      const live = q.filter((x) => x.status === "live").length;
+      return j({ ok: true, total: q.length, pending, trusted, live, items: q.slice(0, 100) });
+    }
+    if (op === "volunteer/trusted-pending") {
+      const q = (await st.get("vol:queue")) || [];
+      const items = q.filter((x) => x.status === "trusted" && (x.kind === "video" || x.kind === "church"));
+      return j({ ok: true, items: items.slice(0, 20) });
+    }
+    if (op === "volunteer/mark") {
+      const id = str(b.id, 40);
+      const status = ["live", "rejected", "pending", "trusted"].includes(b.status) ? b.status : "live";
+      const q = (await st.get("vol:queue")) || [];
+      let found = null;
+      for (const item of q) {
+        if (item.id === id) {
+          item.status = status;
+          if (b.sharedBy) item.sharedBy = str(b.sharedBy, 40);
+          if (b.seriesId) item.seriesId = str(b.seriesId, 60);
+          if (b.reason) item.promoteReason = str(b.reason, 80);
+          item.promotedAt = now();
+          found = item;
+          break;
+        }
+      }
+      if (!found) return j({ ok: false, error: "not_found" }, 404);
+      await st.put("vol:queue", q);
+      return j({ ok: true, item: found });
     }
     if (op === "boost") {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
@@ -1078,6 +1104,51 @@ export class WatchHub {
           updatedAt: new Date(now).toISOString()
         });
       }
+    }
+    /* TA-44 (?v=1218e): Compact daily pulse data from WatchHub DO */
+    if (op === "pulse/data") {
+      const nowMs = Date.now(), ACTIVE_MS = 5 * 60000, EXPIRE_MS = 6 * 3600000, VIEWER_TTL = 45000;
+      const act = (await st.get("intel:active")) || {};
+      let activeNow = 0;
+      for (const k of Object.keys(act)) if (nowMs - (act[k].ts || 0) <= ACTIVE_MS) activeNow++;
+      const idx = (await st.get("party:index")) || [];
+      const liveParties = [];
+      for (const id of idx) {
+        const p = await st.get("party:" + id);
+        if (!p || nowMs - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) continue;
+        if (p.isPublic === false) continue;
+        const vm = p.viewersMap || {};
+        let vc = 0;
+        for (const vk of Object.keys(vm)) if (nowMs - vm[vk] <= VIEWER_TTL) vc++;
+        liveParties.push({
+          id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
+          hostName: p.hostName || "Friend", seriesId: p.seriesId || "", isLive: !!p.isLive,
+          viewers: Math.max(1, vc), startedAt: p.startedAt
+        });
+      }
+      liveParties.sort((a, c) => (c.viewers - a.viewers) || (c.startedAt - a.startedAt));
+      const vm = (await st.get("intel:vids")) || {};
+      const hlpCounts = {};
+      for (const [k, t] of await st.list({ prefix: "hlp:", limit: 500 })) {
+        if (t && t.n > 0) hlpCounts[k.slice(4)] = t.n | 0;
+      }
+      const allIds = new Set([...Object.keys(vm), ...Object.keys(hlpCounts)]);
+      const rising = [];
+      for (const id of allIds) {
+        const c = vm[id] || {};
+        const helped = Math.max(c.helped | 0, hlpCounts[id] | 0);
+        const completes = c.completes | 0, shares = c.shares | 0, skips = c.skips | 0, views = c.views | 0;
+        const score = Number((completes * 2 + helped * 3 + shares * 2 - skips * 1.5).toFixed(1));
+        if (score > 0) rising.push({ id, score, helped, completes, shares, views });
+      }
+      rising.sort((a, c) => (c.score - a.score) || (c.helped - a.helped));
+      return j({
+        ok: true,
+        activeNow,
+        partiesCount: liveParties.length,
+        topParty: liveParties[0] || null,
+        rising: rising.slice(0, 8)
+      });
     }
     if (op === "ismod") return j({ mod: !!(await st.get("mod:" + str(b.uid, 32))) });
     return j({ error: "unknown_op" }, 404);

@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218d", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218e", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -121,7 +121,7 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
   var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts")]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
@@ -1186,6 +1186,77 @@
           '<button class="live-party-btn" type="button" data-live-party="' + i + '">🎉 Watch Party</button></div>';
       }).join("") + '</div></div>';
   }
+  /* TA-44 (?v=1218e): "Live & Trending Today" Daily Pulse Strip (Adult & Teen only; strictly hidden in Kid Mode) */
+  var pulseP = null;
+  function loadPulse() {
+    if (P && P.kids) return;
+    if (D.pulse && Date.now() - (D.pulseFetchedAt || 0) < 3 * 60000) return;
+    if (pulseP) return;
+    pulseP = getJSON("pulse").then(function (d) {
+      pulseP = null;
+      if (d && d.ok) { D.pulse = d; D.pulseFetchedAt = Date.now(); if (curTab === "series" && !(P && P.kids)) renderSeriesHome(); }
+    }).catch(function () { pulseP = null; });
+  }
+  function findClipMetaById(id) {
+    if (!id) return null;
+    var hit = (D.reels || []).concat(D.clips || []).find(function (x) { return x.id === id || x.v === id; });
+    if (hit) return { title: hit.t || "Trending Clip", sub: hit.a || "JesusReels", item: hit };
+    var allS = Object.values(D.communityLocal || {}).concat(Object.values(D.bibleLocal || {}));
+    for (var i = 0; i < allS.length; i++) {
+      var s = allS[i];
+      var eps = s && s.episodes || [];
+      for (var j = 0; j < eps.length; j++) {
+        var ep = eps[j];
+        if (ep.v === id || ("com:" + s.id + ":" + ep.v) === id || ("bs:" + s.id + ":" + ep.v) === id) {
+          return { title: ep.t || s.title, sub: ep.a || s.channel || "JesusReels", sid: s.id, part: j };
+        }
+      }
+    }
+    return null;
+  }
+  function pulseStripHTML() {
+    if (P && P.kids) return "";
+    var p = D.pulse;
+    var cards = [];
+    if (p && p.parties && p.parties.top) {
+      var tp = p.parties.top;
+      cards.push('<button class="pulse-card is-party" type="button" data-party-id="' + esc(tp.id) + '">' +
+        '<span class="pk">🎉 Watch Party · ' + (tp.viewers || 1) + ' watching</span>' +
+        '<b>' + esc(tp.title || "Join Live Watch Party") + '</b>' +
+        '<small>Hosted by ' + esc(tp.hostName || "Friend") + ' · Tap to join</small></button>');
+    }
+    var liveCount = (p && p.live && p.live.count) || (D.liveChurches && D.liveChurches.length) || 0;
+    var topLive = (p && p.live && p.live.top) || (D.liveChurches && D.liveChurches[0]) || null;
+    if (liveCount > 0 && topLive) {
+      cards.push('<button class="pulse-card is-live" type="button" data-pulse-live="1">' +
+        '<span class="pk">🔴 ' + liveCount + ' Live Now</span>' +
+        '<b>' + esc(topLive.title || "Live Church Service") + '</b>' +
+        '<small>' + esc(topLive.author || "Church & Worship") + (topLive.viewers ? " · " + topLive.viewers + " watching" : "") + '</small></button>');
+    }
+    var spot = (p && p.spotlight) || { sid: "bs-creation-exodus", part: 0, title: "Creation, Fall & Noah's Ark", channel: "BibleProject", verse: "Genesis 1:1" };
+    cards.push('<button class="pulse-card" type="button" data-pulse-spot="' + esc(spot.sid) + '" data-pulse-part="' + (spot.part | 0) + '">' +
+      '<span class="pk">📖 Today’s Bible Story · ' + esc(spot.verse || "Scripture") + '</span>' +
+      '<b>' + esc(spot.title) + '</b>' +
+      '<small>' + esc(spot.channel || "Bible Stories") + ' · Tap to watch</small></button>');
+    if (p && Array.isArray(p.rising) && p.rising.length) {
+      var topR = p.rising[0], meta = findClipMetaById(topR.id);
+      if (meta) {
+        cards.push('<button class="pulse-card" type="button" data-pulse-rising="' + esc(topR.id) + '">' +
+          '<span class="pk">🙏 Rising Today' + (topR.helped ? " · " + topR.helped + " helped" : "") + '</span>' +
+          '<b>' + esc(meta.title) + '</b>' +
+          '<small>' + esc(meta.sub) + '</small></button>');
+      }
+    }
+    if (p && Array.isArray(p.freshSeries) && p.freshSeries.length) {
+      var fs = p.freshSeries[0];
+      cards.push('<button class="pulse-card" type="button" data-sid="' + esc(fs.id) + '">' +
+        '<span class="pk">✨ Fresh Auto-Series · ' + (fs.count || 1) + ' parts</span>' +
+        '<b>' + esc(fs.title) + '</b>' +
+        '<small>' + esc(fs.channel || "JesusReels") + (fs.sharedBy ? " · Shared by " + esc(fs.sharedBy) : "") + '</small></button>');
+    }
+    var activeTxt = (p && p.activeNow > 0) ? (p.activeNow + " watching now") : "Updated live";
+    return '<div class="pulse-strip" id="pulseStrip"><div class="pulse-head"><h4><span class="pulse-dot"></span>🔥 Live &amp; Trending Today</h4><span>' + esc(activeTxt) + '</span></div><div class="pulse-row">' + cards.join("") + '</div></div>';
+  }
     function renderSeriesHome() {
     var el = $("#seriesHome");
     if (!D.ready) { el.innerHTML = '<div class="empty">Loading series…</div>'; dataP.then(function () { if (curTab === "series") renderSeriesHome(); }); return; }
@@ -1238,11 +1309,28 @@
       shelves.push(["🎵 Worship", row("worship").filter(function (s) { return !/^music-/.test(s.id); })]);   /* TA-40: music playlists moved to the Music tab */
     }
     var hero = list.find(function (s) { return s.featured; }) || list[0];
-    if (!P.kids) { loadLiveChurches(); loadWatchParties(); }
-    el.innerHTML = partyRailHTML() + liveRailHTML() + (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
+    if (!P.kids) { loadPulse(); loadLiveChurches(); loadWatchParties(); }
+    el.innerHTML = pulseStripHTML() + partyRailHTML() + liveRailHTML() + (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
       shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
   }
   $("#seriesHome").addEventListener("click", function (e) {
+    var pLive = e.target.closest("[data-pulse-live]");
+    if (pLive) {
+      var tl = (D.pulse && D.pulse.live && D.pulse.live.top) || (D.liveChurches && D.liveChurches[0]);
+      if (tl && tl.id) openList([{ type: "reel", id: "live:" + tl.id, v: tl.id, start: 0, end: 0, t: tl.title || "Live Church Service", a: tl.author || "Local Church", theme: "church worship live", live: true, tier: 1 }], 0, "🔴 Live Now", null);
+      return;
+    }
+    var pSpot = e.target.closest("[data-pulse-spot]");
+    if (pSpot) { openSeries(pSpot.dataset.pulseSpot, +(pSpot.dataset.pulsePart || 0), false); return; }
+    var pRise = e.target.closest("[data-pulse-rising]");
+    if (pRise) {
+      var rm = findClipMetaById(pRise.dataset.pulseRising);
+      if (rm && rm.sid) { openSeries(rm.sid, rm.part || 0, false); return; }
+      if (rm && rm.item) { openList([rm.item], 0, "🙏 Rising Today", null); return; }
+      var fight = D.community && D.community.shelves && D.community.shelves.find(function (x) { return x.key === "fighting"; });
+      if (fight && fight.ids && fight.ids[0]) openSeries(fight.ids[0], 0, false);
+      return;
+    }
     var ov = e.target.closest("[data-open-vol]");
     if (ov) { openVolunteerModal(ov.dataset.openVol || "video"); return; }
     var jp = e.target.closest("[data-party-id]");
@@ -2217,9 +2305,85 @@
     }
   }, { passive: true });
 
+  /* ---------- TA-44 (?v=1218e): Owner Live Intel Dashboard (?intel=1) ---------- */
+  function openIntelModal() {
+    var old = document.getElementById("intelOverlay");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "intelOverlay";
+    ov.className = "intel-overlay";
+    ov.innerHTML = '<div class="intel-sheet" role="dialog" aria-label="Live Intel">' +
+      '<div class="intel-hdr"><h3>📊 JesusReels Live Intel</h3><div class="ih-acts">' +
+      '<button class="primary" type="button" id="intelRefresh">🔄 Refresh</button>' +
+      '<button type="button" id="intelClose">✕ Close</button></div></div>' +
+      '<div class="intel-body" id="intelBody"><div class="empty">Loading live telemetry…</div></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    ov.querySelector("#intelClose").addEventListener("click", function () { ov.remove(); });
+    function fmtMap(obj, emptyTxt) {
+      var entries = Object.entries(obj || {}).sort(function (a, b) { return b[1] - a[1]; });
+      if (!entries.length) return '<span class="intel-tag">' + esc(emptyTxt || "None yet") + '</span>';
+      return entries.slice(0, 16).map(function (kv) { return '<span class="intel-tag"><b>' + esc(kv[0]) + '</b>: ' + (kv[1] | 0) + '</span>'; }).join("");
+    }
+    function clipLabel(id) {
+      var m = findClipMetaById(id);
+      return m ? m.title : id;
+    }
+    function loadIntelData() {
+      var body = ov.querySelector("#intelBody");
+      body.innerHTML = '<div class="empty">Refreshing live telemetry…</div>';
+      Promise.all([
+        getJSON("intel/summary").catch(function () { return null; }),
+        getJSON("intel/boosts").catch(function () { return null; }),
+        getJSON("volunteer/queue").catch(function () { return null; })
+      ]).then(function (res) {
+        var sum = res[0] || {}, boosts = res[1] || {}, vol = res[2] || {};
+        var rising = (sum.topClips && sum.topClips.length) ? sum.topClips : (boosts.top || []);
+        var skips = (sum.highSkipClips && sum.highSkipClips.length) ? sum.highSkipClips : (boosts.demoted || []);
+        var vItems = Array.isArray(vol.items) ? vol.items : [];
+        body.innerHTML =
+          '<div class="intel-kpis">' +
+            '<div class="intel-kpi"><b>' + (sum.activeNow | 0) + '</b><span>Active Now (5m)</span></div>' +
+            '<div class="intel-kpi"><b>' + (sum.visitsToday | 0) + '</b><span>Visits Today (' + (sum.uniqueToday | 0) + ' uniq)</span></div>' +
+            '<div class="intel-kpi"><b>' + (sum.visits7d | 0) + '</b><span>Visits (7 Days)</span></div>' +
+          '</div>' +
+          '<div class="intel-sec"><h4>🌍 Countries</h4><div class="intel-tags">' + fmtMap(sum.byCountry, "No visits yet") + '</div></div>' +
+          '<div class="intel-sec"><h4>📱 Platforms &amp; Modes</h4><div class="intel-tags">' + fmtMap(sum.byPlatform, "Web") + fmtMap(sum.byMode, "Adult") + '</div></div>' +
+          '<div class="intel-sec"><h4>⚡ Events Today</h4><div class="intel-tags">' + fmtMap(sum.eventsToday, "No events yet") + '</div></div>' +
+          '<div class="intel-sec"><h4>🔍 Top Searches</h4><div class="intel-tags">' +
+            ((sum.topSearches && sum.topSearches.length)
+              ? sum.topSearches.map(function (s) { return '<span class="intel-tag">' + esc(s.q) + ' (' + (s.count | 0) + ')</span>'; }).join("")
+              : '<span class="intel-tag">No searches yet</span>') +
+          '</div></div>' +
+          '<div class="intel-sec"><h4>🚀 Top Rising Clips (Auto-Boosted)</h4><div class="intel-list">' +
+            (rising.length
+              ? rising.slice(0, 8).map(function (c) { return '<div class="intel-row"><span class="ir-t">' + esc(clipLabel(c.id)) + '</span><span class="ir-m">+' + c.score + (c.helped ? ' · 🙏' + c.helped : '') + '</span></div>'; }).join("")
+              : '<div class="intel-row"><span class="ir-t">Collecting engagement signals…</span><span class="ir-m">Active</span></div>') +
+          '</div></div>' +
+          '<div class="intel-sec"><h4>⬇️ High-Skip Clips (Auto-Demoted)</h4><div class="intel-list">' +
+            (skips.length
+              ? skips.slice(0, 6).map(function (c) { return '<div class="intel-row"><span class="ir-t">' + esc(clipLabel(c.id)) + '</span><span class="ir-m ir-bad">' + c.score + ' (' + (c.skips | 0) + ' skips)</span></div>'; }).join("")
+              : '<div class="intel-row"><span class="ir-t">No high-skip clips demoted yet</span><span class="ir-m">Clean</span></div>') +
+          '</div></div>' +
+          '<div class="intel-sec"><h4>🤝 Volunteer Queue (' + (vol.total | 0) + ' total · ' + (vol.pending | 0) + ' pending · ' + (vol.trusted | 0) + ' trusted · ' + (vol.live | 0) + ' live)</h4><div class="intel-list">' +
+            (vItems.length
+              ? vItems.slice(0, 8).map(function (it) {
+                  var st = it.status || "pending";
+                  return '<div class="intel-row"><span class="ir-t">' + esc(it.title || it.author || it.verseRef || it.kind) + (it.name ? ' · ' + esc(it.name) : '') + '</span><span class="intel-pill ' + esc(st) + '">' + esc(st) + '</span></div>';
+                }).join("")
+              : '<div class="intel-row"><span class="ir-t">No volunteer submissions yet</span><span class="ir-m">Ready</span></div>') +
+          '</div></div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,.5);text-align:center">Updated: ' + esc(sum.updatedAt || new Date().toISOString()) + '</div>';
+      });
+    }
+    ov.querySelector("#intelRefresh").addEventListener("click", loadIntelData);
+    loadIntelData();
+  }
+
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
-    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, startWatchParty: function (i) { var v = PL.items[i == null ? PL.active : i]; if (v) startWatchParty(v); }, openWatchParty: function (id) { openWatchParty(id); }, ended: function () { onEnded(PL.active); } };
+    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, startWatchParty: function (i) { var v = PL.items[i == null ? PL.active : i]; if (v) startWatchParty(v); }, openWatchParty: function (id) { openWatchParty(id); }, openIntel: openIntelModal, ended: function () { onEnded(PL.active); } };
   showPicker(false);
+  try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 })();

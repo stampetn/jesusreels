@@ -95,6 +95,54 @@ export async function addAutoSlicedSeries(env, seriesObj) {
   return { ok: true, id: seriesObj.id, count: seriesObj.episodes.length };
 }
 
+/* TA-44 (?v=1218e): Return newest auto-sliced Series / replays for /watch/api/pulse (Adult/Teen safe) */
+export async function latestAutoSlicedSeries(env, limit = 6) {
+  const idx = await loadIndex(env);
+  const all = await loadAll(env, idx);
+  const out = [];
+  for (const s of Object.values(all)) {
+    if (!s || s.hidden || (idx.blocked && idx.blocked[s.id]) || s.audience === "kids") continue;
+    if (!s.autoSliced && s.source !== "clip-series") continue;
+    out.push({
+      id: s.id,
+      title: s.title,
+      channel: s.channel || "",
+      poster: s.poster || "",
+      count: s.count || (s.episodes || []).length,
+      sourceKind: s.sourceKind || s.source || "series",
+      sharedBy: s.sharedBy || "",
+      published: s.published || "",
+      addedAt: s.addedAt || Date.parse(s.published || "") || 0
+    });
+  }
+  out.sort((a, b) => (b.addedAt - a.addedAt) || String(b.published).localeCompare(String(a.published)));
+  return out.slice(0, limit);
+}
+
+/* TA-44 (?v=1218e): Promote a trusted volunteer church channel into ser:churchsubs */
+export async function promoteVolunteerChurch(env, entry) {
+  if (!entry || !entry.url) return { ok: false, error: "bad_entry" };
+  const got = await sget(env, ["churchsubs"]);
+  const list = Array.isArray(got.churchsubs) ? got.churchsubs : [];
+  const key = String(entry.channelHandle || entry.url).toLowerCase().replace(/^https?:\/\/(www\.)?youtube\.com\//, "");
+  if (list.some((x) => x.key === key)) return { ok: true, duplicate: true, key };
+  list.unshift({
+    key,
+    url: entry.url,
+    kind: entry.channelHandle ? "channel" : "video",
+    type: "church",
+    name: entry.author || entry.title || entry.channelHandle || "Church",
+    note: entry.note || "",
+    src: "volunteer-trusted",
+    sharedBy: entry.name || "Volunteer",
+    at: Date.now(),
+    n: 1,
+    status: "trusted-live"
+  });
+  await sput(env, { churchsubs: list.slice(0, 500) });
+  return { ok: true, key };
+}
+
 /* Learning feed: anonymous per-series episode starts/completions (ls:<id>) nudge row order and hero picks.
  * Score = smoothed completion; series with few signals stay near the prior, so new series are not buried. Stable within ties (seed order kept). */
 async function rankByLearning(env, body) {
