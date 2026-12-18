@@ -1148,8 +1148,8 @@
     curTab = t;
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "v" + t.charAt(0).toUpperCase() + t.slice(1)); });
-    $("#seriesLane").classList.toggle("hidden", !(PL.ctx && t === "reels"));
-    document.body.classList.toggle("series-mode", !!(PL.ctx && t === "reels"));
+    $("#seriesLane").classList.toggle("hidden", !(PL.ctx && PL.ctx.sid && t === "reels"));
+    document.body.classList.toggle("series-mode", !!(PL.ctx && PL.ctx.sid && t === "reels"));
     if (t !== "reels") { if (!PL.pip) { parkPlayer(false); hideUpNext(); } }
     else if (wasPip) { feedEl.scrollTop = Math.max(0, PL.active) * feedEl.clientHeight; if (PL.playing) host.classList.add("on"); placeHostSoon(); showCtl(); }
     else if (!silent && PL.on < 0 && PL.active >= 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; mount(PL.active); }

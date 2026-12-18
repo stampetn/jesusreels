@@ -501,7 +501,7 @@ body.series-donate.series-mode #views{top:calc(var(--top) + 124px)}
 /* TA-43 (?v=1218d): Live Watch Parties + Bible Stories */
 .wp-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1px solid rgba(245,197,66,.38);background:rgba(245,197,66,.12);color:#ffe494;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .wp-btn:active{transform:scale(.96)}
-.live-card-wrap{position:relative;display:inline-flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.live-card-wrap{position:relative;display:inline-flex;flex-direction:column;gap:4px;flex:0 0 170px;width:170px}.live-card-wrap .live-card{width:100%!important;min-width:0!important;flex:0 0 auto}.live-card-wrap .live-card img{width:100%;aspect-ratio:16/9;object-fit:cover}
 .live-party-btn{padding:4px 8px;border-radius:8px;border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.12);color:#ffe494;font-size:11px;font-weight:700;cursor:pointer;text-align:center}
 .party-shelf .party-card{position:relative;width:185px;min-width:185px;text-align:left;border:1px solid rgba(245,197,66,.45);border-radius:14px;background:linear-gradient(155deg,#18140d,#0e1118);padding:10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;color:#fff}
 .party-shelf .party-card .pc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;color:#ffe082}
