@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218e", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218f", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -662,6 +662,7 @@
     if (PL.ended || PL.active !== i || PL.on !== i) return; PL.ended = true;
     var v = PL.items[i];
     if (v && !v._icomp) { v._icomp = 1; intelSend("complete", v.v || v.id); }
+    if (PL.ctx && PL.ctx.sid) { var ec = (Number(localStorage.getItem("jrm_ep_done") || 0) || 0) + 1; try { localStorage.setItem("jrm_ep_done", String(ec)); } catch (e) {} if (ec >= 3) maybeRequestPlayReview("series_ep3"); }
     if (PL.ctx && PL.ctx.sid && i < PL.items.length - 1 && PL.items[i + 1].type === "clip") return showUpNext(i + 1);
     if (PL.ctx && PL.ctx.sid) { if (PL.items[i + 1] && PL.items[i + 1].type === "end") return goTo(i + 1); toast("Series complete 🙏 Swipe down to rewatch"); return; }
     /* standalone Reels (and clip parts in the main feed) loop cleanly */
@@ -903,6 +904,7 @@
     var url = shareUrl(v), txt = shareText(v);
     var d = { title: (v.t || "Watch") + " — JesusReels", text: txt, url: url };
     intelSend("share", v && (v.v || v.id));
+    maybeRequestPlayReview("share");
     if (navigator.share) navigator.share(d).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Verse + JesusReels link copied ✝"); });
     else toast(url);
@@ -928,7 +930,7 @@
         if (btn) { btn.classList.toggle("on", !!r.helped); btn.textContent = "🙏 This helped me" + (r.count ? " · " + r.count : ""); }
       }
     });
-    if (on) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); }
+    if (on) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
@@ -1500,11 +1502,12 @@
   function avHTML(p, cls) { return '<div class="pk-av av-' + esc(p.color) + (cls ? " " + cls : "") + '" data-av="' + esc(p.icon) + '">' + avInner(p.icon) + "</div>"; }
   function renderProfile() {
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
-    el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + "</b><span>" + (P.kids ? "🔒 Locked Kid Mode · kid-safe Bible content only" : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
+    el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + (!P.kids && isSupporter() ? '<span class="sup-badge">💛 Supporter</span>' : "") + "</b><span>" + (P.kids ? "🔒 Locked Kid Mode · kid-safe Bible content only" : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids ? "PIN or hold avatar 2s" : "›") + "</small></button>" +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids ? "" : volProfileCardHTML()) +
+      (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
@@ -1514,6 +1517,8 @@
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
+    else if (a === "pif") openPayItForwardModal();
+    else if (a === "pif-restore") restorePayItForward();
     else if (a === "switch") requestSwitch();
     else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return (!P.kids || kidSafe(v)) && (!isTeen() || teenSafe(v)); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
@@ -2378,6 +2383,180 @@
     }
     ov.querySelector("#intelRefresh").addEventListener("click", loadIntelData);
     loadIntelData();
+  }
+
+  /* ---------- Phase 3 (?v=1218f): Happy-Moment Play Review + Optional "Pay It Forward" Google Play Billing ---------- */
+  (function initSessionCounter() {
+    try {
+      var n = (Number(localStorage.getItem("jrm_sessions") || 0) || 0) + 1;
+      localStorage.setItem("jrm_sessions", String(n));
+    } catch (e) {}
+  })();
+
+  function maybeRequestPlayReview(reason) {
+    try {
+      if (P && P.kids) return false;
+      if (!window.JRPlayReview || typeof window.JRPlayReview.requestReview !== "function") return false;
+      var last = Number(localStorage.getItem("jrm_review_last") || 0) || 0;
+      if (last && (Date.now() - last) < 30 * 86400 * 1000) return false;
+      var sessions = Number(localStorage.getItem("jrm_sessions") || 0) || 0;
+      var epDone = Number(localStorage.getItem("jrm_ep_done") || 0) || 0;
+      var ok = (reason === "series_ep3" && epDone >= 3) || ((reason === "helped" || reason === "share") && sessions >= 2);
+      if (!ok) return false;
+      localStorage.setItem("jrm_review_last", String(Date.now()));
+      setTimeout(function () {
+        try { window.JRPlayReview.requestReview(); } catch (e) {}
+      }, 900);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Promise wrapper over Android native BillingClient bridge (window.JRPlayBillingNative) */
+  (function initPlayBillingBridge() {
+    var cbs = {}, seq = 0;
+    window.__jrBillingCb = function (id, jsonStr) {
+      var fn = cbs[id]; if (!fn) return;
+      delete cbs[id];
+      try { fn(JSON.parse(jsonStr)); } catch (e) { fn({ ok: false, error: "parse_error" }); }
+    };
+    if (window.JRPlayBillingNative && typeof window.JRPlayBillingNative.isAvailable === "function") {
+      window.JRPlayBilling = {
+        isAvailable: function () { try { return !!window.JRPlayBillingNative.isAvailable(); } catch (e) { return false; } },
+        queryProducts: function () {
+          return new Promise(function (resolve) {
+            var id = "b" + (++seq);
+            cbs[id] = resolve;
+            try { window.JRPlayBillingNative.queryProducts(id); } catch (e) { delete cbs[id]; resolve({ ok: false, products: [] }); }
+          });
+        },
+        purchase: function (productId, type) {
+          return new Promise(function (resolve) {
+            var id = "b" + (++seq);
+            cbs[id] = resolve;
+            try { window.JRPlayBillingNative.purchase(String(productId), String(type || "inapp"), id); } catch (e) { delete cbs[id]; resolve({ ok: false, error: "bridge_error" }); }
+          });
+        },
+        restorePurchases: function () {
+          return new Promise(function (resolve) {
+            var id = "b" + (++seq);
+            cbs[id] = resolve;
+            try { window.JRPlayBillingNative.restorePurchases(id); } catch (e) { delete cbs[id]; resolve({ ok: false, active: false, products: [] }); }
+          });
+        }
+      };
+    }
+  })();
+
+  var PIF_INAPP = [
+    { id: "jr_gift_299", price: "$2.99", label: "Spark Gift" },
+    { id: "jr_gift_999", price: "$9.99", label: "Friend Gift" },
+    { id: "jr_gift_2499", price: "$24.99", label: "Family Gift" },
+    { id: "jr_gift_9999", price: "$99.99", label: "Church Gift" },
+    { id: "jr_gift_24999", price: "$249.99", label: "Mission Gift" },
+    { id: "jr_gift_99999", price: "$999.99", label: "Kingdom Gift" }
+  ];
+  var PIF_SUBS = [
+    { id: "jr_supporter_299", price: "$2.99/mo", label: "Supporter" },
+    { id: "jr_supporter_999", price: "$9.99/mo", label: "Builder" },
+    { id: "jr_supporter_2499", price: "$24.99/mo", label: "Partner" },
+    { id: "jr_supporter_9999", price: "$99.99/mo", label: "Church Partner" },
+    { id: "jr_supporter_99999", price: "$999.99/mo", label: "Kingdom Partner" }
+  ];
+  var pifPriceCache = {};
+
+  function hasPlayBilling() {
+    try { return !!(window.JRPlayBilling && typeof window.JRPlayBilling.isAvailable === "function" && window.JRPlayBilling.isAvailable()); } catch (e) { return false; }
+  }
+  function isSupporter() {
+    try { var v = LS.get("jrm_supporter", null); return !!(v && v.active); } catch (e) { return false; }
+  }
+  function markSupporter(productId, tier) {
+    try { LS.set("jrm_supporter", { active: true, productId: productId || "", tier: tier || "supporter", ts: Date.now() }); } catch (e) {}
+    if (curTab === "profile") renderProfile();
+  }
+  function pifProfileCardHTML() {
+    if (P && (P.kids || isTeen())) return "";
+    var sup = isSupporter();
+    var nativePlay = hasPlayBilling();
+    return '<div class="pif-card" id="pifCard">' +
+      '<h4>💛 Pay It Forward · Keep JesusReels Free' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
+      '<p>100% free &amp; ad-free for everyone. Every video, song, and Watch Party stays free — optionally Pay It Forward to keep JesusReels free worldwide.</p>' +
+      (nativePlay
+        ? '<div class="pif-acts"><button class="pif-btn" data-p="pif" type="button">💛 Pay It Forward</button><button class="pif-btn sec" data-p="pif-restore" type="button">Restore</button></div>'
+        : '<div class="pif-note">100% Free &amp; Ad-Free · Optional Pay It Forward Supporter tiers available in the Google Play app.</div>') +
+      '</div>';
+  }
+
+  function openPayItForwardModal() {
+    if (P && (P.kids || isTeen())) return;
+    if (!hasPlayBilling()) { toast("Available in the Google Play app 💛"); return; }
+    var mode = "inapp";
+    function draw() {
+      var list = mode === "inapp" ? PIF_INAPP : PIF_SUBS;
+      var grid = list.map(function (t) {
+        var pr = pifPriceCache[t.id] || t.price;
+        return '<button class="pif-tier" data-sku="' + esc(t.id) + '" data-type="' + mode + '" type="button"><b>' + esc(pr) + '</b><span>' + esc(t.label) + '</span></button>';
+      }).join("");
+      openModal(
+        '<h3>💛 Pay It Forward</h3>' +
+        '<p class="sub">100% optional · Zero paywalls. Every video, song &amp; Watch Party stays free for everyone.</p>' +
+        '<div class="pif-tabs">' +
+          '<button data-pif-tab="inapp" class="' + (mode === "inapp" ? "on" : "") + '" type="button">One-Time Gift</button>' +
+          '<button data-pif-tab="subs" class="' + (mode === "subs" ? "on" : "") + '" type="button">Monthly Supporter</button>' +
+        '</div>' +
+        '<div class="pif-grid">' + grid + '</div>' +
+        '<div class="pif-foot"><button data-pif-act="restore" type="button">Restore purchases</button><button data-pif-act="close" type="button">Not now</button></div>'
+      );
+      var card = $("#modal .modal-card");
+      if (!card) return;
+      card.addEventListener("click", function (ev) {
+        var tb = ev.target.closest("[data-pif-tab]");
+        if (tb) { mode = tb.dataset.pifTab; draw(); return; }
+        var ac = ev.target.closest("[data-pif-act]");
+        if (ac) {
+          if (ac.dataset.pifAct === "close") closeModal();
+          else restorePayItForward();
+          return;
+        }
+        var sk = ev.target.closest("[data-sku]");
+        if (sk) {
+          var sku = sk.dataset.sku, tp = sk.dataset.type;
+          toast("Opening Google Play…");
+          window.JRPlayBilling.purchase(sku, tp).then(function (res) {
+            if (res && res.ok) {
+              markSupporter(res.productId || sku, res.tier || tp);
+              closeModal();
+              toast("💛 Thank you for Paying It Forward! Supporter badge unlocked.");
+            } else if (res && res.canceled) {
+              toast("Canceled — JesusReels is always 100% free ✝");
+            } else {
+              toast((res && res.message) || "Google Play billing isn't ready yet — try again soon");
+            }
+          });
+        }
+      });
+    }
+    draw();
+    window.JRPlayBilling.queryProducts().then(function (r) {
+      if (r && r.ok && Array.isArray(r.products) && r.products.length) {
+        r.products.forEach(function (p) { if (p && p.productId && p.formattedPrice) pifPriceCache[p.productId] = p.formattedPrice; });
+        if (!$("#modal").classList.contains("hidden")) draw();
+      }
+    }).catch(function () {});
+  }
+
+  function restorePayItForward() {
+    if (!hasPlayBilling()) return;
+    toast("Checking Google Play purchases…");
+    window.JRPlayBilling.restorePurchases().then(function (r) {
+      if (r && r.ok && r.active) {
+        var first = (r.products && r.products[0]) || "";
+        markSupporter(first, "restored");
+        toast("💛 Supporter badge restored!");
+      } else {
+        toast("No previous Google Play Supporter purchases found");
+      }
+    }).catch(function () { toast("Could not reach Google Play right now"); });
   }
 
   window.JRM = { version: VERSION,

@@ -27,6 +27,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="jesusreels.com" android:pathPrefix="/v/" />
+                <data android:scheme="https" android:host="jesusreels.com" android:pathPrefix="/app/" />
+                <data android:scheme="https" android:host="www.jesusreels.com" android:pathPrefix="/v/" />
+                <data android:scheme="https" android:host="www.jesusreels.com" android:pathPrefix="/app/" />
                 <data android:scheme="https" android:host="jr.vumda.workers.dev" android:pathPrefix="/v/" />
                 <data android:scheme="https" android:host="tampo-live.vumda.workers.dev" android:pathPrefix="/v/" />
             </intent-filter>

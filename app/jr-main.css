@@ -223,7 +223,7 @@ body{background:radial-gradient(120% 60% at 50% -10%,#1a1530 0%,#07080c 55%) fix
 .modal-card{box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,197,66,.18)}
 
 /* ===== mock-v3 (TA-27): 4-tab bar, one persistent player layer, gold auto-hiding control bar, full screen, PiP, Bible reader ===== */
-#tabs{grid-template-columns:repeat(4,1fr)!important}
+#tabs{grid-template-columns:repeat(5,1fr)!important}
 .yt-host{position:absolute;left:0;top:0;width:0;height:0;z-index:5;border-radius:14px;overflow:hidden;opacity:0;pointer-events:none;background:#000;will-change:transform,opacity;transition:none}
 .yt-host.on{opacity:1;transition:opacity .14s ease}
 .yt-host.away{visibility:hidden}
@@ -582,3 +582,31 @@ body.series-donate.series-mode #views{top:calc(var(--top) + 124px)}
 .intel-pill.trusted{background:rgba(245,197,66,.22);color:#ffe082}
 .intel-pill.pending{background:rgba(255,255,255,.12);color:#d0d7de}
 .intel-pill.rejected{background:rgba(255,77,79,.22);color:#ff7b7d}
+
+
+/* Phase 3 (?v=1218f): Lock .music-bar to strict 48px single-line height (matches .series-bar, zero wrapping on 360px/390px) */
+.music-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;height:48px;width:100%;box-sizing:border-box;overflow:hidden;border:none;border-top:1px solid rgba(245,197,66,.22);background:linear-gradient(90deg,rgba(245,197,66,.12),rgba(18,22,34,.96));color:#fff;text-align:left;cursor:pointer}
+.music-bar .sb-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.music-bar .sb-kicker{font-size:10.5px;font-weight:800;letter-spacing:.2px;color:#ffe082;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.music-bar .sb-name{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.music-bar .sb-cta{flex:0 0 auto;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.16);color:#ffe494;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+
+/* Phase 3 (?v=1218f): Optional "Pay It Forward" Google Play Billing card & modal (Adult mode only) */
+.sup-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(245,197,66,.18);border:1px solid rgba(245,197,66,.45);color:#ffe494;font-size:11px;font-weight:800;vertical-align:middle}
+.pif-card{margin:12px 14px 4px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(245,197,66,.14),rgba(18,22,34,.95));border:1px solid rgba(245,197,66,.3);display:flex;flex-direction:column;gap:8px}
+.pif-card h4{margin:0;font-size:15px;font-weight:800;color:#ffe494}
+.pif-card p{margin:0;font-size:12.5px;line-height:1.45;color:#d6dae6}
+.pif-acts{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.pif-btn{flex:1 1 auto;min-height:40px;padding:9px 12px;border-radius:12px;border:none;background:var(--gold);color:#1a1300;font-size:13px;font-weight:800;cursor:pointer}
+.pif-btn.sec{flex:0 0 auto;background:rgba(255,255,255,.07);color:#e4e7f0;border:1px solid rgba(255,255,255,.15);font-weight:700}
+.pif-note{font-size:11.5px;color:#b8bfd0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;line-height:1.4}
+.pif-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}
+.pif-tabs button{padding:9px 8px;border-radius:10px;border:1px solid #2b3040;background:#171a24;color:#aeb5c7;font-size:12.5px;font-weight:700;cursor:pointer}
+.pif-tabs button.on{background:rgba(245,197,66,.18);border-color:rgba(245,197,66,.55);color:#ffe494}
+.pif-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pif-tier{padding:11px 8px;border-radius:12px;border:1px solid rgba(245,197,66,.3);background:#171a24;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:58px;justify-content:center}
+.pif-tier:active{transform:scale(.97);background:rgba(245,197,66,.2)}
+.pif-tier b{font-size:15px;color:#ffe494}
+.pif-tier span{font-size:11px;color:#b4bbcc}
+.pif-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.pif-foot button{background:none;border:none;color:#9aa2b6;font-size:12px;padding:6px 4px;cursor:pointer}

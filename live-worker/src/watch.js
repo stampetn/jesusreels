@@ -167,6 +167,16 @@ export class WatchHub {
       await st.put("cfg:trusted", tl.slice(0, 200));
       await st.put(CRONK, { ts: now(), added, total: tl.length });
     }
+    /* Phase 3 (?v=1218f): owner-approved Mark Barclay Ministries (Dr. Mark T. Barclay) trusted channel */
+    const MBMK = "cron:mbm-1218f";
+    if (!(await st.get(MBMK))) {
+      const tl = (await st.get("cfg:trusted")) || [];
+      const mbm = { id: "UCmfT0wt28Nlx22DU9cVgRyQ", name: "Mark Barclay Ministries (Mark T. Barclay)", kids: false };
+      let added = 0;
+      if (!tl.some((x) => x.id === mbm.id)) { tl.push(mbm); added = 1; }
+      await st.put("cfg:trusted", tl.slice(0, 200));
+      await st.put(MBMK, { ts: now(), added, total: tl.length });
+    }
     this.seeded = true;
   }
   async aiReaction(v, force) {

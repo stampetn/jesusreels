@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     private AudioFocusRequest focusRequest;
     private boolean pausedByFocus = false;
     private final PipBridge pipBridge = new PipBridge();
+    private PlayStoreBridge playStoreBridge = null;
     private boolean pipRequested = false;
 
     /** 1.0.12 Picture-in-Picture: the web app reports whether a video is playing and whether it is landscape. */
@@ -69,6 +70,9 @@ public class MainActivity extends BridgeActivity {
         }
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().addJavascriptInterface(pipBridge, "JRNative");
+            playStoreBridge = new PlayStoreBridge(this, getBridge().getWebView());
+            getBridge().getWebView().addJavascriptInterface(playStoreBridge.reviewJs(), "JRPlayReview");
+            getBridge().getWebView().addJavascriptInterface(playStoreBridge.billingJs(), "JRPlayBillingNative");
         }
         // 1.0.13: phone Back button / swipe-back gesture goes to the web app first (window.jrHandleBack):
         // full screen -> overlays -> Series player -> Series detail -> other tab -> Reels (double Back to exit).
@@ -106,6 +110,12 @@ public class MainActivity extends BridgeActivity {
     private void js(String code) {
         final WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv != null) wv.post(() -> wv.evaluateJavascript("(function(){try{" + code + ";}catch(e){}})()", null));
+    }
+
+    @Override
+    public void onDestroy() {
+        if (playStoreBridge != null) playStoreBridge.destroy();
+        super.onDestroy();
     }
 
     @Override

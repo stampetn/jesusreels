@@ -434,7 +434,7 @@ export async function runSeriesDiscover(env, opts = {}) {
   if (!B.take(2)) return { ok: false };
   const idx = await loadIndex(env); const all = await loadAll(env, idx);
   const knownLists = new Set(Object.values(all).map((s) => s.list));
-  const channels = [...new Set(SERIES_SEED.series.map((s) => s.channelId).filter(Boolean).concat(idx.channels))];
+  const channels = [...new Set(SERIES_SEED.series.map((s) => s.channelId).filter(Boolean).concat(["UCmfT0wt28Nlx22DU9cVgRyQ"], idx.channels))];
   const cands = [];
   /* 1) trusted official channels, two per run */
   for (let i = 0; i < 2 && channels.length; i++) {
