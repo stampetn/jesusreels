@@ -31,7 +31,7 @@ ROOMS = "main"
 GROK_MODEL = "grok-4.7"
 PLAY_PACKAGE = "com.vumda.jr"
 # Origins allowed to open the WebSocket and call /ai. Capacitor Android serves the app from https://localhost.
-ALLOWED_ORIGINS = "https://localhost,http://localhost,capacitor://localhost,https://tampo-live.vumda.workers.dev"
+ALLOWED_ORIGINS = "https://localhost,http://localhost,capacitor://localhost,https://tampo-live.vumda.workers.dev,https://jr.vumda.workers.dev,https://jesusreels.com,https://www.jesusreels.com"
 ENVIRONMENT = "production"
 # Cost guard: max Grok calls per day for Buddy reactions (one call per approved video, cached)
 AI_DAILY_MAX = "50"

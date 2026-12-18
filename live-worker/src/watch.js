@@ -844,6 +844,241 @@ export class WatchHub {
       hits.forEach((v) => { if (!channelId && /^UC[\w-]{22}$/.test(String(v.channelId || ""))) channelId = v.channelId; if (!authorUrl && /^https:\/\/(www\.)?youtube\.com\//.test(String(v.authorUrl || ""))) authorUrl = v.authorUrl; });
       return j({ ok: true, videos: hits.map((v) => this.pub(v, cm[v.id])), channelId, authorUrl });
     }
+    /* TA-43 (?v=1218d): Live Watch Parties (auto-expire after 4h idle) */
+    if (op === "party/create" || op === "party/list" || op === "party/state" || op === "party/react" || op === "party/pray") {
+      const now = Date.now(), EXPIRE_MS = 4 * 3600000, VIEWER_MS = 45000;
+      const PARTY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const BAD_WORDS = /\b(fuck|shit|bitch|asshole|cunt|dick|pussy|whore|slut|nigger|faggot|porn|xxx|kill\s+yourself)\b|https?:\/\/|www\./i;
+      const pruneViewers = (p) => {
+        const vm = p.viewersMap || {};
+        for (const k of Object.keys(vm)) if (now - vm[k] > VIEWER_MS) delete vm[k];
+        p.viewersMap = vm;
+        return Object.keys(vm).length;
+      };
+      const pubParty = (p) => ({
+        id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
+        hostName: p.hostName || "Friend", seriesId: p.seriesId || "", part: p.part | 0,
+        isLive: !!p.isLive, isPublic: p.isPublic !== false,
+        startedAt: p.startedAt, elapsedSec: Math.max(0, Math.floor((now - p.startedAt) / 1000)),
+        viewers: Math.max(1, pruneViewers(p)),
+        reactions: p.reactions || { amen: 0, fire: 0, love: 0 },
+        recentReactions: (p.recentReactions || []).filter((x) => now - x.ts < 20000).slice(-15),
+        prayers: (p.prayers || []).slice(-40)
+      });
+      if (op === "party/create") {
+        let pid = "";
+        for (let tries = 0; tries < 8; tries++) {
+          let c = "";
+          const rnd = crypto.getRandomValues(new Uint8Array(6));
+          for (let i = 0; i < 6; i++) c += PARTY_CHARS[rnd[i] % PARTY_CHARS.length];
+          if (!(await st.get("party:" + c))) { pid = c; break; }
+        }
+        if (!pid) return j({ ok: false, error: "room_busy" }, 503);
+        const vm = {};
+        if (b.sid) vm[str(b.sid, 40)] = now;
+        const p = {
+          id: pid, videoId: str(b.videoId, 16), title: str(b.title || "Watch Party", 120),
+          author: str(b.author || "", 80), hostName: str(b.hostName || "Friend", 32),
+          seriesId: str(b.seriesId || "", 48), part: Math.max(0, Number(b.part) | 0),
+          isLive: !!b.isLive, isPublic: b.isPublic !== false,
+          startedAt: now, lastActive: now, viewersMap: vm,
+          reactions: { amen: 0, fire: 0, love: 0 }, recentReactions: [], prayers: []
+        };
+        await st.put("party:" + pid, p);
+        const idx = (await st.get("party:index")) || [];
+        idx.unshift(pid);
+        await st.put("party:index", [...new Set(idx)].slice(0, 60));
+        return j({ ok: true, partyId: pid, url: "https://jesusreels.com/app/?party=" + pid, party: pubParty(p) });
+      }
+      if (op === "party/list") {
+        const idx = (await st.get("party:index")) || [];
+        const live = [], keep = [];
+        for (const id of idx) {
+          const p = await st.get("party:" + id);
+          if (!p || now - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) {
+            if (p) await st.delete("party:" + id);
+            continue;
+          }
+          keep.push(id);
+          if (p.isPublic !== false) {
+            const vc = pruneViewers(p);
+            live.push({
+              id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
+              hostName: p.hostName || "Friend", seriesId: p.seriesId || "", isLive: !!p.isLive,
+              viewers: Math.max(1, vc), startedAt: p.startedAt,
+              reactions: p.reactions || { amen: 0, fire: 0, love: 0 }
+            });
+          }
+        }
+        if (keep.length !== idx.length) await st.put("party:index", keep);
+        live.sort((a, c) => (c.viewers - a.viewers) || (c.startedAt - a.startedAt));
+        return j({ ok: true, parties: live.slice(0, 20) });
+      }
+      const pid = str(b.id, 12).toUpperCase();
+      const p = await st.get("party:" + pid);
+      if (!p || now - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) {
+        if (p) await st.delete("party:" + pid);
+        return j({ ok: false, error: "not_found", message: "This Watch Party has ended." }, 404);
+      }
+      if (op === "party/state") {
+        p.lastActive = now;
+        if (b.sid) { p.viewersMap = p.viewersMap || {}; p.viewersMap[str(b.sid, 40)] = now; }
+        pruneViewers(p);
+        await st.put("party:" + pid, p);
+        return j({ ok: true, party: pubParty(p) });
+      }
+      if (op === "party/react") {
+        const k = ["amen", "fire", "love"].includes(b.kind) ? b.kind : "amen";
+        p.reactions = p.reactions || { amen: 0, fire: 0, love: 0 };
+        p.reactions[k] = (p.reactions[k] | 0) + 1;
+        p.recentReactions = (p.recentReactions || []).filter((x) => now - x.ts < 20000);
+        p.recentReactions.push({ kind: k, ts: now });
+        if (p.recentReactions.length > 20) p.recentReactions = p.recentReactions.slice(-20);
+        p.lastActive = now;
+        await st.put("party:" + pid, p);
+        return j({ ok: true, reactions: p.reactions, recentReactions: p.recentReactions });
+      }
+      if (op === "party/pray") {
+        const txt = str(b.text, 160).replace(/\s+/g, " ").trim();
+        if (!txt) return j({ ok: false, error: "empty" }, 400);
+        if (BAD_WORDS.test(txt)) return j({ ok: false, error: "filtered", message: "Please keep prayers respectful and link-free." }, 400);
+        const name = str(b.name || "Friend", 28).replace(/\s+/g, " ").trim() || "Friend";
+        p.prayers = (p.prayers || []).slice(-39);
+        p.prayers.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), name, text: txt, ts: now });
+        p.lastActive = now;
+        await st.put("party:" + pid, p);
+        return j({ ok: true, prayers: p.prayers });
+      }
+    }
+    /* TA-43 (?v=1218d): Live User Intel + Self-Improving Feed Engine */
+    if (op === "intel/event" || op === "intel/boosts" || op === "intel/summary") {
+      const now = Date.now(), ACTIVE_MS = 5 * 60000;
+      const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
+      if (op === "intel/event") {
+        const ev = str(b.ev, 20);
+        const VALID_EVS = new Set(["visit", "play", "complete", "skip", "search", "share", "helped", "party_join"]);
+        if (!VALID_EVS.has(ev)) return j({ ok: false, error: "bad_event" }, 400);
+        const sid = str(b.sid || ("anon-" + Math.random().toString(36).slice(2, 10)), 40);
+        const country = /^[A-Z]{2,4}$/.test(String(b.country || "")) ? String(b.country) : "XX";
+        const platform = ["android", "ios", "web"].includes(b.platform) ? b.platform : "web";
+        const mode = ["adult", "teen", "kids"].includes(b.mode) ? b.mode : "adult";
+        const dk = dayKey(now);
+        // Active sessions (last 5 min)
+        const act = (await st.get("intel:active")) || {};
+        for (const k of Object.keys(act)) if (now - act[k].ts > ACTIVE_MS) delete act[k];
+        act[sid] = { ts: now, country, platform, mode };
+        const actKeys = Object.keys(act);
+        if (actKeys.length > 1000) {
+          actKeys.sort((a, c) => act[a].ts - act[c].ts).slice(0, actKeys.length - 1000).forEach((k) => delete act[k]);
+        }
+        await st.put("intel:active", act);
+        // Daily rolling bucket (last 14 days)
+        const d = (await st.get("intel:day:" + dk)) || { day: dk, visits: 0, sids: [], byCountry: {}, byPlatform: {}, byMode: {}, events: {}, searches: {} };
+        const isNewSid = !d.sids.includes(sid);
+        if (ev === "visit" || isNewSid) {
+          if (isNewSid && d.sids.length < 2500) d.sids.push(sid);
+          if (ev === "visit" || isNewSid) {
+            d.visits = (d.visits | 0) + (ev === "visit" ? 1 : (isNewSid ? 1 : 0));
+            d.byCountry[country] = (d.byCountry[country] | 0) + 1;
+            d.byPlatform[platform] = (d.byPlatform[platform] | 0) + 1;
+            d.byMode[mode] = (d.byMode[mode] | 0) + 1;
+          }
+        }
+        d.events[ev] = (d.events[ev] | 0) + 1;
+        if (ev === "search" && b.q) {
+          const sq = str(b.q, 60).toLowerCase().trim();
+          if (sq.length >= 2) {
+            d.searches[sq] = (d.searches[sq] | 0) + 1;
+            const sk = Object.keys(d.searches);
+            if (sk.length > 100) {
+              sk.sort((a, c) => d.searches[c] - d.searches[a]).slice(80).forEach((k) => delete d.searches[k]);
+            }
+          }
+        }
+        await st.put("intel:day:" + dk, d);
+        // Keep 14-day index & prune older
+        const days = (await st.get("intel:days")) || [];
+        if (!days.includes(dk)) {
+          days.push(dk);
+          days.sort();
+          while (days.length > 14) { const old = days.shift(); if (old) await st.delete("intel:day:" + old); }
+          await st.put("intel:days", days);
+        }
+        // Per-video engagement counters
+        const vid = str(b.vid, 60);
+        if (vid && (ev === "play" || ev === "complete" || ev === "skip" || ev === "share" || ev === "helped")) {
+          const vm = (await st.get("intel:vids")) || {};
+          const cur = vm[vid] || { views: 0, completes: 0, skips: 0, shares: 0, helped: 0, ts: now };
+          if (ev === "play") cur.views++;
+          else if (ev === "complete") cur.completes++;
+          else if (ev === "skip") cur.skips++;
+          else if (ev === "share") cur.shares++;
+          else if (ev === "helped") cur.helped++;
+          cur.ts = now;
+          vm[vid] = cur;
+          const vk = Object.keys(vm);
+          if (vk.length > 650) {
+            vk.sort((a, c) => (vm[a].ts || 0) - (vm[c].ts || 0)).slice(0, vk.length - 600).forEach((k) => delete vm[k]);
+          }
+          await st.put("intel:vids", vm);
+        }
+        return j({ ok: true });
+      }
+      if (op === "intel/boosts") {
+        const vm = (await st.get("intel:vids")) || {};
+        const scored = Object.entries(vm).map(([id, c]) => ({
+          id,
+          score: (c.completes | 0) * 2 + (c.helped | 0) * 3 + (c.shares | 0) * 2 - (c.skips | 0) * 1.5,
+          skips: c.skips | 0
+        }));
+        const boost = scored.filter((x) => x.score >= 2).sort((a, c) => c.score - a.score).slice(0, 60).map((x) => x.id);
+        const demote = scored.filter((x) => x.skips >= 2 && x.score <= -2).sort((a, c) => a.score - c.score).slice(0, 60).map((x) => x.id);
+        return j({ ok: true, boost, demote, updatedAt: new Date(now).toISOString() });
+      }
+      if (op === "intel/summary") {
+        const act = (await st.get("intel:active")) || {};
+        let activeNow = 0;
+        for (const k of Object.keys(act)) if (now - act[k].ts <= ACTIVE_MS) activeNow++;
+        const dk = dayKey(now);
+        const days = ((await st.get("intel:days")) || []).slice(-7);
+        const today = (await st.get("intel:day:" + dk)) || { visits: 0, sids: [], byCountry: {}, byPlatform: {}, byMode: {}, events: {}, searches: {} };
+        let visits7d = 0;
+        const byCountry = {}, byPlatform = {}, byMode = {}, searches = {};
+        const addMap = (dst, src) => { for (const [k, v] of Object.entries(src || {})) dst[k] = (dst[k] | 0) + (v | 0); };
+        for (const d of (days.length ? days : [dk])) {
+          const row = d === dk ? today : (await st.get("intel:day:" + d));
+          if (!row) continue;
+          visits7d += (row.visits | 0);
+          addMap(byCountry, row.byCountry);
+          addMap(byPlatform, row.byPlatform);
+          addMap(byMode, row.byMode);
+          addMap(searches, row.searches);
+        }
+        const topSearches = Object.entries(searches).sort((a, c) => c[1] - a[1]).slice(0, 15).map(([q, count]) => ({ q, count }));
+        const vm = (await st.get("intel:vids")) || {};
+        const scored = Object.entries(vm).map(([id, c]) => ({
+          id, views: c.views | 0, completes: c.completes | 0, skips: c.skips | 0, shares: c.shares | 0, helped: c.helped | 0,
+          score: Number(((c.completes | 0) * 2 + (c.helped | 0) * 3 + (c.shares | 0) * 2 - (c.skips | 0) * 1.5).toFixed(1))
+        }));
+        const topClips = scored.filter((x) => x.score > 0).sort((a, c) => c.score - a.score).slice(0, 12);
+        const highSkipClips = scored.filter((x) => x.skips >= 2 && x.score < 0).sort((a, c) => a.score - c.score).slice(0, 12);
+        return j({
+          ok: true,
+          activeNow,
+          visitsToday: today.visits | 0,
+          uniqueToday: (today.sids || []).length,
+          visits7d,
+          byCountry,
+          byPlatform,
+          byMode,
+          eventsToday: today.events || {},
+          topSearches,
+          topClips,
+          highSkipClips,
+          updatedAt: new Date(now).toISOString()
+        });
+      }
+    }
     if (op === "ismod") return j({ mod: !!(await st.get("mod:" + str(b.uid, 32))) });
     return j({ error: "unknown_op" }, 404);
   }

@@ -407,6 +407,89 @@ export default {
         });
         return json(r.j, r.status, h);
       }
+      /* TA-43 (?v=1218d): Live Watch Parties (free on WatchHub DO) */
+      if (op === "party/create" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("pc|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many Watch Parties created. Try again soon." }, 429, h);
+        const pb = await readJson(req, 2048);
+        if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const videoId = String(pb.videoId || "").trim();
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return json({ ok: false, error: "bad_video" }, 400, h);
+        const r = await call(watchStub(env), "/party/create", {
+          videoId,
+          title: String(pb.title || "Watch Party").trim().slice(0, 120),
+          author: String(pb.author || "").trim().slice(0, 80),
+          hostName: String(pb.hostName || "Friend").trim().slice(0, 32),
+          seriesId: /^[a-z0-9-]{2,48}$/.test(String(pb.seriesId || "")) ? String(pb.seriesId) : "",
+          part: Math.max(0, Number(pb.part) | 0),
+          isLive: !!pb.isLive,
+          isPublic: pb.isPublic !== false,
+          sid: String(pb.sid || "").slice(0, 40)
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "party/list" && req.method === "GET") {
+        const r = await call(watchStub(env), "/party/list", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=10" }));
+      }
+      if (op === "party/state" && req.method === "GET") {
+        const pid = String(url.searchParams.get("id") || "").trim().toUpperCase().slice(0, 12);
+        const sid = String(url.searchParams.get("sid") || "").trim().slice(0, 40);
+        if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
+        const r = await call(watchStub(env), "/party/state", { id: pid, sid });
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store" }));
+      }
+      if (op === "party/react" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("pr|" + ip, 90, 60000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const pb = await readJson(req, 512);
+        if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const pid = String(pb.id || "").trim().toUpperCase().slice(0, 12);
+        const kind = ["amen", "fire", "love"].includes(pb.kind) ? pb.kind : "amen";
+        if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
+        const r = await call(watchStub(env), "/party/react", { id: pid, kind });
+        return json(r.j, r.status, h);
+      }
+      if (op === "party/pray" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("pp|" + ip, 15, 60000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const pb = await readJson(req, 1024);
+        if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const pid = String(pb.id || "").trim().toUpperCase().slice(0, 12);
+        if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
+        const r = await call(watchStub(env), "/party/pray", {
+          id: pid,
+          name: String(pb.name || "Friend").trim().slice(0, 28),
+          text: String(pb.text || "").trim().slice(0, 160)
+        });
+        return json(r.j, r.status, h);
+      }
+      /* TA-43 (?v=1218d): Live User Intel + Self-Improving Feed Engine (zero-PII, free on WatchHub DO) */
+      if (op === "intel/event" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("ie|" + ip, 240, 60000)) return json({ ok: true, throttled: true }, 200, h);
+        const ib = await readJson(req, 1024);
+        if (!ib || typeof ib !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
+        const r = await call(watchStub(env), "/intel/event", {
+          sid: String(ib.sid || "").trim().slice(0, 40),
+          platform: String(ib.platform || "web").toLowerCase().slice(0, 16),
+          mode: String(ib.mode || "adult").toLowerCase().slice(0, 12),
+          ev: String(ib.ev || "").toLowerCase().slice(0, 20),
+          vid: String(ib.vid || "").trim().slice(0, 60),
+          q: String(ib.q || "").trim().slice(0, 80),
+          country
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "intel/boosts" && req.method === "GET") {
+        const r = await call(watchStub(env), "/intel/boosts", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
+      }
+      if (op === "intel/summary" && req.method === "GET") {
+        const r = await call(watchStub(env), "/intel/summary", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=30" }));
+      }
       /* TA-25: community votes. did may carry ":profileId" so each family profile votes on its own. */
       if (op === "votes" && req.method === "GET") { const r = await call(watchStub(env), "/votes", {}); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=20" })); }
       if (op === "vote" && req.method === "POST") {

@@ -1,0 +1,510 @@
+{
+  "v": 1,
+  "builtAt": "2026-12-18T13:45:00Z",
+  "shelves": [
+    {
+      "key": "bible_stories",
+      "title": "📖 Bible Stories",
+      "audience": "adult_teen",
+      "ids": [
+        "bs-creation-exodus",
+        "bs-ot-heroes",
+        "bs-gospels-jesus",
+        "bs-acts-revelation"
+      ]
+    },
+    {
+      "key": "kids_bible_stories",
+      "title": "📖 Kids Bible Stories",
+      "audience": "kids",
+      "ids": [
+        "bs-kids-ot",
+        "bs-kids-jesus"
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "bs-creation-exodus",
+      "title": "Creation, Noah & Exodus",
+      "channel": "BibleProject",
+      "shelf": "bible_stories",
+      "audience": "adult_teen",
+      "row": "bible_stories",
+      "poster": "https://i.ytimg.com/vi/GQI72THyO5I/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "GQI72THyO5I",
+          "t": "Genesis Part 1: Creation, Fall & Noah's Ark",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Genesis 1:1",
+            "text": "In the beginning, God created the heavens and the earth."
+          }
+        },
+        {
+          "v": "F4isSyennFo",
+          "t": "Genesis Part 2: Abraham, Isaac, Jacob & Joseph",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 20,
+          "reelEnd": 65,
+          "verse": {
+            "ref": "Genesis 12:2-3",
+            "text": "I will make of you a great nation. I will bless you and make your name great. You will be a blessing. In you all the families of the earth will be blessed."
+          }
+        },
+        {
+          "v": "jH_aojNJM3E",
+          "t": "Exodus Part 1: Moses, the Plagues & the Red Sea",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "Exodus 14:14",
+            "text": "Yahweh will fight for you, and you shall be still."
+          }
+        },
+        {
+          "v": "b0GhR-2kPKI",
+          "t": "Exodus Part 2: Mount Sinai, Covenant & Tabernacle",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Exodus 19:5",
+            "text": "Now therefore, if you will indeed obey my voice, and keep my covenant, then you shall be my own possession from among all peoples; for all the earth is mine."
+          }
+        },
+        {
+          "v": "q5QEH9bH8AU",
+          "t": "Deuteronomy: Moses' Final Call to Love God",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Deuteronomy 6:4-5",
+            "text": "Hear, Israel: Yahweh is our God. Yahweh is one. You shall love Yahweh your God with all your heart, with all your soul, and with all your might."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs-ot-heroes",
+      "title": "David, Daniel & OT Heroes",
+      "channel": "BibleProject",
+      "shelf": "bible_stories",
+      "audience": "adult_teen",
+      "row": "bible_stories",
+      "poster": "https://i.ytimg.com/vi/QJOju5Dw0V0/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "JqOqJlFF_eU",
+          "t": "Joshua: Crossing Jordan & the Promised Land",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Joshua 1:9",
+            "text": "Be strong and courageous. Don't be afraid. Don't be dismayed, for Yahweh your God is with you wherever you go."
+          }
+        },
+        {
+          "v": "QJOju5Dw0V0",
+          "t": "1 Samuel: Young David & Goliath",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "1 Samuel 17:47",
+            "text": "All this assembly may know that Yahweh doesn't save with sword and spear; for the battle is Yahweh's."
+          }
+        },
+        {
+          "v": "YvoWDXNDJgs",
+          "t": "2 Samuel: King David & God's Eternal Promise",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "2 Samuel 7:16",
+            "text": "Your house and your kingdom will be made sure forever before you. Your throne will be established forever."
+          }
+        },
+        {
+          "v": "9cSC9uobtPM",
+          "t": "Daniel: Faith in Babylon & the Lions' Den",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "Daniel 6:22",
+            "text": "My God has sent his angel, and has shut the lions' mouths, and they have not hurt me; because innocence was found in me before him."
+          }
+        },
+        {
+          "v": "JydNSlufRIs",
+          "t": "Esther: Courage for Such a Time as This",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Esther 4:14",
+            "text": "Who knows if you haven't come to the kingdom for such a time as this?"
+          }
+        },
+        {
+          "v": "dLIabZc0O4c",
+          "t": "Jonah: God's Relentless Mercy",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Jonah 2:9",
+            "text": "Salvation belongs to Yahweh."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs-gospels-jesus",
+      "title": "Life of Jesus · The Gospels",
+      "channel": "The Chosen & Jesus Film",
+      "shelf": "bible_stories",
+      "audience": "adult_teen",
+      "row": "bible_stories",
+      "poster": "https://i.ytimg.com/vi/hWGCkovAUWM/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "hWGCkovAUWM",
+          "t": "The Miracle of the Fish (Luke 5)",
+          "a": "The Chosen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Luke 5:10-11",
+            "text": "Jesus said to Simon, 'Don't be afraid. From now on you will be catching people alive.' When they had brought their boats to land, they left everything, and followed him."
+          }
+        },
+        {
+          "v": "VL8DThllZAY",
+          "t": "Jesus Heals the Leper (Matthew 8)",
+          "a": "The Chosen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 35,
+          "reelEnd": 80,
+          "verse": {
+            "ref": "Matthew 8:3",
+            "text": "Jesus stretched out his hand and touched him, saying, 'I want to. Be made clean.' Immediately his leprosy was cleansed."
+          }
+        },
+        {
+          "v": "dlBOmQ1PaMY",
+          "t": "Jesus Heals the Paralytic (Matthew 9)",
+          "a": "The Chosen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Matthew 9:2",
+            "text": "Jesus, seeing their faith, said to the paralytic, 'Son, cheer up! Your sins are forgiven you.'"
+          }
+        },
+        {
+          "v": "pYEmdFyWBq8",
+          "t": "Healed by Touching the Hem of His Garment (Luke 8)",
+          "a": "The Chosen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Luke 8:48",
+            "text": "He said to her, 'Daughter, cheer up. Your faith has made you well. Go in peace.'"
+          }
+        },
+        {
+          "v": "gxT8N0uJJs8",
+          "t": "Jesus Feeds the 5,000 (John 6)",
+          "a": "The Chosen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "John 6:35",
+            "text": "Jesus said to them, 'I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty.'"
+          }
+        },
+        {
+          "v": "QB_3Rl5MQ9g",
+          "t": "The True Story of Jesus · Gospel of Matthew (LUMO)",
+          "a": "Jesus Film",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Matthew 28:6",
+            "text": "He is not here, for he has risen, just like he said."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs-acts-revelation",
+      "title": "Acts & Revelation",
+      "channel": "BibleProject",
+      "shelf": "bible_stories",
+      "audience": "adult_teen",
+      "row": "bible_stories",
+      "poster": "https://i.ytimg.com/vi/CGbNw855ksw/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "JQhkWmFJKnA",
+          "t": "Pentecost: The Holy Spirit Poured Out (Acts 2)",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Acts 2:4",
+            "text": "They were all filled with the Holy Spirit and began to speak with other languages, as the Spirit gave them the ability to speak."
+          }
+        },
+        {
+          "v": "CGbNw855ksw",
+          "t": "Acts Part 1: Birth of the Early Church",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Acts 1:8",
+            "text": "You will receive power when the Holy Spirit has come upon you. You will be witnesses to me in Jerusalem, in all Judea and Samaria, and to the uttermost parts of the earth."
+          }
+        },
+        {
+          "v": "Z-17KxpjL0Q",
+          "t": "Acts Part 2: Paul's Journeys to the Ends of the Earth",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Acts 16:31",
+            "text": "They said, 'Believe in the Lord Jesus Christ, and you will be saved, you and your household.'"
+          }
+        },
+        {
+          "v": "5nvVVcYD-0w",
+          "t": "Revelation Part 1: Vision of the Risen King",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "Revelation 1:8",
+            "text": "'I am the Alpha and the Omega,' says the Lord God, 'who is and who was and who is to come, the Almighty.'"
+          }
+        },
+        {
+          "v": "QpnIrbq2bKo",
+          "t": "Revelation Part 2: New Heaven & New Earth",
+          "a": "BibleProject",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "Revelation 21:4",
+            "text": "He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain, any more."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs-kids-ot",
+      "title": "Kids Old Testament Adventures",
+      "channel": "Saddleback Kids",
+      "shelf": "kids_bible_stories",
+      "audience": "kids",
+      "row": "kids_bible_stories",
+      "poster": "https://i.ytimg.com/vi/Ze4O_MZPp-o/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "Ze4O_MZPp-o",
+          "t": "God Makes Everything | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Genesis 1:31",
+            "text": "God saw everything that he had made, and, behold, it was very good."
+          }
+        },
+        {
+          "v": "qzYjy6lhRag",
+          "t": "Noah's Ark | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Genesis 9:13",
+            "text": "I set my rainbow in the cloud, and it will be a sign of a covenant between me and the earth."
+          }
+        },
+        {
+          "v": "OumzcFxfIfw",
+          "t": "David Chosen to Be King | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "1 Samuel 16:7",
+            "text": "Man looks at the outward appearance, but Yahweh looks at the heart."
+          }
+        },
+        {
+          "v": "bEM_X25DWPk",
+          "t": "Daniel in the Lions' Den | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Daniel 6:22",
+            "text": "My God has sent his angel, and has shut the lions' mouths, and they have not hurt me."
+          }
+        },
+        {
+          "v": "WOSadLyqshg",
+          "t": "Jonah and the Fish | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Jonah 2:2",
+            "text": "I called because of my affliction to Yahweh. He answered me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs-kids-jesus",
+      "title": "Kids Stories of Jesus",
+      "channel": "Saddleback Kids",
+      "shelf": "kids_bible_stories",
+      "audience": "kids",
+      "row": "kids_bible_stories",
+      "poster": "https://i.ytimg.com/vi/U69Ag6wEyB0/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "0IgtVIwagIM",
+          "t": "Jesus is Born | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Luke 2:11",
+            "text": "For there is born to you today, in David's city, a Savior, who is Christ the Lord."
+          }
+        },
+        {
+          "v": "U69Ag6wEyB0",
+          "t": "Jesus Walks on Water | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Matthew 14:27",
+            "text": "Immediately Jesus spoke to them, saying, 'Cheer up! It is I! Don't be afraid.'"
+          }
+        },
+        {
+          "v": "S6rj9cAJrWE",
+          "t": "Jesus Feeds the 5,000 | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "John 6:11",
+            "text": "Jesus took the loaves; and having given thanks, he distributed to the disciples, and the disciples to those who were sitting down."
+          }
+        },
+        {
+          "v": "osfQg4yKtq8",
+          "t": "The Good Samaritan (Luke 10:25-37)",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Luke 10:27",
+            "text": "You shall love the Lord your God with all your heart, with all your soul, with all your strength, and with all your mind; and your neighbor as yourself."
+          }
+        },
+        {
+          "v": "4VtcF_fOoWY",
+          "t": "The Story of Easter for Kids | Stories of the Bible",
+          "a": "Saddleback Kids",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Matthew 28:6",
+            "text": "He is not here, for he has risen, just like he said."
+          }
+        }
+      ]
+    }
+  ]
+}
