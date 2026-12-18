@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218l", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218m", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -140,14 +140,20 @@
   var DEFAULTS = [
     { id: "dad", name: "Dad", icon: "🦁", color: "dad", kids: false },
     { id: "mom", name: "Mom", icon: "🕊️", color: "mom", kids: false },
-    { id: "kids", name: "Kids (7)", icon: "🐑", color: "kids", kids: true },
-    { id: "teen", name: "Teen", icon: "jr:flame", color: "purple", kids: false, tier: "teen" }
+    { id: "teen", name: "Teen", icon: "jr:flame", color: "purple", kids: false, tier: "teen" },
+    { id: "kids", name: "Kids (7)", icon: "🐑", color: "kids", kids: true }
   ];
   /* TA-38: profile tier Kids · Teen · Adult. Old saved profiles only have kids:true/false -> kids:true = "kids", otherwise "adult". */
   function tierOfProfile(p) { if (!p) return "adult"; if (p.tier === "kids" || p.tier === "teen" || p.tier === "adult") return p.tier; return p.kids ? "kids" : "adult"; }
   function normProfiles(list) { return (Array.isArray(list) ? list : DEFAULTS.slice()).filter(Boolean).map(function (p) { p = Object.assign({}, p); p.tier = tierOfProfile(p); p.kids = p.tier === "kids"; return p; }); }
   var profiles = normProfiles(LS.get("jrm_profiles", null) || DEFAULTS.slice());
-  if (!profiles.some(function (p) { return p.id === "teen"; }) && !LS.get("jrm_teen_added", false)) { profiles.push(Object.assign({}, DEFAULTS[3])); LS.set("jrm_profiles", profiles); LS.set("jrm_teen_added", true); }   /* existing users get the built-in Teen profile once; their saved profiles stay */
+  if (!profiles.some(function (p) { return p.id === "teen"; }) && !LS.get("jrm_teen_added", false)) { profiles.push(Object.assign({}, DEFAULTS.find(function (d) { return d.id === "teen"; }))); LS.set("jrm_profiles", profiles); LS.set("jrm_teen_added", true); }   /* existing users get the built-in Teen profile once; their saved profiles stay */
+  /* TA-53 (?v=1218m): one-time order fix - built-in Teen moves to the left of built-in Kids (7) on row 2. Only swaps when Kids sits immediately before Teen; custom profiles and per-profile data (keyed by id) stay untouched. */
+  if (LS.get("jr_prof_order_v2", "") !== "1") {
+    var ki = profiles.findIndex(function (p) { return p.id === "kids"; }), ti = profiles.findIndex(function (p) { return p.id === "teen"; });
+    if (ki >= 0 && ti === ki + 1) { var tmpP = profiles[ki]; profiles[ki] = profiles[ti]; profiles[ti] = tmpP; LS.set("jrm_profiles", profiles); }
+    LS.set("jr_prof_order_v2", "1");
+  }
   function PT() { return tierOfProfile(P); }
   function isTeen() { return !!P && PT() === "teen"; }
   var P = null, S = null;
@@ -1994,14 +2000,30 @@
     if (lock && (id === "__add" || !p.kids)) pinPad("Parent PIN", "Kids Mode was on. Enter the Parent PIN to switch.", function (v) { if (v !== pin()) return false; $("#pkGrid").dataset.lock = ""; setTimeout(go, 30); return true; });
     else go();
   });
-  $("#pkManage").addEventListener("click", function () {
-    var custom = profiles.filter(function (p) { return !DEFAULTS.some(function (d) { return d.id === p.id; }); });
-    openModal("<h3>Manage profiles</h3><p>Dad, Mom, Kids (7) and Teen are built in. Profiles you added can be removed here.</p>" + (custom.length ? custom.map(function (p) { return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · KIDS" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><button type="button" data-del="' + esc(p.id) + '">🗑 Remove</button></div>'; }).join("") : '<p>No extra profiles yet.</p>') + '<div class="mbtns"><button type="button" data-x="1">Done</button></div>');
-    $("#modalCard").addEventListener("click", function (e) {
-      var d = e.target.closest("[data-del]"); if (d) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); }
-      if (e.target.closest("[data-x]")) closeModal();
-    });
+  function manageHTML() {
+    return '<div data-manage="1"><h3>Manage profiles</h3><p>Tap ▲ ▼ to change the order on Who\'s watching?. Dad, Mom, Teen and Kids (7) are built in; profiles you added can also be removed here.</p>' +
+      profiles.map(function (p, i) {
+        var built = DEFAULTS.some(function (d) { return d.id === p.id; });
+        return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · KIDS" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><span class="mg-acts">' +
+          '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="-1" aria-label="Move ' + esc(p.name) + ' up"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
+          '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="1" aria-label="Move ' + esc(p.name) + ' down"' + (i === profiles.length - 1 ? " disabled" : "") + '>▼</button>' +
+          (built ? "" : '<button type="button" data-del="' + esc(p.id) + '">🗑</button>') + "</span></div>";
+      }).join("") + '<div class="mbtns"><button type="button" data-x="1">Done</button></div></div>';
+  }
+  /* TA-53 (?v=1218m): Manage profiles lists every profile with ▲ ▼ reorder (one delegated listener, so reopening never stacks handlers). */
+  $("#modalCard").addEventListener("click", function (e) {
+    if (!e.currentTarget.querySelector("[data-manage]")) return;
+    var mv = e.target.closest("[data-mv]");
+    if (mv && !mv.disabled) {
+      var a = profiles.findIndex(function (p) { return p.id === mv.dataset.mv; }), b = a + (+mv.dataset.dir);
+      if (a >= 0 && b >= 0 && b < profiles.length) { var t = profiles[a]; profiles[a] = profiles[b]; profiles[b] = t; LS.set("jrm_profiles", profiles); $("#modalCard").innerHTML = manageHTML(); showPicker(true); }
+      return;
+    }
+    var d = e.target.closest("[data-del]");
+    if (d && !DEFAULTS.some(function (x) { return x.id === d.dataset.del; })) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); return; }
+    if (e.target.closest("[data-x]")) closeModal();
   });
+  $("#pkManage").addEventListener("click", function () { openModal(manageHTML()); });
   function addProfile() {
     var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0], tier: "adult" };
     openModal('<div class="np-head"><div class="np-prev" id="npPrev"></div><div><h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p></div></div><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma" autocomplete="off"></label>' +

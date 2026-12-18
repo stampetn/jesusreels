@@ -876,3 +876,15 @@ body.kids-mode #tabs [data-tab="live"]{display:none!important}
 
 /* Never show floating bottom install banner over video controls */
 #grBanner{display:none!important}
+
+/* TA-53 (?v=1218m): Manage profiles reorder buttons */
+.mg-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.mg-mv{min-width:36px;padding:6px 8px}
+.mg-mv[disabled]{opacity:.3}
+
+/* TA-53 (?v=1218m): short mobile viewports (phone browser with address + bottom bars) - shrink the Reels action rail so 🙏 Amen never slides up under #lanesBar */
+@media (max-height: 800px){
+  .slide .rail{gap:clamp(3px,(100dvh - 620px) / 16,10px);padding-bottom:10px}
+  .slide .rail .rb{gap:1px;font-size:10px;line-height:1.15}
+  .slide .rail .rb i{width:clamp(30px,(100dvh - 430px) / 6,42px);height:clamp(30px,(100dvh - 430px) / 6,42px);font-size:clamp(15px,(100dvh - 430px) / 13,20px)}
+}
