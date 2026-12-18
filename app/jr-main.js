@@ -485,10 +485,13 @@
     var showSeriesBar = v.type === "clip" && !inSeries;
     var showMusicBar = !!(v.isMusicShort && !inSeries && !(P && P.kids));
     var seriesBar = showSeriesBar
-      ? '<button class="series-bar" data-a="peel" type="button" aria-label="Watch full series: ' + esc(v.series || "Series") + ' (Part ' + v.n + ' of ' + v.m + ')">' +
-          '<span class="sb-main"><span class="sb-kicker">▶ SERIES · Part ' + v.n + ' of ' + v.m + '</span>' +
-          (v.series ? '<span class="sb-name">' + esc(v.series) + '</span>' : '') + '</span>' +
-          '<span class="sb-cta">Watch series →</span></button>'
+      ? '<div class="series-bar" role="group" aria-label="Series: ' + esc(v.series || "Series") + ' (Part ' + v.n + ' of ' + v.m + ')">' +
+          '<button class="sb-nav" data-a="sprev" type="button" aria-label="Previous part">◀</button>' +
+          '<button class="sb-main" data-a="peel" type="button" aria-label="Watch full series: ' + esc(v.series || "Series") + ' (Part ' + v.n + ' of ' + v.m + ')">' +
+          '<span class="sb-kicker">◀ Swipe · Part ' + v.n + ' of ' + v.m + ' ▶</span>' +
+          (v.series ? '<span class="sb-name">' + esc(v.series) + '</span>' : '') + '</button>' +
+          '<button class="sb-nav" data-a="snext" type="button" aria-label="Next part">▶</button>' +
+          '<button class="sb-cta" data-a="peel" type="button">Series →</button></div>'
       : (showMusicBar
         ? '<button class="music-bar" data-a="openmusic" type="button" aria-label="Open full song and playlist: ' + esc(v.musicSeriesTitle || "Christian Music") + '">' +
             '<span class="sb-main"><span class="sb-kicker">🎵 MUSIC SHORT · ' + esc(v.musicSeriesTitle || "Christian Music") + '</span>' +
@@ -942,6 +945,8 @@
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
     else if (a === "watchparty") startWatchParty(v);
+    else if (a === "snext") stepSeriesPart(v, 1);
+    else if (a === "sprev") stepSeriesPart(v, -1);
     else if (a === "helped") helpedToggle(sl);
     else if (a === "verse") openReader(b.dataset.ref);
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
@@ -2183,6 +2188,34 @@
       if (WP.state) { WP.state.prayers = r.prayers || []; updatePartyDom(WP.state); }
     });
   });
+
+
+  /* ---------- TA-43 (?v=1218d): Series Reel horizontal swipe (Left = Next Part, Right = Prev Part) ---------- */
+  function stepSeriesPart(v, dir) {
+    if (!v || v.type !== "clip" || !v.sid) return;
+    var total = Math.max(1, v.m | 0), cur = Math.max(0, (v.n | 0) - 1);
+    var target = dir > 0 ? (cur + 1 < total ? cur + 1 : 0) : (cur > 0 ? cur - 1 : 0);
+    openSeries(v.sid, target, !!(P && P.kids));
+    toast((dir > 0 ? "▶ " : "◀ ") + (v.series || "Series") + " · Part " + (target + 1) + " of " + total, 1300);
+  }
+  var swX = 0, swY = 0, swT = 0, swV = null;
+  feedEl.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1 || (PL.ctx && (PL.ctx.sid || PL.ctx.party))) { swV = null; return; }
+    if (e.target.closest("input,textarea,.vbar.ticker")) { swV = null; return; }
+    var sl = e.target.closest(".slide");
+    var v = sl && PL.items[slideIndex(sl)];
+    if (!v || v.type !== "clip" || !v.sid) { swV = null; return; }
+    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swT = Date.now(); swV = v;
+  }, { passive: true });
+  feedEl.addEventListener("touchend", function (e) {
+    if (!swV || !e.changedTouches || !e.changedTouches.length) { swV = null; return; }
+    var v = swV; swV = null;
+    var t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
+    if (Date.now() - swT > 900) return;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      stepSeriesPart(v, dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
