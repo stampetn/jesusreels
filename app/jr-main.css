@@ -821,3 +821,58 @@ body.kids-mode #tabs [data-tab="live"]{display:none!important}
 .eq-bars i:nth-child(2){height:100%;animation-delay:.22s}
 .eq-bars i:nth-child(3){height:70%;animation-delay:.44s}
 @keyframes eqBounce{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+
+/* ===== TA-47 (?v=1218l): Prime/Netflix 16:9 Cinematic Series, Crisp 16:9 Thumbs, Reels Framing, iOS Tap-for-Sound, Inline Watch Party ===== */
+#vSeries{background:#08090e}
+#seriesHome{padding-top:0}
+.hero{margin:0 0 22px;width:100%;height:auto;aspect-ratio:16/10;min-height:230px;max-height:300px;border-radius:0;background:#11141e;position:relative;overflow:hidden;display:flex;align-items:flex-end;text-align:left;border:0;padding:0}
+.hero::before{display:none}
+.hero .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero .hero-ov{position:relative;z-index:2;width:100%;padding:56px 18px 18px;background:linear-gradient(180deg,rgba(8,9,14,0) 0%,rgba(8,9,14,.55) 45%,rgba(8,9,14,.97) 100%);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hero .hero-ov small{color:#f5c542;font-weight:800;letter-spacing:.12em;font-size:10.5px;text-transform:uppercase}
+.hero .hero-ov h3{margin:0;font-size:23px;line-height:1.15;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero .hero-ov span{font-size:12.5px;color:#d0d6e4;margin-bottom:6px}
+.hero .hero-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e5a91a);color:#120d00;font-size:13px;font-weight:900;letter-spacing:.01em;box-shadow:0 6px 18px rgba(245,197,66,.35)}
+
+/* True 16:9 Prime/Netflix landscape shelf cards (ZERO portrait cropping!) */
+.shelf{margin-bottom:24px}
+.shelf h4{margin:0 16px 10px;font-size:16.5px;font-weight:800;letter-spacing:-.01em;color:#f5f7fb}
+.shelf-row{gap:12px;padding:0 16px 4px}
+.shelf .vcard,.results .vcard{width:232px;flex:none;text-align:left;background:transparent;border:0;padding:0}
+.shelf .vcard .th,.results .vcard .th{width:232px;height:auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:#141722;border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.vcard .th .th-img,.mt-th .mt-img,.lt-thumb .lt-img{width:100%;height:100%;object-fit:cover;display:block;background:#141722}
+.vcard .th b{position:absolute;left:auto;right:7px;bottom:7px;width:auto;z-index:2;background:rgba(7,8,12,.82);backdrop-filter:blur(6px);color:#f3f5fa;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.12)}
+.vcard .t{margin-top:7px;font-size:13.5px;font-weight:700;line-height:1.28;color:#f3f5fa;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcard .c{margin-top:2px;font-size:11.5px;color:#939cb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Music cards crisp 16:9 img */
+.mt-th{position:relative;overflow:hidden;background:#141722}
+.mt-th .mt-img{position:absolute;inset:0}
+.mt-th .mt-badge,.mt-th .mt-play,.mt-th b{position:relative;z-index:2}
+
+/* Live tiles clean 16:9 with zero badge overlap over text */
+.live-tile{border:1px solid rgba(255,255,255,.09);background:#11141e}
+.live-tile .lt-thumb{aspect-ratio:16/9;background:#141722}
+.live-tile .lt-badge{top:7px;left:7px;font-size:10px;padding:3px 7px}
+
+/* Reels framing: eliminate dead black void & keep 16:9 titles clean */
+:root{--cap:176px}
+.slide:not(.vibe) .vbox{background:#05060a}
+.slide:not(.vibe) .vbox .poster{width:100%;height:100%;object-fit:contain;background:#05060a}
+.slide:not(.vibe) .cap{margin-bottom:46px;padding-bottom:4px}
+
+/* Unobtrusive iOS Safari Tap-for-Sound pill (top-left clear of YouTube player controls & logo) */
+.tap-sound-pill{position:fixed;top:calc(var(--top) + 46px);left:14px;z-index:26;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(12,14,22,.86);backdrop-filter:blur(10px);border:1px solid rgba(245,197,66,.55);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:opacity .18s,transform .18s}
+.tap-sound-pill:active{transform:scale(.95)}
+.tap-sound-pill.hidden{display:none!important}
+
+/* Watch Party: compact inline reactions + quick chips + live comment bar visible right below video with zero extra tap */
+.slide.wp-slide .vbox{flex:0 0 34%;min-height:172px;max-height:38%}
+.wp-dock{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.wp-prayers{flex:1 1 auto;min-height:64px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wp-form{flex:none;display:flex;gap:6px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
+.wp-form input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:999px;background:#161a26;border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13.5px}
+.wp-form button{flex:none;height:38px;padding:0 16px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e5a91a);color:#120d00;font-weight:800;font-size:13px;border:0}
+
+/* Never show floating bottom install banner over video controls */
+#grBanner{display:none!important}

@@ -240,13 +240,56 @@ function musicQueriesFor(q, page) {
 }
 
 const LIVE_VARIANTS = ["jesus", "god", "worship song", "bible", "prayer", "gospel", "sermon", "testimony", "church", "praise", "faith", "bible verse", "pastor", "hymn", "revival", "devotional", "christian", "holy spirit"];
-export async function liveChristianSearch(q, ctx, page) {
+export async function liveChristianSearch(q, ctx, page, env) {
   q = String(q || "").trim().toLowerCase().slice(0, 60); if (!q) return [];
   page = Math.max(0, Math.min(8, page | 0));
   const isMus = MUSIC_QUERY_RE.test(q.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim());
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ck = new Request("https://jr-live-search.cache/v4?q=" + encodeURIComponent(q) + "&p=" + page);
+  const ck = new Request("https://jr-live-search.cache/v5?q=" + encodeURIComponent(q) + "&p=" + page + (hasYtApiKey(env) ? "&v3=1" : ""));
   if (cache) { try { const hit = await cache.match(ck); if (hit) return await hit.json(); } catch {} }
+  /* Hybrid YouTube Data API v3 path (cached 60 min so quota stays tiny; auto-falls back to free scraper on miss/quota) */
+  if (hasYtApiKey(env) && page === 0) {
+    try {
+      const apiQuery = isMus ? (musicQueriesFor(q, 0)[0] || (q + " official christian music video")) : (q + " christian jesus");
+      const raw = await ytSearchHybrid(env, apiQuery, { maxResults: 15, videoDuration: isMus ? "medium" : undefined });
+      if (raw && raw.length) {
+        const meta = await ytVideosBatch(env, raw.map((x) => x.vidId));
+        const apiOut = [], apiSeen = new Set();
+        for (const c of raw) {
+          if (!c.vidId || apiSeen.has(c.vidId)) continue;
+          const m = meta && meta.get(c.vidId);
+          if (m && !m.embeddable) continue;
+          const title = (m && m.title) || c.title || "";
+          const creator = (m && m.author) || c.creator || "";
+          const hay = title + " " + creator;
+          if (LIVE_BAD.test(hay) || SENSATIONAL_RE.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay)) continue;
+          if (isMus) {
+            if (MUSIC_JUNK_RE.test(hay)) continue;
+            if (!OFFICIAL_MUSIC_CH.test(creator) && !OFFICIAL_MUSIC_CH.test(title)) continue;
+          } else {
+            if (!LIVE_FAITH.test(hay)) continue;
+          }
+          apiSeen.add(c.vidId);
+          apiOut.push({
+            id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId,
+            url: "https://www.youtube.com/watch?v=" + c.vidId,
+            title, author: creator, handle: "", authorUrl: "",
+            thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg",
+            channel: "main", pinned: false, verse: null,
+            rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0, apiV3: true
+          });
+        }
+        if (apiOut.length >= 4) {
+          const res = apiOut.slice(0, 30);
+          if (cache) {
+            const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } }));
+            if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+          }
+          return res;
+        }
+      }
+    } catch {}
+  }
   if (isMus) {
     const qs = musicQueriesFor(q, page);
     const lists = await Promise.all(qs.map((x) => ytMusicSearch(x).catch(() => [])));
@@ -259,7 +302,7 @@ export async function liveChristianSearch(q, ctx, page) {
       if (shortsFarmSpam(c.title, c.creator)) continue;
       if (!OFFICIAL_MUSIC_CH.test(c.creator || "")) continue; /* 100% real official artist/label YouTube accounts */
       out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/watch?v=" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
-        thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
+        thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
     }
     const res = out.slice(0, 30);
     if (cache) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (res.length ? 3600 : 300) } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
@@ -281,7 +324,7 @@ export async function liveChristianSearch(q, ctx, page) {
     if (!words.every((w) => low.includes(w))) continue;          /* must really be about the query */
     if (!LIVE_FAITH.test(hay)) continue;                         /* must be Christian / faith content */
     out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
-      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
+      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
   }
   const res = out.slice(0, 40);
   if (cache) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (res.length ? 3600 : 300) } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }
@@ -311,7 +354,7 @@ export async function creatorLive(name, ctx, channelId, handle) {
     c.creator = c.creator || name;
     if (LIVE_BAD.test(c.title || "") || shortsFarmSpam(c.title, c.creator)) continue;
     out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/shorts/" + c.vidId, title: c.title || "", author: c.creator || name, handle: "", authorUrl: "",
-      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/hqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, ts: 0 });
+      thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, ts: 0 });
   }
   const res = out.slice(0, 20);
   if (cache) { const put = cache.put(ck, new Response(JSON.stringify(res), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put; }

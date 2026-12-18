@@ -233,7 +233,7 @@ export default {
           }
           const topic = String(url.searchParams.get("topic") || "") || topicOf(url.searchParams.get("title") || "");
           if (url.searchParams.has("title") || url.searchParams.has("topic")) {
-            const [loc, live, ser] = await Promise.all([call(watchStub(env), "/search", { q: topic }).catch(() => null), liveChristianSearch(topic, ctx, 0).catch(() => []), searchSeries(env, topic).catch(() => [])]);
+            const [loc, live, ser] = await Promise.all([call(watchStub(env), "/search", { q: topic }).catch(() => null), liveChristianSearch(topic, ctx, 0, env).catch(() => []), searchSeries(env, topic).catch(() => [])]);
             const seen = new Set((out.videos || []).map((v) => v.vidId + (v.clip ? ":" + v.clip.start : ""))); if (curVid) seen.add(curVid);
             const rel = [];
             for (const v of [].concat(((loc && loc.j && loc.j.results) || []).filter((v) => v.match !== false), ser, live)) { const k = v.vidId + (v.clip ? ":" + v.clip.start : ""); if (!v || !v.vidId || seen.has(k) || v.id === curId) continue; seen.add(k); rel.push(v); if (rel.length >= 24) break; }
@@ -251,7 +251,7 @@ export default {
         if (!nq) return json({ ok: true, results: [], mode: "empty", q }, 200, h);
         const page = Math.max(0, Math.min(8, parseInt(url.searchParams.get("page") || "0", 10) || 0));
         if (page > 0) {   /* Dec 17g: endless live Christian results while the user swipes (page 1..8, 2 more query variations each) */
-          let more = await liveChristianSearch(nq, ctx, page).catch(() => []);
+          let more = await liveChristianSearch(nq, ctx, page, env).catch(() => []);
           more = await smartMore(nq, page, more).catch(() => more);
           return json({ ok: true, q, page, results: more, more: page < 8 }, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
         }
@@ -273,7 +273,7 @@ export default {
         try {
           let localDirect = (out.results || []).filter((v) => v.match);
           if (true) {   /* Dec 17g: ALWAYS blend live Christian YouTube results (not only under 6 local matches); more pages via ?page= */
-            const live = await liveChristianSearch(nq, ctx);
+            const live = await liveChristianSearch(nq, ctx, 0, env);
             const seriesHits = await searchSeries(env, nq).catch(() => []);
             const seen = new Set(localDirect.map((v) => v.vidId));
             const extra = seriesHits.concat(live).filter((v) => { if (seen.has(v.vidId + (v.clip ? ":" + v.clip.start : ""))) return false; seen.add(v.vidId + (v.clip ? ":" + v.clip.start : "")); return true; });
@@ -319,7 +319,7 @@ export default {
       }
       if (op === "live-churches" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218k2");
+        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218l");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);
@@ -327,14 +327,14 @@ export default {
           return new Response(hit.body, { status: 200, headers: rh });
         }
         const data = await discoverLiveChurches(env);
-        const resp = json(data, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
+        const resp = json(data, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
         ctx.waitUntil(cache.put(cKey, resp.clone()).catch(() => {}));
         return resp;
       }
       /* TA-44 (?v=1218e): Free, 5-min edge-cached "Live & Trending Today" Daily Pulse */
       if (op === "pulse" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/pulse?v=1218k2");
+        const cKey = new Request("https://jr-cache.internal/watch/api/pulse?v=1218l");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);

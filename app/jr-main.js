@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218k", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218l", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -12,7 +12,124 @@
   };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
-  var thumbOf = function (v) { return "https://i.ytimg.com/vi/" + v + "/hqdefault.jpg"; };
+  /* ---------- TA-47 (?v=1218l): Data Saver (jr_data_saver_v1) + Crisp 16:9 Thumbnails (NEVER 4:3 hqdefault) ---------- */
+  var DATA_SAVER_KEY = "jr_data_saver_v1";
+  function isDataSaver() {
+    try {
+      var v = localStorage.getItem(DATA_SAVER_KEY);
+      if (v === "1") return true;
+      if (v === "0") return false;
+      return !!(navigator.connection && navigator.connection.saveData === true);
+    } catch (e) { return false; }
+  }
+  function setDataSaver(on) {
+    try { localStorage.setItem(DATA_SAVER_KEY, on ? "1" : "0"); } catch (e) {}
+    document.body.classList.toggle("data-saver", !!on);
+    if (curTab === "series") { var sh = $("#seriesHome"); if (sh) sh.__jrHtml = ""; renderSeriesHome(); }
+    if (curTab === "live") renderLiveHome();
+    if (curTab === "music") renderMusicHome();
+    if (curTab === "profile") renderProfile();
+  }
+  document.body.classList.toggle("data-saver", isDataSaver());
+
+  function ytIdFromUrl(u) {
+    var m = String(u || "").match(/(?:ytimg\.com\/vi\/|youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+    return m ? m[1] : "";
+  }
+  function thumbOf(v) {
+    var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
+    if (!id) return String(v || "");
+    return "https://i.ytimg.com/vi/" + id + "/" + (isDataSaver() ? "mqdefault.jpg" : "maxresdefault.jpg");
+  }
+  function thumbFb(v) {
+    var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
+    return id ? ("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg") : "";
+  }
+  function thumbImgHTML(vidOrUrl, cls, eager) {
+    var id = /^[\w-]{11}$/.test(String(vidOrUrl || "")) ? String(vidOrUrl) : ytIdFromUrl(vidOrUrl);
+    var src = id ? thumbOf(id) : String(vidOrUrl || "");
+    var fb = id && !isDataSaver() ? thumbFb(id) : "";
+    return '<img class="' + esc(cls || "yt-th-img") + '" alt="" decoding="async" loading="' + (eager ? "eager" : "lazy") + '" src="' + esc(src) + '"' + (fb ? ' data-yt-fb="' + esc(fb) + '"' : "") + ">";
+  }
+  /* Global crisp thumbnail fallback: swap maxresdefault -> mqdefault on 404 or YouTube's 120x90 gray placeholder */
+  function checkYtImg(img) {
+    if (!img || !img.dataset || !img.dataset.ytFb) return;
+    if (img.naturalWidth && img.naturalWidth <= 120) {
+      var fb = img.dataset.ytFb; delete img.dataset.ytFb; img.src = fb;
+    } else if (img.naturalWidth > 120) {
+      img.classList.add("loaded");
+    }
+  }
+  document.addEventListener("load", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG") {
+      if (t.dataset && t.dataset.ytFb) checkYtImg(t);
+      else t.classList.add("loaded");
+    }
+  }, true);
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.dataset && t.dataset.ytFb) {
+      var fb = t.dataset.ytFb; delete t.dataset.ytFb; t.src = fb;
+    }
+  }, true);
+
+  /* ---------- TA-47 (?v=1218l): Smart On-Device Feed Learning (jr_taste_v1, zero login, gentle time decay) ---------- */
+  var TASTE_KEY = "jr_taste_v1";
+  var _tasteCache = null;
+  function loadTaste() {
+    if (_tasteCache) return _tasteCache;
+    var t = LS.get(TASTE_KEY, null);
+    if (!t || typeof t !== "object" || typeof t.cat !== "object" || typeof t.ch !== "object") {
+      t = { cat: {}, ch: {}, ts: Date.now() };
+    } else {
+      var elapsedDays = Math.max(0, (Date.now() - (t.ts || Date.now())) / 86400000);
+      if (elapsedDays >= 0.5) {
+        var factor = Math.pow(0.92, elapsedDays);
+        ["cat", "ch"].forEach(function (bucket) {
+          var obj = t[bucket] || {};
+          Object.keys(obj).forEach(function (k) {
+            var nv = +(obj[k] * factor).toFixed(3);
+            if (Math.abs(nv) < 0.15) delete obj[k];
+            else obj[k] = nv;
+          });
+        });
+        t.ts = Date.now();
+        LS.set(TASTE_KEY, t);
+      }
+    }
+    _tasteCache = t;
+    return t;
+  }
+  function tasteKeyCh(v) {
+    var a = String((v && (v.a || v.author || v.channel || v.by)) || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 40);
+    return a;
+  }
+  function recordTaste(v, delta) {
+    if (!v || !delta) return;
+    var t = loadTaste();
+    var ls = (v.lanes && v.lanes.length ? v.lanes : (typeof lanesOf === "function" ? lanesOf(v) : [])).filter(function (l) { return l && l !== "foryou" && l !== "trending"; });
+    if (!ls.length && v.row) ls = [String(v.row)];
+    ls.forEach(function (l) {
+      t.cat[l] = Math.max(-20, Math.min(40, +(((t.cat[l] || 0) + delta).toFixed(2))));
+    });
+    var ch = tasteKeyCh(v);
+    if (ch) {
+      t.ch[ch] = Math.max(-20, Math.min(40, +(((t.ch[ch] || 0) + delta).toFixed(2))));
+    }
+    t.ts = Date.now();
+    LS.set(TASTE_KEY, t);
+  }
+  function tasteScoreOf(v) {
+    if (!v) return 0;
+    var t = loadTaste();
+    var sc = 0;
+    var ls = v.lanes || (typeof lanesOf === "function" ? lanesOf(v) : []);
+    for (var i = 0; i < ls.length; i++) sc += (t.cat[ls[i]] || 0) * 1.1;
+    var ch = tasteKeyCh(v);
+    if (ch && t.ch[ch]) sc += t.ch[ch] * 1.4;
+    return sc;
+  }
   function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.add("hidden"); }, ms || 1800); }
   function getJSON(p) { return fetch(API + p).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function postJSON(p, b) { return fetch(API + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return null; }); }).catch(function () { return null; }); }
@@ -154,7 +271,7 @@
         var eps = mg[k].map(function (i) { var m = D.music[i]; return { v: m.v, t: m.t, start: 0, end: 0, verse: m.verse && m.verse.ref, a: m.a }; });
         var id = "music-" + k.replace(/\s+/g, "-");
         D.teenLocal[id] = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, episodes: eps, musicSeries: true };
-        var card = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, poster: "https://i.ytimg.com/vi/" + eps[0].v + "/hqdefault.jpg", row: "worship", local: true };
+        var card = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, poster: thumbOf(eps[0].v), row: "worship", local: true };
         D.series.push(card); D.teenSeries.push(card);
       });
     }
@@ -359,10 +476,27 @@
     }
     return out;
   }
+  var DATED_OPENER_RE = /\b(19[789]\d|charles stanley|billy graham classic|vintage|archive|in touch ministries)\b/i;
   function prioritizeUnseen(arr, seenMap, win) {
     var unseen = [], seen = [];
     arr.forEach(function (v) { (isReelSeen(v, seenMap) ? seen : unseen).push(v); });
-    if (unseen.length > 1) unseen = shuffleTopWindow(unseen, win || 18);
+    if (unseen.length > 1) {
+      /* TA-47 (?v=1218l): ~70% personalized top unseen (by jr_taste_v1) + ~30% fresh discovery so feed adapts without becoming an echo chamber */
+      var ranked = unseen.slice().sort(function (a, b) {
+        var ta = tasteScoreOf(a), tb = tasteScoreOf(b);
+        if (Math.abs(tb - ta) > 0.25) return tb - ta;
+        return (b.score || 0) - (a.score || 0);
+      });
+      var topPers = shuffleTopWindow(ranked.slice(0, Math.max(6, Math.ceil(ranked.length * 0.7))), Math.min(10, win || 14));
+      var disc = shuffleTopWindow(ranked.slice(topPers.length), Math.min(12, ranked.length));
+      var blended = [], pi = 0, di = 0;
+      while (pi < topPers.length || di < disc.length) {
+        if (pi < topPers.length) blended.push(topPers[pi++]);
+        if (pi < topPers.length) blended.push(topPers[pi++]);
+        if (di < disc.length) blended.push(disc[di++]);
+      }
+      unseen = blended;
+    }
     if (seen.length > 1) {
       seen.sort(function (a, b) {
         var ta = Math.max(seenMap[a.id] || 0, (a.v && seenMap[a.v]) || 0);
@@ -377,8 +511,10 @@
     if (!list || list.length < 2) return list;
     var lastFirst = LS.get(LAST_FIRST_KEY, "");
     var first = list[0];
-    if (first && (first.id === lastFirst || first.v === lastFirst)) {
-      var altIdx = list.findIndex(function (x, i) { return i > 0 && x && x.type !== "vibe" && x.type !== "end" && x.id !== lastFirst && x.v !== lastFirst; });
+    var isDatedOpener = function (x) { return x && DATED_OPENER_RE.test((x.t || "") + " " + (x.a || "") + " " + (x.series || "")); };
+    if (first && (first.id === lastFirst || first.v === lastFirst || isDatedOpener(first))) {
+      var altIdx = list.findIndex(function (x, i) { return i > 0 && x && x.type !== "vibe" && x.type !== "end" && x.id !== lastFirst && x.v !== lastFirst && !isDatedOpener(x); });
+      if (altIdx < 0) altIdx = list.findIndex(function (x, i) { return i > 0 && x && x.type !== "vibe" && x.type !== "end" && x.id !== lastFirst && x.v !== lastFirst; });
       if (altIdx > 0) { var tmp = list[0]; list[0] = list[altIdx]; list[altIdx] = tmp; }
     }
     if (list[0] && (list[0].id || list[0].v)) LS.set(LAST_FIRST_KEY, list[0].id || list[0].v);
@@ -599,7 +735,7 @@
     var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">🙏 This helped me' + (hCnt ? " · " + hCnt : "") + "</button>" : "";
     var wpBtn = !(P && P.kids) ? '<button class="wp-btn" data-a="watchparty" type="button">🎉 Watch Party</button>' : "";
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
-    return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + seriesBar + railHTML(v) +
+    return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", !isDataSaver() && i < 2) + '</div>' + seriesBar + railHTML(v) +
       '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="cap-foot">' + whoEl + helpedBtn + wpBtn + "</div></div></div>";
   }
   function render(items, start) {
@@ -635,9 +771,12 @@
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   function leaveActive() {
     clearTimeout(PL.seenT);
+    clearTimeout(PL.tasteT);
     var v = PL.items[PL.active]; if (!v || v.type === "vibe" || v.type === "end" || !PL.t0) return;
     var dwell = (Date.now() - PL.t0) / 1000;
     if (!PL.ctx && dwell >= 0.4) markReelSeen(v);
+    if (dwell >= 10 && !v._t10) { v._t10 = 1; recordTaste(v, 2); }
+    else if (dwell >= 0.25 && dwell < 2.5 && v.type !== "party" && !v._t10) { recordTaste(v, -2); }
     if (dwell >= 20 && !v._icomp) { v._icomp = 1; intelSend("complete", v.v || v.id); }
     else if (dwell >= 0.4 && dwell < 4 && v.type !== "party") { intelSend("skip", v.v || v.id); }
     if (dwell > 4) { trainLanes(v.lanes || lanesOf(v), 1); S.seen[v.id] = 1; S.hist.unshift({ id: v.id, v: v.v, t: v.t, a: v.a, ts: Date.now() }); S.hist = S.hist.slice(0, 200); save(); PL.tick++; }
@@ -652,6 +791,8 @@
     PL.t0 = Date.now();
     clearTimeout(PL.seenT);
     if (!PL.ctx) { PL.seenT = setTimeout(function () { if (PL.active === i && PL.items[i] === v) markReelSeen(v); }, 2000); }
+    clearTimeout(PL.tasteT);
+    PL.tasteT = setTimeout(function () { if (PL.active === i && PL.items[i] === v && !v._t10) { v._t10 = 1; recordTaste(v, 2); } }, 10000);
     if (curTab === "reels" || PL.pip) mount(i);
     setTimeout(nativeReport, 0); if (PL.fs) fsLandscape();
     if (!PL.ctx && S.lane === "foryou" && PL.tick >= 5) { PL.tick = 0; refreshTail(); }
@@ -674,7 +815,7 @@
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
     PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false;
-    host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon();
+    host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon(); syncSoundPill();
     intelSend("play", v.v || v.id);
     if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
   }
@@ -793,7 +934,30 @@
       if (!PL.sound && LS.get("jrm_sound", "on") !== "off") { PL.webUnlocked = true; setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); }
     } catch (er) {}
   }
-  function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); if (!quiet) toast(on ? "Sound on" : "Muted"); }
+  function syncSoundPill() {
+    var pill = $("#tapSoundPill");
+    if (!pill) {
+      pill = document.createElement("button");
+      pill.id = "tapSoundPill";
+      pill.className = "tap-sound-pill hidden";
+      pill.type = "button";
+      pill.setAttribute("aria-label", "Tap for sound");
+      pill.innerHTML = '<span>🔇</span> Tap for sound';
+      pill.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        PL.webUnlocked = true;
+        LS.set("jrm_sound", "on");
+        setSound(true, true);
+        if (PL.ready && PL.yt) {
+          try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (e) {}
+        }
+      });
+      ($("#main") || document.body).appendChild(pill);
+    }
+    var show = !PL.sound && curTab === "reels" && PL.on >= 0 && LS.get("jrm_sound", "on") !== "off" && (IS_IOS || !PL.webUnlocked);
+    pill.classList.toggle("hidden", !show);
+  }
+  function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
     try { if (document.hidden) { if (window.JRPip && JRPip.on) return; if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
   });
@@ -1037,11 +1201,11 @@
     if (b.dataset.a === "ecreplay") return goTo(0);
     if (b.dataset.vp) { sl.querySelectorAll(".vibe-pills button").forEach(function (x) { x.classList.toggle("on", x === b); }); sl.querySelector(".vibe-row").innerHTML = vibeCards(b.dataset.vp); return; }
     var a = b.dataset.a;
-    if (a === "amen") { if (holdFired) { holdFired = false; return; } amen(sl, 1); }
-    else if (a === "up") vote(sl, 1);
+    if (a === "amen") { if (holdFired) { holdFired = false; return; } amen(sl, 1); recordTaste(v, 3); }
+    else if (a === "up") { vote(sl, 1); recordTaste(v, 3); }
     else if (a === "down") vote(sl, -1);
-    else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
-    else if (a === "share") share(v);
+    else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else { S.saved.unshift(Object.assign({}, v)); recordTaste(v, 3); } save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
+    else if (a === "share") { recordTaste(v, 3); share(v); }
     else if (a === "watchparty") startWatchParty(v);
     else if (a === "snext") stepSeriesPart(v, 1);
     else if (a === "sprev") stepSeriesPart(v, -1);
@@ -1075,7 +1239,9 @@
     return pick.concat(all).filter(function (s) { if (seen[s.id]) return false; seen[s.id] = 1; return true; }).slice(0, 6);
   }
   function cardHTML(s, part) {
-    return '<button class="vcard" type="button" data-sid="' + esc(s.id) + '" data-part="' + (part || 0) + '" data-row="' + esc(s.row || "") + '"><div class="th' + (P.kids ? " k" : "") + '" style="background-image:url(\'' + esc(s.poster || s.thumb || "") + '\')"><b>' + (s.count || s.m || "") + ' parts</b></div><div class="t">' + esc(s.title || s.t) + '</div><div class="c">' + esc(s.channel || s.by || "") + "</div></button>";
+    var pic = s.poster || s.thumb || (s.episodes && s.episodes[0] && s.episodes[0].v) || s.v || "";
+    var cnt = s.count || s.m || "";
+    return '<button class="vcard" type="button" data-sid="' + esc(s.id) + '" data-part="' + (part || 0) + '" data-row="' + esc(s.row || "") + '"><div class="th' + (P.kids ? " k" : "") + '">' + thumbImgHTML(pic, "th-img", false) + (cnt ? "<b>" + cnt + " parts</b>" : "") + '</div><div class="t">' + esc(s.title || s.t) + '</div><div class="c">' + esc(s.channel || s.by || "") + "</div></button>";
   }
   function vibeCards(kind) { var l = vibeSeries(kind); return l.length ? l.map(function (s) { return cardHTML(s); }).join("") : '<div class="empty">Loading series…</div>'; }
   function vibeHTML(v, i) {
@@ -1087,6 +1253,7 @@
     var sid = b.dataset.sid, row = b.dataset.row;
     var lane = Object.keys(LANE_ROWS).filter(function (l) { return LANE_ROWS[l].indexOf(row) >= 0; });
     if (lane.length) trainLanes(lane.slice(0, 2), fromVibe ? 3 : 1);
+    recordTaste({ lanes: lane, row: row, a: b.querySelector(".c") ? b.querySelector(".c").textContent : "" }, 2);
     openSeries(sid, +b.dataset.part || 0, !!P.kids);
   }
 
@@ -1190,8 +1357,7 @@
     var eps = pl.tracks || [], n = eps.length, k = pl.kind || "mix";
     var unit = k === "concert" || k === "sets" ? (n === 1 ? "video" : "videos") : n === 1 ? "track" : "tracks";
     var badge = k === "album" ? "💿 ALBUM" : k === "concert" || k === "sets" ? "🎤 LIVE" : k === "party" ? "🎉 PARTY" : "▶ MIX";
-    var poster = "https://i.ytimg.com/vi/" + eps[0] + "/hqdefault.jpg";
-    return '<button class="mt-card" type="button" data-mt="' + esc(pl.id) + '"><div class="mt-th" style="background-image:url(\'' + poster + '\')"><span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span><b>' + n + " " + unit + '</b></div><div class="t">' + esc(pl.title) + '</div><div class="c">' + esc(pl.sub || "") + "</div></button>";
+    return '<button class="mt-card" type="button" data-mt="' + esc(pl.id) + '"><div class="mt-th">' + thumbImgHTML(eps[0], "mt-img", false) + '<span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span><b>' + n + " " + unit + '</b></div><div class="t">' + esc(pl.title) + '</div><div class="c">' + esc(pl.sub || "") + "</div></button>";
   }
   function renderMusicHome() {
     var el = $("#musicHome"); if (!el) return;
@@ -1200,8 +1366,8 @@
       var ks = D.kidLocal["mt-kids-listener"];
       var songs = ks ? ks.episodes : [];
       el.innerHTML = '<div class="mt-head"><h2>🎵 Kids Music</h2><p>Happy songs about Jesus for kids</p></div>' +
-        (ks ? '<div class="shelf"><h4>🐑 Listener Kids Worship Songs</h4><div class="shelf-row"><button class="mt-card" type="button" data-mt="mt-kids-listener"><div class="mt-th" style="background-image:url(\'https://i.ytimg.com/vi/' + songs[0].v + '/hqdefault.jpg\')"><span class="mt-play">▶</span><b>' + songs.length + ' songs</b></div><div class="t">Listener Kids Worship Songs</div><div class="c">Listener Kids · play all songs</div></button></div></div>' : "") +
-        '<div class="mt-songs">' + songs.map(function (e, i) { return '<button class="mt-song" type="button" data-mt="mt-kids-listener" data-part="' + i + '"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + e.v + '/hqdefault.jpg"><span>' + esc(e.t) + "</span></button>"; }).join("") + "</div>";
+        (ks ? '<div class="shelf"><h4>🐑 Listener Kids Worship Songs</h4><div class="shelf-row"><button class="mt-card" type="button" data-mt="mt-kids-listener"><div class="mt-th">' + thumbImgHTML(songs[0].v, "mt-img", false) + '<span class="mt-play">▶</span><b>' + songs.length + ' songs</b></div><div class="t">Listener Kids Worship Songs</div><div class="c">Listener Kids · play all songs</div></button></div></div>' : "") +
+        '<div class="mt-songs">' + songs.map(function (e, i) { return '<button class="mt-song" type="button" data-mt="mt-kids-listener" data-part="' + i + '">' + thumbImgHTML(e.v, "mt-simg", false) + "<span>" + esc(e.t) + "</span></button>"; }).join("") + "</div>";
       return;
     }
     var MS = D.mt;
@@ -1226,7 +1392,7 @@
     var c = e.target.closest("#musicHome .mt-chip");
     if (c) { MT.chip = c.dataset.chip; renderMusicHome(); $("#musicHome").scrollTop = 0; return; }
     var b = e.target.closest("#musicHome [data-mt]");
-    if (b) openSeries(b.dataset.mt, +b.dataset.part || 0, !!(P && P.kids));
+    if (b) { recordTaste({ lanes: ["worship"], a: b.querySelector(".t") ? b.querySelector(".t").textContent : "worship" }, 2); openSeries(b.dataset.mt, +b.dataset.part || 0, !!(P && P.kids)); }
   });
 
   /* ---------- lanes bar ---------- */
@@ -1267,6 +1433,7 @@
     if (t === "music") renderMusicHome();
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
+    syncSoundPill();
   }
   var searchBtnEl = $("#searchBtn");
   if (searchBtnEl) searchBtnEl.addEventListener("click", function () {
@@ -1406,7 +1573,7 @@
       ? '<span class="lt-badge is-replay">Latest Service</span>'
       : '<span class="lt-badge"><span class="live-pulse-dot" aria-hidden="true"></span> LIVE' + (x.viewers >= 2 ? " · " + x.viewers + " watching" : "") + '</span>';
     return '<button class="live-tile" type="button" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" aria-label="' + esc((isReplay ? "Watch latest service from " : "Watch live from ") + (x.author || x.a || "Church")) + '">' +
-      '<div class="lt-thumb"><img loading="lazy" alt="" src="' + esc(x.thumb || thumbOf(x.v || x.id)) + '">' + badge + '</div>' +
+      '<div class="lt-thumb">' + thumbImgHTML(x.v || x.id || x.thumb, "lt-img", false) + badge + '</div>' +
       '<div class="lt-body"><b>' + esc(x.title || x.t || "Church Service") + '</b><small>' + esc(x.author || x.a || "Church") + '</small></div></button>';
   }
   function renderLiveHome() {
@@ -1538,9 +1705,29 @@
       shelves.push(["📖 Bible & Movies", row("stories").concat(row("animated"), row("jesus"))]);
       shelves.push(["🎵 Worship", row("worship").filter(function (s) { return !/^music-/.test(s.id); })]);
     }
-    var hero = list.find(function (s) { return s.featured; }) || list[0];
+    if (!P.kids && shelves.length > 2) {
+      var tObj = loadTaste().cat || {};
+      var shelfScore = function (title) {
+        var tl = String(title || "").toLowerCase();
+        var sc = 0;
+        if (/bible/.test(tl)) sc += (tObj.bible || 0);
+        if (/sermon|teaching/.test(tl)) sc += (tObj.sermons || 0);
+        if (/testimon|unexpected/.test(tl)) sc += (tObj.testimonies || 0);
+        if (/worship/.test(tl)) sc += (tObj.worship || 0);
+        if (/fighting|peace/.test(tl)) sc += (tObj.peace || 0);
+        return sc;
+      };
+      var headShelf = shelves[0], restShelves = shelves.slice(1).map(function (s, idx) { return { s: s, idx: idx, sc: shelfScore(s[0]) }; });
+      restShelves.sort(function (a, b) { return (b.sc - a.sc) || (a.idx - b.idx); });
+      shelves = [headShelf].concat(restShelves.map(function (x) { return x.s; }));
+    }
+    var heroCandidates = (P.kids ? bibleShelf("kids_bible_stories") : bibleShelf("bible_stories")).concat(list);
+    var hero = heroCandidates.find(function (s) { return s && /chosen|life of jesus|david|moses|genesis|superbook|bible ?project|epic/i.test((s.title || "") + " " + (s.channel || "")); }) ||
+      list.find(function (s) { return s && s.featured && !/baptism|cityview/i.test((s.title || "") + " " + (s.channel || "")); }) ||
+      heroCandidates[0];
+    var heroPic = hero ? (hero.poster || hero.thumb || (hero.episodes && hero.episodes[0] && hero.episodes[0].v) || "") : "";
     var keepX = [].map.call(el.querySelectorAll(".shelf-row"), function (r) { return r.scrollLeft; }), keepY = el.scrollTop;
-    var html = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
+    var html = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '">' + thumbImgHTML(heroPic, "hero-img", true) + '<div class="hero-ov"><small>' + (P.kids ? "KIDS FEATURED" : isTeen() ? "TEEN FEATURED" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel || "JesusReels Original") + (hero.count ? " · " + hero.count + " parts" : "") + '</span><div class="hero-cta">▶ Watch Now</div></div></button>' : "") +
       shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
     if (html !== el.__jrHtml) {
       el.__jrHtml = html; el.innerHTML = html;
@@ -1709,6 +1896,7 @@
       (P.kids ? "" : volProfileCardHTML()) +
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
+      '<button class="prow" data-p="datasaver" type="button">📶 Data Saver <small>' + (isDataSaver() ? "On · Less data" : "Off · HD thumbs") + " ›</small></button>" +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
@@ -1717,6 +1905,7 @@
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "bug") { openBugModal(); }
+    else     if (a === "datasaver") { setDataSaver(!isDataSaver()); toast(isDataSaver() ? "📶 Data Saver ON · Lighter thumbs & less data" : "Data Saver OFF · HD thumbnails"); }
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "pif") openPayItForwardModal();
@@ -2357,7 +2546,7 @@
   var partyListP = null;
   function loadWatchParties() {
     if (P && P.kids) return;
-    if (D.partiesFetchedAt && Date.now() - D.partiesFetchedAt < 25000) return;
+    if (D.partiesFetchedAt && Date.now() - D.partiesFetchedAt < (isDataSaver() ? 60000 : 25000)) return;
     if (partyListP) return;
     partyListP = getJSON("party/list").then(function (d) {
       partyListP = null;
@@ -2392,7 +2581,7 @@
     }
     if (navigator.share) navigator.share({ title: "Watch Together on JesusReels", text: "Come watch & pray together on JesusReels 🙏", url: url }).catch(function () {});
   }
-  var WP_PRESETS = ["Praying for you", "Needed this today", "Praise God", "Amen! 🙏"];
+  var WP_PRESETS = ["Amen! 🙏", "Praying for you", "Needed this", "Praise God"];
   function wpMessagesHTML(prayers) {
     var list = (prayers || []).filter(function (m) { return m && !WP.hiddenMsgs[m.id]; });
     if (!list.length) return '<div class="wp-empty">✨ Tap a reaction or preset below to lift up the moment!</div>';
@@ -2479,7 +2668,7 @@
       getJSON("party/state?id=" + encodeURIComponent(WP.id) + "&sid=" + encodeURIComponent(JR_SID)).then(function (r) {
         if (r && r.ok && r.party) updatePartyDom(r.party);
       });
-    }, 5000);
+    }, isDataSaver() ? 15000 : 5000);
   }
   function startWatchParty(v, opts) {
     if ((P && P.kids) || !v || !v.v) return;
@@ -2913,6 +3102,9 @@
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
+    taste: function () { return loadTaste(); },
+    dataSaver: function () { return isDataSaver(); },
+    setDataSaver: setDataSaver,
     goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, startWatchParty: function (i) { var v = PL.items[i == null ? PL.active : i]; if (v) startWatchParty(v); }, openWatchParty: function (id) { openWatchParty(id); }, openIntel: openIntelModal, ended: function () { onEnded(PL.active); } };
   showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}

@@ -5,6 +5,7 @@
 import { askChain } from "./providers.js";
 import * as C from "./core.js";
 import { probeReplayVideo, sliceReplayIntoSeries, processTrackedReplays, discoverLiveChurches } from "./livechurches.js";
+import { hasYtApiKey, ytVideosBatch } from "./ytapi.js";
 import { addAutoSlicedSeries, promoteVolunteerChurch } from "./series.js";
 
 /* TA-44 (?v=1218e): Verified official Bible Story channels rotated in the free 6-hour Cloudflare cron */
@@ -315,12 +316,14 @@ export async function ingestBibleStoryChannels(env, opts = {}) {
   const seen = new Set((chk && chk.seen) || []);
   const fresh = raw.filter((x) => !seen.has(x.vidId)).sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0)).slice(0, opts.maxBibleSlice || 2);
   const sliced = [];
+  const apiMetaMap = hasYtApiKey(env) ? await ytVideosBatch(env, fresh.map((u) => u.vidId)).catch(() => null) : null;
   for (const u of fresh) {
     const checkText = [u.title, u.creator, u.handle].join(" ");
     if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) continue;
     const k = keywordGate(u.title, u.desc, u.creator);
     if (k.pass === false) continue;
-    const meta = await probe(u.vidId);
+    const am = apiMetaMap && apiMetaMap.get(u.vidId);
+    const meta = am ? { ok: true, id: u.vidId, finished: !am.isLiveNow && am.embeddable && am.durationSec > 0, playable: am.embeddable, durationSec: am.durationSec, title: am.title || u.title, author: am.author || u.creator, channelId: am.channelId || u.channelId || "", published: am.publishedAt || u.published } : await probe(u.vidId);
     if (!meta || !meta.finished || meta.durationSec < 240) continue;
     const ser = sliceReplayIntoSeries({
       id: u.vidId,

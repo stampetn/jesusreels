@@ -328,18 +328,7 @@
     if (installKind() === "android") { btn.textContent = "Get Android App"; btn.dataset.grB = "get"; }
     else { btn.textContent = deferredPrompt ? "Install App" : "Add to Home Screen"; btn.dataset.grB = "home"; }
   }
-  function showBanner() {
-    var b = $("#grBanner");
-    if (!bannerAllowed()) { if (b) hideBanner(); return; }
-    if (b) return;
-    b = document.createElement("div"); b.id = "grBanner"; b.className = "gr-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Get the JesusReels app");
-    b.innerHTML = '<span class="gr-b-txt"><b>✝ Free &amp; Ad-Free</b> · Get the JesusReels App</span>' +
-      '<button type="button" class="gr-b-get" data-gr-b="get"></button>' +
-      '<button type="button" class="gr-b-keep" data-gr-b="keep">Keep Watching</button>';
-    updateInstallBtn(b);
-    ($("#main") || document.body).appendChild(b);
-    document.body.classList.add("gr-banner-on");
-  }
+  function showBanner() { hideBanner(); /* TA-47 (?v=1218l): never float install banner over video controls; install option lives cleanly in Profile */ }
   function hideBanner() { var b = $("#grBanner"); if (b) b.remove(); document.body.classList.remove("gr-banner-on"); var s = $("#grA2HS"); if (s) s.remove(); }
   function showA2HS() {
     var old = $("#grA2HS"); if (old) old.remove();

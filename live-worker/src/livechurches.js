@@ -7,26 +7,37 @@
  *     countdown/announcements on >= 25 min services) and publishes it straight to the Series + Reels clips feed. */
 
 import { AI_MUSIC_RE, AI_SLOP_RE, keywordGate, pickVerse } from "./ingest.js";
+import { hasYtApiKey, ytVideosBatch, ytPlaylistLatest } from "./ytapi.js";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 
 /* Curated, verified high-production English/US & global churches and ministries (Spotlighted / Featured Live tier) */
 export const VERIFIED_LIVE_CHURCHES = [
   { id: "UCIQqvZbHSwX0yKNVK1MyYjQ", name: "Elevation Church", handle: "@elevationchurch" },
-  { id: "UCfBolATiX1HvGhkgJZiWQcg", name: "Life.Church", handle: "@LifeChurch" },
+  { id: "UCoDt562cJaageYU-LYKt4Pw", name: "Life.Church", handle: "@life.church" },
   { id: "UCzT4tQfAZEsm_yMql_10dpg", name: "Passion City Church", handle: "@passioncitychurch" },
-  { id: "UCUtL6RSfO3WV2_k-EwWUm7A", name: "Harvest Christian Fellowship", handle: "@HarvestChurch" },
-  { id: "UCCLigrQ53owTqarCmQ_A8sg", name: "Cornerstone Chapel", handle: "@CornerstoneChapel" },
-  { id: "UCzvq_2THJhueXOP8JdAO2-A", name: "Calvary Chapel Chino Hills", handle: "@RealLifeJackHibbs" },
-  { id: "UCLaQE1OWx96NfC1wAmekpqw", name: "Transformation Church", handle: "@TransformationChurch" },
-  { id: "UCkvTYtzvEDc7i0ATeWC-wHg", name: "Saddleback Church", handle: "@SaddlebackChurch" },
-  { id: "UCjJjgzMYfJoKLUSTqvoHE6A", name: "Bethel Church", handle: "@BethelRedding" },
-  { id: "UCtFee28RaOeAAheemBLN63g", name: "Gateway Church", handle: "@GatewayPeople" },
-  { id: "UCanf8eFDdZZhkfDmYGWdoAQ", name: "Fresh Life Church", handle: "@FreshLifeChurch" },
-  { id: "UCNW-koT2f_0GQtrakViOCDA", name: "Red Rocks Church", handle: "@RedRocksChurch" },
-  { id: "UCneKpMu9SFGlt2usTdAI75A", name: "Grace Community Church", handle: "@GraceToYou" },
-  { id: "UCmfT0wt28Nlx22DU9cVgRyQ", name: "Mark Barclay Ministries", handle: "@MarkBarclayMinistries" }
+  { id: "UCp9pxqv-oMY1a6axT6mHcew", name: "Harvest Christian Fellowship", handle: "@GregLaurie" },
+  { id: "UCgS2kskDIvTyzKKJzkhivxw", name: "Cornerstone Chapel", handle: "@cornerstonechpl" },
+  { id: "UC9xyH73AqOOckOIJzCCxVkg", name: "Calvary Chapel Chino Hills", handle: "@CalvaryChapelChinoHills" },
+  { id: "UCYv-siSKd3Gn9IsliO95gIw", name: "Transformation Church", handle: "@wearetransformation" },
+  { id: "UCkvTYtzvEDc7i0ATeWC-wHg", name: "Saddleback Church", handle: "@saddlebackchurch" },
+  { id: "UCCXeH0YaG1FgC5a3Ueie-EA", name: "Bethel Church", handle: "@bethel_online" },
+  { id: "UCNEjnooRRpudDeiHKKqWVNA", name: "Gateway Church", handle: "@gatewaychurchtv" },
+  { id: "UCanf8eFDdZZhkfDmYGWdoAQ", name: "Fresh Life Church", handle: "@freshlifechurch" },
+  { id: "UCKfYGS9fbZ7X5FCEpyZKGFw", name: "Red Rocks Church", handle: "@redrockschurchyt" },
+  { id: "UCneKpMu9SFGlt2usTdAI75A", name: "Grace Community Church", handle: "@gracetoyou" },
+  { id: "UCmfT0wt28Nlx22DU9cVgRyQ", name: "Mark Barclay Ministries", handle: "@marktbarclay" }
 ];
+
+const MAX_REPLAY_AGE_MS = 30 * 86400000;
+const MIN_REPLAY_DURATION_SEC = 1200; /* 20+ minutes: real full Sunday services/sermons only */
+const REPLAY_SKIP_RE = /(?:#shorts\b|\bshorts?\b|\bpromo\b|\btrailer\b|\bteaser\b|\blimited time offer\b|\bdvd\b|\bpopup\b|\bpop-?up\b|\bhighlight\b|\bclip\b|\bannouncement\b|\bwelcome video\b|\binvite\b|\b20(?:0[5-9]|1\d|2[0-3])\b)/i;
+
+function isRecentEnough(iso) {
+  const ts = Date.parse(String(iso || ""));
+  if (!ts || Number.isNaN(ts)) return false;
+  return (Date.now() - ts) <= MAX_REPLAY_AGE_MS && (Date.now() - ts) >= -86400000;
+}
 
 const VERIFIED_IDS = new Set(VERIFIED_LIVE_CHURCHES.map((c) => c.id));
 
@@ -115,7 +126,7 @@ export function parseLiveSearchHtml(html) {
           const author = decodeEntities(txt(v.ownerText) || txt(v.longBylineText)).slice(0, 80);
           const channelId = v.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId || "";
           const viewers = parseViewers(viewStr);
-          out.push({ id, title, author, channelId, viewers, featured: VERIFIED_IDS.has(channelId), verified: VERIFIED_IDS.has(channelId), thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" });
+          out.push({ id, title, author, channelId, viewers, featured: VERIFIED_IDS.has(channelId), verified: VERIFIED_IDS.has(channelId), thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" });
         }
       }
     }
@@ -153,29 +164,55 @@ async function checkChurchLive(ch) {
     const author = ch.name || decodeEntities((html.match(/"author"\s*:\s*"([^"]{2,80})"/) || [])[1] || "");
     const vcMatch = html.match(/"concurrentViewers"\s*:\s*"(\d+)"/) || html.match(/"viewCount"\s*:\s*"(\d+)"/);
     const viewers = vcMatch ? parseInt(vcMatch[1], 10) : 0;
-    const item = { id, title, author, channelId: cid, viewers, featured: true, verified: true, submitted: !!ch.submitted, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" };
+    const item = { id, title, author, channelId: cid, viewers, featured: true, verified: true, submitted: !!ch.submitted, thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" };
     return isRealChurchLive(item) ? item : null;
   } catch {
     return null;
   }
 }
 
-async function fetchLatestVerifiedReplay(ch) {
+async function fetchLatestVerifiedReplay(ch, env) {
+  const cands = [];
+  /* Hybrid API v3 path: cheap playlistItems.list (1 unit) when key is available */
+  if (hasYtApiKey(env)) {
+    const items = await ytPlaylistLatest(env, ch.id, 10);
+    if (items && items.length) {
+      for (const it of items) {
+        if (!it.id || !it.title) continue;
+        if (!isRecentEnough(it.publishedAt)) continue;
+        if (REPLAY_SKIP_RE.test(it.title) || FAKE_RERUN_LIVE_RE.test(it.title) || NON_ENGLISH_LIVE_RE.test(it.title)) continue;
+        cands.push({
+          id: it.id,
+          title: it.title,
+          author: ch.name,
+          channelId: ch.id,
+          published: it.publishedAt,
+          replay: true,
+          featured: true,
+          verified: true,
+          thumb: "https://i.ytimg.com/vi/" + it.id + "/mqdefault.jpg"
+        });
+      }
+      return cands;
+    }
+  }
+  /* Free RSS fallback: strictly require published within last 30 days + skip promos/shorts/clips */
   try {
     const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(ch.id), {
       headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }
     });
-    if (!r.ok) return null;
+    if (!r.ok) return [];
     const xml = await r.text();
-    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 6);
+    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 10);
     for (const m of entries) {
       const e = m[1];
       const id = (e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
       const title = decodeEntities((e.match(/<title>([^<]+)<\/title>/) || [])[1] || "").slice(0, 140);
       const published = (e.match(/<published>([^<]+)<\/published>/) || [])[1] || "";
       if (!id || !title) continue;
-      if (/#shorts\b/i.test(title) || FAKE_RERUN_LIVE_RE.test(title) || NON_ENGLISH_LIVE_RE.test(title)) continue;
-      return {
+      if (!isRecentEnough(published)) continue;
+      if (REPLAY_SKIP_RE.test(title) || FAKE_RERUN_LIVE_RE.test(title) || NON_ENGLISH_LIVE_RE.test(title)) continue;
+      cands.push({
         id,
         title,
         author: ch.name,
@@ -184,12 +221,12 @@ async function fetchLatestVerifiedReplay(ch) {
         replay: true,
         featured: true,
         verified: true,
-        thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
-      };
+        thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"
+      });
     }
-    return null;
+    return cands;
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -211,42 +248,118 @@ export async function discoverLiveChurches(env, opts = {}) {
   const replayTargets = rotatedVerified.slice(0, 8);
   const queries = opts.queries || MORE_LIVE_QUERIES;
 
-  const [verifiedChecked, replayChecked, moreLists] = await Promise.all([
+  const useApi = hasYtApiKey(env);
+  const [verifiedChecked, replayCandLists, moreLists] = await Promise.all([
     Promise.all(liveTargets.map(checkChurchLive)),
-    Promise.all(replayTargets.map(fetchLatestVerifiedReplay)),
+    Promise.all(replayTargets.map((ch) => fetchLatestVerifiedReplay(ch, env))),
     Promise.all(queries.map(fetchLiveQuery))
   ]);
 
-  const featured = [], seen = new Set();
+  /* Collect all live candidates and replay candidates */
+  const rawFeatured = [], rawMore = [], seenLive = new Set();
   for (const it of verifiedChecked) {
-    if (it && it.id && !seen.has(it.id) && isRealChurchLive(it)) {
-      seen.add(it.id);
-      featured.push(it);
+    if (it && it.id && !seenLive.has(it.id) && isRealChurchLive(it)) {
+      seenLive.add(it.id);
+      rawFeatured.push(it);
     }
   }
-  featured.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
-
-  /* Tier 2 (More Live Churches below the fold): strictly filtered real-time English live church streams, never spotlighted */
-  const moreLive = [];
   for (const list of moreLists) {
     for (const it of list) {
-      if (!it || !it.id || seen.has(it.id)) continue;
+      if (!it || !it.id || seenLive.has(it.id)) continue;
       if (!isRealChurchLive(it)) continue;
-      seen.add(it.id);
-      if (it.verified) featured.push(it);
-      else moreLive.push(it);
+      seenLive.add(it.id);
+      if (it.verified) rawFeatured.push(it);
+      else rawMore.push(it);
     }
   }
-  moreLive.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
 
-  /* Latest Sunday Services from verified churches (for honest empty-live fallback & replay rail) */
-  const replays = [];
-  for (const r of replayChecked) {
-    if (r && r.id && !seen.has(r.id)) {
-      seen.add(r.id);
-      replays.push(r);
+  /* Gather top 3 recent replay candidates per verified church so duration filtering finds a true >= 20 min Sunday service */
+  const replayPool = [];
+  for (const list of replayCandLists) {
+    if (Array.isArray(list)) {
+      for (const c of list.slice(0, 6)) replayPool.push(c);
     }
   }
+
+  let featured = rawFeatured, moreLive = rawMore, replays = [];
+  if (useApi) {
+    /* ONE batched videos.list call (1 quota unit for up to 50 IDs!) verifies live status, real viewers, and replay duration */
+    const allIds = [...new Set(
+      rawFeatured.map((x) => x.id)
+        .concat(rawMore.map((x) => x.id))
+        .concat(replayPool.map((x) => x.id))
+    )].slice(0, 80);
+    const metaMap = await ytVideosBatch(env, allIds);
+    if (metaMap) {
+      const enrichLive = (it) => {
+        const m = metaMap.get(it.id);
+        if (!m || !m.isLiveNow || !m.embeddable || m.actualEndTime) return null;
+        return Object.assign({}, it, {
+          title: m.title || it.title,
+          viewers: m.concurrentViewers || it.viewers || 0,
+          actualStartTime: m.actualStartTime || "",
+          thumb: "https://i.ytimg.com/vi/" + it.id + "/mqdefault.jpg",
+          apiVerified: true
+        });
+      };
+      featured = rawFeatured.map(enrichLive).filter(Boolean);
+      moreLive = rawMore.map(enrichLive).filter(Boolean);
+      const seenCh = new Set(), seenRep = new Set(featured.concat(moreLive).map((x) => x.id));
+      for (const c of replayPool) {
+        if (seenCh.has(c.channelId) || seenRep.has(c.id)) continue;
+        const m = metaMap.get(c.id);
+        if (!m || !m.embeddable || m.isLiveNow) continue;
+        if (!isRecentEnough(m.publishedAt || c.published)) continue;
+        if ((m.durationSec || 0) < MIN_REPLAY_DURATION_SEC) continue;
+        seenCh.add(c.channelId);
+        seenRep.add(c.id);
+        replays.push(Object.assign({}, c, {
+          title: m.title || c.title,
+          published: m.publishedAt || c.published,
+          durationSec: m.durationSec,
+          thumb: "https://i.ytimg.com/vi/" + c.id + "/mqdefault.jpg",
+          apiVerified: true
+        }));
+      }
+    }
+  }
+
+  /* Free fallback for replays when API key is absent (or returned null): probe top candidate per church for >= 20 min duration */
+  if (!replays.length && replayPool.length) {
+    const byChurch = new Map();
+    for (const c of replayPool) {
+      if (!byChurch.has(c.channelId)) byChurch.set(c.channelId, []);
+      byChurch.get(c.channelId).push(c);
+    }
+    const firstBatch = [...byChurch.values()].map((arr) => arr[0]).slice(0, 8);
+    const probed = await Promise.all(firstBatch.map((c) => probeReplayVideo(c.id).catch(() => null)));
+    const seenRep = new Set(featured.concat(moreLive).map((x) => x.id));
+    for (let i = 0; i < firstBatch.length; i++) {
+      const c = firstBatch[i], p = probed[i];
+      if (!c || seenRep.has(c.id)) continue;
+      if (p && p.ok && p.finished && p.playable && (p.durationSec || 0) >= MIN_REPLAY_DURATION_SEC) {
+        seenRep.add(c.id);
+        replays.push(Object.assign({}, c, { durationSec: p.durationSec }));
+      }
+    }
+    /* If first candidates were short clips (< 20 min), try second candidate for remaining churches */
+    if (replays.length < 4) {
+      const covered = new Set(replays.map((x) => x.channelId));
+      const secondBatch = [...byChurch.values()].filter((arr) => arr.length > 1 && !covered.has(arr[0].channelId)).flatMap((arr) => arr.slice(1, 3)).slice(0, 8);
+      const probed2 = await Promise.all(secondBatch.map((c) => probeReplayVideo(c.id).catch(() => null)));
+      for (let i = 0; i < secondBatch.length; i++) {
+        const c = secondBatch[i], p = probed2[i];
+        if (!c || seenRep.has(c.id)) continue;
+        if (p && p.ok && p.finished && p.playable && (p.durationSec || 0) >= MIN_REPLAY_DURATION_SEC) {
+          seenRep.add(c.id);
+          replays.push(Object.assign({}, c, { durationSec: p.durationSec }));
+        }
+      }
+    }
+  }
+
+  featured.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
+  moreLive.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
 
   const featuredOut = featured.slice(0, 12);
   const moreOut = moreLive.slice(0, 12);
@@ -270,6 +383,7 @@ export async function discoverLiveChurches(env, opts = {}) {
 
   return {
     ok: true,
+    apiMode: useApi ? "hybrid_v3" : "free_fallback",
     updatedAt: Date.now(),
     count: featuredOut.length,
     live: featuredOut,
@@ -386,7 +500,7 @@ export function sliceReplayIntoSeries(meta, opts = {}) {
     row: "new",
     audience: "general",
     ages: "all",
-    poster: "https://i.ytimg.com/vi/" + meta.id + "/hqdefault.jpg",
+    poster: "https://i.ytimg.com/vi/" + meta.id + "/mqdefault.jpg",
     published: meta.published || new Date(now).toISOString(),
     addedAt: now,
     updatedAt: now,
