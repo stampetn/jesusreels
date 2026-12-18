@@ -657,3 +657,61 @@ body.series-donate.series-mode #views{top:calc(var(--top) + 124px)}
 .intel-bug .ib-top span{font-size:11px;color:rgba(255,255,255,.6);white-space:nowrap}
 .intel-bug .ib-note{font-size:12.5px;color:#fff;line-height:1.35;word-break:break-word}
 .intel-bug .ib-meta{font-size:11px;color:rgba(255,255,255,.6)}
+
+/* ---------- TA-46 (?v=1218h): in-app self-marketing — install banner, Share JesusReels hub, happy-moment prompt ---------- */
+.gr-banner{position:absolute;left:8px;right:8px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 6px);z-index:11;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:6px 8px;border-radius:14px;background:rgba(14,12,6,.94);border:1px solid rgba(245,197,66,.45);box-shadow:0 6px 20px rgba(0,0,0,.5);color:#f6e7b8;font-size:12.5px;animation:grUp .25s ease}
+.gr-b-txt{flex:1 0 100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-b-txt b{color:#ffd766}
+.gr-b-get{flex:none;padding:7px 10px;border-radius:999px;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#1c1400;font-weight:800;font-size:12px;white-space:nowrap}
+.gr-b-keep{flex:none;padding:7px 9px;border-radius:999px;border:1px solid rgba(245,197,66,.35);color:#e9d9a6;font-size:12px;white-space:nowrap;background:transparent}
+body.gr-banner-on #views{bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 80px)}
+body.gr-banner-on.fs-mode .gr-banner,body.gr-banner-on.pip-mode .gr-banner,body.native-pip-mode .gr-banner{display:none}
+@keyframes grUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.gr-a2hs{position:fixed;inset:0;z-index:55;background:#000a;display:grid;place-items:center;padding:20px}
+.gr-a2hs-card{width:100%;max-width:340px;background:#12141b;border:1px solid rgba(245,197,66,.3);border-radius:18px;padding:18px;color:#f3f4f7}
+.gr-a2hs ol{margin:8px 0 14px 20px;padding:0;line-height:1.5;font-size:14px;color:#d7d9e0}
+.gr-a2hs-ok{display:block;margin-left:auto}
+.modal.gr-modal{align-items:end;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.modal.gr-modal .modal-card{max-width:420px;max-height:88vh;overflow:auto;padding:14px 14px 16px;background:linear-gradient(165deg,#1a160b 0%,#10121a 55%);border-color:rgba(245,197,66,.35)}
+.gr-hub-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gr-hub-head h3{margin:0;font-size:18px;color:#ffd766}
+.gr-x{width:34px;height:34px;border-radius:50%;background:#ffffff10;color:#f3f4f7;font-size:15px}
+.gr-lead{margin:4px 0 10px;color:#a9adba;font-size:13px}
+.gr-opts{display:grid;gap:6px}
+.gr-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 10px;border-radius:12px;background:#ffffff08;border:1px solid #262a36;color:#f3f4f7}
+.gr-opt i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.gr-opt span{display:flex;flex-direction:column;min-width:0}
+.gr-opt b{font-size:14px;font-weight:700}
+.gr-opt small{font-size:11.5px;color:#9aa0ae}
+.gr-opt.on{border-color:#f5c542;background:linear-gradient(90deg,rgba(245,197,66,.2),rgba(245,197,66,.06))}
+.gr-opt.on b{color:#ffd766}
+.gr-detail{margin-top:10px}
+.gr-msg{padding:10px 12px;border-radius:12px;background:#07080c;border:1px solid #232734;font-size:13.5px;line-height:1.45;color:#e6e7ec;overflow-wrap:anywhere}
+.gr-link{color:#ffd766;text-decoration:underline}
+.gr-qr{display:flex;justify-content:center;padding:10px;border-radius:14px;background:#fff;width:max-content;margin:0 auto}
+.gr-qr svg{display:block}
+.gr-qr-url{text-align:center;margin-top:6px;color:#ffd766;font-weight:700;font-size:13px}
+.gr-qr-tip{text-align:center;margin:2px 0 0;color:#9aa0ae;font-size:12px}
+.gr-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gr-act{flex:1 1 30%;min-height:40px;padding:8px 10px;border-radius:11px;background:#1b1e28;border:1px solid #2c3140;color:#f3f4f7;font-weight:700;font-size:13px}
+.gr-act.gr-native{background:linear-gradient(90deg,#f5c542,#ffe08a);color:#1c1400;border-color:transparent}
+.gr-act.gr-wa{border-color:#2fbf71aa;color:#7ee2a8}
+.gr-act.gr-copy{flex-basis:100%}
+.gr-sheet-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px;padding:12px;border-radius:13px;background:#ffffff08;border:1px solid #262a36;color:#f3f4f7}
+.gr-sheet-row i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.gr-sheet-row span{display:flex;flex-direction:column;min-width:0}
+.gr-sheet-row small{font-size:11.5px;color:#9aa0ae;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-sheet-row.gr-sheet-gold{border-color:#f5c542;background:linear-gradient(90deg,rgba(245,197,66,.2),rgba(245,197,66,.05))}
+.gr-sheet-row.gr-sheet-gold b{color:#ffd766}
+.gr-pcard{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 4px;padding:13px 14px;border-radius:16px;text-align:left;background:linear-gradient(100deg,rgba(245,197,66,.22),rgba(245,197,66,.05));border:1px solid rgba(245,197,66,.55);color:#f3f4f7}
+.gr-pcard i{font-style:normal;font-size:24px}
+.gr-pcard span{display:flex;flex-direction:column;flex:1;min-width:0}
+.gr-pcard b{color:#ffd766;font-size:15px}
+.gr-pcard small{color:#c9c2a8;font-size:12px;margin-top:2px}
+.gr-pcard em{font-style:normal;color:#ffd766;font-size:20px}
+.gr-happy{position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 10px);z-index:45;padding:12px;border-radius:16px;background:rgba(16,14,8,.96);border:1px solid rgba(245,197,66,.5);box-shadow:0 10px 30px #000a;animation:grUp .25s ease}
+body.gr-banner-on .gr-happy{bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 86px)}
+.gr-happy-txt{color:#f6e7b8;font-size:14px;font-weight:700;margin-bottom:8px}
+.gr-happy-acts{display:flex;flex-wrap:wrap;gap:6px}
+.gr-happy-acts button{flex:1 1 auto;min-height:38px;padding:7px 10px;border-radius:999px;background:#1b1e28;border:1px solid rgba(245,197,66,.35);color:#f3f4f7;font-weight:700;font-size:12.5px}
+.gr-happy-acts button.gr-h-later{color:#a9adba;border-color:#2c3140}

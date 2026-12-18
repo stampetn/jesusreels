@@ -1,0 +1,427 @@
+/* JesusReels TA-46 (?v=1218h, web-only): in-app self-marketing growth engine - zero ads, zero spam, user-chosen options.
+ * 1) Share-to-Install slim banner (web browsers only; hidden in the Android APK, standalone PWA and Kid Mode; "Keep Watching" hides it 7 days)
+ * 2) "📣 Share JesusReels" hub: 5 options (Friend · Church/Youth · Kid Mode for Parents · Today's Verse · QR Code) + one-tap
+ *    Native Share / WhatsApp / SMS / X / Facebook / Copy. Opened from Profile or the Reel Share sheet. Every link is jesusreels.com.
+ * 3) Happy-moment prompt after 5+ Reels or 2+ Amens/Helped (max once per 14 days). Everything here is hidden in Kid Mode.
+ * Standalone: talks to the app only through the DOM and window.JRM, so jr-main.js stays untouched. */
+(function () {
+  "use strict";
+  var APP_URL = "https://jesusreels.com/app/", GET_URL = "https://jesusreels.com/get";
+  var DAY = 86400000;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ua() { return navigator.userAgent || ""; }
+  var IS_IOS = /iPad|iPhone|iPod/.test(ua()) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var IS_ANDROID = /Android/i.test(ua());
+  function isNative() {
+    try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return true; } catch (e) {}
+    if (window.JRNative || window.JRPlayReview || window.JRPlayBillingNative) return true;
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol !== "http:") return true;
+    if (location.protocol === "capacitor:" || location.protocol === "file:") return true;
+    if (/;\s*wv\)/.test(ua())) return true;   /* Android WebView */
+    return false;
+  }
+  function isStandalone() {
+    try { if (navigator.standalone === true) return true; if (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) return true; } catch (e) {}
+    return false;
+  }
+  function st() { try { return window.JRM && JRM.state ? JRM.state() : null; } catch (e) { return null; } }
+  function kidsNow() {
+    var s = st(); if (s && s.profile) return !!s.kids;
+    try { var id = localStorage.getItem("jrm_last"); if (id && /kid/i.test(id)) return true; } catch (e) {}
+    return false;
+  }
+  function inApp() { var m = $("#main"); return !!m && !m.classList.contains("hidden"); }
+  function modalOpen() { var m = $("#modal"); return !!m && !m.classList.contains("hidden"); }
+  var toastT = 0;
+  function toast(msg, ms) {
+    var t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.add("hidden"); }, ms || 1800);
+  }
+  function copyText(txt, okMsg) {
+    function fallback() {
+      try { var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); ta.remove(); toast(ok ? okMsg : "Copy failed · long-press to copy", 2000); } catch (e) { toast("Copy failed · long-press to copy", 2000); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(okMsg, 2000); }, fallback);
+    else fallback();
+  }
+
+  /* ---------- QR (inline SVG, offline) ---------- */
+  /* Minimal QR encoder: byte mode, ECC level M, versions 1-6 (single block) -> boolean matrix. */
+  (function (root) {
+    "use strict";
+    var SPECM = { 1: [10, 16], 2: [16, 28], 3: [26, 44], 4: [18, 32], 5: [24, 43], 6: [16, 27] }; /* [ecPerBlock, dataCodewords total] ; v4-6 have 2 blocks */
+    var BLOCKS = { 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2 };
+    var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34] };
+    var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    (function () { var x = 1; for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255]; })();
+    function mul(a, b) { return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+    function rsGen(n) { var g = [1]; for (var i = 0; i < n; i++) { var ng = new Array(g.length + 1).fill(0); for (var j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= mul(g[j], EXP[i]); } g = ng; } return g; }
+    function rsEnc(data, n) {
+      var g = rsGen(n), res = new Array(n).fill(0);
+      for (var i = 0; i < data.length; i++) { var f = data[i] ^ res[0]; res.shift(); res.push(0); if (f) for (var j = 0; j < n; j++) res[j] ^= mul(g[j + 1], f); }
+      return res;
+    }
+    function utf8(s) { var o = [], e = unescape(encodeURIComponent(s)); for (var i = 0; i < e.length; i++) o.push(e.charCodeAt(i)); return o; }
+    function encode(text) {
+      var bytes = utf8(text), ver = 0;
+      for (var v = 1; v <= 6; v++) { if (4 + 8 + bytes.length * 8 <= SPECM[v][1] * 8) { ver = v; break; } }
+      if (!ver) throw new Error("too long");
+      var totalData = SPECM[ver][1], bits = [];
+      function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+      put(4, 4); put(bytes.length, 8); bytes.forEach(function (b) { put(b, 8); });
+      var cap = totalData * 8;
+      put(0, Math.min(4, cap - bits.length)); while (bits.length % 8) bits.push(0);
+      var data = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b); }
+      for (var p = 0; data.length < totalData; p++) data.push(p % 2 ? 0x11 : 0xec);
+      var nb = BLOCKS[ver], ecLen = SPECM[ver][0], per = totalData / nb, dblocks = [], eblocks = [];
+      for (var bI = 0; bI < nb; bI++) { var db = data.slice(bI * per, (bI + 1) * per); dblocks.push(db); eblocks.push(rsEnc(db, ecLen)); }
+      var all = [];
+      for (var c = 0; c < per; c++) for (var b2 = 0; b2 < nb; b2++) all.push(dblocks[b2][c]);
+      for (var c2 = 0; c2 < ecLen; c2++) for (var b3 = 0; b3 < nb; b3++) all.push(eblocks[b3][c2]);
+      var size = ver * 4 + 17, m = [], fn = [];
+      for (var r = 0; r < size; r++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+      function setF(x, y, val) { if (x < 0 || y < 0 || x >= size || y >= size) return; m[y][x] = val; fn[y][x] = true; }
+      function finder(cx, cy) { for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) { var d = Math.max(Math.abs(dx), Math.abs(dy)); setF(cx + dx, cy + dy, d !== 2 && d !== 4); } }
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      for (var t = 8; t < size - 8; t++) { setF(t, 6, t % 2 === 0); setF(6, t, t % 2 === 0); }
+      var al = ALIGN[ver];
+      for (var a = 0; a < al.length; a++) for (var b4 = 0; b4 < al.length; b4++) {
+        var ax = al[a], ay = al[b4];
+        if ((ax === 6 && ay === 6) || (ax === 6 && ay === size - 7) || (ax === size - 7 && ay === 6)) continue;
+        for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++) setF(ax + dx2, ay + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+      }
+      /* reserve format areas */
+      for (var f = 0; f <= 8; f++) { if (f !== 6) { setF(f, 8, false); setF(8, f, false); } }
+      setF(8, 8, false);
+      for (var f2 = 0; f2 < 8; f2++) { setF(size - 1 - f2, 8, false); setF(8, size - 1 - f2, false); }
+      setF(8, size - 8, true); /* dark module */
+      /* data placement */
+      var bitIdx = 0, totalBits = all.length * 8;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var vert = 0; vert < size; vert++) {
+          for (var jj = 0; jj < 2; jj++) {
+            var x = right - jj, upward = ((right + 1) & 2) === 0, y = upward ? size - 1 - vert : vert;
+            if (!fn[y][x] && bitIdx < totalBits) { m[y][x] = ((all[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1; bitIdx++; }
+          }
+        }
+      }
+      function maskFn(k, x, y) {
+        switch (k) { case 0: return (x + y) % 2 === 0; case 1: return y % 2 === 0; case 2: return x % 3 === 0; case 3: return (x + y) % 3 === 0;
+          case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+          case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0; default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0; }
+      }
+      function drawFormat(mm, mask) {
+        var d = (0 << 3) | mask, rem = d; /* ECC M = 00 */
+        for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+        var bitsF = ((d << 10) | rem) ^ 0x5412;
+        function gb(i) { return ((bitsF >> i) & 1) === 1; }
+        for (var i2 = 0; i2 <= 5; i2++) mm[i2][8] = gb(i2);
+        mm[7][8] = gb(6); mm[8][8] = gb(7); mm[8][7] = gb(8);
+        for (var i3 = 9; i3 < 15; i3++) mm[8][14 - i3] = gb(i3);
+        for (var i4 = 0; i4 < 8; i4++) mm[8][size - 1 - i4] = gb(i4);
+        for (var i5 = 8; i5 < 15; i5++) mm[size - 15 + i5][8] = gb(i5);
+        mm[size - 8][8] = true;
+      }
+      function penalty(mm) {
+        var p = 0, n = size;
+        function line(get) {
+          for (var i = 0; i < n; i++) { var run = 1; for (var j = 1; j < n; j++) { if (get(i, j) === get(i, j - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+        }
+        line(function (i, j) { return mm[i][j]; }); line(function (i, j) { return mm[j][i]; });
+        for (var y = 0; y < n - 1; y++) for (var x = 0; x < n - 1; x++) { var c = mm[y][x]; if (c === mm[y][x + 1] && c === mm[y + 1][x] && c === mm[y + 1][x + 1]) p += 3; }
+        var pat1 = [true, false, true, true, true, false, true, false, false, false, false], pat2 = [false, false, false, false, true, false, true, true, true, false, true];
+        function chk(get) {
+          for (var i = 0; i < n; i++) for (var j = 0; j + 11 <= n; j++) {
+            var ok1 = true, ok2 = true;
+            for (var k = 0; k < 11; k++) { var val = get(i, j + k); if (val !== pat1[k]) ok1 = false; if (val !== pat2[k]) ok2 = false; }
+            if (ok1) p += 40; if (ok2) p += 40;
+          }
+        }
+        chk(function (i, j) { return mm[i][j]; }); chk(function (i, j) { return mm[j][i]; });
+        var dark = 0; for (var yy = 0; yy < n; yy++) for (var xx = 0; xx < n; xx++) if (mm[yy][xx]) dark++;
+        var tot = n * n, kk = Math.ceil(Math.abs(dark * 20 - tot * 10) / tot) - 1; p += kk * 10;
+        return p;
+      }
+      var best = null, bestP = Infinity, bestMask = 0;
+      for (var mk = 0; mk < 8; mk++) {
+        var mm = m.map(function (row) { return row.slice(); });
+        for (var y3 = 0; y3 < size; y3++) for (var x3 = 0; x3 < size; x3++) if (!fn[y3][x3] && maskFn(mk, x3, y3)) mm[y3][x3] = !mm[y3][x3];
+        drawFormat(mm, mk);
+        var pen = penalty(mm);
+        if (pen < bestP) { bestP = pen; best = mm; bestMask = mk; }
+      }
+      return { size: size, m: best, version: ver, mask: bestMask };
+    }
+    function svg(text, px) {
+      var q = encode(text), n = q.size, quiet = 3, dim = n + quiet * 2, d = "";
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.m[y][x]) d += "M" + (x + quiet) + " " + (y + quiet) + "h1v1h-1z";
+      return '<svg xmlns="http://www.w3.org/2000/svg" class="gr-qr-svg" viewBox="0 0 ' + dim + " " + dim + '" width="' + (px || 180) + '" height="' + (px || 180) + '" shape-rendering="crispEdges" role="img" aria-label="QR code for ' + text.replace(/"/g, "") + '"><rect width="' + dim + '" height="' + dim + '" fill="#fff"/><path d="' + d + '" fill="#07080c"/></svg>';
+    }
+    root.JRQR = { encode: encode, svg: svg };
+  })(typeof window !== "undefined" ? window : globalThis);
+  
+
+  /* ---------- 2) Share JesusReels hub ---------- */
+  var OPTS = [
+    { id: "friend", ico: "🤝", label: "Share with a Friend", sub: "A warm, simple invite" },
+    { id: "church", ico: "⛪", label: "Share with Your Church / Youth Group", sub: "For pastors & youth leaders" },
+    { id: "parents", ico: "👨‍👩‍👧", label: "Share Kid Mode with Parents", sub: "For Christian parents & homeschool families" },
+    { id: "verse", ico: "📖", label: "Share Today's Verse", sub: "A Bible verse to brighten someone's day" },
+    { id: "qr", ico: "🔳", label: "Show QR Code", sub: "Scan in person · church screens & youth nights" }
+  ];
+  var FALLBACK_VERSES = [
+    ["John 3:16", "For God so loved the world, that he gave his one and only Son, that whoever believes in him should not perish, but have eternal life."],
+    ["Philippians 4:13", "I can do all things through Christ, who strengthens me."],
+    ["Psalms 23:1", "Yahweh is my shepherd: I shall lack nothing."],
+    ["Jeremiah 29:11", "For I know the thoughts that I think toward you,” says Yahweh, “thoughts of peace, and not of evil, to give you hope and a future."],
+    ["Isaiah 41:10", "Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you. Yes, I will help you. Yes, I will uphold you with the right hand of my righteousness."],
+    ["Romans 8:28", "We know that all things work together for good for those who love God, for those who are called according to his purpose."],
+    ["Proverbs 3:5", "Trust in Yahweh with all your heart, and don’t lean on your own understanding."]
+  ];
+  function todayVerse() {
+    var now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY);
+    var fb = FALLBACK_VERSES[day % FALLBACK_VERSES.length];
+    try {
+      if (window.JRVerses && JRVerses.verseFor) {
+        var x = JRVerses.verseFor({ id: "jr-verse-of-day-" + day, t: "" });
+        if (x && x.ref && x.text && x.text.length > 12) return { ref: x.ref, text: x.text.replace(/\s+/g, " ").trim() };
+      }
+    } catch (e) {}
+    return { ref: fb[0], text: fb[1] };
+  }
+  function messageFor(id) {
+    if (id === "church") return { text: "Pastors & youth leaders 👋 JesusReels is a 100% free, zero-ads Christian video app for your church and youth group: Live Sunday Church services, Bible Stories & Series, worship music, and a locked Kid Mode for children. Safe to share with your congregation:", url: GET_URL };
+    if (id === "parents") return { text: "Christian parents 👨‍👩‍👧 JesusReels has a locked Kid Mode with kid-safe Bible stories, songs and cartoons only — 100% free, zero ads, no random videos. Great for family time and homeschool:", url: APP_URL };
+    if (id === "verse") { var v = todayVerse(); return { text: "Today's verse 📖 “" + v.text + "” — " + v.ref + " (WEB)\nWatch faith-filled Reels, Bible Stories & worship on JesusReels — free & ad-free:", url: APP_URL }; }
+    if (id === "qr") return { text: "Scan to get JesusReels ✝ Free, ad-free Christian Reels, Bible Stories, worship music & Live Sunday Church:", url: GET_URL };
+    return { text: "Hey! I've been enjoying JesusReels ✝ — short Christian videos, Bible stories, worship music and live church, 100% free and ad-free. Come watch with me:", url: APP_URL };
+  }
+  function fullText(id) { var m = messageFor(id); return m.text + "\n" + m.url; }
+  function hubHTML(sel) {
+    var h = '<div class="gr-hub"><div class="gr-hub-head"><h3>📣 Share JesusReels</h3><button type="button" class="gr-x" data-gr="close" aria-label="Close">✕</button></div>' +
+      '<p class="gr-lead">Spread the Word — pick the message that fits who you\'re sharing with.</p>' +
+      '<div class="gr-opts" role="tablist" aria-label="Share options">' + OPTS.map(function (o) {
+        return '<button type="button" class="gr-opt' + (o.id === sel ? " on" : "") + '" role="tab" aria-selected="' + (o.id === sel ? "true" : "false") + '" data-gr-opt="' + o.id + '"><i>' + o.ico + '</i><span><b>' + esc(o.label) + '</b><small>' + esc(o.sub) + '</small></span></button>';
+      }).join("") + '</div><div class="gr-detail" id="grDetail">' + detailHTML(sel) + '</div></div>';
+    return h;
+  }
+  function detailHTML(sel) {
+    var m = messageFor(sel);
+    var body = sel === "qr"
+      ? '<div class="gr-qr" id="grQR">' + window.JRQR.svg(GET_URL, 150) + '</div><div class="gr-qr-url">' + esc(GET_URL) + '</div><p class="gr-qr-tip">Point a phone camera at the code to open JesusReels.</p>'
+      : '<div class="gr-msg" id="grMsg">' + esc(m.text).replace(/\n/g, "<br>") + '<br><a class="gr-link" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.url) + '</a></div>';
+    var nat = !!navigator.share;
+    return body + '<div class="gr-acts">' +
+      (nat ? '<button type="button" class="gr-act gr-native" data-gr-share="native">↗ Share…</button>' : "") +
+      '<button type="button" class="gr-act gr-wa" data-gr-share="whatsapp">WhatsApp</button>' +
+      '<button type="button" class="gr-act" data-gr-share="sms">SMS</button>' +
+      '<button type="button" class="gr-act" data-gr-share="x">𝕏</button>' +
+      '<button type="button" class="gr-act" data-gr-share="facebook">Facebook</button>' +
+      '<button type="button" class="gr-act gr-copy" data-gr-share="copy">⧉ Copy Message + Link</button>' +
+      '</div>';
+  }
+  var hubSel = "friend", hubReturn = null;
+  function openHub(sel, fromSheet) {
+    if (kidsNow()) return;
+    hubSel = sel || hubSel || "friend";
+    hubReturn = fromSheet || null;
+    var modal = $("#modal"), card = $("#modalCard"); if (!modal || !card) return;
+    modal.classList.add("gr-modal");
+    card.innerHTML = hubHTML(hubSel);
+    modal.classList.remove("hidden");
+    card.onclick = onHubClick;
+  }
+  function closeHub() {
+    var modal = $("#modal"); if (!modal) return;
+    modal.classList.add("hidden"); modal.classList.remove("gr-modal"); $("#modalCard").innerHTML = ""; $("#modalCard").onclick = null;
+  }
+  function onHubClick(e) {
+    var o = e.target.closest("[data-gr-opt]");
+    if (o) { hubSel = o.dataset.grOpt; var card = $("#modalCard"); card.querySelectorAll(".gr-opt").forEach(function (b) { var on = b === o; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }); $("#grDetail").innerHTML = detailHTML(hubSel); return; }
+    if (e.target.closest('[data-gr="close"]')) return closeHub();
+    var s = e.target.closest("[data-gr-share]"); if (!s) return;
+    doShare(s.dataset.grShare, hubSel);
+  }
+  function doShare(kind, sel) {
+    var m = messageFor(sel), txt = fullText(sel), u;
+    if (/youtu/i.test(txt)) return;   /* never share a YouTube URL */
+    if (kind === "native") { navigator.share({ title: "JesusReels", text: m.text, url: m.url }).catch(function () {}); return; }
+    if (kind === "copy") return copyText(txt, sel === "qr" ? "Message + JesusReels link copied ✝" : "Message + JesusReels link copied ✝");
+    if (kind === "whatsapp") u = "https://wa.me/?text=" + encodeURIComponent(txt);
+    else if (kind === "sms") u = (IS_IOS ? "sms:&body=" : "sms:?body=") + encodeURIComponent(txt);
+    else if (kind === "x") u = "https://x.com/intent/post?text=" + encodeURIComponent(m.text) + "&url=" + encodeURIComponent(m.url);
+    else if (kind === "facebook") u = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(m.url) + "&quote=" + encodeURIComponent(m.text);
+    if (!u) return;
+    if (kind === "sms") location.href = u; else window.open(u, "_blank", "noopener");
+  }
+  /* close cleanup: if the modal is closed by backdrop tap, drop our class */
+  document.addEventListener("click", function (e) { if (e.target && e.target.id === "modal") $("#modal").classList.remove("gr-modal"); }, true);
+
+  /* ---------- Reel Share sheet (adds "📣 Share JesusReels" next to sharing this video) ---------- */
+  var pendingVideoShare = null;
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest('.rb[data-a="share"], [data-a="share"]');
+    if (!b || kidsNow() || !inApp()) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    var s = st(), idx = s ? s.active : null, vurl = "", vtxt = "";
+    try { vurl = JRM.shareUrl(idx) || APP_URL; vtxt = JRM.shareText(idx) || ""; } catch (er) { vurl = APP_URL; }
+    if (!/^https:\/\/jesusreels\.com\//.test(vurl)) vurl = APP_URL;
+    if (/youtu/i.test(vtxt)) vtxt = "Watch on JesusReels ✝\n" + vurl;
+    pendingVideoShare = { url: vurl, text: vtxt || ("Watch on JesusReels ✝\n" + vurl) };
+    var modal = $("#modal"), card = $("#modalCard");
+    modal.classList.add("gr-modal");
+    card.innerHTML = '<div class="gr-hub gr-sheet"><div class="gr-hub-head"><h3>↗ Share</h3><button type="button" class="gr-x" data-gs="close" aria-label="Close">✕</button></div>' +
+      '<button type="button" class="gr-sheet-row" data-gs="video"><i>↗</i><span><b>Share this video</b><small>' + esc(vurl) + '</small></span></button>' +
+      '<button type="button" class="gr-sheet-row" data-gs="copy"><i>⧉</i><span><b>Copy video link</b><small>JesusReels link + verse</small></span></button>' +
+      '<button type="button" class="gr-sheet-row gr-sheet-gold" data-gs="hub"><i>📣</i><span><b>Share JesusReels · Spread the Word</b><small>Invite a friend, your church, or parents · QR code</small></span></button></div>';
+    modal.classList.remove("hidden");
+    card.onclick = function (ev) {
+      var a = ev.target.closest("[data-gs]"); if (!a) return;
+      var k = a.dataset.gs, p = pendingVideoShare;
+      if (k === "close") return closeHub();
+      if (k === "hub") return openHub("friend");
+      if (k === "copy") { copyText(p.text, "Verse + JesusReels link copied ✝"); return closeHub(); }
+      if (k === "video") {
+        closeHub();
+        if (navigator.share) navigator.share({ title: "JesusReels", text: p.text, url: p.url }).catch(function () {});
+        else copyText(p.text, "Verse + JesusReels link copied ✝");
+      }
+    };
+  }, true);
+
+  /* ---------- Profile card ---------- */
+  function syncProfileCard() {
+    var pv = $("#profileView"); if (!pv) return;
+    var card = pv.querySelector(".gr-pcard");
+    if (kidsNow() || !pv.querySelector(".pcard")) { if (card) card.remove(); return; }
+    if (card) return;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "gr-pcard"; btn.setAttribute("data-gr-open", "hub");
+    btn.innerHTML = '<i>📣</i><span><b>Share JesusReels · Invite Friends &amp; Church</b><small>Spread the Word · 5 easy ways · QR code</small></span><em>›</em>';
+    var anchor = pv.querySelector(".pcard");
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-gr-open]")) { e.preventDefault(); openHub("friend"); } });
+
+  /* ---------- 1) Share-to-Install banner ---------- */
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; var b = $("#grBanner"); if (b) updateInstallBtn(b); });
+  window.addEventListener("appinstalled", function () { hideBanner(); lsSet("jrg_install_until", Date.now() + 365 * DAY); });
+  function bannerAllowed() {
+    if (isNative() || isStandalone()) return false;
+    if (kidsNow() || !inApp()) return false;
+    var until = Number(lsGet("jrg_install_until") || 0) || 0;
+    if (until && Date.now() < until) return false;
+    if (location.search.indexOf("intel=1") >= 0) return false;
+    return true;
+  }
+  function installKind() { return IS_ANDROID ? "android" : "home"; }
+  function updateInstallBtn(b) {
+    var btn = b.querySelector(".gr-b-get"); if (!btn) return;
+    if (installKind() === "android") { btn.textContent = "Get Android App"; btn.dataset.grB = "get"; }
+    else { btn.textContent = deferredPrompt ? "Install App" : "Add to Home Screen"; btn.dataset.grB = "home"; }
+  }
+  function showBanner() {
+    var b = $("#grBanner");
+    if (!bannerAllowed()) { if (b) hideBanner(); return; }
+    if (b) return;
+    b = document.createElement("div"); b.id = "grBanner"; b.className = "gr-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Get the JesusReels app");
+    b.innerHTML = '<span class="gr-b-txt"><b>✝ Free &amp; Ad-Free</b> · Get the JesusReels App</span>' +
+      '<button type="button" class="gr-b-get" data-gr-b="get"></button>' +
+      '<button type="button" class="gr-b-keep" data-gr-b="keep">Keep Watching</button>';
+    updateInstallBtn(b);
+    ($("#main") || document.body).appendChild(b);
+    document.body.classList.add("gr-banner-on");
+  }
+  function hideBanner() { var b = $("#grBanner"); if (b) b.remove(); document.body.classList.remove("gr-banner-on"); var s = $("#grA2HS"); if (s) s.remove(); }
+  function showA2HS() {
+    var old = $("#grA2HS"); if (old) old.remove();
+    var s = document.createElement("div"); s.id = "grA2HS"; s.className = "gr-a2hs"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Add JesusReels to your Home Screen");
+    var steps = IS_IOS
+      ? '<li>Tap the <b>Share</b> button (square with an arrow) in Safari\'s toolbar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — JesusReels appears like an app. ✝</li>'
+      : '<li>Open your browser\'s menu <b>⋮</b> (top right).</li><li>Click <b>Install JesusReels</b> or <b>Save and share → Create shortcut</b>.</li><li>JesusReels opens like an app. ✝</li>';
+    s.innerHTML = '<div class="gr-a2hs-card"><div class="gr-hub-head"><h3>📲 Add to Home Screen</h3><button type="button" class="gr-x" data-gr-b="a2hs-close" aria-label="Close">✕</button></div><ol>' + steps + '</ol><button type="button" class="gr-b-keep gr-a2hs-ok" data-gr-b="a2hs-close">Got it</button></div>';
+    document.body.appendChild(s);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-gr-b]"); if (!t) return;
+    var k = t.dataset.grB;
+    if (k === "keep") { lsSet("jrg_install_until", Date.now() + 7 * DAY); hideBanner(); return; }
+    if (k === "get") { window.open(GET_URL, "_blank", "noopener"); return; }
+    if (k === "home") {
+      if (deferredPrompt) { var p = deferredPrompt; deferredPrompt = null; try { p.prompt(); p.userChoice.then(function (c) { if (c && c.outcome === "accepted") { hideBanner(); lsSet("jrg_install_until", Date.now() + 365 * DAY); } else updateInstallBtn($("#grBanner") || document.createElement("div")); }); } catch (er) { showA2HS(); } return; }
+      showA2HS(); return;
+    }
+    if (k === "a2hs-close") { var s = $("#grA2HS"); if (s) s.remove(); }
+  });
+
+  /* ---------- 3) Happy-moment prompt ---------- */
+  var reelsSeen = {}, happyShown = false;
+  function happyAllowed() {
+    if (happyShown || kidsNow() || !inApp() || modalOpen()) return false;
+    if ($("#reader") && !$("#reader").classList.contains("hidden")) return false;
+    if (document.body.classList.contains("fs-mode") || document.body.classList.contains("pip-mode")) return false;
+    var until = Number(lsGet("jrg_happy_until") || 0) || 0;
+    return !(until && Date.now() < until);
+  }
+  var amenHelped = 0;
+  function maybeHappy() {
+    if (!happyAllowed()) return;
+    if (Object.keys(reelsSeen).length >= 5 || amenHelped >= 2) showHappy();
+  }
+  function showHappy() {
+    happyShown = true;
+    lsSet("jrg_happy_until", Date.now() + 14 * DAY);
+    var c = document.createElement("div"); c.id = "grHappy"; c.className = "gr-happy"; c.setAttribute("role", "status");
+    var canReview = !!(window.JRPlayReview && typeof JRPlayReview.requestReview === "function");
+    c.innerHTML = '<div class="gr-happy-txt">Enjoying JesusReels? Help someone find it 🙏</div><div class="gr-happy-acts">' +
+      '<button type="button" data-gr-h="rate">⭐ Rate JesusReels</button>' +
+      '<button type="button" data-gr-h="share">📣 Share with a Friend</button>' +
+      '<button type="button" class="gr-h-later" data-gr-h="later">Not Now</button></div>';
+    c.dataset.review = canReview ? "1" : "";
+    document.body.appendChild(c);
+    setTimeout(function () { if (c.parentNode && !c.dataset.acted) c.remove(); }, 20000);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-gr-h]");
+    if (t) {
+      var c = $("#grHappy"), k = t.dataset.grH; if (c) { c.dataset.acted = "1"; c.remove(); }
+      if (k === "rate") {
+        if (window.JRPlayReview && typeof JRPlayReview.requestReview === "function") { try { JRPlayReview.requestReview(); } catch (er) {} }
+        else if (!kidsNow()) openHub("friend");
+      } else if (k === "share") { if (!kidsNow()) openHub("friend"); }
+      return;
+    }
+    var a = e.target.closest && e.target.closest('[data-a="amen"], [data-a="helped"]');
+    if (a && !kidsNow()) {
+      if (a.dataset.a === "amen") amenHelped++;
+      else if (!a.classList.contains("on")) amenHelped++;
+      setTimeout(maybeHappy, 1200);
+    }
+  }, false);
+
+  /* ---------- watchers ---------- */
+  function tick() {
+    syncProfileCard();
+    if (kidsNow()) { hideBanner(); var h = $("#grHappy"); if (h) h.remove(); var md = $("#modal"); if (md && md.classList.contains("gr-modal")) closeHub(); }
+    else showBanner();
+    var s = st();
+    if (s && s.tab === "reels" && !s.series && s.ytVideo && inApp() && !kidsNow()) { reelsSeen[s.ytVideo] = 1; maybeHappy(); }
+  }
+  function start() {
+    var pv = $("#profileView");
+    if (pv && window.MutationObserver) new MutationObserver(function () { syncProfileCard(); }).observe(pv, { childList: true });
+    var main = $("#main");
+    if (main && window.MutationObserver) new MutationObserver(function () { setTimeout(tick, 50); }).observe(main, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tabs button, #pkGrid .pk-card, #avatarPill")) setTimeout(tick, 120); }, true);
+    setInterval(tick, 2500);
+    tick();
+  }
+  window.JRGrowth = { openHub: openHub, showBanner: showBanner, qr: function (t) { return window.JRQR.svg(t || GET_URL, 150); }, message: fullText, state: function () { return { native: isNative(), standalone: isStandalone(), kids: kidsNow(), banner: !!$("#grBanner"), reels: Object.keys(reelsSeen).length, amenHelped: amenHelped }; } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
