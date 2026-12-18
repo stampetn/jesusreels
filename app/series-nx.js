@@ -288,7 +288,7 @@ Series.openRelated = function(v){
   var secMore=el("div","nx-rsec"), secRel=el("div","nx-rsec"); bd.appendChild(secMore); bd.appendChild(secRel);
   var status=el("div","sr-sheet-p sr-who-load","Finding related faith videos…"); bd.appendChild(status);
   var yt=el("a","nx-ytlink","YouTube ↗"); yt.target="_blank"; yt.rel="noopener noreferrer";
-  yt.href=who.channelId&&/^UC[\w-]{22}$/.test(who.channelId)?"https://www.youtube.com/channel/"+who.channelId:(who.authorUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(name||v.title||"")); bd.appendChild(yt);
+  yt.href=who.channelId&&/^UC[\w-]{22}$/.test(who.channelId)?"https://www.youtube.com/channel/"+who.channelId:(who.authorUrl&&/^https:\/\//.test(who.authorUrl)?who.authorUrl:"https://www.youtube.com/results?search_query="+encodeURIComponent(name||v.title||"")); bd.appendChild(yt);
   function rowFor(x, all){ var sub=x.clip?("Part "+x.clip.n+" of "+x.clip.m+" · "+(x.clip.series||"Series")):((x.author||"")+(x.live?" · YouTube":"")); 
     return (function(){ var r=el("button","sr-si"); var th=el("div","sr-si-th"); th.appendChild(img(x.thumb||thumb(x.vidId,"mqdefault"),"","")); r.appendChild(th);
       var tx=el("div","sr-si-tx"); tx.appendChild(el("div","sr-si-t",x.title||"Video")); tx.appendChild(el("div","sr-si-s",sub)); r.appendChild(tx); r.appendChild(el("span","sr-si-p","▶"));
@@ -310,7 +310,7 @@ Series.openRelated = function(v){
   paint(lm, lr.slice(0,12), allSeriesOf(who));
   var u=apiUrl("/watch/api/creator?name="+encodeURIComponent(name)+(who.channelId?"&channelId="+encodeURIComponent(who.channelId):"")+(v.handle?"&handle="+encodeURIComponent(v.handle):"")+"&title="+encodeURIComponent(String(v.title||"").slice(0,120))+"&id="+encodeURIComponent(v.id||"")+"&vid="+encodeURIComponent(v.vidId||""));
   fetch(u).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(!document.body.contains(bd)) return; status.hidden=true; if(!d){ return; }
-    if(d.channelId&&/^UC[\w-]{22}$/.test(d.channelId)) yt.href="https://www.youtube.com/channel/"+d.channelId; else if(d.authorUrl) yt.href=d.authorUrl;
+    if(d.channelId&&/^UC[\w-]{22}$/.test(d.channelId)) yt.href="https://www.youtube.com/channel/"+d.channelId; else if(d.authorUrl&&/^https:\/\//.test(d.authorUrl)) yt.href=d.authorUrl;   /* TA-50: https only */
     var n=paint((d.videos||[]).concat(lm), (d.related||[]).concat(lr), d.series||allSeriesOf(who)); Series.relLast=n;
   }).catch(function(){ status.hidden=true; });
 };

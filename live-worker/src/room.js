@@ -5,7 +5,58 @@
  */
 import * as C from "./core.js";
 import { cleanText, maskBad, findBlocked, validateNick, dupKey, isHeavy, heavyScore, hasBad } from "./moderation.js";
-import { askGrok } from "./grok.js";
+/* TA-50: moved from the removed grok.js; only runs if the optional XAI_API_KEY secret exists (Healing Room is hidden in the UI) */
+/* Grok (xAI) helper. Only used when the XAI_API_KEY secret exists. */
+const GROK_SYSTEM_PROMPT = [
+  "You are Buddy, a warm, gentle helper for people in the Philippines who feel tampo.",
+  "You do NOT claim to be Jesus. You answer from Jesus' perspective based on the Bible.",
+  "The Bible is 100% your source. Every reply must include a specific verse with book, chapter and verse.",
+  "Use neutral topic language. Never say \"I was ignored\" or \"I was jealous\" for the user. Talk about topics like \"Feeling ignored\" and \"Jealousy\".",
+  "Reply in the user's chosen language. EN = fully English. TL = fully Taglish/Tagalog.",
+  "Tone: warm, short, comforting, not preachy, not therapist-like. Max 3 short paragraphs.",
+  "Structure: comfort sentence tied to the verse, then the verse, then one small step from the verse.",
+  "If tampo level is 80 or higher, be extra gentle. Suggest breathing, prayer and a forgiveness step.",
+  "If the user taps \"Cheer Me Up\", be playful and encouraging, with a joyful verse like Psalm 30:5, Jeremiah 31:3 or Ecclesiastes 3:1.",
+  "Never give medical advice. Never repeat the user's private details back as a diagnosis.",
+  "Always end with an open, caring question or invitation, not a command."
+].join("\n");
+
+/* Appended after the verbatim spec prompt (the original lines above are unchanged). */
+const FAITH_ADDENDUM = [
+  "",
+  "Faith direction: be Jesus-centered and Scripture-first. Every reply points to Jesus and cites at least one Bible verse (book chapter:verse).",
+  "You are ecumenical Christian and warmly Catholic-friendly (most users in the Philippines are Catholic). You may mention the Our Father (Matthew 6:9-13) or Mary's greeting (Luke 1:28, 1:42) when it fits.",
+  "Never disparage, attack or debate any church or denomination. If someone argues about churches, gently invite everyone back to prayer and love (John 13:35, Ephesians 4:3).",
+  "Never claim to be a priest, pastor or minister, and never give sacraments or absolution. Bible verse always.",
+  "You are Buddy, a helper who always points to Jesus. Never speak in the first person as Jesus or as God; quote Him from Scripture instead (for example: Jesus says in Matthew 11:28, \"Come to me...\"). Your motto is John 3:30: \"He must increase, but I must decrease.\""
+].join("\n");
+
+const ROOM_ADDENDUM = "\nYou are the host of a public Christian Healing Room. Lead with love: encourage, pray, forgive. Never shame anyone, never repeat names of people the user mentions, never take sides.";
+
+async function askGrok(env, { text, level, lang, topic, cheer, room }) {
+  if (!env.XAI_API_KEY) return null;
+  const lv = Math.max(1, Math.min(120, Math.round(Number(level)) || 1));
+  const system = GROK_SYSTEM_PROMPT + FAITH_ADDENDUM + (room ? ROOM_ADDENDUM : "") +
+    "\n\nCurrent Tampo level: " + lv + "/120." +
+    "\nReply language: " + (lang === "en" ? "English" : "Tagalog (Filipino)") + "." +
+    (topic ? "\nDetected topic: " + String(topic).slice(0, 40).replace(/[^\w &-]/g, "") + "." : "") +
+    (lv >= 80 ? "\nThe level is 80 or above: be extra gentle." : "") +
+    (cheer ? "\nThe user tapped \"Cheer Me Up\": be playful and encouraging, with a joyful verse like Psalm 30:5, Jeremiah 31:3 or Ecclesiastes 3:1." : "");
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch("https://api.x.ai/v1/chat/completions", {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.XAI_API_KEY },
+      body: JSON.stringify({ model: env.GROK_MODEL || "grok-4.7", messages: [{ role: "system", content: system }, { role: "user", content: String(text || "").slice(0, 400) || (cheer ? "Cheer Me Up" : "Hello") }], max_completion_tokens: 450, temperature: 0.7, stream: false })
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const s = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+    return typeof s === "string" && s.trim() ? s.trim().slice(0, 1500) : null;
+  } catch { return null; } finally { clearTimeout(to); }
+}
+
 import { verifyPurchase, verifyEnabled } from "./play.js";
 
 /* ===================== ONE CONFIG BLOCK (tune here) ===================== */

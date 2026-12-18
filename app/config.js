@@ -15,7 +15,7 @@ var APP = {
   PLUS_PREVIEW: false
 };
 (function(){
-  try { var o = localStorage.getItem("tampo_base_override"); if (o && /^https?:\/\/[\w.:-]+$/.test(o)) APP.BASE = o; } catch (e) {}
+  try { var o = localStorage.getItem("tampo_base_override"); if (o && /^https:\/\/(jesusreels\.com|www\.jesusreels\.com|jr\.vumda\.workers\.dev|tampo-live\.vumda\.workers\.dev)\/?$/.test(o)) APP.BASE = o.replace(/\/$/, "");   /* TA-50: allowlisted hosts only */ } catch (e) {}
   APP.WS = APP.BASE.replace(/^http/, "ws");
   APP.PRIVACY = APP.BASE + "/privacy";
   /* English only (owner, Dec 16 2026): no Tagalog UI, no saved-language or device-locale switch. */

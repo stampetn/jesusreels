@@ -17,7 +17,14 @@ import { SENSATIONAL_RE } from "./ingest.js";
 const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
 import { TIER1 } from "./tier1-seed.js";
-import { REACTION_PROMPT } from "./grok.js";
+/* TA-50: moved from the removed grok.js (Buddy reaction prompt for the cached per-video reaction chain) */
+const REACTION_PROMPT = [
+  "You write a short Christian reaction from Buddy (a friendly host and helper who always points to Jesus, and never speaks as Jesus or God) for a short video in a Bible-based app. Buddy's motto is John 3:30.",
+  "Be Jesus-centered, ecumenical and Catholic-friendly. Never attack any church. No medical advice. Never invent facts about the video beyond the given title, caption and curator note.",
+  "Return ONLY a JSON object with this exact shape:",
+  '{"en":{"takeaway":"max 2 short sentences pointing to Jesus","quote":"short verse quote","q":"one question about the video message","a":["correct","wrong","wrong"]},"tl":{"takeaway":"same in Tagalog/Taglish","quote":"same verse in Tagalog","q":"same question in Tagalog","a":["tama","mali","mali"]},"ref":"Book chapter:verse","tag":"one of love|hope|peace|courage|joy|forgive|prayer|trust|comfort|worship|family|kids"}',
+  "The first answer in a is the correct one. Keep each answer under 60 characters. Keep quotes under 160 characters."
+].join("\n");
 import { askChain, availableProviders } from "./providers.js";
 
 /* ---- search-term log helpers ---- */
@@ -421,8 +428,13 @@ export class WatchHub {
       const v = await st.get("v:" + str(b.id, 40));
       if (!v || v.status !== "approved") return j({ ok: false, error: "not_found" }, 404);
       if (v.provider !== "facebook" && v.provider !== "tiktok") return j({ ok: false, error: "not_applicable" });
-      if (!v.hidden) { v.hidden = 1; v.hiddenAt = now(); v.hiddenWhy = "unplayable"; await st.put("v:" + v.id, v); }
-      return j({ ok: true, hidden: true });
+      /* TA-50: one client can no longer hide an item for everyone; needs >= 3 distinct reporters (anonymous per-IP keys). */
+      const who = str(b.ipk, 32) || "unknown";
+      v.unplayableBy = Array.isArray(v.unplayableBy) ? v.unplayableBy : [];
+      if (!v.unplayableBy.includes(who) && v.unplayableBy.length < 50) v.unplayableBy.push(who);
+      if (!v.hidden && v.unplayableBy.length >= 3) { v.hidden = 1; v.hiddenAt = now(); v.hiddenWhy = "unplayable"; }
+      await st.put("v:" + v.id, v);
+      return j({ ok: true, hidden: !!v.hidden, reports: v.unplayableBy.length });
     }
     /* Dec 17: Amen Boost. Up to 7 RANKED boosts per clip per user feed Popular/Trending; TA-23: raw taps (c.t) are unlimited. */
     /* Dec 17g: community signals for a whole series: Amen boosts (cap 21 per user per series) and My List saves (0/1 per user). */
@@ -552,7 +564,9 @@ export class WatchHub {
       const pending = q.filter((x) => x.status === "pending").length;
       const trusted = q.filter((x) => x.status === "trusted").length;
       const live = q.filter((x) => x.status === "live").length;
-      return j({ ok: true, total: q.length, pending, trusted, live, items: q.slice(0, 100) });
+      /* TA-50: without admin auth, never return volunteer names, notes, reasons or voter ids (the public Owner Intel view only needs title/status). */
+      const items = b.admin === true ? q.slice(0, 100) : q.slice(0, 100).map((x) => ({ id: x.id, kind: x.kind, status: x.status, title: x.title, author: x.author, vidId: x.vidId, category: x.category, verseRef: x.verseRef, ts: x.ts }));
+      return j({ ok: true, admin: b.admin === true, total: q.length, pending, trusted, live, items });
     }
     if (op === "volunteer/trusted-pending") {
       const q = (await st.get("vol:queue")) || [];
@@ -1125,7 +1139,8 @@ export class WatchHub {
           topSearches,
           topClips,
           highSkipClips,
-          bugReports: ((await st.get("intel:bugs")) || []).slice(0, 20),
+          bugReportsCount: ((await st.get("intel:bugs")) || []).length,
+          ...(b.admin === true ? { bugReports: ((await st.get("intel:bugs")) || []).slice(0, 20) } : {}),   /* TA-50: details (notes, UA, country) admin-only */
           updatedAt: new Date(now).toISOString()
         });
       }

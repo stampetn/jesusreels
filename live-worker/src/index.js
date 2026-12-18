@@ -9,7 +9,6 @@
  *   GET  /watch/api/feed | POST submit | POST report | GET mine   curated Watch feed  -> WatchHub DO
  *   POST /watch/api/vote {did[:profile],id,dir} | GET /watch/api/votes   TA-25 community Upvote/Downvote
  *   POST /watch/api/social|react|takeaway|treport   Buddy reaction counts (real) + short takeaways
- *   GET|POST /ai                                optional Grok proxy (503 until XAI_API_KEY exists)
  *   GET  /health
  */
 import { HealingRoom } from "./room.js";
@@ -17,7 +16,6 @@ import { FamilyCircle, newCode, CODE_RE, uidOf } from "./circle.js";
 import { WatchHub } from "./watch.js";
 import { parseVideoUrl, oembed } from "./video.js";
 import { validateNick, cleanText, hasBad, findBlocked } from "./moderation.js";
-import { askGrok } from "./grok.js";
 import { LANDING_HTML, RULES_HTML, inviteHtml } from "./pages/pages.js";
 import { ADMIN_HTML } from "./pages/admin.js";
 import { PRIVACY_HTML } from "./pages/privacy.js";
@@ -35,6 +33,26 @@ const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel aut
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
+/* TA-50 (?v=1218j): security headers for the /app/* bundle. CSP allows the official YouTube IFrame API + embeds, inline styles/scripts
+ * used by index.html and the offline inline-SVG QR, data:/blob: images, and the APK live-update fetch of jr.vumda.workers.dev. */
+const APP_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://jesusreels.com https://www.jesusreels.com https://jr.vumda.workers.dev https://tampo-live.vumda.workers.dev https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://*.googlevideo.com https://*.google.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+  "media-src 'self' blob: data: https://*.googlevideo.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join("; ");
+const APP_SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "Content-Security-Policy": APP_CSP };
+function isAdminReq(req, env) { return !!env.ADMIN_TOKEN && safeEq(req.headers.get("Authorization") || "", "Bearer " + env.ADMIN_TOKEN); }
 function html(s, extra) { return new Response(s, { headers: Object.assign({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" }, SEC, extra || {}) }); }
 function allowedOrigins(env) { return (env.ALLOWED_ORIGINS || "*").split(",").map((s) => s.trim()).filter(Boolean); }
 function originOk(req, env) { const o = req.headers.get("Origin"); const l = allowedOrigins(env); return !o || l.includes("*") || l.includes(o); }
@@ -76,6 +94,11 @@ async function assetFetch(env, req) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const path = url.pathname.replace(/\/+$/, "") || "/";
+    /* TA-50: HTTP -> HTTPS 301 fallback (Cloudflare "Always Use HTTPS" is also on for jesusreels.com). Internal service-binding reads use https. */
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1" && req.headers.get("X-JR-Internal") !== "1") {
+      const loc = "https://" + url.host + url.pathname + url.search;
+      return new Response(null, { status: 301, headers: [["Location", loc], ["Cache-Control", "no-cache"], ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"]] });
+    }
     /* Old address: tampo-live.vumda.workers.dev permanently moves to jr.vumda.workers.dev (same path + query).
      * GET/HEAD -> 301. Other methods -> 308 so old installs keep POST bodies. WebSockets are proxied (they cannot follow redirects).
      * /.well-known/assetlinks.json is served here too, so old shared links can still verify App Links.
@@ -222,6 +245,7 @@ export default {
       if (op === "trends" && req.method === "GET") return handleTrendsApi(env, url, h, ctx);   /* TA-20: Daily (24h) / Weekly (7d) Trends */
       if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
+        { const sip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("srch|" + sip, 90, 60000)) return json({ ok: false, error: "slow_down", results: [] }, 429, Object.assign({}, h, { "Retry-After": "30" })); }   /* TA-50: per-IP search limit */
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
         const nq = normQ(q);
         if (!nq) return json({ ok: true, results: [], mode: "empty", q }, 200, h);
@@ -289,7 +313,8 @@ export default {
         const ip = req.headers.get("CF-Connecting-IP") || "0";
         if (tooFast("up|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
         const ub = (await readJson(req, 2048)) || {};
-        const r = await call(watchStub(env), "/unplayable", { id: String(ub.id || "").slice(0, 40) });
+        const ipk = (await sha256Hex("unplayable|" + (env.ADMIN_TOKEN || "jr") + "|" + ip)).slice(0, 16);   /* TA-50: anonymous distinct-reporter key */
+        const r = await call(watchStub(env), "/unplayable", { id: String(ub.id || "").slice(0, 40), ipk });
         return json(r.j, r.status, h);
       }
       if (op === "live-churches" && req.method === "GET") {
@@ -365,8 +390,9 @@ export default {
         return json(r.j, r.status, h);
       }
       if (op === "volunteer/queue" && req.method === "GET") {
-        const r = await call(watchStub(env), "/volunteer/queue", {});
-        return json(r.j, r.status, h);
+        const adm = isAdminReq(req, env);   /* TA-50: names/notes/reasons only with Bearer ADMIN_TOKEN; public gets counts + sanitized items */
+        const r = await call(watchStub(env), "/volunteer/queue", { admin: adm });
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
       }
       if (op === "volunteer/submit" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "local";
@@ -483,7 +509,7 @@ export default {
       /* TA-43 (?v=1218d): Live User Intel + Self-Improving Feed Engine (zero-PII, free on WatchHub DO) */
       if (op === "intel/event" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "local";
-        if (tooFast("ie|" + ip, 240, 60000)) return json({ ok: true, throttled: true }, 200, h);
+        if (tooFast("ie|" + ip, 150, 60000)) return json({ ok: true, throttled: true }, 200, h);   /* TA-50: was 240/min */
         const ib = await readJson(req, 1024);
         if (!ib || typeof ib !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
         const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
@@ -505,7 +531,7 @@ export default {
       /* TA-45 (?v=1218g): in-app "Report an Issue" bug reporter -> WatchHub DO */
       if (op === "intel/bug" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "local";
-        if (tooFast("ib|" + ip, 10, 600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        if (tooFast("ib|" + ip, 5, 600000) || tooFast("ibd|" + ip, 20, 86400000)) return json({ ok: false, error: "slow_down" }, 429, h);   /* TA-50: 5 / 10 min and 20 / day per IP */
         const bb = await readJson(req, 2048);
         if (!bb || typeof bb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
         const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
@@ -523,8 +549,9 @@ export default {
         return json(r.j, r.status, h);
       }
       if (op === "intel/summary" && req.method === "GET") {
-        const r = await call(watchStub(env), "/intel/summary", {});
-        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=30" }));
+        const adm = isAdminReq(req, env);   /* TA-50: bug report details only with Bearer ADMIN_TOKEN */
+        const r = await call(watchStub(env), "/intel/summary", { admin: adm });
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": adm ? "no-store" : "public, max-age=30", "Vary": "Authorization" }));
       }
       /* TA-25: community votes. did may carry ":profileId" so each family profile votes on its own. */
       if (op === "votes" && req.method === "GET") { const r = await call(watchStub(env), "/votes", {}); return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=20" })); }
@@ -625,18 +652,6 @@ export default {
       return roomStub(env, room).fetch(inner);
     }
 
-    if (path === "/ai") {
-      const h = cors(req, env);
-      if (!env.XAI_API_KEY) return json({ error: "not_configured" }, 503, h);
-      if (req.method === "GET") return json({ ok: true }, 200, h);
-      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, h);
-      const b = await readJson(req); if (!b) return json({ error: "bad_json" }, 400, h);
-      const text = typeof b.text === "string" ? b.text.trim() : ""; if (!text) return json({ error: "empty" }, 400, h);
-      if (text.length > 400) return json({ error: "too_long" }, 413, h);
-      const reply = await askGrok(env, { text, level: b.level, lang: b.lang, topic: b.topic, cheer: b.cheer === true });
-      if (!reply) return json({ error: "upstream_error" }, 502, h);
-      return json({ reply }, 200, h);
-    }
     /* Static app files: some uploads were stored as application/octet-stream. Serve them with the right type
      * (scripts, styles, manifest) so browsers and the installed app always load them correctly. */
     if ((env.ASSETS || env.OLD) && (req.method === "GET" || req.method === "HEAD") && (url.pathname === "/app" || url.pathname.startsWith("/app/"))) {   /* TA-32: HEAD gets the same status + headers (iOS/iMessage link previews) */
@@ -648,6 +663,7 @@ export default {
       if (!type && (p === "/app" || p.endsWith("/"))) type = "text/html; charset=utf-8";
       if (!type || r.status >= 300 && r.status < 400) return req.method === "HEAD" ? new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       const h = new Headers(r.headers); h.set("Content-Type", type);
+      for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
       return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, statusText: r.statusText, headers: h });
     }
     return new Response("Not found", { status: 404 });
