@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-39 ?v=1217y: 100% real official Christian artists, zero AI music farms, prominent full-width Series bar on Series reels; ?v=1217x: clean Christian-music genre Search + 27-emblem 2-row swipeable Add Profile tray; TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-40 ?v=1218a: dedicated Music tab - Workout Mixes, Dance Party, Rock/Hard Rock/Metal, Dance/EDM/Pop, Christian Rave & Techno, Full Concerts, Album Series, Hip-Hop, Worship; real official artists/labels only; opens in the Series back-to-back player; Kids get kids songs only; TA-39 ?v=1217y: 100% real official Christian artists, zero AI music farms, prominent full-width Series bar on Series reels; ?v=1217x: clean Christian-music genre Search + 27-emblem 2-row swipeable Add Profile tray; TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217y", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218a", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -121,8 +121,8 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
+  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -157,6 +157,29 @@
         var card = { id: id, title: "Christian Music: " + GL[k], channel: "Christian Music · All Genres", count: eps.length, poster: "https://i.ytimg.com/vi/" + eps[0].v + "/hqdefault.jpg", row: "worship", local: true };
         D.series.push(card); D.teenSeries.push(card);
       });
+    }
+    /* TA-40 (?v=1218a): dedicated Music tab playlists (music-series.json). Each playlist is a local Series, so it plays
+     * back-to-back in the same Series player. They live in D.teenLocal / D.kidLocal only (never in the Series tab lists). */
+    var MS = r[9] || {};
+    if (MS.playlists && MS.tracks) {
+      D.mt = MS; var seenT = {};
+      MS.playlists.forEach(function (pl) {
+        var eps = (pl.tracks || []).filter(function (v) { return MS.tracks[v]; }).map(function (v) { var t = MS.tracks[v]; return { v: v, t: t.t, start: 0, end: 0, verse: t.verse && t.verse.ref, a: t.a }; });
+        if (!eps.length) return;
+        D.teenLocal[pl.id] = { id: pl.id, title: pl.title, channel: pl.sub || "Christian Music", count: eps.length, episodes: eps, musicSeries: true, musicTab: true, kind: pl.kind || "mix" };
+        eps.forEach(function (e, i) {
+          if (seenT[e.v]) return; seenT[e.v] = 1;
+          var t = MS.tracks[e.v];
+          D.mtSearch.push({ type: "reel", id: "mt:" + e.v, v: e.v, t: t.t || "", a: t.a || "", h: "", theme: "music christian music " + (t.g || "") + " " + pl.title + " " + (pl.chips || []).join(" "), g: t.g || "", ts: 0, verse: t.verse || null, music: true, tier: 1 });
+        });
+      });
+      D.mtSearch.forEach(function (m) {
+        var chips = {}; MS.playlists.forEach(function (pl) { if ((pl.tracks || []).indexOf(m.v) >= 0) { (pl.chips || []).concat([pl.shelf]).forEach(function (c) { chips[c] = 1; }); m.theme += " " + pl.title; } });
+        m.mtChips = Object.keys(chips);
+      });
+    }
+    if (MS.kids && MS.kids.songs && MS.kids.songs.length) {
+      D.kidLocal[MS.kids.id] = { id: MS.kids.id, title: MS.kids.title, channel: "Listener Kids", count: MS.kids.songs.length, musicTab: true, kind: "kids", episodes: MS.kids.songs.map(function (e) { return { v: e.v, t: e.t, start: 0, end: 0, verse: e.verse }; }) };
     }
     D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
     D.trends.daily.concat(D.trends.weekly).forEach(function (x) { if (x.k === "reel") D.hot.add(x.id); });
@@ -335,9 +358,10 @@
   function setVerseOff(off) { LS.set("jr_verse_off", !!off); document.querySelectorAll(".vbar").forEach(function (b) { b.classList.toggle("off", !!off); }); if (!off) tuneVerses(); if (curTab === "profile") renderProfile(); }
   /* TA-36: the last Series part used to be the last slide, so swiping up did nothing ("cannot swipe out"). A Series-complete card now follows it. */
   function endHTML(v, i) {
-    return '<div class="slide endcard" data-i="' + i + '"><div class="ec-in"><div class="ec-ico">\u271d</div><h2>Series complete \ud83d\ude4f</h2><p>' + esc(v.title || "") + ' \u00b7 ' + v.m + ' parts</p>' +
-      '<button class="ec-btn gold" data-a="ecback" type="button">\u2190 Back to Reels</button><button class="ec-btn" data-a="ecreplay" type="button">\u21ba Watch Part 1 again</button>' +
-      '<p class="hint">\u2193 Swipe down to rewatch Part ' + v.m + '</p></div></div>';
+    var mus = !!(PL.ctx && PL.ctx.music), backM = !!(PL.ctx && PL.ctx.from === "music"), w = mus ? pillWord() : "Part";
+    return '<div class="slide endcard" data-i="' + i + '"><div class="ec-in"><div class="ec-ico">\u271d</div><h2>' + (mus ? "Playlist complete" : "Series complete") + ' \ud83d\ude4f</h2><p>' + esc(v.title || "") + ' \u00b7 ' + v.m + (mus ? " " + w.toLowerCase() + "s" : " parts") + '</p>' +
+      '<button class="ec-btn gold" data-a="ecback" type="button">\u2190 ' + (backM ? "Back to Music" : "Back to Reels") + '</button><button class="ec-btn" data-a="ecreplay" type="button">\u21ba Watch ' + w + ' 1 again</button>' +
+      '<p class="hint">\u2193 Swipe down to rewatch ' + w + ' ' + v.m + '</p></div></div>';
   }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
@@ -350,7 +374,7 @@
           (v.series ? '<span class="sb-name">' + esc(v.series) + '</span>' : '') + '</span>' +
           '<span class="sb-cta">Watch series →</span></button>'
       : "";
-    var pill = v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
+    var pill = v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : "TOP") + "</span>" : "";
@@ -802,6 +826,7 @@
   /* ---------- Series mode (same player) + peeled Series Lane ---------- */
   function openSeries(sid, part, kids) {
     if (!sid) return;
+    if (/^mt-/.test(sid) && P && P.kids && sid !== "mt-kids-listener") { toast("That playlist isn't in Kid Mode"); return; }
     if (P.kids && !kids) kids = true;
     if (isTeen() && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
     getSeries(sid, kids).then(function (s) {
@@ -826,15 +851,22 @@
   function openList(items, idx, title, sid) {
     if (!items.length) return;
     if (!PL.ctx) { leaveActive(); PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); try { history.pushState({ jrm: "series" }, ""); } catch (e) {} }
-    PL.ctx = { sid: sid || null, title: title }; showDonate(null);
+    var mLoc = sid && ((D.teenLocal[sid] && D.teenLocal[sid].musicTab && D.teenLocal[sid]) || (D.kidLocal[sid] && D.kidLocal[sid].musicTab && D.kidLocal[sid])) || null;
+    var fromTab = PL.ctx ? PL.ctx.from : (curTab === "music" ? "music" : null);
+    PL.ctx = { sid: sid || null, title: title, music: !!mLoc, kind: mLoc ? mLoc.kind : null, from: fromTab }; showDonate(null);
+    document.body.classList.toggle("music-player", !!mLoc);
     document.body.classList.add("series-mode"); $("#seriesLane").classList.remove("hidden");
-    $("#slTitle").textContent = title; $("#slSub").textContent = sid ? items.filter(function (x) { return x.type !== "end"; }).length + " parts · swipe sideways" : "Swipe up for more";
+    $("#slTitle").textContent = title;
+    var nIt = items.filter(function (x) { return x.type !== "end"; }).length, unit = mLoc ? (mLoc.kind === "concert" || mLoc.kind === "sets" ? "videos" : mLoc.kind === "kids" ? "songs" : "tracks") : "parts";
+    $("#slSub").textContent = sid ? nIt + " " + unit + " · swipe sideways" : "Swipe up for more";
+    $("#slClose").setAttribute("aria-label", fromTab === "music" ? "Back to Music" : "Back from series");
     /* TA-36: always-visible, easy-to-read numbered episode pills (was dark thumbnails + a fold button that could hide them) */
-    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + (sid ? "Part " + (i + 1) : "Video " + (i + 1)) + '">' + (sid ? "Part " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
+    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + (sid ? pillWord() + " " + (i + 1) : "Video " + (i + 1)) + '">' + (sid ? pillWord() + " " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
     setStripFold(false);
     switchTab("reels", true);
     requestAnimationFrame(function () { render(items, idx); });
   }
+  function pillWord() { var c = PL.ctx; if (!c || !c.music) return "Part"; return c.kind === "concert" || c.kind === "sets" ? "Video" : c.kind === "kids" ? "Song" : "Track"; }
   function syncLane() {
     var s = $("#slStrip"); s.querySelectorAll(".sl-part").forEach(function (b) { b.classList.toggle("on", +b.dataset.p === PL.active); });
     if (PL.items[PL.active] && PL.items[PL.active].type === "end") { var lp = s.querySelector('.sl-part[data-p="' + (PL.active - 1) + '"]'); if (lp) lp.classList.add("on"); }
@@ -850,16 +882,18 @@
     return 0;
   }
   function cleanSeriesUrl() { try { var u = new URL(location.href); if (u.searchParams.has("series") || u.searchParams.has("part")) { u.searchParams.delete("series"); u.searchParams.delete("part"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); } } catch (e) {} }
+  var closeToMusic = false;
   function closeSeries(fromPop) {
-    if (!PL.ctx) return; leaveActive(); PL.ctx = null;
-    document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
+    if (!PL.ctx) return; closeToMusic = PL.ctx.from === "music"; leaveActive(); PL.ctx = null;
+    document.body.classList.remove("series-mode"); document.body.classList.remove("music-player"); $("#seriesLane").classList.add("hidden");
     showDonate(null);
     /* TA-37: "Back to Reels" always lands on a standalone Reel of the main Reels feed. Before, it restored the saved feed spot, which is
      * often a Series-part clip woven into the feed (or a "Pick Your Next Vibe" shelf), so it looked like it opened another Series. */
     var items = PL.feedItems && PL.feedItems.length ? PL.feedItems : buildFeed(), i = Math.max(0, PL.feedIdx | 0); PL.feedItems = null;
     if (!items.some(function (x) { return x && x.type === "reel"; })) items = buildFeed();
     i = reelIdx(items, i);
-    switchTab("reels", true);
+    var backTo = closeToMusic ? "music" : "reels"; closeToMusic = false;
+    switchTab(backTo, true);
     requestAnimationFrame(function () { render(items, i); });
     if (!fromPop) { try { history.back(); } catch (e) {} }
     cleanSeriesUrl(); setTimeout(cleanSeriesUrl, 80);   /* history.back() is async: clean again once it lands */
@@ -874,6 +908,53 @@
     if (PL.fs) return fsExit(true);
     if (!$("#modal").classList.contains("hidden")) return closeModal();
     if (PL.ctx) return closeSeries(true);
+  });
+
+
+  /* ---------- TA-40 (?v=1218a): Music tab (Workout, Dance Party, Rock, Dance/EDM, Rave & Techno, Concerts, Albums, Hip-Hop, Worship) ---------- */
+  var MT = { chip: "all" };
+  var MT_CHIPS = [["all", "All"], ["workout", "🔥 Workout"], ["party", "🎉 Dance Party"], ["rock", "🎸 Rock & Metal"], ["dance", "⚡ Dance & EDM"], ["rave", "🔊 Rave & Techno"], ["concerts", "🎤 Concerts"], ["albums", "💿 Albums"], ["hiphop", "Hip-Hop"], ["worship", "🙌 Worship"]];
+  function mtCard(pl) {
+    var eps = pl.tracks || [], n = eps.length, k = pl.kind || "mix";
+    var unit = k === "concert" || k === "sets" ? (n === 1 ? "video" : "videos") : n === 1 ? "track" : "tracks";
+    var badge = k === "album" ? "💿 ALBUM" : k === "concert" || k === "sets" ? "🎤 LIVE" : k === "party" ? "🎉 PARTY" : "▶ MIX";
+    var poster = "https://i.ytimg.com/vi/" + eps[0] + "/hqdefault.jpg";
+    return '<button class="mt-card" type="button" data-mt="' + esc(pl.id) + '"><div class="mt-th" style="background-image:url(\'' + poster + '\')"><span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span><b>' + n + " " + unit + '</b></div><div class="t">' + esc(pl.title) + '</div><div class="c">' + esc(pl.sub || "") + "</div></button>";
+  }
+  function renderMusicHome() {
+    var el = $("#musicHome"); if (!el) return;
+    if (!D.ready) { el.innerHTML = '<div class="empty">Loading music…</div>'; dataP.then(function () { if (curTab === "music") renderMusicHome(); }); return; }
+    if (P && P.kids) {   /* Kid Mode: only verified official kids worship songs */
+      var ks = D.kidLocal["mt-kids-listener"];
+      var songs = ks ? ks.episodes : [];
+      el.innerHTML = '<div class="mt-head"><h2>🎵 Kids Music</h2><p>Happy songs about Jesus for kids</p></div>' +
+        (ks ? '<div class="shelf"><h4>🐑 Listener Kids Worship Songs</h4><div class="shelf-row"><button class="mt-card" type="button" data-mt="mt-kids-listener"><div class="mt-th" style="background-image:url(\'https://i.ytimg.com/vi/' + songs[0].v + '/hqdefault.jpg\')"><span class="mt-play">▶</span><b>' + songs.length + ' songs</b></div><div class="t">Listener Kids Worship Songs</div><div class="c">Listener Kids · play all songs</div></button></div></div>' : "") +
+        '<div class="mt-songs">' + songs.map(function (e, i) { return '<button class="mt-song" type="button" data-mt="mt-kids-listener" data-part="' + i + '"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + e.v + '/hqdefault.jpg"><span>' + esc(e.t) + "</span></button>"; }).join("") + "</div>";
+      return;
+    }
+    var MS = D.mt;
+    if (!MS) { el.innerHTML = '<div class="empty">Music is loading… pull down to refresh.</div>'; return; }
+    var chip = MT.chip;
+    var pls = MS.playlists.filter(function (pl) { return D.teenLocal[pl.id]; });
+    var html = '<div class="mt-head"><h2>🎵 Christian Music</h2><p>Real official artists · workout, dance party, rock, EDM, concerts & albums</p></div>' +
+      '<div class="mt-chips" role="tablist">' + MT_CHIPS.map(function (c) { return '<button type="button" class="mt-chip' + (c[0] === chip ? " on" : "") + '" data-chip="' + c[0] + '" role="tab">' + c[1] + "</button>"; }).join("") + "</div>";
+    var shown = 0;
+    MS.shelves.forEach(function (sh) {
+      var list = pls.filter(function (pl) { return pl.shelf === sh[0] && (chip === "all" || pl.shelf === chip || (pl.chips || []).indexOf(chip) >= 0); });
+      if (chip !== "all") list = list.filter(function (pl) { return pl.shelf === chip; }).concat(list.filter(function (pl) { return pl.shelf !== chip; }));
+      if (!list.length) return; shown += list.length;
+      html += '<div class="shelf mt-shelf" data-shelf="' + sh[0] + '"><h4>' + esc(sh[1]) + '</h4><div class="shelf-row">' + list.map(mtCard).join("") + "</div></div>";
+    });
+    if (!shown) html += '<div class="empty">Nothing here yet.</div>';
+    html += '<p class="mt-foot">Every track is from a real official artist, VEVO, label or Topic channel.</p>';
+    el.innerHTML = html;
+    var on = el.querySelector(".mt-chip.on"); if (on && chip !== "all") on.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest("#musicHome .mt-chip");
+    if (c) { MT.chip = c.dataset.chip; renderMusicHome(); $("#musicHome").scrollTop = 0; return; }
+    var b = e.target.closest("#musicHome [data-mt]");
+    if (b) openSeries(b.dataset.mt, +b.dataset.part || 0, !!(P && P.kids));
   });
 
   /* ---------- lanes bar ---------- */
@@ -904,6 +985,7 @@
     else if (!silent && PL.on < 0 && PL.active >= 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; mount(PL.active); }
     placeHostSoon();
     if (t === "series") renderSeriesHome();
+    if (t === "music") renderMusicHome();
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
   }
@@ -920,8 +1002,7 @@
       shelves.push(["⭐ Kids Favorites", list]);
       rows.forEach(function (r) { shelves.push([r.title, byIds(r.ids, list)]); });
     } else if (isTeen()) {
-      shelves.push(["🔥 Teen Picks", list.filter(function (s) { return !/^music-/.test(s.id); })]);
-      shelves.push(["🎵 Christian Music · All Genres", list.filter(function (s) { return /^music-/.test(s.id); })]);
+      shelves.push(["🔥 Teen Picks", list.filter(function (s) { return !/^music-/.test(s.id); })]);   /* TA-40: music playlists live in the Music tab */
     } else {
       var tr = D.trends.daily.filter(function (x) { return x.k === "series" || x.k === "clip"; }).map(function (x) {
         var sid = x.sid || (x.k === "series" ? x.id : null); var s = list.find(function (y) { return y.id === sid; });
@@ -932,8 +1013,7 @@
       shelves.push(["⛪ Church Sermons", row("clips")]);
       shelves.push(["🙌 Testimonies", row("testimonies")]);
       shelves.push(["📖 Bible & Kids", row("stories").concat(row("animated"), row("jesus"))]);
-      shelves.push(["🎵 Worship", row("worship")]);
-      shelves.push(["🎸 Christian Music · Rock, Dance, Hip-Hop & Worship", list.filter(function (s) { return /^music-/.test(s.id); })]);
+      shelves.push(["🎵 Worship", row("worship").filter(function (s) { return !/^music-/.test(s.id); })]);   /* TA-40: music playlists moved to the Music tab */
     }
     var hero = list.find(function (s) { return s.featured; }) || list[0];
     el.innerHTML = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
@@ -954,10 +1034,10 @@
    * A genre query (metal, rock, hard rock, dance, edm, hip hop, rap, pop, worship, music, songs, band, punk, acoustic, folk, gospel ...)
    * shows the matching curated Christian music tracks first, asks the live server search with "christian" added, and drops off-topic
    * hits (metal detecting, gaming, dance trends, "rock god" clips, devotionals that only say "my rock"...). Kids search is unchanged. */
-  var MUSIC_Q = /^(?:christian\s+)?(?:music|songs?|band|worship(?:\s+(?:songs?|music))?|metal|heavy\s+metal|christian\s+metal|rock|hard\s*rock|hardrock|punk|dance|edm|electronic|house|hip\s*hop|hiphop|rap|pop|acoustic|folk|gospel)(?:\s+(?:music|songs?))?$/i;
+  var MUSIC_Q = /^(?:christian\s+)?(?:music|songs?|band|worship(?:\s+(?:songs?|music))?|metal|heavy\s+metal|christian\s+metal|rock|hard\s*rock|hardrock|punk|dance|edm|electronic|house|hip\s*hop|hiphop|rap|pop|acoustic|folk|gospel|rave|techno|hardstyle|trance|dubstep|dance\s*party|party|workout|gym|cardio|concerts?|albums?)(?:\s+(?:music|songs?|mix|mixes))?$/i;
   function isMusicQ(q) { return !(P && P.kids) && MUSIC_Q.test(String(q || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim()); }
   function musicLiveQ(q) { return isMusicQ(q) && !/christian/i.test(q) ? "christian " + String(q).trim() : q; }
-  var MUS_GENRE = /\b(rock|metal|metalcore|hardcore|punk|dance|edm|house|electronic|electro|hip ?hop|hiphop|rap|pop|worship|songs?|music|band|acoustic|folk|gospel|praise|lyrics?|sing(?:s|ing|er)?|choir|hymns?|anthem|remix|dj|guitar|drums?|beats?|cover)\b|#\w*(rock|metal|worship|music|song|dance|rap|edm)/i;
+  var MUS_GENRE = /\b(rock|metal|metalcore|hardcore|punk|dance|edm|house|electronic|electro|rave|techno|hardstyle|hip ?hop|hiphop|rap|pop|worship|songs?|music|band|acoustic|folk|gospel|praise|lyrics?|sing(?:s|ing|er)?|choir|hymns?|anthem|remix|dj|guitar|drums?|beats?|cover)\b|#\w*(rock|metal|worship|music|song|dance|rap|edm)/i;
   var MUS_ART = /skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|\bp\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|\bhulvey\b|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|casting crowns|mercyme|chris tomlin|andy mineo|social club|petra|newsboys|audio ?adren|kutless|hawk nelson|pillar|project 86|august burns|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick|passion|kari jobe|for king|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force|\bnf\b|kj-?52|reach records|solid state|tooth & nail|gotee|provident|capitol cmg|vevo|red - topic|redvevo/i;
   var MUS_FAITH = /\b(jesus|christ|christian\w*|god|bible|biblical|pastor|church|faith|gospel|lord|holy|worship|praise|amen|scripture|psalm\w*|yahusha|yeshua|yah)\b/i;
   var MUS_OFF = /detector\w*|detecting|metalwork\w*|\bmetallica\b|metallic|coffin|which metal|gold metal|\bmeta\b|meta[- ]?narrative|meta glasses|roblox|minecraft|tiny universe|morph world|\bgames?\b|gaming|video game|\bscp\b|judas priest|kid rock|joe rogan|the ?voice\b|blind audition|funko|unboxing|pop the balloon|dating show|hard rock cafe|rock crawl|offroad|off-road|\bkrx|\brust\b|leggings|workout|pop-?up|\bkpop\b|demon hunters|huntrix|king of pop|michael ?jackson|\bcrafts?\b|\bdiy\b|\breaction|rate my|is it a sin|good or evil|\bvs\.?\b|versus|\btrends?\b|challenge|compilation|jingle bell|rudiment|mahadev|odissi|\bshiva\b|seal pop|pop the tyre|podcast|interview|#edit\b|\bedits?\b|\bai\b|\bdreamtrack|artwork|wall art|home decor|bible find|hidden family|translation bible|accelerated|left ear|physical media|comedy|look like jesus|mid show|does this to it|means in the bible|hidden meaning|still stands|saved thousands|chose this rock|rivers out of rock|higher rock|anime|rock creek|\bchrisean|pope leo|god of war|bloodpop|praypop|popcaan|need prayer|needs prayer|bon jovi|emoji|scripture short|danced|got kicked|surprised u|why get rock|rock stuck|dance bible|printed|decor/i;
@@ -966,7 +1046,7 @@
   var MUS_MUSICWORD = /\b(songs?|music|worship|lyrics?|hymns?|band|rock version|christian rock|gospel|praise|sing\w*|anthem|cover|album)\b/i;
   var MUS_FAM = {
     rock: /\brock|metal|punk|hardcore|\balternative\b|skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|p\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|petra|newsboys|kutless|audio ?adren|pillar|august burns|wolves at the gate|fit for a king|oh sleeper|project 86|red - topic|redvevo/i,
-    dance: /\bdance|\bedm\b|electronic|\bhouse\b|remix|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|andy mineo|family force/i,
+    dance: /\bdance|\bedm\b|electronic|\bhouse\b|remix|\brave\b|techno|hardstyle|trance|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|andy mineo|family force|matthew parker|\blz7\b|gui brazil|neon feather|david thulin|flubbel|andy hunter/i,
     hiphop: /hip ?hop|hiphop|\brap\b|lecrae|hulvey|gawvi|reach records|andy mineo|social club|kj-?52|\bnf\b/i,
     pop: /\bpop\b|forrest frank|toby ?mac|tauren wells|gawvi|capital kings/i,
     worship: /worship|praise|hymn|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|jesus culture|maverick|passion/i
@@ -974,7 +1054,7 @@
   function musicFam(q) {
     var m = String(q || "").toLowerCase();
     if (/metal|rock|punk/.test(m)) return "rock";
-    if (/dance|edm|electronic|house/.test(m)) return "dance";
+    if (/dance|edm|electronic|house|rave|techno|hardstyle|trance|dubstep|party/.test(m)) return "dance";
     if (/hip ?hop|rap/.test(m)) return "hiphop";
     if (/\bpop\b/.test(m)) return "pop";
     if (/worship|gospel/.test(m)) return "worship";
@@ -1003,8 +1083,15 @@
       var mq = q.toLowerCase().replace(/\s+/g, " ").trim().replace(/^christian\s+/, "").replace(/\s+(music|songs?)$/, "");
       var alias = { metal: "metal rock", "heavy metal": "metal rock", "hard rock": "rock", hardrock: "rock", hiphop: "hip hop", rap: "hip hop", songs: "", song: "", music: "", band: "", edm: "dance pop", electronic: "dance", house: "dance", dance: "dance pop" };
       var gw = (alias[mq] != null ? alias[mq] : mq).split(" ").filter(Boolean);
+      var mtq = mq.replace(/\s+(mix|mixes)$/, "");
+      var chipFor = /workout|gym|cardio/.test(mtq) ? "workout" : /rave|techno|hardstyle|trance|dubstep/.test(mtq) ? "rave" : /party/.test(mtq) ? "party" : /concert/.test(mtq) ? "concerts" : /album/.test(mtq) ? "albums" : /metal|rock|punk/.test(mtq) ? "rock" : /dance|edm|electronic|house|pop/.test(mtq) ? "dance" : /hip ?hop|rap/.test(mtq) ? "hiphop" : /worship|gospel/.test(mtq) ? "worship" : "";
       var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m) && (!gw.length || (mq === "hip hop" || mq === "hiphop" || mq === "rap" ? m.g === "hip hop" : mq === "worship" || mq === "gospel" ? m.g === "worship" : gw.some(function (w) { return m.g.indexOf(w) >= 0; }))); });
-      var mh = {}; mus.forEach(function (m) { mh[m.v] = 1; });
+      if (!P.kids && D.mtSearch.length) {   /* TA-40: official Music tab tracks (incl. rave / techno / dance party / workout) */
+        var extra = D.mtSearch.filter(function (m) { return !chipFor || m.g === chipFor || (m.mtChips || []).indexOf(chipFor) >= 0 || (chipFor === "dance" && /pop|edm/.test(m.g)) || (chipFor === "rave" && /edm/.test(m.g)); });
+        if (chipFor === "rave" || chipFor === "concerts") extra = extra.filter(function (m) { return m.g === "rave" || m.g === "techno"; }).concat(extra.filter(function (m) { return !(m.g === "rave" || m.g === "techno"); }));
+        mus = (chipFor === "rave" || chipFor === "party" || chipFor === "concerts" || chipFor === "albums") ? extra.concat(mus) : mus.concat(extra);
+      }
+      var mh = {}; mus = mus.filter(function (m) { if (mh[m.v]) return false; mh[m.v] = 1; return true; });
       reels = mus.concat(reels.filter(function (v) { return !mh[v.v] && musicHitOk(v, q); }));
       ser = ser.filter(function (s) { return /^music-/.test(s.id) || /music|worship|rock|song/i.test(s.title + " " + s.channel); });
     }
