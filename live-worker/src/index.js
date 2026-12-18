@@ -24,7 +24,7 @@ import { PRIVACY_HTML } from "./pages/privacy.js";
 import { GET_HTML } from "./pages/get.js";
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
-import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS } from "./ingest.js";
+import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS, AI_MUSIC_RE } from "./ingest.js";
 import { discoverLiveChurches } from "./livechurches.js";
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
@@ -333,6 +333,78 @@ export default {
         if (tooFast("sl|" + ip, 30, 600000)) return json({ ok: true, logged: false }, 429, h);
         const salt = env.ADMIN_TOKEN || "jr"; const ipk = (await sha256Hex(salt + "|" + new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10) + "|" + ip)).slice(0, 16);   /* daily, salted: cannot be linked across days */
         const r = await call(watchStub(env), "/searchlog", { term: sb.term.slice(0, 200), results: sb.results !== false, ipk });
+        return json(r.j, r.status, h);
+      }
+      /* TA-42 (?v=1218c): "This helped me" counter + JesusReels Volunteer Team endpoints */
+      if (op === "helped" && req.method === "GET") {
+        const r = await call(watchStub(env), "/helped-list", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=20" }));
+      }
+      if (op === "helped" && req.method === "POST") {
+        const hb = await readJson(req, 1024); const hd = String((hb && hb.did) || "");
+        if (!/^[a-f0-9]{32,64}(:[a-z0-9_-]{1,24})?$/.test(hd)) return json({ ok: false, error: "bad_device" }, 400, h);
+        const voter = await uidOf(hd);
+        if (tooFast("wh|" + voter, 300, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle });
+        return json(r.j, r.status, h);
+      }
+      if (op === "volunteer/queue" && req.method === "GET") {
+        const r = await call(watchStub(env), "/volunteer/queue", {});
+        return json(r.j, r.status, h);
+      }
+      if (op === "volunteer/submit" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("vol|" + ip, 12, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many submissions. Please try again later." }, 429, h);
+        const vb = await readJson(req, 4096);
+        if (!vb || typeof vb !== "object") return json({ ok: false, error: "bad_request", message: "Invalid request." }, 400, h);
+        const kind = ["video", "church", "verse", "flag"].includes(vb.kind) ? vb.kind : "video";
+        const BLOCKED_VOL_RE = /rhymesandpraisekids|echoes\s+of\s+his\s+word\s+bible/i;
+        let vidId = "", title = "", author = "", authorUrl = "", channelHandle = "", cleanUrl = String(vb.url || "").trim().slice(0, 220);
+        if (kind === "video" || kind === "church") {
+          const vm = cleanUrl.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          const cm = !vm && cleanUrl.match(/youtube\.com\/(@[A-Za-z0-9_.-]{2,50}|channel\/UC[A-Za-z0-9_-]{20,26})/);
+          if (vm) {
+            vidId = vm[1];
+            cleanUrl = "https://www.youtube.com/watch?v=" + vidId;
+            try {
+              const or = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(cleanUrl) + "&format=json");
+              if (!or.ok) return json({ ok: false, error: "invalid_video", message: "Could not verify that YouTube video (must be public and embeddable)." }, 400, h);
+              const oj = await or.json();
+              title = String(oj.title || "").slice(0, 160);
+              author = String(oj.author_name || "").slice(0, 80);
+              authorUrl = String(oj.author_url || "").slice(0, 140);
+            } catch {
+              return json({ ok: false, error: "verify_failed", message: "Could not verify that YouTube link right now." }, 400, h);
+            }
+          } else if (cm) {
+            channelHandle = cm[1];
+            author = channelHandle;
+            authorUrl = "https://www.youtube.com/" + channelHandle;
+            cleanUrl = authorUrl;
+          } else {
+            return json({ ok: false, error: "bad_url", message: "Please paste a valid YouTube video or channel URL." }, 400, h);
+          }
+          const checkText = [title, author, authorUrl, channelHandle, cleanUrl].join(" ");
+          if (AI_MUSIC_RE.test(checkText) || BLOCKED_VOL_RE.test(checkText)) {
+            return json({ ok: false, error: "blocked_channel", message: "AI music farms and blocked channels are not allowed on JesusReels." }, 400, h);
+          }
+        } else if (kind === "verse") {
+          vidId = String(vb.vidId || "").slice(0, 60);
+          if (!String(vb.verseRef || "").trim()) return json({ ok: false, error: "missing_verse", message: "Please enter a Bible verse reference (e.g. Psalm 23:1)." }, 400, h);
+        } else if (kind === "flag") {
+          vidId = String(vb.vidId || "").slice(0, 60);
+          if (!vidId) return json({ ok: false, error: "missing_clip", message: "No clip selected to flag." }, 400, h);
+        }
+        const vd = String(vb.did || "");
+        const voter = /^[a-f0-9]{32,64}(:[a-z0-9_-]{1,24})?$/.test(vd) ? await uidOf(vd) : "";
+        const r = await call(watchStub(env), "/volunteer/submit", {
+          voter, kind, vidId, url: cleanUrl, title, author, authorUrl, channelHandle,
+          category: String(vb.category || "Adult"),
+          name: String(vb.name || "").trim().slice(0, 40),
+          note: String(vb.note || "").trim().slice(0, 240),
+          verseRef: String(vb.verseRef || "").trim().slice(0, 60),
+          reason: String(vb.reason || "").trim().slice(0, 30)
+        });
         return json(r.j, r.status, h);
       }
       /* TA-25: community votes. did may carry ":profileId" so each family profile votes on its own. */

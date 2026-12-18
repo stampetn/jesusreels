@@ -1,0 +1,851 @@
+{
+  "v": 1,
+  "builtAt": "2026-12-18T13:15:00Z",
+  "shelves": [
+    {
+      "key": "fighting",
+      "title": "🛡 What Are You Fighting?",
+      "audience": "adult_teen",
+      "ids": [
+        "fight-anxiety",
+        "fight-addiction",
+        "fight-grief",
+        "fight-doubt",
+        "fight-deliverance"
+      ]
+    },
+    {
+      "key": "unexpected",
+      "title": "🎙 Unexpected Voices",
+      "audience": "adult",
+      "ids": [
+        "uv-joe-rogan",
+        "uv-kid-rock",
+        "uv-mainstream"
+      ]
+    },
+    {
+      "key": "streetqa",
+      "title": "🎤 Street & Campus Q&A",
+      "audience": "adult_teen",
+      "ids": [
+        "qa-cliffe",
+        "qa-street"
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "uv-joe-rogan",
+      "title": "Joe Rogan on Jesus",
+      "channel": "JRE Clips & Discussions",
+      "shelf": "unexpected",
+      "audience": "adult",
+      "row": "unexpected",
+      "poster": "https://i.ytimg.com/vi/FRUzQCYDz5w/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "FRUzQCYDz5w",
+          "t": "Wesley Huff on the Historical Death & Resurrection of Jesus",
+          "a": "JRE Clips",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "1 Corinthians 15:3-4",
+            "text": "Christ died for our sins according to the Scriptures, that he was buried, that he was raised on the third day according to the Scriptures."
+          }
+        },
+        {
+          "v": "rOT3ZgnR-tQ",
+          "t": "Mel Gibson on The Passion of the Christ & The Resurrection",
+          "a": "JRE Clips",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "John 11:25",
+            "text": "Jesus said to her, 'I am the resurrection and the life. He who believes in me will still live, even if he dies.'"
+          }
+        },
+        {
+          "v": "OYQLvkdGONc",
+          "t": "The Shroud of Turin & Mysteries of the Bible",
+          "a": "JRE Clips",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "Isaiah 53:5",
+            "text": "But he was pierced for our transgressions. He was crushed for our iniquities. The punishment that brought our peace was on him; and by his wounds we are healed."
+          }
+        },
+        {
+          "v": "fPJ0Zafupwk",
+          "t": "Joe Rogan on Jesus & His Church Journey",
+          "a": "JRE Explosion",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Jeremiah 29:13",
+            "text": "You will seek me and find me, when you search for me with all your heart."
+          }
+        },
+        {
+          "v": "UCNjyZi6YGY",
+          "t": "Joe Rogan Questioned About Jesus",
+          "a": "Daily Dose Of Wisdom",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "John 14:6",
+            "text": "Jesus said to him, 'I am the way, the truth, and the life. No one comes to the Father, except through me.'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uv-kid-rock",
+      "title": "Kid Rock on Faith & Jesus",
+      "channel": "Kid Rock & Interviews",
+      "shelf": "unexpected",
+      "audience": "adult",
+      "row": "unexpected",
+      "poster": "https://i.ytimg.com/vi/vv9w8pViU4E/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "vv9w8pViU4E",
+          "t": "Kid Rock Talks Jesus with Joe Rogan",
+          "a": "Life Church",
+          "start": 0,
+          "end": 0,
+          "reelStart": 20,
+          "reelEnd": 65,
+          "verse": {
+            "ref": "Romans 1:16",
+            "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes."
+          }
+        },
+        {
+          "v": "rxX2rD_Zn4A",
+          "t": "Kid Rock Message About 'Halfway 2 Jesus'",
+          "a": "Kid Rock",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "Luke 15:7",
+            "text": "I tell you that even so there will be more joy in heaven over one sinner who repents."
+          }
+        },
+        {
+          "v": "Z8IObSCBEGE",
+          "t": "James 1:17 (Jesus Is King) — Official Video",
+          "a": "Official Kid Rock Management",
+          "start": 0,
+          "end": 0,
+          "reelStart": 50,
+          "reelEnd": 95,
+          "verse": {
+            "ref": "James 1:17",
+            "text": "Every good gift and every perfect gift is from above, coming down from the Father of lights."
+          }
+        },
+        {
+          "v": "CjN6dEM3AgM",
+          "t": "Joe Rogan & Kid Rock Discuss Jesus (JRE #2106)",
+          "a": "JRE Discussion",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "Matthew 10:32",
+            "text": "Everyone therefore who confesses me before men, him I will also confess before my Father who is in heaven."
+          }
+        }
+      ]
+    },
+    {
+      "id": "uv-mainstream",
+      "title": "Athletes, Actors & Rockers on Jesus",
+      "channel": "Mainstream Testimonies",
+      "shelf": "unexpected",
+      "audience": "adult",
+      "row": "unexpected",
+      "poster": "https://i.ytimg.com/vi/J2ocI6vR98g/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "J2ocI6vR98g",
+          "t": "C.J. Stroud on Faith in Jesus, Identity & Leadership",
+          "a": "Sports Spectrum",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Colossians 3:17",
+            "text": "Whatever you do, in word or in deed, do all in the name of the Lord Jesus, giving thanks to God the Father through him."
+          }
+        },
+        {
+          "v": "Wjh9u6ub_1c",
+          "t": "Brock Purdy Prays With Rivals & Honors Jesus",
+          "a": "Sport and Faith",
+          "start": 0,
+          "end": 0,
+          "reelStart": 20,
+          "reelEnd": 65,
+          "verse": {
+            "ref": "Matthew 5:16",
+            "text": "Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven."
+          }
+        },
+        {
+          "v": "ROiNPUwg9bQ",
+          "t": "Denzel Washington: Put God First (Commencement Address)",
+          "a": "Dillard University",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Matthew 6:33",
+            "text": "But seek first God's Kingdom and his righteousness; and all these things will be given to you as well."
+          }
+        },
+        {
+          "v": "_d5ojokuy9U",
+          "t": "Mark Wahlberg & Fr. Mike on Picking Up Your Cross",
+          "a": "Ascension Presents",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Luke 9:23",
+            "text": "If anyone desires to come after me, let him deny himself, take up his cross, and follow me."
+          }
+        },
+        {
+          "v": "CEcaG1Q2ENw",
+          "t": "Chris Pratt: 'God Is Real, Believe That'",
+          "a": "CBN News",
+          "start": 0,
+          "end": 0,
+          "reelStart": 5,
+          "reelEnd": 50,
+          "verse": {
+            "ref": "Hebrews 11:6",
+            "text": "Without faith it is impossible to be well pleasing to him, for he who comes to God must believe that he exists, and that he is a rewarder of those who seek him."
+          }
+        },
+        {
+          "v": "DeWD_vO4VrM",
+          "t": "Shia LaBeouf's Journey to Christ",
+          "a": "Bishop Robert Barron",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "2 Corinthians 5:17",
+            "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+          }
+        },
+        {
+          "v": "1A0Fk7hf4cw",
+          "t": "Jelly Roll & Brandon Lake on Faith & 'Hard Fought Hallelujah'",
+          "a": "K-LOVE",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Psalm 34:18",
+            "text": "Yahweh is near to those who have a broken heart, and saves those who have a crushed spirit."
+          }
+        },
+        {
+          "v": "zXlJOtD3EzE",
+          "t": "Brian 'Head' Welch (Korn) Saved by Jesus",
+          "a": "Praise on TBN",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "John 8:36",
+            "text": "If therefore the Son makes you free, you will be free indeed."
+          }
+        },
+        {
+          "v": "OqkzpZYLwTs",
+          "t": "Alice Cooper: Finding Purpose Through God's Grace",
+          "a": "Praise on TBN",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "Ephesians 2:8",
+            "text": "For by grace you have been saved through faith, and that not of yourselves; it is the gift of God."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight-anxiety",
+      "title": "Anxiety & Peace",
+      "channel": "What Are You Fighting?",
+      "shelf": "fighting",
+      "audience": "adult_teen",
+      "row": "fighting",
+      "poster": "https://i.ytimg.com/vi/HxuLLZq5Bzs/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "HxuLLZq5Bzs",
+          "t": "Dealing With Anxiety — Dr. Charles Stanley",
+          "a": "In Touch Ministries",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Philippians 4:6-7",
+            "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God will guard your hearts and your thoughts in Christ Jesus."
+          }
+        },
+        {
+          "v": "WwLlpWsiWUA",
+          "t": "Cure for Worry: 5 Biblical Truths to Overcome Anxiety",
+          "a": "David Jeremiah",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "1 Peter 5:7",
+            "text": "Casting all your worries on him, because he cares for you."
+          }
+        },
+        {
+          "v": "EdG9CZMVoDI",
+          "t": "Feeling Anxious? Turn To Prayer — Peter Tan-Chi",
+          "a": "Christ's Commission Fellowship",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Matthew 11:28",
+            "text": "Come to me, all you who labor and are heavily burdened, and I will give you rest."
+          }
+        },
+        {
+          "v": "otzvXH_WHfM",
+          "t": "For Anxiety & Stress — Christian Guided Prayer",
+          "a": "Alabaster",
+          "start": 0,
+          "end": 0,
+          "reelStart": 30,
+          "reelEnd": 75,
+          "verse": {
+            "ref": "John 14:27",
+            "text": "Peace I leave with you. My peace I give to you; not as the world gives, I give to you. Don't let your heart be troubled, neither let it be fearful."
+          }
+        },
+        {
+          "v": "I0xDryrxp7o",
+          "t": "The Biblical Cure for Anxiety (Philippians 4)",
+          "a": "BibleFix",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Isaiah 41:10",
+            "text": "Don't you be afraid, for I am with you. Don't be dismayed, for I am your God. I will strengthen you. Yes, I will help you."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight-addiction",
+      "title": "Addiction & Freedom",
+      "channel": "What Are You Fighting?",
+      "shelf": "fighting",
+      "audience": "adult_teen",
+      "row": "fighting",
+      "poster": "https://i.ytimg.com/vi/HfVTFHu76uc/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "HfVTFHu76uc",
+          "t": "From Meth Addict to Jesus — Stephen McWhirter",
+          "a": "Stephen McWhirter",
+          "start": 0,
+          "end": 0,
+          "reelStart": 20,
+          "reelEnd": 65,
+          "verse": {
+            "ref": "John 8:36",
+            "text": "If therefore the Son makes you free, you will be free indeed."
+          }
+        },
+        {
+          "v": "_66rnx11crQ",
+          "t": "God Delivered Me From Alcoholism — Steve Cherry",
+          "a": "Park Avenue Baptist Church",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "1 Corinthians 10:13",
+            "text": "God is faithful, who will not allow you to be tempted above what you are able, but will with the temptation also make the way of escape."
+          }
+        },
+        {
+          "v": "ROCxlRwvA04",
+          "t": "Years of Drug Addiction Gone After Encountering Jesus",
+          "a": "Delafé Testimonies",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "2 Corinthians 5:17",
+            "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+          }
+        },
+        {
+          "v": "s-JH990j4HA",
+          "t": "From Alcoholic & Drug Addict to Following Jesus",
+          "a": "Delafé Testimonies",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "Psalm 40:2",
+            "text": "He brought me up also out of a horrible pit, out of the miry clay. He set my feet on a rock, and gave me a firm place to stand."
+          }
+        },
+        {
+          "v": "wv0Dj0mMbtg",
+          "t": "Overcoming Addiction — Pastor Mike Breaux",
+          "a": "Lakepointe Church",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Galatians 5:1",
+            "text": "Stand firm therefore in the liberty by which Christ has made us free, and don't be entangled again with a yoke of bondage."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight-grief",
+      "title": "Grief & Comfort",
+      "channel": "What Are You Fighting?",
+      "shelf": "fighting",
+      "audience": "adult_teen",
+      "row": "fighting",
+      "poster": "https://i.ytimg.com/vi/NDqbCatgrFE/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "NDqbCatgrFE",
+          "t": "Hope for Broken Things — Billy Graham",
+          "a": "Billy Graham Evangelistic Association",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Psalm 34:18",
+            "text": "Yahweh is near to those who have a broken heart, and saves those who have a crushed spirit."
+          }
+        },
+        {
+          "v": "j-co_C3HVkk",
+          "t": "Jesus And The Grieving Heart — Pastor Greg Laurie",
+          "a": "Pastor Greg Laurie",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Matthew 5:4",
+            "text": "Blessed are those who mourn, for they shall be comforted."
+          }
+        },
+        {
+          "v": "seIxcou9grg",
+          "t": "The Biblical Way to Handle Grief",
+          "a": "Vlad Savchuk",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Psalm 147:3",
+            "text": "He heals the broken in heart, and binds up their wounds."
+          }
+        },
+        {
+          "v": "hqmc6mNTZqk",
+          "t": "There's Hope After Loss — Pastor Rick",
+          "a": "Pastor Rick",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "Revelation 21:4",
+            "text": "He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain any more."
+          }
+        },
+        {
+          "v": "HEh56_F1S-8",
+          "t": "A Cure for Heart Trouble — Billy Graham",
+          "a": "Billy Graham Evangelistic Association",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "John 14:1",
+            "text": "Don't let your heart be troubled. Believe in God. Believe also in me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight-doubt",
+      "title": "Doubt & Honest Faith",
+      "channel": "What Are You Fighting?",
+      "shelf": "fighting",
+      "audience": "adult_teen",
+      "row": "fighting",
+      "poster": "https://i.ytimg.com/vi/YgwqFE1995Q/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "YgwqFE1995Q",
+          "t": "Do You Ever Doubt Your Faith? — Prof. John Lennox",
+          "a": "The Veritas Forum",
+          "start": 0,
+          "end": 0,
+          "reelStart": 25,
+          "reelEnd": 70,
+          "verse": {
+            "ref": "Mark 9:24",
+            "text": "Immediately the father of the child cried out with tears, 'I believe. Help my unbelief!'"
+          }
+        },
+        {
+          "v": "oI8bxPMpGGA",
+          "t": "Is the Evidence for Jesus Sketchy? — Wes Huff",
+          "a": "Wes Huff",
+          "start": 0,
+          "end": 0,
+          "reelStart": 20,
+          "reelEnd": 65,
+          "verse": {
+            "ref": "Luke 1:4",
+            "text": "That you might know the certainty concerning the things in which you were instructed."
+          }
+        },
+        {
+          "v": "FT4Cj-Pi4m0",
+          "t": "4 Proofs of the Resurrection — Lee Strobel",
+          "a": "KSBJ Radio",
+          "start": 0,
+          "end": 0,
+          "reelStart": 15,
+          "reelEnd": 60,
+          "verse": {
+            "ref": "1 Peter 3:15",
+            "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+          }
+        },
+        {
+          "v": "67uj2qvQi_k",
+          "t": "The Case for Christ — Lee Strobel",
+          "a": "Passion City Church",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "John 20:29",
+            "text": "Jesus said to him, 'Because you have seen me, you have believed. Blessed are those who have not seen and have believed.'"
+          }
+        },
+        {
+          "v": "5sOEbjx4VSo",
+          "t": "Life's Most Important Question — Billy Graham",
+          "a": "Billy Graham Evangelistic Association",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Matthew 16:15-16",
+            "text": "He said to them, 'But who do you say that I am?' Simon Peter answered, 'You are the Christ, the Son of the living God.'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight-deliverance",
+      "title": "Deliverance & Freedom",
+      "channel": "What Are You Fighting?",
+      "shelf": "fighting",
+      "audience": "adult_teen",
+      "row": "fighting",
+      "poster": "https://i.ytimg.com/vi/fD2Uu63a2tU/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "fD2Uu63a2tU",
+          "t": "Powerful Prayer of Deliverance — Derek Prince",
+          "a": "Derek Prince",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Psalm 34:17",
+            "text": "The righteous cry, and Yahweh hears, and delivers them out of all their troubles."
+          }
+        },
+        {
+          "v": "n-p_8M4cj9M",
+          "t": "Prayer of Deliverance From Fear & Addiction",
+          "a": "Vlad Savchuk",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "2 Timothy 1:7",
+            "text": "For God didn't give us a spirit of fear, but of power, love, and self-control."
+          }
+        },
+        {
+          "v": "SSLjtK9gV7w",
+          "t": "Prayer for Deliverance — HungryGen",
+          "a": "HungryGen",
+          "start": 0,
+          "end": 0,
+          "reelStart": 45,
+          "reelEnd": 90,
+          "verse": {
+            "ref": "Luke 10:19",
+            "text": "Behold, I give you authority to tread on serpents and scorpions, and over all the power of the enemy. Nothing will in any way hurt you."
+          }
+        },
+        {
+          "v": "unLXTRs7WkI",
+          "t": "Deliverance Prayer: Freedom in Jesus",
+          "a": "IsaiahSaldivar",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Psalm 91:2",
+            "text": "I will say of Yahweh, 'He is my refuge and my fortress; my God, in whom I trust.'"
+          }
+        },
+        {
+          "v": "htNSOa774kw",
+          "t": "Delivered & Transformed by Jesus (Testimony)",
+          "a": "Delafé Testimonies",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Colossians 1:13",
+            "text": "Who delivered us out of the power of darkness, and translated us into the Kingdom of the Son of his love."
+          }
+        }
+      ]
+    },
+    {
+      "id": "qa-cliffe",
+      "title": "Cliffe Knechtle · Campus Q&A",
+      "channel": "Give Me An Answer",
+      "shelf": "streetqa",
+      "audience": "adult_teen",
+      "row": "streetqa",
+      "poster": "https://i.ytimg.com/vi/V1alooGpP74/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "V1alooGpP74",
+          "t": "Is There Only One Truth? — College Campus Q&A",
+          "a": "Give Me An Answer",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "John 14:6",
+            "text": "Jesus said to him, 'I am the way, the truth, and the life. No one comes to the Father, except through me.'"
+          }
+        },
+        {
+          "v": "tPOsjxkYM5E",
+          "t": "Are We Fools For Believing In A Risen Jesus?",
+          "a": "Give Me An Answer",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "1 Corinthians 1:18",
+            "text": "For the word of the cross is foolishness to those who are dying, but to us who are being saved it is the power of God."
+          }
+        },
+        {
+          "v": "J4DaTGsSPDg",
+          "t": "Do We Decide What Is Moral? — Campus Q&A",
+          "a": "Give Me An Answer",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "Romans 2:15",
+            "text": "They show the work of the law written in their hearts, their conscience testifying with them."
+          }
+        },
+        {
+          "v": "1KV2692ZUvI",
+          "t": "Are Christians Motivated By Fear, Or Something Greater?",
+          "a": "Give Me An Answer",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "1 John 4:18",
+            "text": "There is no fear in love; but perfect love casts out fear."
+          }
+        },
+        {
+          "v": "DzHikAqyfNs",
+          "t": "Can We Prove What We Are Living For Is True?",
+          "a": "Give Me An Answer",
+          "start": 0,
+          "end": 0,
+          "reelStart": 75,
+          "reelEnd": 120,
+          "verse": {
+            "ref": "1 Peter 3:15",
+            "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+          }
+        }
+      ]
+    },
+    {
+      "id": "qa-street",
+      "title": "Unscripted Street & Campus Q&A",
+      "channel": "Bryce Crawford · Living Waters · Cross Examined",
+      "shelf": "streetqa",
+      "audience": "adult_teen",
+      "row": "streetqa",
+      "poster": "https://i.ytimg.com/vi/jdMdmgh9h0I/hqdefault.jpg",
+      "episodes": [
+        {
+          "v": "jdMdmgh9h0I",
+          "t": "Preaching the Gospel at Venice Beach — Bryce Crawford",
+          "a": "Bryce Crawford",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Mark 16:15",
+            "text": "He said to them, 'Go into all the world and preach the Good News to the whole creation.'"
+          }
+        },
+        {
+          "v": "IUlGKZhNi50",
+          "t": "Unscripted Street Conversations in Chicago — Bryce Crawford",
+          "a": "Bryce Crawford",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Romans 10:14",
+            "text": "How then will they call on him in whom they have not believed? How will they believe in him whom they have not heard?"
+          }
+        },
+        {
+          "v": "8pE04NrkAz0",
+          "t": "He's Been Seeking Jesus — Street Conversation",
+          "a": "Living Waters",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Matthew 7:7",
+            "text": "Ask, and it will be given you. Seek, and you will find. Knock, and it will be opened for you."
+          }
+        },
+        {
+          "v": "PGhGRQl6G7c",
+          "t": "Atheist Changes His Mind After One Simple Question",
+          "a": "Living Waters",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Colossians 4:6",
+            "text": "Let your speech always be with grace, seasoned with salt, that you may know how you ought to answer each one."
+          }
+        },
+        {
+          "v": "uZdv-TtiMkg",
+          "t": "Street Conversation That Moved Him to Tears",
+          "a": "Living Waters",
+          "start": 0,
+          "end": 0,
+          "reelStart": 60,
+          "reelEnd": 105,
+          "verse": {
+            "ref": "Romans 5:8",
+            "text": "But God commends his own love toward us, in that while we were yet sinners, Christ died for us."
+          }
+        },
+        {
+          "v": "2qYt2DtPE9Q",
+          "t": "Frank Turek Challenged by Science Students — Campus Q&A",
+          "a": "Cross Examined",
+          "start": 0,
+          "end": 0,
+          "reelStart": 90,
+          "reelEnd": 135,
+          "verse": {
+            "ref": "Psalm 19:1",
+            "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+          }
+        }
+      ]
+    }
+  ]
+}

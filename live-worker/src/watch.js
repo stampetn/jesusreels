@@ -453,6 +453,96 @@ export class WatchHub {
       }
       return j({ ok: true, scores, hidden });
     }
+    /* TA-42 (?v=1218c): "This helped me" counter (idempotent per voter+clip; persisted in WatchHub DO) */
+    if (op === "helped") {
+      const id = str(b.id, 60), voter = str(b.voter, 32);
+      if (!voter || !/^[\w:.-]{3,60}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
+      const uk = "hlpu:" + id + ":" + voter, ck = "hlp:" + id;
+      const got = await st.get([uk, ck]);
+      const had = !!got.get(uk);
+      const cur = got.get(ck) || { n: 0, ts: 0 };
+      let helped = had;
+      if (!had) {
+        cur.n = Math.min(1e7, (cur.n | 0) + 1);
+        cur.ts = now();
+        helped = true;
+        await st.put({ [uk]: 1, [ck]: cur });
+        try { await this.trBump({ [id]: [1, 0, 0] }); } catch {}
+      } else if (b.toggle) {
+        cur.n = Math.max(0, (cur.n | 0) - 1);
+        cur.ts = now();
+        helped = false;
+        await st.put(ck, cur);
+        await st.delete(uk);
+      }
+      return j({ ok: true, id, count: cur.n | 0, helped });
+    }
+    if (op === "helped-list") {
+      const counts = {};
+      for (const [k, t] of await st.list({ prefix: "hlp:", limit: 2500 })) {
+        if (!t || !t.n) continue;
+        counts[k.slice(4)] = t.n | 0;
+      }
+      return j({ ok: true, counts });
+    }
+    /* TA-42 (?v=1218c): JesusReels Volunteer Team queue (Add Church/Video, Suggest Verse, Flag Clip) */
+    if (op === "volunteer/submit") {
+      const kind = ["video", "church", "verse", "flag"].includes(b.kind) ? b.kind : "video";
+      const vidId = str(b.vidId || "", 24);
+      const channelHandle = str(b.channelHandle || "", 80);
+      const q = (await st.get("vol:queue")) || [];
+      if ((kind === "video" || kind === "church") && vidId) {
+        if (q.some((x) => (x.kind === "video" || x.kind === "church") && x.vidId === vidId)) {
+          return j({ ok: false, error: "duplicate", message: "That video has already been submitted by a volunteer!" }, 409);
+        }
+      }
+      const trusted = (await st.get("cfg:trusted")) || [];
+      const authLow = str(b.author || "", 80).toLowerCase();
+      const handleLow = (channelHandle || str(b.authorUrl || "", 120)).toLowerCase();
+      const isTrusted = trusted.some((tc) => {
+        const th = String((tc && (tc.handle || tc.id || tc)) || "").toLowerCase();
+        const tn = String((tc && tc.name) || "").toLowerCase();
+        return (th && handleLow && handleLow.includes(th)) || (tn && authLow && authLow === tn);
+      });
+      const entry = {
+        id: rid(),
+        kind,
+        status: (kind === "video" || kind === "church") && isTrusted ? "trusted" : "pending",
+        vidId: vidId || null,
+        url: str(b.url || "", 220),
+        title: str(b.title || "", 160),
+        author: str(b.author || "", 80),
+        authorUrl: str(b.authorUrl || "", 140),
+        channelHandle: channelHandle || null,
+        category: ["Adult", "Teen", "Kids", "Music", "Live Church"].includes(b.category) ? b.category : "Adult",
+        name: str(b.name || "", 40),
+        note: str(b.note || "", 240),
+        verseRef: str(b.verseRef || "", 60),
+        reason: str(b.reason || "", 30),
+        ts: now()
+      };
+      const next = [entry].concat(q).slice(0, 250);
+      await st.put("vol:queue", next);
+      let stats = null;
+      if (b.voter) {
+        const sk = "vol:stats:" + str(b.voter, 32);
+        stats = (await st.get(sk)) || { total: 0, videos: 0, churches: 0, verses: 0, flags: 0, name: "" };
+        stats.total = (stats.total | 0) + 1;
+        if (kind === "video") stats.videos = (stats.videos | 0) + 1;
+        else if (kind === "church") stats.churches = (stats.churches | 0) + 1;
+        else if (kind === "verse") stats.verses = (stats.verses | 0) + 1;
+        else if (kind === "flag") stats.flags = (stats.flags | 0) + 1;
+        if (entry.name) stats.name = entry.name;
+        await st.put(sk, stats);
+      }
+      return j({ ok: true, entry, stats });
+    }
+    if (op === "volunteer/queue") {
+      const q = (await st.get("vol:queue")) || [];
+      const pending = q.filter((x) => x.status === "pending").length;
+      const trusted = q.filter((x) => x.status === "trusted").length;
+      return j({ ok: true, total: q.length, pending, trusted, items: q.slice(0, 100) });
+    }
     if (op === "boost") {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
       const n = Math.max(1, Math.min(60, Math.floor(Number(b.n) || 1)));   /* TA-23: raw joyful taps per ~1.2 s batch (unlimited total) */

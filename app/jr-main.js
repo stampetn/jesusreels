@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218b", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218c", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -121,8 +121,8 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], liveChurches: null, liveFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
+  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], helped: {}, liveChurches: null, liveFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped")]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -192,6 +192,21 @@
     D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
     D.trends.daily.concat(D.trends.weekly).forEach(function (x) { if (x.k === "reel") D.hot.add(x.id); });
     if (V && V.scores) D.votes = { scores: V.scores, hidden: V.hidden || [] };
+    /* TA-42 (?v=1218c): Unexpected Voices, What Are You Fighting?, Street & Campus Q&A + "This helped me" counts */
+    var CS = r[10] || null;
+    if (CS && Array.isArray(CS.series)) {
+      D.community = CS;
+      CS.series.forEach(function (sx) {
+        var norm = Object.assign({}, sx, { count: (sx.episodes || []).length });
+        D.communityLocal[sx.id] = norm;
+        (sx.episodes || []).forEach(function (e, i) {
+          var rs = (e.reelStart | 0) || 30, re = (e.reelEnd | 0) || (rs + 45);
+          D.communityClips.push({ type: "clip", id: "cs:" + sx.id + ":" + i, v: e.v, start: rs, end: re, t: e.t || sx.title, a: e.a || sx.channel, series: sx.title, sid: sx.id, n: i + 1, m: sx.episodes.length, tags: [sx.shelf || "community"], hot: true, audience: sx.audience || "adult", verse: epVerse(e.verse) });
+        });
+      });
+    }
+    var HL = r[11] || null;
+    if (HL && HL.counts) D.helped = HL.counts;
     D.ready = true;
   });
   /* kid-safe Series parts woven into the Kids feed (fetched once, only for a kids profile) */
@@ -219,6 +234,7 @@
     if (D.full[key]) return Promise.resolve(D.full[key]);
     if (kids && D.kidLocal[id]) { D.full[key] = D.kidLocal[id]; return Promise.resolve(D.kidLocal[id]); }
     if (D.teenLocal[id]) { D.full[key] = D.teenLocal[id]; return Promise.resolve(D.teenLocal[id]); }
+    if (!kids && D.communityLocal[id]) { if (!isTeen() || D.communityLocal[id].audience !== "adult") { D.full[key] = D.communityLocal[id]; return Promise.resolve(D.communityLocal[id]); } }
     if (kids && id === "torchlighters") {
       kids = false;
       return getJSON("series/torchlighters").then(function (d) { if (d && d.series && d.series.episodes) { var c = Object.assign({}, d.series); c.episodes = c.episodes.filter(function (e) { return !/end of an era|trailer|teaser|behind the scenes/i.test(e.t || ""); }); D.full[key] = c; return c; } return null; });   /* TA-38: drop the "End of an Era" announcement from Kids */
@@ -227,7 +243,7 @@
   }
   /* TA-30: Series parts carry their own connected verse (seed "verse" ref); the verse text is filled from the WEB Bible on screen */
   var VT = {};
-  function epVerse(ref) { if (!ref || typeof ref !== "string") return null; return { ref: ref, text: VT[ref] || "" }; }
+  function epVerse(ref) { if (!ref) return null; if (typeof ref === "object" && ref.ref) return { ref: ref.ref, text: ref.text || VT[ref.ref] || "" }; if (typeof ref !== "string") return null; return { ref: ref, text: VT[ref] || "" }; }
   function fillVerses() {
     feedEl.querySelectorAll(".vline[data-fill]").forEach(function (b) {
       var ref = b.dataset.ref, p = window.JRVerses && JRVerses.parse(ref); b.removeAttribute("data-fill"); if (!p || !p.v1) return;
@@ -307,7 +323,8 @@
 
     /* TA-41 (?v=1218b): Adult & Teen "Leading From The Front" feed composition (~80% JesusReels-original Shorts:
      * sliced Series Shorts + 30-45s Official Music Chorus-Drop Shorts; generic recycled Shorts demoted to secondary filler). */
-    var sPool = D.clips.filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
+    var comClips = D.communityClips.filter(function (c) { if (isTeen() && c.audience === "adult") return false; return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
+    var sPool = comClips.concat(D.clips.filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; }));
     if (isTeen() && sPool.length < 12) {
       /* Include local Teen Series parts so Teen also leads with original Series Shorts */
       Object.keys(D.teenLocal).forEach(function (sid) {
@@ -454,8 +471,11 @@
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
+    var hOn = !!(S.helped && S.helped[v.id]), hCnt = (D.helped[v.id] | 0) + (hOn && !(D.helped[v.id] | 0) ? 1 : 0);
+    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">🙏 This helped me' + (hCnt ? " · " + hCnt : "") + "</button>" : "";
+    var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + seriesBar + railHTML(v) +
-      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div>' + (v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>") + "</div></div>";
+      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
   }
   function render(items, start) {
     setTimeout(tuneVerses, 60);
@@ -837,10 +857,41 @@
     if (v && v.sid && /^[a-z0-9-]{2,48}$/.test(v.sid)) return JR_BASE + "?series=" + encodeURIComponent(v.sid) + "&part=" + Math.max(1, v.n | 0 || 1);
     return JR_BASE + "?v=" + encodeURIComponent((v && (v.id || v.v)) || "");
   }
+  function shareText(v) {
+    var url = shareUrl(v), vx = verseOf(v);
+    if (vx && vx.ref && vx.text) return "\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusReels: " + url;
+    if (vx && vx.ref) return vx.ref + " — " + (v.t || "Watch on JesusReels") + "\nWatch on JesusReels: " + url;
+    return "Watch \u201c" + (v.t || "this") + "\u201d on JesusReels ✝\n" + url;
+  }
   function share(v) {
-    var url = shareUrl(v);
-    var d = { title: (v.t || "Watch") + " — JesusReels", text: "Watch \u201c" + (v.t || "this") + "\u201d on JesusReels ✝ short Christian videos for the whole family", url: url };
-    if (navigator.share) navigator.share(d).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }); else toast(url);
+    var url = shareUrl(v), txt = shareText(v);
+    var d = { title: (v.t || "Watch") + " — JesusReels", text: txt, url: url };
+    if (navigator.share) navigator.share(d).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Verse + JesusReels link copied ✝"); });
+    else toast(url);
+  }
+  function helpedToggle(sl) {
+    var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
+    S.helped = S.helped || {};
+    var on = !S.helped[v.id];
+    if (on) S.helped[v.id] = 1; else delete S.helped[v.id];
+    D.helped[v.id] = Math.max(0, (D.helped[v.id] | 0) + (on ? 1 : -1));
+    save();
+    var btn = sl.querySelector(".helped-btn");
+    if (btn) {
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = "🙏 This helped me" + (D.helped[v.id] ? " · " + D.helped[v.id] : "");
+    }
+    postJSON("helped", { did: DID + ":" + P.id, id: v.id, toggle: true }).then(function (r) {
+      if (r && r.ok) {
+        D.helped[v.id] = r.count | 0;
+        if (r.helped) S.helped[v.id] = 1; else delete S.helped[v.id];
+        save();
+        if (btn) { btn.classList.toggle("on", !!r.helped); btn.textContent = "🙏 This helped me" + (r.count ? " · " + r.count : ""); }
+      }
+    });
+    if (on) toast("🙏 Glad this encouraged you");
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
@@ -856,6 +907,7 @@
     else if (a === "down") vote(sl, -1);
     else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift(Object.assign({}, v)); save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
     else if (a === "share") share(v);
+    else if (a === "helped") helpedToggle(sl);
     else if (a === "verse") openReader(b.dataset.ref);
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
@@ -905,7 +957,8 @@
     if (!sid) return;
     if (/^mt-/.test(sid) && P && P.kids && sid !== "mt-kids-listener") { toast("That playlist isn't in Kid Mode"); return; }
     if (P.kids && !kids) kids = true;
-    if (isTeen() && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
+    var comOk = !!(D.communityLocal[sid] && D.communityLocal[sid].audience !== "adult");
+    if (isTeen() && !comOk && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
     getSeries(sid, kids).then(function (s) {
       if (!s) { toast("That series isn't available"); return; }
       var items = s.episodes.map(function (e, i) { return partItem(s, e, i, kids); }).filter(function (x) { return !DEAD.has(x.v); });
@@ -1084,7 +1137,7 @@
   }
   function liveRailHTML() {
     if ((P && P.kids) || !D.liveChurches || !D.liveChurches.length) return "";
-    return '<div class="shelf live-shelf"><h4><span class="live-dot" aria-hidden="true"></span>Live Now · Churches &amp; Worship</h4><div class="shelf-row">' +
+    return '<div class="shelf live-shelf"><div class="live-head"><h4><span class="live-dot" aria-hidden="true"></span>Live Now · Churches &amp; Worship</h4><button class="live-add" type="button" data-open-vol="church">+ Add church</button></div><div class="shelf-row">' +
       D.liveChurches.slice(0, 12).map(function (x, i) {
         return '<button class="card live-card" type="button" data-live-idx="' + i + '" aria-label="Watch live church: ' + esc(x.author || x.title) + '">' +
           '<img loading="lazy" alt="" src="' + esc(x.thumb || thumbOf(x.id)) + '">' +
@@ -1097,12 +1150,32 @@
     if (!D.ready) { el.innerHTML = '<div class="empty">Loading series…</div>'; dataP.then(function () { if (curTab === "series") renderSeriesHome(); }); return; }
     var list = seriesList(), rows = P.kids ? D.kidsRows : D.rows, shelves = [];
     var row = function (k) { var r = rows.find(function (x) { return x.key === k; }); return r ? byIds(r.ids, list) : []; };
+    var comShelf = function (key) {
+      if (!D.community || !Array.isArray(D.community.shelves)) return [];
+      var sh = D.community.shelves.find(function (x) { return x.key === key; });
+      if (!sh) return [];
+      return (sh.ids || []).map(function (id) { return D.communityLocal[id]; }).filter(Boolean);
+    };
+    var freshReplays = function () {
+      var auto = D.series.filter(function (s) { return s && (s.source === "clip-series" || /^(lr-|auto-)/.test(s.id)); });
+      var church = row("clips");
+      var seen = {}, out = [];
+      auto.concat(church).forEach(function (s) { if (s && !seen[s.id]) { seen[s.id] = 1; out.push(s); } });
+      return out.slice(0, 10);
+    };
     if (P.kids) {
       shelves.push(["⭐ Kids Favorites", list]);
       rows.forEach(function (r) { shelves.push([r.title, byIds(r.ids, list)]); });
     } else if (isTeen()) {
+      shelves.push(["⛪ Yesterday’s Sunday & Fresh Replays", freshReplays()]);
+      shelves.push(["🛡 What Are You Fighting?", comShelf("fighting")]);
+      shelves.push(["🎤 Street & Campus Q&A", comShelf("streetqa")]);
       shelves.push(["🔥 Teen Picks", list.filter(function (s) { return !/^music-/.test(s.id); })]);   /* TA-40: music playlists live in the Music tab */
     } else {
+      shelves.push(["⛪ Yesterday’s Sunday & Fresh Replays", freshReplays()]);
+      shelves.push(["🛡 What Are You Fighting?", comShelf("fighting")]);
+      shelves.push(["🎙 Unexpected Voices", comShelf("unexpected")]);
+      shelves.push(["🎤 Street & Campus Q&A", comShelf("streetqa")]);
       var tr = D.trends.daily.filter(function (x) { return x.k === "series" || x.k === "clip"; }).map(function (x) {
         var sid = x.sid || (x.k === "series" ? x.id : null); var s = list.find(function (y) { return y.id === sid; });
         return sid ? { id: sid, title: x.t, channel: x.by || (s && s.channel), poster: x.thumb || (s && s.poster), count: x.m || (s && s.count), row: s && s.row, part: x.k === "clip" ? Math.max(0, (x.n || 1) - 1) : 0 } : null;
@@ -1111,7 +1184,7 @@
       shelves.push(["Just Added", row("new")]);
       shelves.push(["⛪ Church Sermons", row("clips")]);
       shelves.push(["🙌 Testimonies", row("testimonies")]);
-      shelves.push(["📖 Bible & Kids", row("stories").concat(row("animated"), row("jesus"))]);
+      shelves.push(["📖 Bible & Movies", row("stories").concat(row("animated"), row("jesus"))]);
       shelves.push(["🎵 Worship", row("worship").filter(function (s) { return !/^music-/.test(s.id); })]);   /* TA-40: music playlists moved to the Music tab */
     }
     var hero = list.find(function (s) { return s.featured; }) || list[0];
@@ -1120,6 +1193,8 @@
       shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
   }
   $("#seriesHome").addEventListener("click", function (e) {
+    var ov = e.target.closest("[data-open-vol]");
+    if (ov) { openVolunteerModal(ov.dataset.openVol || "video"); return; }
     var lb = e.target.closest("[data-live-idx]");
     if (lb && D.liveChurches) {
       var x = D.liveChurches[+lb.dataset.liveIdx];
@@ -1283,7 +1358,7 @@
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids ? "PIN or hold avatar 2s" : "›") + "</small></button>" +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
-      (P.kids ? "" : '<button class="prow addch-row" data-p="addch" type="button"><span>➕ Add a Channel or Preacher</span><small>Suggest a church ›</small></button>') +
+      (P.kids ? "" : volProfileCardHTML()) +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
@@ -1292,7 +1367,7 @@
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
-    else    if (a === "addch") openAddChannel("profile");
+    else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "switch") requestSwitch();
     else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return (!P.kids || kidSafe(v)) && (!isTeen() || teenSafe(v)); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
@@ -1602,6 +1677,135 @@
     if (/^\/(shorts|live|embed)\/[\w-]{11}$/.test(p)) return "video";
     return null;
   }
+  function volStats() { return LS.get("jr_vol_stats", { total: 0, videos: 0, churches: 0, verses: 0, flags: 0, name: "" }); }
+  function volProfileCardHTML() {
+    var vs = volStats(), n = vs.total | 0;
+    var parts = [];
+    if (vs.churches) parts.push(vs.churches + (vs.churches === 1 ? " church" : " churches"));
+    if (vs.videos) parts.push(vs.videos + (vs.videos === 1 ? " video" : " videos"));
+    if (vs.verses) parts.push(vs.verses + (vs.verses === 1 ? " verse" : " verses"));
+    if (vs.flags) parts.push(vs.flags + (vs.flags === 1 ? " flag" : " flags"));
+    var badge = n ? '<span class="vol-badge">🏅 JesusReels Volunteer · ' + n + ' shared' + (parts.length ? ' (' + parts.join(" · ") + ')' : '') + '</span>' : '<span class="vol-badge">🤝 Join the Volunteer Team</span>';
+    return '<button class="vol-card" data-p="volunteer" type="button"><div><b>🤝 Serve · Add a Church or Video</b><span>Help grow JesusReels — add a church, match a Bible verse, or flag a clip</span>' + badge + '</div><small style="color:var(--gold);font-size:18px">›</small></button>';
+  }
+  function openVolunteerModal(initialTab) {
+    if (P && P.kids) return;
+    var tab = initialTab === "verse" ? "verse" : (initialTab === "flag" ? "flag" : "video");
+    var defCat = initialTab === "church" ? "Live Church" : "Adult";
+    var cur = PL.items[PL.active];
+    var curId = (cur && (cur.v || cur.id)) || "";
+    var curTitle = (cur && cur.t) || "";
+    var vs = volStats();
+    function draw() {
+      var body = "";
+      if (tab === "video") {
+        body =
+          '<label class="vol-lbl" for="volUrl">YouTube video or church channel URL</label>' +
+          '<input id="volUrl" class="vol-in" type="url" placeholder="https://www.youtube.com/watch?v=... or /@church" autocomplete="off">' +
+          '<label class="vol-lbl" for="volCat">Category</label>' +
+          '<select id="volCat" class="vol-sel">' +
+            ["Adult", "Teen", "Kids", "Music", "Live Church"].map(function (c) { return '<option value="' + c + '"' + (c === defCat ? " selected" : "") + '>' + c + "</option>"; }).join("") +
+          "</select>" +
+          '<label class="vol-lbl" for="volName">Your first name (optional · for "Shared by" credit)</label>' +
+          '<input id="volName" class="vol-in" type="text" maxlength="40" value="' + esc(vs.name || "") + '" placeholder="e.g. Mark">' +
+          '<label class="vol-lbl" for="volNote">Note (optional)</label>' +
+          '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="Sunday service, testimony, worship song…">';
+      } else if (tab === "verse") {
+        body =
+          (curTitle ? '<p class="sub" style="margin:0 0 6px">Current clip: <b>' + esc(curTitle) + "</b></p>" : "") +
+          '<label class="vol-lbl" for="volVid">Video ID or URL</label>' +
+          '<input id="volVid" class="vol-in" type="text" value="' + esc(curId) + '" placeholder="YouTube ID or link">' +
+          '<label class="vol-lbl" for="volRef">Better Bible verse reference</label>' +
+          '<input id="volRef" class="vol-in" type="text" maxlength="60" placeholder="e.g. Psalm 23:1 or Matthew 11:28">' +
+          '<label class="vol-lbl" for="volNote">Why this verse fits (optional)</label>' +
+          '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="Optional note">';
+      } else {
+        body =
+          (curTitle ? '<p class="sub" style="margin:0 0 6px">Flagging: <b>' + esc(curTitle) + "</b></p>" : "") +
+          '<label class="vol-lbl" for="volVid">Video ID or URL</label>' +
+          '<input id="volVid" class="vol-in" type="text" value="' + esc(curId) + '" placeholder="YouTube ID or link">' +
+          '<label class="vol-lbl" for="volReason">Reason</label>' +
+          '<select id="volReason" class="vol-sel">' +
+            '<option value="broken">Broken / won’t play</option>' +
+            '<option value="off_topic">Off-topic / not about Jesus</option>' +
+            '<option value="ai_slop">AI slop / AI music farm</option>' +
+            '<option value="inappropriate">Inappropriate</option>' +
+          "</select>" +
+          '<label class="vol-lbl" for="volNote">Details (optional)</label>' +
+          '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="What’s wrong with this clip?">';
+      }
+      openModal(
+        '<h3>🤝 JesusReels Volunteer Team</h3>' +
+        '<p class="sub">Every link is verified live. Reliable volunteers earn Trusted Volunteer status.</p>' +
+        '<div class="vol-tabs">' +
+          '<button class="vol-tab' + (tab === "video" ? " on" : "") + '" data-vt="video" type="button">➕ Church / Video</button>' +
+          '<button class="vol-tab' + (tab === "verse" ? " on" : "") + '" data-vt="verse" type="button">📖 Match Verse</button>' +
+          '<button class="vol-tab' + (tab === "flag" ? " on" : "") + '" data-vt="flag" type="button">🚩 Flag Clip</button>' +
+        "</div>" +
+        '<form id="volForm">' + body +
+          '<div id="volMsg" class="vol-msg hidden"></div>' +
+          '<button id="volSubmit" class="mbtn gold" type="submit" style="margin-top:12px">Submit</button>' +
+          '<button class="mbtn" type="button" id="volCancel">Close</button>' +
+        "</form>"
+      );
+      $("#modal").querySelectorAll("[data-vt]").forEach(function (b) {
+        b.addEventListener("click", function () { tab = b.dataset.vt; draw(); });
+      });
+      var can = $("#volCancel"); if (can) can.addEventListener("click", closeModal);
+      var frm = $("#volForm");
+      if (frm) frm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var msg = $("#volMsg"), btn = $("#volSubmit");
+        msg.className = "vol-msg hidden"; msg.textContent = "";
+        var payload = { did: DID + ":" + P.id };
+        if (tab === "video") {
+          var cat = $("#volCat").value;
+          payload.kind = cat === "Live Church" ? "church" : "video";
+          payload.url = ($("#volUrl").value || "").trim();
+          payload.category = cat;
+          payload.name = ($("#volName").value || "").trim();
+          payload.note = ($("#volNote").value || "").trim();
+        } else if (tab === "verse") {
+          payload.kind = "verse";
+          payload.vidId = ($("#volVid").value || "").trim();
+          payload.verseRef = ($("#volRef").value || "").trim();
+          payload.note = ($("#volNote").value || "").trim();
+        } else {
+          payload.kind = "flag";
+          payload.vidId = ($("#volVid").value || "").trim();
+          payload.reason = $("#volReason").value;
+          payload.note = ($("#volNote").value || "").trim();
+        }
+        btn.disabled = true; btn.textContent = "Verifying…";
+        postJSON("volunteer/submit", payload).then(function (r) {
+          btn.disabled = false; btn.textContent = "Submit";
+          if (!r || !r.ok) {
+            msg.className = "vol-msg err";
+            msg.textContent = (r && r.message) || "Could not submit — check the link and try again.";
+            return;
+          }
+          var st = r.stats || volStats();
+          if (!r.stats) {
+            st.total = (st.total | 0) + 1;
+            if (payload.kind === "video") st.videos = (st.videos | 0) + 1;
+            else if (payload.kind === "church") st.churches = (st.churches | 0) + 1;
+            else if (payload.kind === "verse") st.verses = (st.verses | 0) + 1;
+            else if (payload.kind === "flag") st.flags = (st.flags | 0) + 1;
+            if (payload.name) st.name = payload.name;
+          }
+          LS.set("jr_vol_stats", st);
+          if (curTab === "profile") renderProfile();
+          var e = r.entry || {};
+          msg.className = "vol-msg ok";
+          msg.textContent = payload.kind === "video" || payload.kind === "church"
+            ? "✅ Verified & queued" + (e.status === "trusted" ? " (Trusted channel!)" : "") + ": " + (e.title || e.author || e.url) + (e.author ? " — " + e.author : "")
+            : (payload.kind === "verse" ? "✅ Verse suggestion saved! Thank you for serving." : "✅ Clip flagged for review. Thank you for keeping JesusReels clean!");
+          if (tab === "video") $("#volUrl").value = "";
+        });
+      });
+    }
+    draw();
+  }
   function openAddChannel(from) {
     if (P && P.kids) { toast("Ask a grown-up to suggest channels 🙂"); return; }
     var type = "church";
@@ -1733,6 +1937,6 @@
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
-    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, ended: function () { onEnded(PL.active); } };
+    goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, ended: function () { onEnded(PL.active); } };
   showPicker(false);
 })();
