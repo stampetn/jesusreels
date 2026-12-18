@@ -1,3 +1,4 @@
+import { AI_MUSIC_RE } from "./ingest.js";
 /**
  * WatchHub - one Durable Object (name "global") holding the curated Watch feed.
  *  - approved: shown in the app's Watch tab (admin-added or approved community submissions)
@@ -117,6 +118,54 @@ export class WatchHub {
       for (const c of TIER1.channels) if (!tl.some((x) => x.id === c.id)) tl.push({ id: c.id, name: str(c.name, 80), kids: false });
       await st.put("cfg:trusted", tl.slice(0, 200));
       await st.put(T1K, { ts: t0, n, up });
+    }
+    /* TA-39 (?v=1217y): purge previously ingested AI-music farm videos from WatchHub DO (idempotent) */
+    const AIPK = "purge:ai-music-1217y";
+    if (!(await st.get(AIPK))) {
+      let removed = 0;
+      for (const [k, v] of await st.list({ prefix: "v:" })) {
+        if (!v) continue;
+        const hay = String(v.title || "") + " " + String(v.author || "") + " " + String(v.handle || "");
+        if (AI_MUSIC_RE.test(hay)) {
+          await st.delete(k);
+          if (v.provider && v.vidId) await st.delete("k:" + v.provider + ":" + v.vidId);
+          removed++;
+        }
+      }
+      await st.put(AIPK, { ts: now(), removed });
+    }
+    /* TA-39 (?v=1217y): expand free 6-hour cron trusted channels with verified real Teen + official Christian Music artist channels */
+    const CRONK = "cron:teen-music-1217y";
+    if (!(await st.get(CRONK))) {
+      const EXTRA_TRUSTED = [
+        /* Real Teen channels */
+        { id: "UCVfwlh9XpX2Y_tQfjeln9QA", name: "BibleProject", kids: false },
+        { id: "UC5ft8HAMIhEb6CJzNq2XY-Q", name: "Switch Youth", kids: false },
+        { id: "UCTsRTfwxwj4_ep_MNM17lqg", name: "Impact Video Ministries", kids: false },
+        { id: "UCFOwIsXQ-MN3MkYIagbfPNw", name: "Spoken Gospel", kids: false },
+        { id: "UCKr-liguaGWMf3f94eQXsug", name: "Give Me An Answer (Cliffe Knechtle)", kids: false },
+        { id: "UC4eJeRKPPpmpy0HbvoYhDSQ", name: "Bryce Crawford", kids: false },
+        /* Real official Christian Music artist / label channels (zero AI music) */
+        { id: "UCE8NoMFnai3tTuwdiQJ-78A", name: "Skillet", kids: false },
+        { id: "UCLtNLP4wxWCVUv8bSgIfNvw", name: "Forrest Frank", kids: false },
+        { id: "UCUvrv1Ox5rRwzG-SHCN7zrg", name: "Brandon Lake", kids: false },
+        { id: "UCSf-NCzjwcnXErUBW_qeFvA", name: "Elevation Worship", kids: false },
+        { id: "UCPJFvbf8tNE9-_aYgeXfdKA", name: "Lauren Daigle", kids: false },
+        { id: "UCba2ts-4Sikp-65nK6qPhiA", name: "Reach Records", kids: false },
+        { id: "UCGmtDrMebeJCq2jgvboJ7Jg", name: "NEEDTOBREATHE", kids: false },
+        { id: "UCsRNNa6CrWtaXW5UhLGxVgw", name: "Capital Kings", kids: false },
+        { id: "UCv8xpzILpS2IKEd8CUuGd-Q", name: "Thousand Foot Krutch", kids: false },
+        { id: "UCvOca8do9ZtAkjytg_AU-JA", name: "Phil Wickham", kids: false },
+        { id: "UCT8-g1d11o6fkxMNk2p5tWA", name: "TobyMac", kids: false },
+        { id: "UC2q3C_Ywn-JprYAd-_opCKA", name: "Crowder", kids: false }
+      ];
+      const tl = (await st.get("cfg:trusted")) || [];
+      let added = 0;
+      for (const c of EXTRA_TRUSTED) {
+        if (!tl.some((x) => x.id === c.id)) { tl.push(c); added++; }
+      }
+      await st.put("cfg:trusted", tl.slice(0, 200));
+      await st.put(CRONK, { ts: now(), added, total: tl.length });
     }
     this.seeded = true;
   }

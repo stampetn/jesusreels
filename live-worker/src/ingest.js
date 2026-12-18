@@ -58,9 +58,11 @@ const FARM_CHANNEL_RE = /\b(usa shorts|crazy vip|yt shorts|shorts usa|all in one
 export const SPAM_TAG_RE = /#(viral\w*|trending\w*|fyp\w*|foryou\w*|shortsfeed|ytshorts|youtubeshorts|shortvideo|shortsviral|viralvideo|explore\w*|tiktok\w*)\b/i;
 /* Dec 17g: AI-generated Jesus "slop" (owner: "I love Jesus but I don't want AI, I want shorts from their church video") */
 export const AI_SLOP_RE = /(#ai\b|#aiart\w*|#aivideo\w*|#aigenerated|#aijesus|\bai[- ]generated\b|\bai jesus\b|\bjesus ai\b|\bsora\b|midjourney|runway ?ai|kling ?ai|\bveo ?3\b|\bai animation\b|\bai art\b|made with ai|\bai video\b)/i;
+/* TA-39 (?v=1217y): zero AI-generated Christian music channels (Suno/Udio/AI Bible rock, metal, EDM, rap, pop farms). Real official artists & labels only. */
+export const AI_MUSIC_RE = /(verse in the chorus|epic bible rock|bible goes 1980s|od[eé] bible|·\s*od[eé]\b|kingdom beats|eversung|healing is everything|scripturescape|first faith|\brap bible\b|neon selah|bible in melodies|gospel party playlist|drops for christ|\bnylite\b|hip hop hosanna|psalms to your face|holy ghost rock|dance zion|kingdom culture collective|hymns & harmony with elijah|urbanbeatsmusic|brightfaithradio|chart toppers of zion|every chapter pop|oil & honey|golden hour bars|loud faith radio|riddim & redemption|rust belt revival|loud grace|grace under distortion|\bsuno\b|\budio\b|\bai[- ]?(christian|worship|metal|rock|edm|music|songs?|rap|pop|gospel|hymns?|beats)\b|\b(christian|worship|bible) ai (music|songs?|rock|metal|edm)\b|\bbible in (pop|rap|rock|metal|edm|cinematic)\b|made the whole bible into (rap|rock|metal|edm|pop))/i;
 export function shortsFarmSpam(title, author) {
   const t = String(title || "");
-  if (AI_SLOP_RE.test(t + " " + String(author || ""))) return true;
+  if (AI_SLOP_RE.test(t + " " + String(author || "")) || AI_MUSIC_RE.test(t + " " + String(author || ""))) return true;
   if ((t.match(/#[^\s#]+/g) || []).length >= 6) return true;
   if (SPAM_TAG_RE.test(t)) return true;
   if (FARM_CHANNEL_RE.test(String(author || ""))) return true;
@@ -180,7 +182,7 @@ export async function runIngest(env, opts = {}) {
   const batch = fresh.slice(0, opts.maxAi || MAX_AI_PER_RUN);
   const decisions = [];
   for (const it of batch) {
-    const k = keywordGate(it.title, it.desc);
+    const k = keywordGate(it.title, it.desc, it.creator);
     let g;
     if (k.pass === false) g = { pass: false, topics: [], reason: k.reason, by: "keywords" };
     else g = await aiGate(env, it);

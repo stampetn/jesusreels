@@ -1,10 +1,10 @@
-/* JesusReels main app (TA-39 ?v=1217x: clean Christian-music genre Search + 27-emblem 2-row swipeable Add Profile tray; TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
+/* JesusReels main app (TA-39 ?v=1217y: 100% real official Christian artists, zero AI music farms, prominent full-width Series bar on Series reels; ?v=1217x: clean Christian-music genre Search + 27-emblem 2-row swipeable Add Profile tray; TA-38 ?v=1217w: Kids cleanup, Teen tier + Teen catalog, Adult quality sweep, all-genre Christian Music; TA-36 ?v=1217v: steady verse scroll speed + speed pill, Series-complete card after last part, numbered episode pills; TA-35 ?v=1217v: Kids (7) strict kid-safe filter + curated kids Reels & Series; TA-34 ?v=1217s: Android 12+ auto PiP + in-app PiP button pops out of the APK; TA-33 ?v=1217r: branded Add Profile avatars (logo + gold emblems), fixed color swatches, dark/gold Kid Mode switch; TA-32 ?v=1217q: AI-smart Search, endless scroll + Load more, zero-dead-end fallback, iPhone Safari playback; TA-28 ?v=1217o: Tier 1 channels, Report video, More from this creator, Android Volume-Up; TA-30 ?v=1217n; promoted from mock-v3 TA-27 / mock-v1 TA-25) - one persistent unified Reels-style player,
  * Netflix-style family profiles, Pick Your Next Vibe shelf, 3-tier quality ranking, community Upvote/Downvote, Amen combo, voice search,
  * Bible chapter reader, full screen with vertical swipe, in-app mini player + Android home-screen PiP (JRNative/JRPip), Add a Channel.
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1217x", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1217y", API = (/\.workers\.dev$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jr.vumda.workers.dev")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -84,6 +84,7 @@
   var T1_AUTH = /church|fellowship|baptist|pastor|ministr|parish|cathedral|chapel|billy graham|iam2nd|i am second|ascension|bibleproject|jesus film|superbook|torchlighters|gotquestions|seanmcdowell|sean mcdowell|breakinginthehabit|bryce|casting ?crowns|annewilson|anne wilson|hillsong|elevation|maverick|bethel|york christian|cityview|grace baptist|bible explainer|richard lorenzo|\brroc\b|\brlj\b|chop it up rich|supernatural life|daniel adams|kathryn krick/i;   /* TA-28 Tier 1 */
   var T3_AUTH = /bible shorts|10s bible|versemax|𝐕𝐞𝐫𝐬𝐞|bible flow|daily|edits|quotes|clips|facts|theorist|untold|redeemed|faithspace|what's the time/i;
   var SLOP_CH = /rhymes ?(and|&|n'?) ?praise ?kids|rhymesandpraisekids|echoes ?of ?his ?word/i;   /* TA-30: AI-slop kids channel (@rhymesandpraisekids); TA-28: Echoes of His Word Bible (YouTube AI label) */
+  var AI_MUSIC_CH = /(verse in the chorus|epic bible rock|bible goes 1980s|od[eé] bible|·\s*od[eé]\b|kingdom beats|eversung|healing is everything|scripturescape|first faith|\brap bible\b|neon selah|bible in melodies|gospel party playlist|drops for christ|\bnylite\b|hip hop hosanna|psalms to your face|holy ghost rock|dance zion|kingdom culture collective|hymns & harmony with elijah|urbanbeatsmusic|brightfaithradio|chart toppers of zion|every chapter pop|oil & honey|golden hour bars|loud faith radio|riddim & redemption|rust belt revival|loud grace|grace under distortion|\bsuno\b|\budio\b|\bai[- ]?(christian|worship|metal|rock|edm|music|songs?|rap|pop|gospel|hymns?|beats)\b|\bbible in (pop|rap|rock|metal|edm|cinematic)\b|made the whole bible into (rap|rock|metal|edm|pop))/i;   /* TA-39 (?v=1217y): zero AI-generated Christian music channels */
   /* TA-38: Teen (13-17) = curated teen catalog + teen-safe live results from trusted youth/teen channels; no toddler content, no heavy adult topics */
   var TEEN_CH = /bibleproject|bible project|spoken gospel|impact video|give me an answer|knechtle|switch youth|\bswitch\b|life\.?church|elevation|passion|bryce crawford|forrest frank|lecrae|hulvey|for king|crowder|phil wickham|brandon lake|josiah queen|lauren daigle|maverick|skillet|thousand foot krutch|disciple|\bred\b|demon ?hunter|stryper|p\.?o\.?d|flyleaf|switchfoot|needtobreathe|third day|capital kings|tobymac|tauren wells|gawvi|\bnf\b|jesus film|the chosen|i am second|bibleproject|asked & answered/i;
   var TEEN_BABY = /kids|children|toddler|nursery|veggie ?tales|superbook|saddleback|minno|listener|slugs|gizmogo|cocomelon|cartoon for|for kids|bible app for kids|little lights|torchlighters/i;
@@ -101,7 +102,7 @@
   var ADULT_WEAK_T = /watch @\w+ new video|happy thanksgiving from|bible app that|holds you accountable|can'?t open any app until|number \d+ will|printables|color, cut|karaoke|slowed & reverb|\b8d\b|#substack|spiritual thought of the day|^\s*(#\w+\s*)+$|neuroscience and scripture-backed|books that could change your life/i;
   var ADULT_WEAK_A = /^(bible streak|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
   function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
-  function blocked(v) { return DEAD.has(v.v) || SLOP_CH.test((v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || "")) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
+  function blocked(v) { var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function kidSafe(v) {
     if (!v) return false;
     var who = (v.a || "") + " " + (v.h || "") + " " + (v.series || ""), tx = textOf(v) + " " + (v.h || "");
@@ -341,11 +342,19 @@
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
     if (v.type === "end") return endHTML(v, i);
-    var pill = v.type === "clip" ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + (PL.ctx && PL.ctx.sid ? esc(v.series) : "Series ›") + "</button>" : "";
+    var inSeries = !!(PL.ctx && PL.ctx.sid);
+    var showSeriesBar = v.type === "clip" && !inSeries;
+    var seriesBar = showSeriesBar
+      ? '<button class="series-bar" data-a="peel" type="button" aria-label="Watch full series: ' + esc(v.series || "Series") + ' (Part ' + v.n + ' of ' + v.m + ')">' +
+          '<span class="sb-main"><span class="sb-kicker">▶ SERIES · Part ' + v.n + ' of ' + v.m + '</span>' +
+          (v.series ? '<span class="sb-name">' + esc(v.series) + '</span>' : '') + '</span>' +
+          '<span class="sb-cta">Watch series →</span></button>'
+      : "";
+    var pill = v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">Part ' + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : "TOP") + "</span>" : "";
-    return '<div class="slide" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + railHTML(v) +
+    return '<div class="slide' + (showSeriesBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox"><img class="poster" alt="" loading="' + (i < 3 ? "eager" : "lazy") + '" src="' + thumbOf(v.v) + '"></div>' + seriesBar + railHTML(v) +
       '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div>' + (v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>") + "</div></div>";
   }
   function render(items, start) {
@@ -949,15 +958,15 @@
   function isMusicQ(q) { return !(P && P.kids) && MUSIC_Q.test(String(q || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim()); }
   function musicLiveQ(q) { return isMusicQ(q) && !/christian/i.test(q) ? "christian " + String(q).trim() : q; }
   var MUS_GENRE = /\b(rock|metal|metalcore|hardcore|punk|dance|edm|house|electronic|electro|hip ?hop|hiphop|rap|pop|worship|songs?|music|band|acoustic|folk|gospel|praise|lyrics?|sing(?:s|ing|er)?|choir|hymns?|anthem|remix|dj|guitar|drums?|beats?|cover)\b|#\w*(rock|metal|worship|music|song|dance|rap|edm)/i;
-  var MUS_ART = /skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|\bp\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|\bhulvey\b|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|casting crowns|mercyme|chris tomlin|andy mineo|social club|petra|newsboys|audio ?adren|kutless|hawk nelson|pillar|project 86|august burns|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick|passion|kari jobe|for king|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force|\bnf\b|kj-?52|reach records|verse in the chorus|healing is everything|first faith|ode bible|eversung|kingdom beats/i;
+  var MUS_ART = /skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|\bp\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|\bhulvey\b|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|casting crowns|mercyme|chris tomlin|andy mineo|social club|petra|newsboys|audio ?adren|kutless|hawk nelson|pillar|project 86|august burns|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick|passion|kari jobe|for king|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force|\bnf\b|kj-?52|reach records|solid state|tooth & nail|gotee|provident|capitol cmg|vevo|red - topic|redvevo/i;
   var MUS_FAITH = /\b(jesus|christ|christian\w*|god|bible|biblical|pastor|church|faith|gospel|lord|holy|worship|praise|amen|scripture|psalm\w*|yahusha|yeshua|yah)\b/i;
   var MUS_OFF = /detector\w*|detecting|metalwork\w*|\bmetallica\b|metallic|coffin|which metal|gold metal|\bmeta\b|meta[- ]?narrative|meta glasses|roblox|minecraft|tiny universe|morph world|\bgames?\b|gaming|video game|\bscp\b|judas priest|kid rock|joe rogan|the ?voice\b|blind audition|funko|unboxing|pop the balloon|dating show|hard rock cafe|rock crawl|offroad|off-road|\bkrx|\brust\b|leggings|workout|pop-?up|\bkpop\b|demon hunters|huntrix|king of pop|michael ?jackson|\bcrafts?\b|\bdiy\b|\breaction|rate my|is it a sin|good or evil|\bvs\.?\b|versus|\btrends?\b|challenge|compilation|jingle bell|rudiment|mahadev|odissi|\bshiva\b|seal pop|pop the tyre|podcast|interview|#edit\b|\bedits?\b|\bai\b|\bdreamtrack|artwork|wall art|home decor|bible find|hidden family|translation bible|accelerated|left ear|physical media|comedy|look like jesus|mid show|does this to it|means in the bible|hidden meaning|still stands|saved thousands|chose this rock|rivers out of rock|higher rock|anime|rock creek|\bchrisean|pope leo|god of war|bloodpop|praypop|popcaan|need prayer|needs prayer|bon jovi|emoji|scripture short|danced|got kicked|surprised u|why get rock|rock stuck|dance bible|printed|decor/i;
   var MUS_GOD = /\b(rock|metal|pop|dance) god\b|\brock star\b|\brock hero\b|god in \d+ seconds/i;
   var MUS_ROCKWORD = /\b(the|my|our|your|his|a|this) rock\b|rock of ages|rock and (my )?fortress|rock higher|higher than i|solid rock|rock i stand on|build your life on the rock|jesus'? rock/i;
   var MUS_MUSICWORD = /\b(songs?|music|worship|lyrics?|hymns?|band|rock version|christian rock|gospel|praise|sing\w*|anthem|cover|album)\b/i;
   var MUS_FAM = {
-    rock: /\brock|metal|punk|hardcore|\balternative\b|skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|p\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|petra|newsboys|kutless|audio ?adren|pillar|healing is everything|ode bible|first faith|verse in the chorus|scripturescape/i,
-    dance: /\bdance|\bedm\b|electronic|\bhouse\b|remix|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|kingdom beats/i,
+    rock: /\brock|metal|punk|hardcore|\balternative\b|skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|p\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|petra|newsboys|kutless|audio ?adren|pillar|august burns|wolves at the gate|fit for a king|oh sleeper|project 86|red - topic|redvevo/i,
+    dance: /\bdance|\bedm\b|electronic|\bhouse\b|remix|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|andy mineo|family force/i,
     hiphop: /hip ?hop|hiphop|\brap\b|lecrae|hulvey|gawvi|reach records|andy mineo|social club|kj-?52|\bnf\b/i,
     pop: /\bpop\b|forrest frank|toby ?mac|tauren wells|gawvi|capital kings/i,
     worship: /worship|praise|hymn|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|jesus culture|maverick|passion/i
@@ -975,7 +984,7 @@
     if (!v) return false;
     if (v.music) return true;
     var hay = ((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")).replace(/\s+/g, " ");
-    if (MUS_OFF.test(hay) || MUS_GOD.test(hay)) return false;
+    if (AI_MUSIC_CH.test(hay) || MUS_OFF.test(hay) || MUS_GOD.test(hay)) return false;
     if (MUS_ROCKWORD.test(hay) && !MUS_MUSICWORD.test(hay.replace(MUS_ROCKWORD, " "))) return false;
     if (!(MUS_GENRE.test(hay) || MUS_ART.test(hay) || /^music-/.test(v.sid || v.id || ""))) return false;
     if (v.live && !MUS_FAITH.test(hay) && !MUS_ART.test(hay)) return false;
@@ -994,7 +1003,7 @@
       var mq = q.toLowerCase().replace(/\s+/g, " ").trim().replace(/^christian\s+/, "").replace(/\s+(music|songs?)$/, "");
       var alias = { metal: "metal rock", "heavy metal": "metal rock", "hard rock": "rock", hardrock: "rock", hiphop: "hip hop", rap: "hip hop", songs: "", song: "", music: "", band: "", edm: "dance pop", electronic: "dance", house: "dance", dance: "dance pop" };
       var gw = (alias[mq] != null ? alias[mq] : mq).split(" ").filter(Boolean);
-      var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m) && (!gw.length || gw.some(function (w) { return (m.g + " " + m.theme).indexOf(w) >= 0; }) || mq === "worship" && m.g === "worship"); });
+      var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m) && (!gw.length || (mq === "hip hop" || mq === "hiphop" || mq === "rap" ? m.g === "hip hop" : mq === "worship" || mq === "gospel" ? m.g === "worship" : gw.some(function (w) { return m.g.indexOf(w) >= 0; }))); });
       var mh = {}; mus.forEach(function (m) { mh[m.v] = 1; });
       reels = mus.concat(reels.filter(function (v) { return !mh[v.v] && musicHitOk(v, q); }));
       ser = ser.filter(function (s) { return /^music-/.test(s.id) || /music|worship|rock|song/i.test(s.title + " " + s.channel); });

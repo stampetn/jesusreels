@@ -3,7 +3,7 @@
  *   get a compact AI expansion { corrected, queries[] } (cached 24 h by normalized query, ~2.5 s timeout, never blocks Search).
  * - Expanded queries run as live Christian YouTube searches, merged + deduped, spam/AI-slop filtered, Tier 1 boosted.
  * - Nonsense queries that match nothing are flagged fallback:true so the app shows related picks + topic chips. */
-import { ytShortsSearch, AI_JUNK, fuzzyEq, lev } from "./searchlive.js";
+import { ytShortsSearch, AI_JUNK, fuzzyEq, lev, MUSIC_QUERY_RE } from "./searchlive.js";
 import { shortsFarmSpam } from "./ingest.js";
 import { TIER1 } from "./tier1-seed.js";
 
@@ -102,6 +102,7 @@ function expandedTerms(x, k) {
 
 /* Page 0: decide + expand + merge. Mutates/returns out. */
 export async function smartSearch(env, ctx, nq, out) {
+  if (MUSIC_QUERY_RE.test(String(nq || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim())) return out;
   const k = normKey(nq), words = contentWords(k), natural = isNatural(k);
   const results = Array.isArray(out.results) ? out.results : [];
   const ids = new Set(Array.isArray(out.directIds) ? out.directIds : []);
@@ -148,6 +149,7 @@ export async function smartSearch(env, ctx, nq, out) {
 
 /* Pages 1..8: if this query was expanded, keep pulling fresh results for the expanded terms too. */
 export async function smartMore(nq, page, base) {
+  if (MUSIC_QUERY_RE.test(String(nq || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim())) return base;
   const k = normKey(nq); const x = await cacheGet(k);
   if (!x) return base;
   const terms = expandedTerms(x, k); if (!terms.length) return base;
