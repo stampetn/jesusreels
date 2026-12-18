@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218f", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218g", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1161,7 +1161,29 @@
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
   }
-  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) switchTab(b.dataset.tab); });
+  /* TA-45 (?v=1218g): the Reels bottom tab ALWAYS leaves Series / Live Now / Music player / Saved list / Watch Party and restores the full Reels feed */
+  function exitModesToReels() {
+    var hadSeriesPush = !!(history.state && history.state.jrm === "series");
+    stopPartyPoll(); cleanPartyUrl();
+    leaveActive(); PL.ctx = null; closeToMusic = false;
+    document.body.classList.remove("series-mode"); document.body.classList.remove("music-player"); document.body.classList.remove("series-strip-off");
+    $("#seriesLane").classList.add("hidden");
+    showDonate(null);
+    feedEl.style.overflowY = ""; feedEl.style.touchAction = "";
+    var items = PL.feedItems && PL.feedItems.length > 1 ? PL.feedItems : null, i = Math.max(0, PL.feedIdx | 0);
+    PL.feedItems = null;
+    if (!items || !items.some(function (x) { return x && x.type === "reel"; })) { items = buildFeed(); i = 0; }
+    i = reelIdx(items, i);
+    switchTab("reels", true);
+    requestAnimationFrame(function () { render(items, i); });
+    if (hadSeriesPush) { popSkip++; try { history.back(); } catch (e) {} }
+    cleanSeriesUrl(); setTimeout(cleanSeriesUrl, 80);
+  }
+  $("#tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tab === "reels" && PL.ctx) return exitModesToReels();
+    switchTab(b.dataset.tab);
+  });
 
   /* ---------- Series tab (Netflix shelves; every card opens the unified player) ---------- */
   function byIds(ids, list) { var m = {}; list.forEach(function (s) { m[s.id] = s; }); return (ids || []).map(function (id) { return m[id]; }).filter(Boolean); }
@@ -1510,12 +1532,14 @@
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
+      (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
       '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
   }
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
-    if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
+    if (a === "bug") { openBugModal(); }
+    else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "pif") openPayItForwardModal();
     else if (a === "pif-restore") restorePayItForward();
@@ -1525,6 +1549,41 @@
     else if (a === "pin") changePin();
     else if (a === "reset") { if (confirm("Reset " + P.name + "'s feed? Taste, lanes, history and hidden videos start fresh.")) { var keep = S.saved; S = loadState("__none__"); S.saved = keep; LS.set("jrm_p_" + P.id, S); renderLanes(); render(buildFeed(), 0); switchTab("reels"); toast("Feed reset for " + P.name); } }
   });
+
+
+  /* ---------- TA-45 (?v=1218g): In-app "Report an Issue" bug reporter (hidden in Kid Mode) ---------- */
+  var BUG_CATS = [["playback", "Playback / Video"], ["scroll", "Scrolling / Tabs"], ["layout", "Layout / Design"], ["content", "Content"], ["other", "Other"]];
+  function bugMode() {
+    var c = PL.ctx;
+    if (c && c.party) return "party";
+    if (c && c.music) return "music-player";
+    if (c && c.sid) return "series";
+    if (c) return c.title && /Live/i.test(c.title) ? "live" : "list";
+    return (P && P.kids) ? "kids" : isTeen() ? "teen" : "adult";
+  }
+  function openBugModal() {
+    if (P && P.kids) return;
+    var cat = "";
+    openModal('<h3>🐛 Report an Issue</h3><p>Pick what went wrong (optional note), then tap Submit.</p>' +
+      '<div class="bug-cats" role="group" aria-label="Issue category">' + BUG_CATS.map(function (c) { return '<button type="button" class="bug-cat" data-bug-cat="' + c[0] + '">' + c[1] + '</button>'; }).join("") + '</div>' +
+      '<input class="bug-note" id="bugNote" type="text" maxlength="200" placeholder="Short note (optional)" autocomplete="off">' +
+      '<div class="bug-acts"><button type="button" class="bug-cancel" data-bug-act="cancel">Cancel</button><button type="button" class="bug-send" data-bug-act="send">Submit</button></div>');
+    var card = $("#modalCard");
+    card.onclick = function (e) {
+      var c = e.target.closest("[data-bug-cat]");
+      if (c) { cat = c.dataset.bugCat; card.querySelectorAll(".bug-cat").forEach(function (b) { b.classList.toggle("on", b === c); }); return; }
+      var a = e.target.closest("[data-bug-act]"); if (!a) return;
+      if (a.dataset.bugAct === "cancel") return closeModal();
+      if (!cat) cat = "other";
+      var note = (card.querySelector("#bugNote") || {}).value || "";
+      a.disabled = true;
+      var body = { cat: cat, note: String(note).slice(0, 200), version: BUILD, tab: curTab, mode: bugMode(), viewport: (window.innerWidth | 0) + "x" + (window.innerHeight | 0), ua: String(navigator.userAgent || "").slice(0, 220), ts: new Date().toISOString() };
+      fetch(API + "intel/bug", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { closeModal(); toast(r && r.ok ? "Thanks! Issue reported 🙏" : "Couldn't send report · try again", 1800); })
+        .catch(function () { closeModal(); toast("Couldn't send report · check connection", 1800); });
+    };
+  }
 
   /* ---------- modal helpers ---------- */
   var modalOnClose = null;
@@ -2283,7 +2342,10 @@
   });
 
 
-  /* ---------- TA-43 (?v=1218d): Series Reel horizontal swipe (Left = Next Part, Right = Prev Part) ---------- */
+  /* ---------- TA-43 (?v=1218d) + TA-45 (?v=1218g): horizontal swipe on ANYTHING with episodes/parts ----------
+   * Main Reels feed: a multi-part Series clip -> left = next part, right = previous part (opens that part in the Series).
+   * Inside Series player mode (Series, Bible Stories, Sermons, Unexpected Voices, Fighting/Topics, Q&A, Music playlists, saved/history lists)
+   * -> left = next episode/part, right = previous episode/part, staying inside the player. Watch Party: no part stepping. */
   function stepSeriesPart(v, dir) {
     if (!v || v.type !== "clip" || !v.sid) return;
     var total = Math.max(1, v.m | 0), cur = Math.max(0, (v.n | 0) - 1);
@@ -2291,24 +2353,52 @@
     openSeries(v.sid, target, !!(P && P.kids));
     toast((dir > 0 ? "▶ " : "◀ ") + (v.series || "Series") + " · Part " + (target + 1) + " of " + total, 1300);
   }
-  var swX = 0, swY = 0, swT = 0, swV = null;
+  function stepInPlayer(dir) {
+    var parts = PL.items.map(function (x, k) { return x && x.type !== "end" ? k : -1; }).filter(function (k) { return k >= 0; });
+    if (parts.length < 2) return;
+    var pos = parts.indexOf(PL.active), last = parts.length - 1;
+    if (pos < 0) pos = dir > 0 ? last : 0;   /* on the Series-complete card: right = last part, left = first part */
+    var np = dir > 0 ? pos + 1 : pos - 1;
+    if (np > last) { toast("You're on the last " + pillWord().toLowerCase() + " 🙏", 1300); return; }
+    if (np < 0) { toast("You're at the first " + pillWord().toLowerCase(), 1300); return; }
+    goTo(parts[np]);
+    toast((dir > 0 ? "▶ " : "◀ ") + pillWord() + " " + (np + 1) + " of " + parts.length, 1300);
+  }
+  function feedIsMultiPart(v) {
+    if (!v) return false;
+    if (v.type === "clip" && v.sid) return true;
+    return !!(v.sid && (v.m | 0) > 1);
+  }
+  var swX = 0, swY = 0, swT = 0, swV = null, swIn = false;
+  var SW_IGNORE = "input,textarea,select,.vbar.ticker,.sr-row,.mt-chips,.sl-strip,.shelf-row,input[type=range],.wp-dock,.wp-prayers";
   feedEl.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1 || (PL.ctx && (PL.ctx.sid || PL.ctx.party))) { swV = null; return; }
-    if (e.target.closest("input,textarea,.vbar.ticker")) { swV = null; return; }
+    swV = null; swIn = false;
+    if (e.touches.length !== 1) return;
+    if (PL.ctx && PL.ctx.party) return;
+    if (e.target.closest(SW_IGNORE)) return;
     var sl = e.target.closest(".slide");
     var v = sl && PL.items[slideIndex(sl)];
-    if (!v || v.type !== "clip" || !v.sid) { swV = null; return; }
-    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swT = Date.now(); swV = v;
+    if (PL.ctx) {
+      var multi = PL.items.filter(function (x) { return x && x.type !== "end"; }).length > 1;
+      if (!multi) return;
+      swIn = true;
+    } else {
+      if (!feedIsMultiPart(v)) return;
+      swV = v;
+    }
+    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swT = Date.now();
   }, { passive: true });
   feedEl.addEventListener("touchend", function (e) {
-    if (!swV || !e.changedTouches || !e.changedTouches.length) { swV = null; return; }
-    var v = swV; swV = null;
+    var v = swV, inP = swIn; swV = null; swIn = false;
+    if ((!v && !inP) || !e.changedTouches || !e.changedTouches.length) return;
     var t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
     if (Date.now() - swT > 900) return;
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-      stepSeriesPart(v, dx < 0 ? 1 : -1);
+      if (inP) { if (PL.ctx && !PL.ctx.party) stepInPlayer(dx < 0 ? 1 : -1); }
+      else if (!PL.ctx) stepSeriesPart(v, dx < 0 ? 1 : -1);
     }
   }, { passive: true });
+  feedEl.addEventListener("touchcancel", function () { swV = null; swIn = false; }, { passive: true });
 
   /* ---------- TA-44 (?v=1218e): Owner Live Intel Dashboard (?intel=1) ---------- */
   function openIntelModal() {
@@ -2369,6 +2459,16 @@
             (skips.length
               ? skips.slice(0, 6).map(function (c) { return '<div class="intel-row"><span class="ir-t">' + esc(clipLabel(c.id)) + '</span><span class="ir-m ir-bad">' + c.score + ' (' + (c.skips | 0) + ' skips)</span></div>'; }).join("")
               : '<div class="intel-row"><span class="ir-t">No high-skip clips demoted yet</span><span class="ir-m">Clean</span></div>') +
+          '</div></div>' +
+          '<div class="intel-sec"><h4>🐛 Recent Bug Reports (' + ((sum.bugReports && sum.bugReports.length) | 0) + ')</h4><div class="intel-list">' +
+            ((sum.bugReports && sum.bugReports.length)
+              ? sum.bugReports.slice(0, 12).map(function (b) {
+                  var when = ""; try { when = new Date(b.ts).toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { when = b.ts || ""; }
+                  return '<div class="intel-bug"><div class="ib-top"><b>' + esc(b.catLabel || b.cat || "Other") + '</b><span>' + esc(when) + ' PHT</span></div>' +
+                    (b.note ? '<div class="ib-note">' + esc(b.note) + '</div>' : '') +
+                    '<div class="ib-meta">v' + esc(b.version || "?") + ' · tab ' + esc(b.tab || "?") + ' · ' + esc(b.mode || "?") + ' · ' + esc(b.viewport || "?") + (b.country ? ' · ' + esc(b.country) : '') + '</div></div>';
+                }).join("")
+              : '<div class="intel-row"><span class="ir-t">No bug reports yet</span><span class="ir-m">Clean</span></div>') +
           '</div></div>' +
           '<div class="intel-sec"><h4>🤝 Volunteer Queue (' + (vol.total | 0) + ' total · ' + (vol.pending | 0) + ' pending · ' + (vol.trusted | 0) + ' trusted · ' + (vol.live | 0) + ' live)</h4><div class="intel-list">' +
             (vItems.length

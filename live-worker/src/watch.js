@@ -987,6 +987,20 @@ export class WatchHub {
       }
     }
     /* TA-43 (?v=1218d): Live User Intel + Self-Improving Feed Engine */
+    /* TA-45 (?v=1218g): in-app bug reports (last 50 kept) */
+    if (op === "intel/bug") {
+      const CATS = { playback: "Playback / Video", scroll: "Scrolling / Tabs", layout: "Layout / Design", content: "Content", other: "Other" };
+      const cat = Object.prototype.hasOwnProperty.call(CATS, String(b.cat || "")) ? String(b.cat) : "other";
+      const clean = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+      const now = Date.now();
+      let ts = clean(b.ts, 32); if (!ts || isNaN(Date.parse(ts))) ts = new Date(now).toISOString();
+      const rec = { cat, catLabel: CATS[cat], note: clean(b.note, 200), version: clean(b.version, 16), tab: clean(b.tab, 16), mode: clean(b.mode, 16), viewport: clean(b.viewport, 16), ua: clean(b.ua, 220), country: /^[A-Z]{2,4}$/.test(String(b.country || "")) ? String(b.country) : "XX", ts, rx: now };
+      const list = (await st.get("intel:bugs")) || [];
+      list.unshift(rec);
+      while (list.length > 50) list.pop();
+      await st.put("intel:bugs", list);
+      return j({ ok: true, stored: list.length });
+    }
     if (op === "intel/event" || op === "intel/boosts" || op === "intel/summary") {
       const now = Date.now(), ACTIVE_MS = 5 * 60000;
       const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
@@ -1111,6 +1125,7 @@ export class WatchHub {
           topSearches,
           topClips,
           highSkipClips,
+          bugReports: ((await st.get("intel:bugs")) || []).slice(0, 20),
           updatedAt: new Date(now).toISOString()
         });
       }

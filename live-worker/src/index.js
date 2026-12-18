@@ -502,6 +502,26 @@ export default {
         const r = await call(watchStub(env), "/intel/boosts", {});
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
+      /* TA-45 (?v=1218g): in-app "Report an Issue" bug reporter -> WatchHub DO */
+      if (op === "intel/bug" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("ib|" + ip, 10, 600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const bb = await readJson(req, 2048);
+        if (!bb || typeof bb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
+        const r = await call(watchStub(env), "/intel/bug", {
+          cat: String(bb.cat || "other").toLowerCase().slice(0, 16),
+          note: String(bb.note || "").trim().slice(0, 200),
+          version: String(bb.version || "").slice(0, 16),
+          tab: String(bb.tab || "").slice(0, 16),
+          mode: String(bb.mode || "").slice(0, 16),
+          viewport: String(bb.viewport || "").slice(0, 16),
+          ua: String(bb.ua || "").slice(0, 220),
+          ts: String(bb.ts || "").slice(0, 32),
+          country
+        });
+        return json(r.j, r.status, h);
+      }
       if (op === "intel/summary" && req.method === "GET") {
         const r = await call(watchStub(env), "/intel/summary", {});
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=30" }));
