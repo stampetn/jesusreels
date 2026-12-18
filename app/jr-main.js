@@ -1321,6 +1321,8 @@
   }
   function addLive(d, seq) {
     if (seq !== SQ.seq) return 0;
+    /* TA-40: a "no exact match" fallback must not wipe curated Christian music results already shown (e.g. techno, workout) */
+    if (d && d.fallback && SQ.music && searchHits.length) { var sp0 = $("#results .sr-spin"); if (sp0) sp0.remove(); SQ.done = true; SQ.more = false; return 0; }
     var el = $("#results"), have = {}; searchHits.forEach(function (v) { have[v.v] = 1; have[v.id] = 1; });
     var add = (d && d.fallback ? [] : (d && d.results) || []).map(liveItem).filter(function (v) {
       if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false;
