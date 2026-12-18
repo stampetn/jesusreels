@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218m", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218n", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -836,9 +836,9 @@
         onReady: function (e) {
           PL.ready = true; PL.iframe = e.target.getIframe && e.target.getIframe();
           if (IS_IOS && PL.iframe) { try { PL.iframe.setAttribute("playsinline", "1"); PL.iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"); } catch (er) {} }
-          if (PL.on < 0 || !PL.cur) { try { e.target.pauseVideo(); } catch (er) {} return; }
+          if (PL.on < 0 || !PL.cur) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} return; }   /* TA-54 */
           if (PL.cur.v !== v.v || (PL.cur.start | 0) !== (v.start | 0)) loadInto(PL.cur);
-          else { try { if (PL.sound) ytSound(e.target, true); else e.target.mute(); e.target.playVideo(); } catch (er) {} }
+          else { try { e.target.mute(); e.target.playVideo(); } catch (er) {} }   /* TA-54: start muted; onState PLAYING unmutes */
         },
         onStateChange: onState,
         onError: onErr
@@ -848,7 +848,9 @@
   function loadInto(v) {
     var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end;
     PL.loadAt = Date.now(); PL.loads++; PL.kick = 0; PL.iosKick = 0;
-    try { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } PL.yt.loadVideoById(o); if (PL.sound) ytSound(PL.yt, true); else PL.yt.mute(); } catch (e) {}
+    /* TA-54: load the next Reel MUTED so the switch between Reels is silent (no leftover audio / unmute pop from the previous Reel). Sound comes back in onState when the new Reel really starts playing. */
+    PL.sndTok = (PL.sndTok || 0) + 1;
+    try { PL.yt.mute(); PL.yt.loadVideoById(o); } catch (e) {}
   }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
   function onState(e) {
@@ -874,7 +876,7 @@
     var b = boxOf(PL.on); if (b) b.classList.remove("playing");
     PL.on = -1; PL.cur = null; PL.playing = false; PL.sndTok = (PL.sndTok || 0) + 1;
     host.classList.remove("on"); ctl.classList.add("hide"); clearTimeout(PL.ctlT);
-    try { if (PL.ready) PL.yt.pauseVideo(); } catch (e) {}
+    try { if (PL.ready) { PL.yt.mute(); PL.yt.pauseVideo(); } } catch (e) {}   /* TA-54: mute first so leaving a Reel is silent */
   }
   /* the proven /app/ audio lifecycle (watch.js ytSound): unMute + full volume, repeated while the video is still loading */
   function ytSound(y, on) {
