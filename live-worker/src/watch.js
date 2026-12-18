@@ -894,27 +894,57 @@ export class WatchHub {
       hits.forEach((v) => { if (!channelId && /^UC[\w-]{22}$/.test(String(v.channelId || ""))) channelId = v.channelId; if (!authorUrl && /^https:\/\/(www\.)?youtube\.com\//.test(String(v.authorUrl || ""))) authorUrl = v.authorUrl; });
       return j({ ok: true, videos: hits.map((v) => this.pub(v, cm[v.id])), channelId, authorUrl });
     }
-    /* TA-43 (?v=1218d): Live Watch Parties (auto-expire after 4h idle) */
-    if (op === "party/create" || op === "party/list" || op === "party/state" || op === "party/react" || op === "party/pray") {
-      const now = Date.now(), EXPIRE_MS = 4 * 3600000, VIEWER_MS = 45000;
+    /* TA-43 + TA-51 (?v=1218k): Live Watch Parties (invite-first, >=3 real viewers for public list, full moderation, slow-mode, report/hide, host toggle) */
+    if (op === "party/create" || op === "party/list" || op === "party/state" || op === "party/react" || op === "party/pray" || op === "party/report" || op === "party/settings") {
+      const now = Date.now(), EXPIRE_MS = 4 * 3600000, IDLE_EMPTY_MS = 15 * 60000, VIEWER_MS = 45000, SLOW_MODE_MS = 5000;
+      const PUBLIC_MIN_VIEWERS = 3;
+      const PURGE_TEST_IDS = new Set(["EFJ6XB", "ZQQA7U"]);
       const PARTY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const BAD_WORDS = /\b(fuck|shit|bitch|asshole|cunt|dick|pussy|whore|slut|nigger|faggot|porn|xxx|kill\s+yourself)\b|https?:\/\/|www\./i;
+      const ALLOWED_REACTIONS = ["amen", "fire", "praise", "love"];
+      const PRESET_MSGS = new Set(["Praying for you", "Needed this today", "Praise God", "Amen! 🙏"]);
+      const BARE_DOMAIN_RE = /(?:https?:\/\/|www\.|\b(?:t\.me|wa\.me|bit\.ly|tinyurl\.com|youtu\.be)\b|\b[a-z0-9][a-z0-9-]{1,30}\.(?:com|net|org|io|co|ph|tv|me|gg|xyz|info|biz|ru|cn|uk|ly|app|site|online)\b)/i;
+      const PHONE_RE = /(?:\+?\d[\d\s().-]{7,}\d)/;
+      const SCAM_PITCH_RE = /\b(cash\s*app|cashapp|g-?cash|gcash|m-?pesa|mpesa|paypal|venmo|zelle|crypto|btc|bitcoin|eth|ethereum|usdt|solana|wallet\s*address|whatsapp|telegram|dm\s+me|send\s+money|donate\s+to\s+me|lipa\s+na|paybill|seed\s+sowing|wire\s+transfer)\b/i;
+      const normLeet = (s) => String(s || "").toLowerCase()
+        .replace(/0/g, "o").replace(/1|!/g, "i").replace(/3/g, "e").replace(/4|@/g, "a").replace(/5|\$/g, "s").replace(/7/g, "t")
+        .replace(/(.)\1{2,}/g, "$1$1");
+      const isPartyTextBlocked = (raw) => {
+        const s = String(raw || "").trim();
+        if (!s) return true;
+        if (BARE_DOMAIN_RE.test(s) || PHONE_RE.test(s) || SCAM_PITCH_RE.test(s)) return true;
+        if (hasBad(s) || findBlocked(s)) return true;
+        const leet = normLeet(s);
+        if (hasBad(leet) || findBlocked(leet)) return true;
+        const squashed = leet.replace(/[^a-z]+/g, " ").replace(/\b([a-z])\s+(?=[a-z]\b)/g, "$1");
+        if (hasBad(squashed) || findBlocked(squashed)) return true;
+        return false;
+      };
       const pruneViewers = (p) => {
         const vm = p.viewersMap || {};
         for (const k of Object.keys(vm)) if (now - vm[k] > VIEWER_MS) delete vm[k];
         p.viewersMap = vm;
         return Object.keys(vm).length;
       };
-      const pubParty = (p) => ({
-        id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
-        hostName: p.hostName || "Friend", seriesId: p.seriesId || "", part: p.part | 0,
-        isLive: !!p.isLive, isPublic: p.isPublic !== false,
-        startedAt: p.startedAt, elapsedSec: Math.max(0, Math.floor((now - p.startedAt) / 1000)),
-        viewers: Math.max(1, pruneViewers(p)),
-        reactions: p.reactions || { amen: 0, fire: 0, love: 0 },
-        recentReactions: (p.recentReactions || []).filter((x) => now - x.ts < 20000).slice(-15),
-        prayers: (p.prayers || []).slice(-40)
-      });
+      const pubParty = (p, sid) => {
+        const vc = pruneViewers(p);
+        const rx = p.reactions || {};
+        const visiblePrayers = (p.prayers || [])
+          .filter((m) => m && !m.hidden && !(Array.isArray(m.reporters) && m.reporters.length >= 2))
+          .slice(-40)
+          .map((m) => ({ id: m.id, name: m.name, text: m.text, ts: m.ts, preset: !!m.preset }));
+        return {
+          id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
+          hostName: p.hostName || "Friend", seriesId: p.seriesId || "", part: p.part | 0,
+          isLive: !!p.isLive, isPublic: p.isPublic !== false,
+          reactionsOnly: typeof p.reactionsOnly === "boolean" ? p.reactionsOnly : (p.isPublic !== false),
+          isHost: !!(sid && p.hostSid && sid === p.hostSid),
+          startedAt: p.startedAt, elapsedSec: Math.max(0, Math.floor((now - p.startedAt) / 1000)),
+          viewers: vc,
+          reactions: { amen: rx.amen | 0, fire: rx.fire | 0, praise: rx.praise | 0, love: rx.love | 0 },
+          recentReactions: (p.recentReactions || []).filter((x) => now - x.ts < 20000).slice(-15),
+          prayers: visiblePrayers
+        };
+      };
       if (op === "party/create") {
         let pid = "";
         for (let tries = 0; tries < 8; tries++) {
@@ -924,39 +954,50 @@ export class WatchHub {
           if (!(await st.get("party:" + c))) { pid = c; break; }
         }
         if (!pid) return j({ ok: false, error: "room_busy" }, 503);
+        const hostSid = str(b.sid || "", 40);
         const vm = {};
-        if (b.sid) vm[str(b.sid, 40)] = now;
+        if (hostSid) vm[hostSid] = now;
+        const isPublic = b.isPublic === true;
         const p = {
-          id: pid, videoId: str(b.videoId, 16), title: str(b.title || "Watch Party", 120),
+          id: pid, videoId: str(b.videoId, 16), title: str(b.title || "Watch Together", 120),
           author: str(b.author || "", 80), hostName: str(b.hostName || "Friend", 32),
-          seriesId: str(b.seriesId || "", 48), part: Math.max(0, Number(b.part) | 0),
-          isLive: !!b.isLive, isPublic: b.isPublic !== false,
-          startedAt: now, lastActive: now, viewersMap: vm,
-          reactions: { amen: 0, fire: 0, love: 0 }, recentReactions: [], prayers: []
+          hostSid, seriesId: str(b.seriesId || "", 48), part: Math.max(0, Number(b.part) | 0),
+          isLive: !!b.isLive, isPublic,
+          reactionsOnly: typeof b.reactionsOnly === "boolean" ? b.reactionsOnly : isPublic,
+          startedAt: now, lastActive: now, viewersMap: vm, lastMsgBy: {},
+          reactions: { amen: 0, fire: 0, praise: 0, love: 0 }, recentReactions: [], prayers: []
         };
         await st.put("party:" + pid, p);
         const idx = (await st.get("party:index")) || [];
         idx.unshift(pid);
         await st.put("party:index", [...new Set(idx)].slice(0, 60));
-        return j({ ok: true, partyId: pid, url: "https://jesusreels.com/app/?party=" + pid, party: pubParty(p) });
+        return j({ ok: true, partyId: pid, url: "https://jesusreels.com/app/?party=" + pid, party: pubParty(p, hostSid) });
       }
       if (op === "party/list") {
         const idx = (await st.get("party:index")) || [];
         const live = [], keep = [];
         for (const id of idx) {
+          if (PURGE_TEST_IDS.has(String(id || "").toUpperCase())) {
+            await st.delete("party:" + id);
+            continue;
+          }
           const p = await st.get("party:" + id);
-          if (!p || now - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) {
-            if (p) await st.delete("party:" + id);
+          if (!p) continue;
+          const idleMs = now - (p.lastActive || p.startedAt || 0);
+          const vc = pruneViewers(p);
+          if (idleMs > EXPIRE_MS || (vc === 0 && idleMs > IDLE_EMPTY_MS)) {
+            await st.delete("party:" + id);
             continue;
           }
           keep.push(id);
-          if (p.isPublic !== false) {
-            const vc = pruneViewers(p);
+          /* Standing rule: public rooms ONLY appear once they hit >= 3 real concurrent viewers */
+          if (p.isPublic !== false && vc >= PUBLIC_MIN_VIEWERS) {
+            const rx = p.reactions || {};
             live.push({
               id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
               hostName: p.hostName || "Friend", seriesId: p.seriesId || "", isLive: !!p.isLive,
-              viewers: Math.max(1, vc), startedAt: p.startedAt,
-              reactions: p.reactions || { amen: 0, fire: 0, love: 0 }
+              viewers: vc, startedAt: p.startedAt,
+              reactions: { amen: rx.amen | 0, fire: rx.fire | 0, praise: rx.praise | 0, love: rx.love | 0 }
             });
           }
         }
@@ -965,21 +1006,26 @@ export class WatchHub {
         return j({ ok: true, parties: live.slice(0, 20) });
       }
       const pid = str(b.id, 12).toUpperCase();
+      if (PURGE_TEST_IDS.has(pid)) {
+        await st.delete("party:" + pid);
+        return j({ ok: false, error: "not_found", message: "This Watch Together room has ended." }, 404);
+      }
       const p = await st.get("party:" + pid);
       if (!p || now - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) {
         if (p) await st.delete("party:" + pid);
-        return j({ ok: false, error: "not_found", message: "This Watch Party has ended." }, 404);
+        return j({ ok: false, error: "not_found", message: "This Watch Together room has ended." }, 404);
       }
+      const sid = str(b.sid || "", 40);
       if (op === "party/state") {
         p.lastActive = now;
-        if (b.sid) { p.viewersMap = p.viewersMap || {}; p.viewersMap[str(b.sid, 40)] = now; }
+        if (sid) { p.viewersMap = p.viewersMap || {}; p.viewersMap[sid] = now; }
         pruneViewers(p);
         await st.put("party:" + pid, p);
-        return j({ ok: true, party: pubParty(p) });
+        return j({ ok: true, party: pubParty(p, sid) });
       }
       if (op === "party/react") {
-        const k = ["amen", "fire", "love"].includes(b.kind) ? b.kind : "amen";
-        p.reactions = p.reactions || { amen: 0, fire: 0, love: 0 };
+        const k = ALLOWED_REACTIONS.includes(b.kind) ? b.kind : "amen";
+        p.reactions = Object.assign({ amen: 0, fire: 0, praise: 0, love: 0 }, p.reactions || {});
         p.reactions[k] = (p.reactions[k] | 0) + 1;
         p.recentReactions = (p.recentReactions || []).filter((x) => now - x.ts < 20000);
         p.recentReactions.push({ kind: k, ts: now });
@@ -988,16 +1034,50 @@ export class WatchHub {
         await st.put("party:" + pid, p);
         return j({ ok: true, reactions: p.reactions, recentReactions: p.recentReactions });
       }
+      if (op === "party/settings") {
+        if (!sid || !p.hostSid || sid !== p.hostSid) return j({ ok: false, error: "forbidden", message: "Only the room host can change chat settings." }, 403);
+        p.reactionsOnly = !!b.reactionsOnly;
+        p.lastActive = now;
+        await st.put("party:" + pid, p);
+        return j({ ok: true, party: pubParty(p, sid) });
+      }
+      if (op === "party/report") {
+        const mid = str(b.msgId || "", 32);
+        const repKey = sid || str(b.ip || "anon", 40);
+        const list = p.prayers || [];
+        const msg = list.find((m) => m && m.id === mid);
+        if (!msg) return j({ ok: false, error: "not_found" }, 404);
+        msg.reporters = Array.isArray(msg.reporters) ? msg.reporters : [];
+        if (!msg.reporters.includes(repKey)) msg.reporters.push(repKey);
+        if (msg.reporters.length >= 2) msg.hidden = true;
+        p.lastActive = now;
+        await st.put("party:" + pid, p);
+        return j({ ok: true, hidden: !!msg.hidden, party: pubParty(p, sid) });
+      }
       if (op === "party/pray") {
         const txt = str(b.text, 160).replace(/\s+/g, " ").trim();
         if (!txt) return j({ ok: false, error: "empty" }, 400);
-        if (BAD_WORDS.test(txt)) return j({ ok: false, error: "filtered", message: "Please keep prayers respectful and link-free." }, 400);
+        const isPreset = PRESET_MSGS.has(txt);
+        const rxOnly = typeof p.reactionsOnly === "boolean" ? p.reactionsOnly : (p.isPublic !== false);
+        if (rxOnly && !isPreset) {
+          return j({ ok: false, error: "reactions_only", message: "This room is in reactions & preset mode." }, 403);
+        }
+        const senderKey = sid || str(b.ip || b.name || "anon", 40);
+        p.lastMsgBy = p.lastMsgBy || {};
+        if (p.lastMsgBy[senderKey] && now - p.lastMsgBy[senderKey] < SLOW_MODE_MS) {
+          return j({ ok: false, error: "slow_mode", message: "Slow mode: please wait 5 seconds between messages." }, 429);
+        }
+        if (!isPreset && isPartyTextBlocked(txt)) {
+          return j({ ok: false, error: "filtered", message: "Please keep prayers respectful, link-free, and scam-free." }, 400);
+        }
         const name = str(b.name || "Friend", 28).replace(/\s+/g, " ").trim() || "Friend";
+        p.lastMsgBy[senderKey] = now;
+        if (Object.keys(p.lastMsgBy).length > 200) p.lastMsgBy = { [senderKey]: now };
         p.prayers = (p.prayers || []).slice(-39);
-        p.prayers.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), name, text: txt, ts: now });
+        p.prayers.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 5), name, text: txt, ts: now, preset: isPreset, reporters: [] });
         p.lastActive = now;
         await st.put("party:" + pid, p);
-        return j({ ok: true, prayers: p.prayers });
+        return j({ ok: true, prayers: pubParty(p, sid).prayers });
       }
     }
     /* TA-43 (?v=1218d): Live User Intel + Self-Improving Feed Engine */
@@ -1153,17 +1233,20 @@ export class WatchHub {
       for (const k of Object.keys(act)) if (nowMs - (act[k].ts || 0) <= ACTIVE_MS) activeNow++;
       const idx = (await st.get("party:index")) || [];
       const liveParties = [];
+      const PURGE_TEST = new Set(["EFJ6XB", "ZQQA7U"]);
       for (const id of idx) {
+        if (PURGE_TEST.has(String(id || "").toUpperCase())) { await st.delete("party:" + id); continue; }
         const p = await st.get("party:" + id);
         if (!p || nowMs - (p.lastActive || p.startedAt || 0) > EXPIRE_MS) continue;
         if (p.isPublic === false) continue;
         const vm = p.viewersMap || {};
         let vc = 0;
         for (const vk of Object.keys(vm)) if (nowMs - vm[vk] <= VIEWER_TTL) vc++;
+        if (vc < 3) continue;
         liveParties.push({
           id: p.id, videoId: p.videoId, title: p.title, author: p.author || "",
           hostName: p.hostName || "Friend", seriesId: p.seriesId || "", isLive: !!p.isLive,
-          viewers: Math.max(1, vc), startedAt: p.startedAt
+          viewers: vc, startedAt: p.startedAt
         });
       }
       liveParties.sort((a, c) => (c.viewers - a.viewers) || (c.startedAt - a.startedAt));

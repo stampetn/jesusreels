@@ -278,6 +278,7 @@
     card.innerHTML = '<div class="gr-hub gr-sheet"><div class="gr-hub-head"><h3>↗ Share</h3><button type="button" class="gr-x" data-gs="close" aria-label="Close">✕</button></div>' +
       '<button type="button" class="gr-sheet-row" data-gs="video"><i>↗</i><span><b>Share this video</b><small>' + esc(vurl) + '</small></span></button>' +
       '<button type="button" class="gr-sheet-row" data-gs="copy"><i>⧉</i><span><b>Copy video link</b><small>JesusReels link + verse</small></span></button>' +
+      '<button type="button" class="gr-sheet-row" data-gs="party"><i>🎉</i><span><b>Watch Together</b><small>Start a private room &amp; invite friends</small></span></button>' +
       '<button type="button" class="gr-sheet-row gr-sheet-gold" data-gs="hub"><i>📣</i><span><b>Share JesusReels · Spread the Word</b><small>Invite a friend, your church, or parents · QR code</small></span></button></div>';
     modal.classList.remove("hidden");
     card.onclick = function (ev) {
@@ -285,6 +286,7 @@
       var k = a.dataset.gs, p = pendingVideoShare;
       if (k === "close") return closeHub();
       if (k === "hub") return openHub("friend");
+      if (k === "party") { closeHub(); try { if (JRM.startWatchParty) JRM.startWatchParty(idx); } catch (er) {} return; }
       if (k === "copy") { copyText(p.text, "Verse + JesusReels link copied ✝"); return closeHub(); }
       if (k === "video") {
         closeHub();

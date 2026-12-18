@@ -10,15 +10,38 @@ import { AI_MUSIC_RE, AI_SLOP_RE, keywordGate, pickVerse } from "./ingest.js";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 
-const LIVE_QUERIES = [
-  "church service live",
-  "sunday church live",
-  "christian worship night live",
-  "christian concert live"
+/* Curated, verified high-production English/US & global churches and ministries (Spotlighted / Featured Live tier) */
+export const VERIFIED_LIVE_CHURCHES = [
+  { id: "UCIQqvZbHSwX0yKNVK1MyYjQ", name: "Elevation Church", handle: "@elevationchurch" },
+  { id: "UCfBolATiX1HvGhkgJZiWQcg", name: "Life.Church", handle: "@LifeChurch" },
+  { id: "UCzT4tQfAZEsm_yMql_10dpg", name: "Passion City Church", handle: "@passioncitychurch" },
+  { id: "UCUtL6RSfO3WV2_k-EwWUm7A", name: "Harvest Christian Fellowship", handle: "@HarvestChurch" },
+  { id: "UCCLigrQ53owTqarCmQ_A8sg", name: "Cornerstone Chapel", handle: "@CornerstoneChapel" },
+  { id: "UCzvq_2THJhueXOP8JdAO2-A", name: "Calvary Chapel Chino Hills", handle: "@RealLifeJackHibbs" },
+  { id: "UCLaQE1OWx96NfC1wAmekpqw", name: "Transformation Church", handle: "@TransformationChurch" },
+  { id: "UCkvTYtzvEDc7i0ATeWC-wHg", name: "Saddleback Church", handle: "@SaddlebackChurch" },
+  { id: "UCjJjgzMYfJoKLUSTqvoHE6A", name: "Bethel Church", handle: "@BethelRedding" },
+  { id: "UCtFee28RaOeAAheemBLN63g", name: "Gateway Church", handle: "@GatewayPeople" },
+  { id: "UCanf8eFDdZZhkfDmYGWdoAQ", name: "Fresh Life Church", handle: "@FreshLifeChurch" },
+  { id: "UCNW-koT2f_0GQtrakViOCDA", name: "Red Rocks Church", handle: "@RedRocksChurch" },
+  { id: "UCneKpMu9SFGlt2usTdAI75A", name: "Grace Community Church", handle: "@GraceToYou" },
+  { id: "UCmfT0wt28Nlx22DU9cVgRyQ", name: "Mark Barclay Ministries", handle: "@MarkBarclayMinistries" }
 ];
 
-/* Exclude 24/7 lo-fi music radio, news, politics, gaming, sports, Catholic/secular radio spam, AI music farms */
-export const NON_CHURCH_LIVE_RE = /\b(24\/7|24x7|lo-?fi|beats to|study music|sleep music|relaxing music|ambient|chill beats|soaking music|background music|piano music|instrumental music|instrumentals|radio station|christian radio|live news|breaking news|fox news|cnn|msnbc|politics?|election|trump|biden|gaming|minecraft|fortnite|roblox|nfl|nba|soccer|football|crypto|bitcoin|stock market|webcam|traffic cam|weather cam|cat cam|dog cam|asmr|karaoke|nonstop|meditation music|healing frequencies|432 ?hz|528 ?hz|binaural|suno|udio|top \d+ christian|best (morning |evening )?worship songs|songs with lyrics|worship playlist|non-?stop worship|continuous worship|worship mix 202\d|morning worship songs 202\d|christian music playlist|enchanting peaceful|mercy worship|light of worship)\b/i;
+const VERIFIED_IDS = new Set(VERIFIED_LIVE_CHURCHES.map((c) => c.id));
+
+const MORE_LIVE_QUERIES = [
+  "church service live",
+  "christian worship night live"
+];
+
+/* Exclude fake/rerun/recorded/24-7 streams, offering-ticker reruns, lo-fi radio, news, politics, gaming, AI music farms */
+export const FAKE_RERUN_LIVE_RE = /(?:\blive\s+recorded\b|\brecorded\s+(?:service|live|stream|broadcast|sermon)\b|\bpre-?recorded\b|\bre-?broadcast(?:ing)?\b|\b24\s*\/\s*7\b|\b24x7\b|\b24\s*hours?\b|\b24\s*hrs?\b|\bnon-?stop\b|\bloop(?:ed|ing)?\b|\bre-?run\b|\breplay\s+stream\b|\bm-?pesa\b|\blipa\s+na\b|\bpaybill\b|\btill\s+number\b|\bworld\s+evangelism\s+tv\b|\boffering\s+ticker\b|\bseed\s+sowing\b|\bgcash\b|\bcash\s*app\b|\bencore\s+(?:service|broadcast)\b|\bprophet(?:ess)?\b.*\b(?:deliverance|fire|m-?pesa|paybill)\b)/i;
+
+export const NON_CHURCH_LIVE_RE = /\b(24\/7|24x7|24 hours?|24hrs?|lo-?fi|beats to|study music|sleep music|relaxing music|ambient|chill beats|soaking music|background music|piano music|instrumental music|instrumentals|radio station|christian radio|live news|breaking news|fox news|cnn|msnbc|politics?|election|trump|biden|gaming|minecraft|fortnite|roblox|nfl|nba|soccer|football|crypto|bitcoin|stock market|webcam|traffic cam|weather cam|cat cam|dog cam|asmr|karaoke|non-?stop|nonstop|meditation music|healing frequencies|432 ?hz|528 ?hz|binaural|suno|udio|top \d+ christian|best (morning |evening )?worship songs|songs with lyrics|worship playlist|non-?stop worship|continuous worship|worship mix 202\d|morning worship songs 202\d|christian music playlist|enchanting peaceful|mercy worship|light of worship|soaking worship|gentle piano|instrumental worship|crackling fireplace|fireplace sounds|cozy christmas|warfare worship|worship songs for prayer|daily warfare|calm my soul|quiet presence|soulful worship|midnight prayer loop|healing prayer music)\b/i;
+
+/* Keep Live strictly English/global (exclude non-English / Tagalog / Filipino / Spanish / Portuguese / French-only titles) */
+const NON_ENGLISH_LIVE_RE = /\b(tagalog|filipino|pinoy|pilipinas|philippines|manila|cebu|davao|iglesia|panginoon|diyos|simbahan|misa|en vivo|culto ao vivo|ao vivo|iglesia en vivo|predicacion|directo|culte en direct|messe en direct)\b/i;
 
 const CHURCH_SIGNAL_RE = /\b(church|fellowship|chapel|ministry|ministries|baptist|bible|gospel|pastor|sermon|sunday|worship|worship night|praise night|concert|live set|festival|service|revival|prayer|christian|calvary|assembly|tabernacle|cathedral|parish|presbyterian|methodist|lutheran|pentecostal|apostolic|evangelical|jesus|christ)\b/i;
 
@@ -44,12 +67,17 @@ async function doCall(env, path, body) {
   try { return await r.json(); } catch { return {}; }
 }
 
-function isRealChurchLive(item) {
+export function isRealChurchLive(item) {
   const hay = (item.title || "") + " " + (item.author || "");
   if (!item.id || !/^[\w-]{11}$/.test(item.id)) return false;
   if (AI_MUSIC_RE.test(hay) || AI_SLOP_RE.test(hay)) return false;
-  if (NON_CHURCH_LIVE_RE.test(hay)) return false;
-  if (!CHURCH_SIGNAL_RE.test(hay)) return false;
+  if (FAKE_RERUN_LIVE_RE.test(hay) || NON_CHURCH_LIVE_RE.test(hay)) return false;
+  if (NON_ENGLISH_LIVE_RE.test(hay)) return false;
+  /* Require mostly ASCII/English characters so non-English foreign broadcasts don't slip in */
+  const letters = hay.replace(/[^\p{L}]/gu, "");
+  const ascii = hay.replace(/[^a-zA-Z]/g, "");
+  if (letters.length > 6 && ascii.length / letters.length < 0.75) return false;
+  if (!item.verified && !CHURCH_SIGNAL_RE.test(hay)) return false;
   return true;
 }
 
@@ -87,7 +115,7 @@ export function parseLiveSearchHtml(html) {
           const author = decodeEntities(txt(v.ownerText) || txt(v.longBylineText)).slice(0, 80);
           const channelId = v.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId || "";
           const viewers = parseViewers(viewStr);
-          out.push({ id, title, author, channelId, viewers, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" });
+          out.push({ id, title, author, channelId, viewers, featured: VERIFIED_IDS.has(channelId), verified: VERIFIED_IDS.has(channelId), thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" });
         }
       }
     }
@@ -108,11 +136,12 @@ async function fetchLiveQuery(q) {
   }
 }
 
-async function checkSubmittedChurchLive(sub) {
+async function checkChurchLive(ch) {
   try {
-    const base = sub.channelId
-      ? "https://www.youtube.com/channel/" + encodeURIComponent(sub.channelId) + "/live"
-      : (sub.handle ? "https://www.youtube.com/" + encodeURIComponent(sub.handle) + "/live" : "");
+    const cid = ch.id || ch.channelId || "";
+    const base = cid
+      ? "https://www.youtube.com/channel/" + encodeURIComponent(cid) + "/live"
+      : (ch.handle ? "https://www.youtube.com/" + encodeURIComponent(ch.handle) + "/live" : "");
     if (!base) return null;
     const r = await fetch(base, { headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }, redirect: "follow" });
     if (!r.ok) return null;
@@ -120,54 +149,115 @@ async function checkSubmittedChurchLive(sub) {
     if (!/"isLiveNow"\s*:\s*true/.test(html)) return null;
     const id = (html.match(/"videoId"\s*:\s*"([\w-]{11})"/) || [])[1];
     if (!id) return null;
-    const title = decodeEntities((html.match(/"title"\s*:\s*"([^"]{2,160})"/) || [])[1] || sub.name || "Live Church Service");
-    const author = decodeEntities((html.match(/"author"\s*:\s*"([^"]{2,80})"/) || [])[1] || sub.name || "");
-    return { id, title, author, channelId: sub.channelId || "", viewers: 0, submitted: true, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" };
+    const title = decodeEntities((html.match(/"title"\s*:\s*"([^"]{2,160})"/) || [])[1] || ch.name || "Live Church Service");
+    const author = ch.name || decodeEntities((html.match(/"author"\s*:\s*"([^"]{2,80})"/) || [])[1] || "");
+    const vcMatch = html.match(/"concurrentViewers"\s*:\s*"(\d+)"/) || html.match(/"viewCount"\s*:\s*"(\d+)"/);
+    const viewers = vcMatch ? parseInt(vcMatch[1], 10) : 0;
+    const item = { id, title, author, channelId: cid, viewers, featured: true, verified: true, submitted: !!ch.submitted, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" };
+    return isRealChurchLive(item) ? item : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchLatestVerifiedReplay(ch) {
+  try {
+    const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(ch.id), {
+      headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }
+    });
+    if (!r.ok) return null;
+    const xml = await r.text();
+    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 6);
+    for (const m of entries) {
+      const e = m[1];
+      const id = (e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
+      const title = decodeEntities((e.match(/<title>([^<]+)<\/title>/) || [])[1] || "").slice(0, 140);
+      const published = (e.match(/<published>([^<]+)<\/published>/) || [])[1] || "";
+      if (!id || !title) continue;
+      if (/#shorts\b/i.test(title) || FAKE_RERUN_LIVE_RE.test(title) || NON_ENGLISH_LIVE_RE.test(title)) continue;
+      return {
+        id,
+        title,
+        author: ch.name,
+        channelId: ch.id,
+        published,
+        replay: true,
+        featured: true,
+        verified: true,
+        thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
+      };
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
 export async function discoverLiveChurches(env, opts = {}) {
-  /* Check submitted churches first (up to 3 to stay lean on subrequests) */
-  let subLive = [];
+  /* Tier 1 (Spotlighted / Featured Live): check our curated verified high-production English/US & global churches + submitted churches */
+  let subs = [];
   try {
-    const sr = await doCall(env, "series/get", { keys: ["churchsubs"] });
-    const subs = Array.isArray(sr?.values?.churchsubs) ? sr.values.churchsubs.slice(0, 3) : [];
-    if (subs.length) {
-      const checked = await Promise.all(subs.map(checkSubmittedChurchLive));
-      subLive = checked.filter(Boolean);
+    if (env && env.WATCH) {
+      const sr = await doCall(env, "series/get", { keys: ["churchsubs"] });
+      subs = Array.isArray(sr?.values?.churchsubs) ? sr.values.churchsubs.slice(0, 2).map((s) => Object.assign({ submitted: true }, s)) : [];
     }
   } catch {}
 
-  /* Zero-quota YouTube live search across 3 rotating church queries */
-  const queries = opts.queries || LIVE_QUERIES;
-  const lists = await Promise.all(queries.map(fetchLiveQuery));
+  /* Stay well within Workers subrequest cap: check 10 verified churches for live status, 6 for latest Sunday replays, + 2 secondary live queries */
+  const slot = Math.floor(Date.now() / (15 * 60000));
+  const rotatedVerified = VERIFIED_LIVE_CHURCHES.slice(slot % VERIFIED_LIVE_CHURCHES.length)
+    .concat(VERIFIED_LIVE_CHURCHES.slice(0, slot % VERIFIED_LIVE_CHURCHES.length));
+  const liveTargets = subs.concat(rotatedVerified.slice(0, 10));
+  const replayTargets = rotatedVerified.slice(0, 8);
+  const queries = opts.queries || MORE_LIVE_QUERIES;
 
-  const merged = [], seen = new Set();
-  for (const it of subLive) {
-    if (it && it.id && !seen.has(it.id) && isRealChurchLive(it)) { seen.add(it.id); merged.push(it); }
+  const [verifiedChecked, replayChecked, moreLists] = await Promise.all([
+    Promise.all(liveTargets.map(checkChurchLive)),
+    Promise.all(replayTargets.map(fetchLatestVerifiedReplay)),
+    Promise.all(queries.map(fetchLiveQuery))
+  ]);
+
+  const featured = [], seen = new Set();
+  for (const it of verifiedChecked) {
+    if (it && it.id && !seen.has(it.id) && isRealChurchLive(it)) {
+      seen.add(it.id);
+      featured.push(it);
+    }
   }
-  for (const list of lists) {
+  featured.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
+
+  /* Tier 2 (More Live Churches below the fold): strictly filtered real-time English live church streams, never spotlighted */
+  const moreLive = [];
+  for (const list of moreLists) {
     for (const it of list) {
-      if (it && it.id && !seen.has(it.id) && isRealChurchLive(it)) { seen.add(it.id); merged.push(it); }
+      if (!it || !it.id || seen.has(it.id)) continue;
+      if (!isRealChurchLive(it)) continue;
+      seen.add(it.id);
+      if (it.verified) featured.push(it);
+      else moreLive.push(it);
+    }
+  }
+  moreLive.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));
+
+  /* Latest Sunday Services from verified churches (for honest empty-live fallback & replay rail) */
+  const replays = [];
+  for (const r of replayChecked) {
+    if (r && r.id && !seen.has(r.id)) {
+      seen.add(r.id);
+      replays.push(r);
     }
   }
 
-  /* Prioritize real local/community churches (submitted first, then reasonable local viewer counts 5-1500 ahead of mega-broadcasts) */
-  merged.sort((a, b) => {
-    if (a.submitted !== b.submitted) return a.submitted ? -1 : 1;
-    const localScore = (x) => (x.viewers >= 5 && x.viewers <= 1500 ? 2 : (x.viewers > 0 ? 1 : 0));
-    return localScore(b) - localScore(a);
-  });
+  const featuredOut = featured.slice(0, 12);
+  const moreOut = moreLive.slice(0, 12);
+  const replaysOut = replays.slice(0, 10);
 
-  const live = merged.slice(0, 16);
-
-  /* Record top real church/event live IDs into WatchHub DO for the Live -> Replay -> Auto-Sliced Series pipeline */
-  if (live.length && env && env.WATCH && !opts.skipTrack) {
+  /* Record top real live IDs into WatchHub DO for the Live -> Replay -> Auto-Sliced Series pipeline */
+  const trackPool = featuredOut.concat(moreOut).slice(0, 10);
+  if (trackPool.length && env && env.WATCH && !opts.skipTrack) {
     try {
       await doCall(env, "live/track", {
-        items: live.slice(0, 10).map((x) => ({
+        items: trackPool.map((x) => ({
           id: x.id,
           title: x.title,
           author: x.author,
@@ -178,7 +268,15 @@ export async function discoverLiveChurches(env, opts = {}) {
     } catch {}
   }
 
-  return { ok: true, updatedAt: Date.now(), count: live.length, live };
+  return {
+    ok: true,
+    updatedAt: Date.now(),
+    count: featuredOut.length,
+    live: featuredOut,
+    featured: featuredOut,
+    moreLive: moreOut,
+    replays: replaysOut
+  };
 }
 
 /* ---------- Replay probe (zero API quota): detect if a video / former live stream is now a playable VOD replay ---------- */

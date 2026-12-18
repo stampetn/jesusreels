@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="dns-prefetch" href="https://googlevideo.com">
-<link rel="stylesheet" href="jr-main.css?v=1218j">
-<script src="config.js?v=1218j"></script>
+<link rel="stylesheet" href="jr-main.css?v=1218k">
+<script src="config.js?v=1218k"></script>
 </head>
 <body>
-<div id="app" data-version="main-v4" data-build="1218j">
+<div id="app" data-version="main-v4" data-build="1218k">
   <!-- Who's Watching? -->
   <section id="picker" class="screen">
     <div class="pk-brand"><span class="pk-cross">✝</span> JesusReels</div>
@@ -31,9 +31,13 @@
   <!-- Main app -->
   <section id="main" class="screen hidden">
     <header id="topbar">
-      <div class="jrmark" aria-label="JesusReels"><img src="icons/icon-192.png" alt=""><span>JesusReels</span></div><div id="lanes" class="lanes hidden" role="tablist" aria-label="Mood lanes" hidden></div>
-      <button id="avatarPill" class="avatar-pill" type="button" aria-label="Switch profile"><span class="av-ring"></span><span class="av-ico"></span></button>
+      <div class="jrmark" aria-label="JesusReels"><img src="icons/icon-192.png" alt=""><span>JesusReels</span></div>
+      <div class="top-acts">
+        <button id="searchBtn" class="top-search-btn" type="button" aria-label="Search JesusReels">🔍</button>
+        <button id="avatarPill" class="avatar-pill" type="button" aria-label="Switch profile"><span class="av-ring"></span><span class="av-ico"></span></button>
+      </div>
     </header>
+    <div id="lanesBar" class="lanes-bar"><div id="lanes" class="lanes" role="tablist" aria-label="Mood lanes"></div></div>
     <div id="seriesLane" class="series-lane hidden">
       <button id="slClose" class="sl-close" type="button" aria-label="Back from series">←</button>
       <div class="sl-head"><b id="slTitle"></b><span id="slSub"></span><button id="slPrev" class="sl-nav" type="button" aria-label="Previous">◀</button><button id="slNext" class="sl-nav" type="button" aria-label="Next">▶</button><button id="slFold" class="sl-fold" type="button" aria-label="Hide or show episode strip" aria-expanded="true" aria-controls="slStrip">▲</button></div>
@@ -44,8 +48,13 @@
     <div id="views">
       <div id="vReels" class="view active"><div id="feed" class="feed"></div><div id="upNext" class="up-next hidden"></div></div>
       <div id="vSeries" class="view"><div id="seriesHome" class="scroll"></div></div>
+      <div id="vLive" class="view"><div id="liveHome" class="scroll"></div></div>
       <div id="vMusic" class="view"><div id="musicHome" class="scroll"></div></div>
       <div id="vSearch" class="view"><div class="scroll">
+        <div class="search-head">
+          <button id="searchBack" class="search-back" type="button" aria-label="Back">← Back</button>
+          <b>Search</b>
+        </div>
         <div class="search-box">
           <input id="q" type="search" placeholder="Search Jesus, Bible stories, worship…" autocomplete="off" enterkeyhint="search">
           <button id="micBtn" class="mic-btn" type="button" aria-label="Voice search">🎤</button>
@@ -61,8 +70,8 @@
     <nav id="tabs">
       <button data-tab="reels" class="on" type="button"><i>▶</i><span>Reels</span></button>
       <button data-tab="series" type="button"><i>▦</i><span>Series</span></button>
+      <button data-tab="live" type="button"><i class="tab-live-dot">●</i><span>Live</span></button>
       <button data-tab="music" type="button"><i>♫</i><span>Music</span></button>
-      <button data-tab="search" type="button"><i>⌕</i><span>Search</span></button>
       <button data-tab="profile" type="button"><i>☺</i><span>Profile</span></button>
     </nav>
 
@@ -99,9 +108,9 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script src="verses.js?v=1218j"></script>
-<script src="jr-main.js?v=1218j"></script>
-<script src="growth.js?v=1218j"></script>
-<script src="live-update.js?v=1218j"></script>
+<script src="verses.js?v=1218k"></script>
+<script src="jr-main.js?v=1218k"></script>
+<script src="growth.js?v=1218k"></script>
+<script src="live-update.js?v=1218k"></script>
 </body>
 </html>

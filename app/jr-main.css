@@ -732,3 +732,92 @@ body.series-strip-off .sl-nav{display:none}
 .live-card-wrap .live-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 8px 0;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
 .live-card-wrap .live-card small{display:block;padding:0 8px;font-size:11px;color:#aeb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-shelf .shelf-row{align-items:stretch}
+
+
+/* ===== TA-51 (?v=1218k): UX Overhaul — Top-Right Search, Reels Lane Strip, Dedicated Live Tab, Kid Mode 4-Tab Bar, Fun Watch Together ===== */
+.top-acts{display:flex;align-items:center;gap:8px;flex:none}
+.top-search-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#eef1f8;transition:transform .16s,border-color .16s,background .16s}
+.top-search-btn:active{transform:scale(.9)}
+.top-search-btn.on{border-color:var(--gold);background:rgba(245,197,66,.18);box-shadow:0 0 12px rgba(245,197,66,.35)}
+
+/* Sleek Reels category/mood pill strip — sits strictly ABOVE #views so it never covers the YouTube player */
+.lanes-bar{position:absolute;top:var(--top);left:0;right:0;height:42px;z-index:11;display:none;align-items:center;padding:0 10px;background:rgba(7,8,12,.92);border-bottom:1px solid rgba(255,255,255,.06)}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .lanes-bar{display:flex}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #views{top:calc(var(--top) + 42px)}
+.lanes-bar .lanes{padding:4px 0;gap:7px}
+.lanes-bar .lane{padding:5px 12px;font-size:12.5px}
+
+/* Bottom tab Live dot & strict Kid Mode 4-tab isolation */
+#tabs button .tab-live-dot{color:#ff4d4f;font-size:16px}
+#tabs button.on .tab-live-dot{color:#ff5a5f;filter:drop-shadow(0 0 8px rgba(255,77,79,.75))}
+body.kids-mode #tabs{grid-template-columns:repeat(4,1fr)!important}
+body.kids-mode #tabs [data-tab="live"]{display:none!important}
+
+/* Search top-back header */
+.search-head{display:flex;align-items:center;gap:10px;padding:0 14px 10px}
+.search-back{padding:6px 12px;border-radius:10px;background:#161923;border:1px solid #282d3c;color:#e6eaf5;font-size:13px;font-weight:700}
+.search-back:active{transform:scale(.95)}
+.search-head b{font-size:16px;font-weight:800;color:#fff}
+
+/* Dedicated Live Tab (#vLive / #liveHome) */
+.live-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 14px 12px}
+.live-hero-head h2{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;color:#fff}
+.live-hero-head p{margin:3px 0 0;font-size:12.5px;color:var(--mute)}
+.live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 16px}
+.live-tile{display:flex;flex-direction:column;text-align:left;background:#12151f;border:1px solid rgba(255,255,255,.08);border-radius:13px;overflow:hidden;position:relative;transition:transform .16s,border-color .16s}
+.live-tile:active{transform:scale(.97);border-color:rgba(245,197,66,.45)}
+.live-tile .lt-thumb{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.live-tile .lt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.live-tile .lt-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.2px;color:#fff;background:rgba(218,38,48,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.live-tile .lt-badge.is-replay{background:rgba(16,20,32,.86);border:1px solid rgba(245,197,66,.45);color:#ffe082}
+.live-tile .lt-body{padding:8px 9px 10px;display:flex;flex-direction:column;gap:3px}
+.live-tile b{font-size:13px;line-height:1.28;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.live-tile small{font-size:11.5px;color:#9aa3b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-sec-title{margin:4px 14px 10px;font-size:15px;font-weight:800;color:#eef1f8;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-sec-title span{font-size:11.5px;font-weight:600;color:var(--mute)}
+.wt-banner{margin:4px 14px 18px;padding:13px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(245,197,66,.15),rgba(155,107,255,.12));border:1px solid rgba(245,197,66,.3);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wt-banner b{display:block;font-size:14px;color:#ffe494;margin-bottom:2px}
+.wt-banner small{display:block;font-size:12px;color:#c9d0e0;line-height:1.35}
+.wt-banner button{flex:none;padding:8px 13px;border-radius:10px;background:var(--gold);color:#1d1400;font-size:12.5px;font-weight:800;white-space:nowrap}
+.wt-banner button:active{transform:scale(.95)}
+.live-empty{margin:0 14px 14px;padding:14px;border-radius:13px;background:#12151f;border:1px solid rgba(255,255,255,.08);color:#b7bfd0;font-size:13px;line-height:1.4}
+
+/* Watch Party Upgrade: Never-Trapped Controls + 4 Reactions + Presets + Floating Bursts */
+.wp-head{flex-wrap:wrap;gap:6px}
+.wp-head-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wp-nav-btn{padding:5px 9px;border-radius:9px;border:1px solid rgba(245,197,66,.38);background:rgba(245,197,66,.14);color:#ffe494;font-size:11.5px;font-weight:700;white-space:nowrap}
+.wp-nav-btn:active{transform:scale(.95)}
+.wp-reacts{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+.wp-reacts button{padding:7px 4px!important;font-size:12px!important;gap:4px!important}
+.wp-presets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;flex:0 0 auto}
+.wp-presets::-webkit-scrollbar{display:none}
+.wp-preset{flex:none;padding:5px 10px;border-radius:999px;background:#161a26;border:1px solid rgba(255,255,255,.12);color:#dce2f0;font-size:11.5px;font-weight:600;white-space:nowrap}
+.wp-preset:active{transform:scale(.95);border-color:var(--gold);color:#ffe494}
+.wp-msg{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wp-msg-t{min-width:0;flex:1;word-break:break-word}
+.wp-rep{flex:none;opacity:.55;font-size:11px;padding:1px 4px;border-radius:6px;color:#aeb6c8}
+.wp-rep:active,.wp-rep:hover{opacity:1;color:#ff7b7d}
+.wp-rx-note{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#131722;border:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#aeb6c8;flex:0 0 auto}
+.wp-host-tog{padding:4px 9px;border-radius:8px;border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.12);color:#ffe494;font-size:11px;font-weight:700;white-space:nowrap}
+.wp-burst-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.wp-float-em{position:absolute;bottom:24px;font-size:26px;pointer-events:none;filter:drop-shadow(0 0 12px rgba(245,197,66,.85));animation:wpFloatUp 1.35s cubic-bezier(.16,.84,.44,1) forwards}
+@keyframes wpFloatUp{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}18%{opacity:1;transform:translate(var(--dx1,0px),-35px) scale(1.15) rotate(6deg)}100%{opacity:0;transform:translate(var(--dx2,0px),-250px) scale(1.35) rotate(-6deg)}}
+
+
+/* ===== Alive & Fun Micro-Delight Polish (?v=1218k) ===== */
+.view.active{animation:viewIn .22s cubic-bezier(.22,1,.36,1)}
+@keyframes viewIn{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card,.vcard,.mt-card,.live-tile,.lane,.wp-preset,.wp-reacts button,.wp-nav-btn{transition:transform .16s cubic-bezier(.34,1.56,.64,1),border-color .16s,background .16s}
+.card:active,.mt-card:active,.lane:active{transform:scale(.96)}
+
+/* Warm pulsing red glow dot on genuinely live verified churches */
+.live-pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 0 0 rgba(255,77,79,.75);animation:livePulseDot 1.6s ease-out infinite;flex:none}
+@keyframes livePulseDot{0%{box-shadow:0 0 0 0 rgba(255,77,79,.75)}70%{box-shadow:0 0 0 9px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+
+/* Animated 3-bar mini equalizer icon for Music */
+.eq-bars{display:inline-flex;align-items:flex-end;gap:2px;height:13px;vertical-align:middle;margin-right:4px}
+.eq-bars i{display:block;width:2.5px;border-radius:2px;background:var(--gold);animation:eqBounce .9s ease-in-out infinite}
+.eq-bars i:nth-child(1){height:55%;animation-delay:0s}
+.eq-bars i:nth-child(2){height:100%;animation-delay:.22s}
+.eq-bars i:nth-child(3){height:70%;animation-delay:.44s}
+@keyframes eqBounce{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}

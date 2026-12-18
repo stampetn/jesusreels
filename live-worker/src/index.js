@@ -37,11 +37,11 @@ const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-or
  * used by index.html and the offline inline-SVG QR, data:/blob: images, and the APK live-update fetch of jr.vumda.workers.dev. */
 const APP_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com",
+  "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://jesusreels.com https://www.jesusreels.com https://jr.vumda.workers.dev https://tampo-live.vumda.workers.dev https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://*.googlevideo.com https://*.google.com",
+  "connect-src 'self' https://jesusreels.com https://www.jesusreels.com https://jr.vumda.workers.dev https://tampo-live.vumda.workers.dev https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://*.googlevideo.com https://*.google.com https://cloudflareinsights.com",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: data: https://*.googlevideo.com",
   "worker-src 'self' blob:",
@@ -319,7 +319,7 @@ export default {
       }
       if (op === "live-churches" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches");
+        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218k2");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);
@@ -334,7 +334,7 @@ export default {
       /* TA-44 (?v=1218e): Free, 5-min edge-cached "Live & Trending Today" Daily Pulse */
       if (op === "pulse" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/pulse");
+        const cKey = new Request("https://jr-cache.internal/watch/api/pulse?v=1218k2");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);
@@ -452,20 +452,21 @@ export default {
       /* TA-43 (?v=1218d): Live Watch Parties (free on WatchHub DO) */
       if (op === "party/create" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "local";
-        if (tooFast("pc|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many Watch Parties created. Try again soon." }, 429, h);
+        if (tooFast("pc|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many Watch Together rooms created. Try again soon." }, 429, h);
         const pb = await readJson(req, 2048);
         if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
         const videoId = String(pb.videoId || "").trim();
         if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return json({ ok: false, error: "bad_video" }, 400, h);
         const r = await call(watchStub(env), "/party/create", {
           videoId,
-          title: String(pb.title || "Watch Party").trim().slice(0, 120),
+          title: String(pb.title || "Watch Together").trim().slice(0, 120),
           author: String(pb.author || "").trim().slice(0, 80),
           hostName: String(pb.hostName || "Friend").trim().slice(0, 32),
           seriesId: /^[a-z0-9-]{2,48}$/.test(String(pb.seriesId || "")) ? String(pb.seriesId) : "",
           part: Math.max(0, Number(pb.part) | 0),
           isLive: !!pb.isLive,
-          isPublic: pb.isPublic !== false,
+          isPublic: pb.isPublic === true,
+          reactionsOnly: typeof pb.reactionsOnly === "boolean" ? pb.reactionsOnly : undefined,
           sid: String(pb.sid || "").slice(0, 40)
         });
         return json(r.j, r.status, h);
@@ -487,7 +488,7 @@ export default {
         const pb = await readJson(req, 512);
         if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
         const pid = String(pb.id || "").trim().toUpperCase().slice(0, 12);
-        const kind = ["amen", "fire", "love"].includes(pb.kind) ? pb.kind : "amen";
+        const kind = ["amen", "fire", "praise", "love"].includes(pb.kind) ? pb.kind : "amen";
         if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
         const r = await call(watchStub(env), "/party/react", { id: pid, kind });
         return json(r.j, r.status, h);
@@ -501,8 +502,39 @@ export default {
         if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
         const r = await call(watchStub(env), "/party/pray", {
           id: pid,
+          sid: String(pb.sid || "").slice(0, 40),
+          ip: ip.slice(0, 40),
           name: String(pb.name || "Friend").trim().slice(0, 28),
           text: String(pb.text || "").trim().slice(0, 160)
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "party/report" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("prep|" + ip, 20, 60000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const pb = await readJson(req, 512);
+        if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const pid = String(pb.id || "").trim().toUpperCase().slice(0, 12);
+        if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
+        const r = await call(watchStub(env), "/party/report", {
+          id: pid,
+          msgId: String(pb.msgId || "").slice(0, 32),
+          sid: String(pb.sid || "").slice(0, 40),
+          ip: ip.slice(0, 40)
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "party/settings" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("pset|" + ip, 20, 60000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const pb = await readJson(req, 512);
+        if (!pb || typeof pb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        const pid = String(pb.id || "").trim().toUpperCase().slice(0, 12);
+        if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
+        const r = await call(watchStub(env), "/party/settings", {
+          id: pid,
+          sid: String(pb.sid || "").slice(0, 40),
+          reactionsOnly: !!pb.reactionsOnly
         });
         return json(r.j, r.status, h);
       }
