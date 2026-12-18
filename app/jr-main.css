@@ -57,7 +57,7 @@ body.series-mode #views{top:calc(var(--top) + 78px)}
 .scroll{position:absolute;inset:0;overflow-y:auto;padding:12px 0 28px;-webkit-overflow-scrolling:touch}
 
 /* ---------- unified player feed ---------- */
-.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}   /* TA-49: a right swipe must never become Chrome/Android edge "back" history navigation (it closed Series/Live) */
 .feed::-webkit-scrollbar{display:none}
 .slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:1fr var(--rail);grid-template-rows:1fr var(--cap)}
 .vbox{position:relative;grid-column:1;grid-row:1;background:#000;overflow:hidden;margin:6px 0 0 6px;border-radius:14px}
@@ -715,3 +715,20 @@ body.gr-banner-on .gr-happy{bottom:calc(var(--nav) + env(safe-area-inset-bottom)
 .gr-happy-acts{display:flex;flex-wrap:wrap;gap:6px}
 .gr-happy-acts button{flex:1 1 auto;min-height:38px;padding:7px 10px;border-radius:999px;background:#1b1e28;border:1px solid rgba(245,197,66,.35);color:#f3f4f7;font-weight:700;font-size:12.5px}
 .gr-happy-acts button.gr-h-later{color:#a9adba;border-color:#2c3140}
+
+/* ---------- TA-49 (?v=1218i): Live feed lane + ◀/▶ steppers + smooth Series homepage horizontal rows ---------- */
+.sl-nav{flex:none;min-width:36px;height:22px;margin-left:6px;padding:0 8px;border-radius:999px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.12);color:#ffd166;font-size:11px;line-height:1;font-family:inherit}
+.sl-nav:active{transform:scale(.94)}
+.sl-head{display:flex;align-items:center}
+body.series-strip-off .sl-nav{display:none}
+.live-feed-pill{display:inline-flex;align-items:center;gap:4px;margin:0 0 4px;padding:3px 9px;border-radius:999px;background:rgba(220,38,38,.88);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.2px}
+.live-feed-pill.replay{background:rgba(245,197,66,.18);border:1px solid rgba(245,197,66,.5);color:#ffe1a3}
+.shelf-row,.pulse-row{scroll-snap-type:x proximity}
+#seriesHome{overscroll-behavior-y:contain}
+/* Live Now cards: the rail markup used classes that had no styles (badge + titles overlapped the thumbnail) */
+.live-card-wrap .live-card{display:flex;flex-direction:column;gap:3px;position:relative;text-align:left;background:#12151d;border:1px solid #232838;border-radius:12px;overflow:hidden;padding:0 0 8px;color:inherit;font:inherit}
+.live-card-wrap .live-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.live-card-wrap .live-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;background:rgba(220,38,38,.92);color:#fff;font-size:10.5px;font-weight:800;line-height:1.4}
+.live-card-wrap .live-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 8px 0;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+.live-card-wrap .live-card small{display:block;padding:0 8px;font-size:11px;color:#aeb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-shelf .shelf-row{align-items:stretch}

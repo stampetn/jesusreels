@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218h", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218i", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -498,7 +498,7 @@
             '<span class="sb-name">' + esc(v.a ? v.a + " — " + v.t : v.t) + '</span></span>' +
             '<span class="sb-cta">Full song →</span></button>'
         : "");
-    var pill = v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
+    var pill = v.liveLabel && PL.ctx && PL.ctx.live ? '<span class="live-feed-pill' + (v.replay ? " replay" : "") + '">' + esc(v.liveLabel) + "</span>" : v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
@@ -1020,20 +1020,21 @@
     el.innerHTML = '<a class="sr-donate-btn" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">Donate directly to ' + esc((s.title || "").replace(/^Who Is |\?$/g, "") || d.org) + ' ↗</a>' +
       '<div class="sr-donate-cap">Opens ' + esc(host) + " · Goes straight to " + esc(d.org) + (d.ein ? " (501(c)(3), EIN " + esc(d.ein) + ")" : "") + ". No in-app perks.</div>";
   }
-  function openList(items, idx, title, sid) {
+  function openList(items, idx, title, sid, mode) {
     if (!items.length) return;
     if (!PL.ctx) { leaveActive(); PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); try { history.pushState({ jrm: "series" }, ""); } catch (e) {} }
     var mLoc = sid && ((D.teenLocal[sid] && D.teenLocal[sid].musicTab && D.teenLocal[sid]) || (D.kidLocal[sid] && D.kidLocal[sid].musicTab && D.kidLocal[sid])) || null;
     var fromTab = PL.ctx ? PL.ctx.from : (curTab === "music" ? "music" : null);
-    PL.ctx = { sid: sid || null, title: title, music: !!mLoc, kind: mLoc ? mLoc.kind : null, from: fromTab }; showDonate(null);
+    PL.ctx = { sid: sid || null, title: title, music: !!mLoc, kind: mLoc ? mLoc.kind : null, from: fromTab, live: mode === "live" }; showDonate(null);
     document.body.classList.toggle("music-player", !!mLoc);
     document.body.classList.add("series-mode"); $("#seriesLane").classList.remove("hidden");
+    document.body.classList.toggle("live-mode", mode === "live");
     $("#slTitle").textContent = title;
     var nIt = items.filter(function (x) { return x.type !== "end"; }).length, unit = mLoc ? (mLoc.kind === "concert" || mLoc.kind === "sets" ? "videos" : mLoc.kind === "kids" ? "songs" : "tracks") : "parts";
-    $("#slSub").textContent = sid ? nIt + " " + unit + " · swipe sideways" : "Swipe up for more";
-    $("#slClose").setAttribute("aria-label", fromTab === "music" ? "Back to Music" : "Back from series");
+    $("#slSub").textContent = mode === "live" ? nIt + " streams · swipe up/down or left/right" : sid ? nIt + " " + unit + " · swipe sideways" : "Swipe up for more";
+    $("#slClose").setAttribute("aria-label", mode === "live" ? "Exit Live" : fromTab === "music" ? "Back to Music" : "Back from series");
     /* TA-36: always-visible, easy-to-read numbered episode pills (was dark thumbnails + a fold button that could hide them) */
-    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + (sid ? pillWord() + " " + (i + 1) : "Video " + (i + 1)) + '">' + (sid ? pillWord() + " " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
+    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + (sid ? pillWord() + " " + (i + 1) : "Video " + (i + 1)) + '">' + (mode === "live" ? (v.replay ? "▶ Replay " : "🔴 Live ") + (i + 1) : sid ? pillWord() + " " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
     setStripFold(false);
     switchTab("reels", true);
     requestAnimationFrame(function () { render(items, idx); });
@@ -1044,6 +1045,9 @@
     if (PL.items[PL.active] && PL.items[PL.active].type === "end") { var lp = s.querySelector('.sl-part[data-p="' + (PL.active - 1) + '"]'); if (lp) lp.classList.add("on"); }
     var on = s.querySelector(".sl-part.on"); if (on) s.scrollTo({ left: on.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2, behavior: "smooth" });
   }
+  /* TA-49: always-visible ◀ / ▶ steppers in the player lane (Series, Music, lists and Live) — outside the YouTube player, never covering it */
+  $("#slPrev").addEventListener("click", function () { if (PL.ctx && !PL.ctx.party) stepInPlayer(-1); });
+  $("#slNext").addEventListener("click", function () { if (PL.ctx && !PL.ctx.party) stepInPlayer(1); });
   $("#slStrip").addEventListener("click", function (e) { var b = e.target.closest(".sl-part"); if (b) goTo(+b.dataset.p); });
   /* TA-37: nearest standalone Reel at or after (then before) index i; skips Series clips and vibe shelves */
   function reelIdx(items, i) {
@@ -1057,7 +1061,7 @@
   var closeToMusic = false;
   function closeSeries(fromPop) {
     if (!PL.ctx) return; stopPartyPoll(); cleanPartyUrl(); closeToMusic = PL.ctx.from === "music"; leaveActive(); PL.ctx = null;
-    document.body.classList.remove("series-mode"); document.body.classList.remove("music-player"); $("#seriesLane").classList.add("hidden");
+    document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); document.body.classList.remove("music-player"); $("#seriesLane").classList.add("hidden");
     showDonate(null);
     /* TA-37: "Back to Reels" always lands on a standalone Reel of the main Reels feed. Before, it restored the saved feed spot, which is
      * often a Series-part clip woven into the feed (or a "Pick Your Next Vibe" shelf), so it looked like it opened another Series. */
@@ -1138,7 +1142,7 @@
     var b = e.target.closest(".lane"); if (!b) return;
     var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou") trainLanes([lane], 2); save();
     renderLanes(); b = $('.lane[data-lane="' + lane + '"]'); if (b) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-    if (PL.ctx) { PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden"); }
+    if (PL.ctx) { PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); $("#seriesLane").classList.add("hidden"); }
     switchTab("reels", true); render(buildFeed(), 0);
   });
 
@@ -1150,8 +1154,9 @@
     curTab = t;
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "v" + t.charAt(0).toUpperCase() + t.slice(1)); });
-    $("#seriesLane").classList.toggle("hidden", !(PL.ctx && PL.ctx.sid && t === "reels"));
-    document.body.classList.toggle("series-mode", !!(PL.ctx && PL.ctx.sid && t === "reels"));
+    $("#seriesLane").classList.toggle("hidden", !(PL.ctx && (PL.ctx.sid || PL.ctx.live) && t === "reels"));
+    document.body.classList.toggle("series-mode", !!(PL.ctx && (PL.ctx.sid || PL.ctx.live) && t === "reels"));
+    document.body.classList.toggle("live-mode", !!(PL.ctx && PL.ctx.live && t === "reels"));
     if (t !== "reels") { if (!PL.pip) { parkPlayer(false); hideUpNext(); } }
     else if (wasPip) { feedEl.scrollTop = Math.max(0, PL.active) * feedEl.clientHeight; if (PL.playing) host.classList.add("on"); placeHostSoon(); showCtl(); }
     else if (!silent && PL.on < 0 && PL.active >= 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; mount(PL.active); }
@@ -1166,7 +1171,7 @@
     var hadSeriesPush = !!(history.state && history.state.jrm === "series");
     stopPartyPoll(); cleanPartyUrl();
     leaveActive(); PL.ctx = null; closeToMusic = false;
-    document.body.classList.remove("series-mode"); document.body.classList.remove("music-player"); document.body.classList.remove("series-strip-off");
+    document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); document.body.classList.remove("music-player"); document.body.classList.remove("series-strip-off");
     $("#seriesLane").classList.add("hidden");
     showDonate(null);
     feedEl.style.overflowY = ""; feedEl.style.touchAction = "";
@@ -1209,6 +1214,55 @@
           '<b>' + esc(x.title || "Live Church Service") + '</b><small>' + esc(x.author || "Local Church") + '</small></button>' +
           '<button class="live-party-btn" type="button" data-live-party="' + i + '">🎉 Watch Party</button></div>';
       }).join("") + '</div></div>';
+  }
+
+  /* ---------- TA-49 (?v=1218i): Live feed = every active live stream (+ recent church replays when fewer than 5 are live), swipeable up/down AND left/right ---------- */
+  function churchReplayItems(exclude) {
+    var out = [], seen = {}, perSeries = {};
+    (exclude || []).forEach(function (id) { seen[id] = 1; });
+    /* series summaries carry no episodes: use the church clip pool (D.clips) + community series episodes */
+    var pool = (D.clips || []).map(function (c) { return { v: c.v, start: c.start | 0, end: c.end | 0, t: c.t, a: c.a, sid: c.sid || c.series || "", s: c.series || "" }; });
+    Object.keys(D.communityLocal || {}).forEach(function (k) {
+      var s = D.communityLocal[k]; if (!s || s.audience === "adult" || !Array.isArray(s.episodes)) return;
+      s.episodes.slice(0, 2).forEach(function (e) { pool.push({ v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: s.channel || "", sid: s.id, s: s.title || "" }); });
+    });
+    var churchy = function (c) { return /church|ministr|chapel|worship|sunday|service|fellowship|parish|cathedral|^clip-/.test(((c.a || "") + " " + (c.s || "") + " " + (c.sid || "")).toLowerCase()); };
+    pool.filter(churchy).concat(pool).forEach(function (c) {
+      if (out.length >= 12 || !c.v || seen[c.v] || DEAD.has(c.v)) return;
+      if ((perSeries[c.sid] || 0) >= 2) return;
+      seen[c.v] = 1; perSeries[c.sid] = (perSeries[c.sid] || 0) + 1;
+      var sunday = /sunday/i.test((c.t || "") + " " + (c.s || ""));
+      out.push({ type: "reel", id: "replay:" + c.v + ":" + c.start, v: c.v, start: c.start, end: c.end, t: c.t || c.s || "Church Replay", a: c.a || "Church", theme: "church worship replay", live: false, replay: true, liveLabel: sunday ? "Recent Sunday Replay" : "Church Replay", tier: 1 });
+    });
+    return out;
+  }
+  function buildLiveItems(startId) {
+    var seen = {}, items = [];
+    (D.liveChurches || []).forEach(function (x) {
+      if (!x || !x.id || seen[x.id] || DEAD.has(x.id)) return;
+      seen[x.id] = 1;
+      items.push({ type: "reel", id: "live:" + x.id, v: x.id, start: 0, end: 0, t: x.title || "Live Church Service", a: x.author || "Local Church", theme: "church worship live", live: true, liveLabel: "🔴 LIVE" + (x.viewers ? " · " + x.viewers + " watching" : ""), tier: 1 });
+    });
+    var liveN = items.length;
+    if (liveN < 5) items = items.concat(churchReplayItems(Object.keys(seen)));
+    var at = 0;
+    if (startId) { var k = items.findIndex(function (x) { return x.v === startId; }); if (k >= 0) at = k; }
+    return { items: items, at: at, liveN: liveN };
+  }
+  function openLiveFeed(startId, startObj) {
+    if (P && P.kids) return;
+    var go = function () {
+      var b = buildLiveItems(startId);
+      if (!b.items.length && startObj && startObj.id) { b.items = [{ type: "reel", id: "live:" + startObj.id, v: startObj.id, start: 0, end: 0, t: startObj.title || "Live Church Service", a: startObj.author || "Local Church", theme: "church worship live", live: true, liveLabel: "🔴 LIVE", tier: 1 }]; b.at = 0; }
+      if (!b.items.length) { toast("No live streams right now 🙏"); return; }
+      openList(b.items, b.at, "🔴 Live Now", null, "live");
+    };
+    if (D.liveChurches && D.liveChurches.length) return go();
+    getJSON("live-churches").then(function (d) { D.liveChurches = (d && Array.isArray(d.live)) ? d.live : []; D.liveFetchedAt = Date.now(); go(); }).catch(go);
+  }
+  function liveStepToast(dir, np, total) {
+    var it = PL.items[np];
+    toast((dir > 0 ? "▶ " : "◀ ") + (it && it.replay ? (it.liveLabel || "Church Replay") : "🔴 LIVE") + " · " + (np + 1) + " of " + total, 1300);
   }
   /* TA-44 (?v=1218e): "Live & Trending Today" Daily Pulse Strip (Adult & Teen only; strictly hidden in Kid Mode) */
   var pulseP = null;
@@ -1334,14 +1388,21 @@
     }
     var hero = list.find(function (s) { return s.featured; }) || list[0];
     if (!P.kids) { loadPulse(); loadLiveChurches(); loadWatchParties(); }
-    el.innerHTML = pulseStripHTML() + partyRailHTML() + liveRailHTML() + (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
+    /* TA-49: remember row scroll positions + page scroll so a data refresh never snaps a row back to the start mid-swipe */
+    var keepX = [].map.call(el.querySelectorAll(".shelf-row, .pulse-row"), function (r) { return r.scrollLeft; }), keepY = el.scrollTop;
+    var html = pulseStripHTML() + partyRailHTML() + liveRailHTML() + (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '" style="background-image:url(\'' + esc(hero.poster) + '\')"><div><small>' + (P.kids ? "KIDS PICK" : isTeen() ? "TEEN PICK" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel) + " · " + hero.count + " parts · tap to play</span></div></button>" : "") +
       shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
+    if (html !== el.__jrHtml) {
+      el.__jrHtml = html; el.innerHTML = html;
+      [].forEach.call(el.querySelectorAll(".shelf-row, .pulse-row"), function (r, i) { if (keepX[i]) r.scrollLeft = keepX[i]; });
+      if (keepY) el.scrollTop = keepY;
+    }
   }
   $("#seriesHome").addEventListener("click", function (e) {
     var pLive = e.target.closest("[data-pulse-live]");
     if (pLive) {
       var tl = (D.pulse && D.pulse.live && D.pulse.live.top) || (D.liveChurches && D.liveChurches[0]);
-      if (tl && tl.id) openList([{ type: "reel", id: "live:" + tl.id, v: tl.id, start: 0, end: 0, t: tl.title || "Live Church Service", a: tl.author || "Local Church", theme: "church worship live", live: true, tier: 1 }], 0, "🔴 Live Now", null);
+      if (tl && tl.id) openLiveFeed(tl.id, tl);
       return;
     }
     var pSpot = e.target.closest("[data-pulse-spot]");
@@ -1368,7 +1429,7 @@
     var lb = e.target.closest("[data-live-idx]");
     if (lb && D.liveChurches) {
       var x = D.liveChurches[+lb.dataset.liveIdx];
-      if (x && x.id) openList([{ type: "reel", id: "live:" + x.id, v: x.id, start: 0, end: 0, t: x.title || "Live Church Service", a: x.author || "Local Church", theme: "church worship live", live: true, tier: 1 }], 0, "🔴 Live Now", null);
+      if (x && x.id) openLiveFeed(x.id, x);
       return;
     }
     var b = e.target.closest("[data-sid]"); if (b) openFromCard(b, false);
@@ -1674,7 +1735,7 @@
     PL.webUnlocked = PL.webUnlocked || !!(navigator.userActivation ? navigator.userActivation.hasBeenActive : true);   /* picking a profile IS a tap */
     PL.sound = PL.webUnlocked && LS.get("jrm_sound", "on") !== "off";
     if (IS_IOS) PL.sound = false;   /* iOS blocks unmuted autoplay: start muted so the video plays inline right away; the next tap turns sound on */
-    PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); $("#seriesLane").classList.add("hidden");
+    PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); $("#seriesLane").classList.add("hidden");
     var lanes = (P.kids ? LANES_KIDS : isTeen() ? LANES_TEEN : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
@@ -2179,13 +2240,15 @@
   var partyListP = null;
   function loadWatchParties() {
     if (P && P.kids) return;
-    if (D.watchParties.length && Date.now() - D.partiesFetchedAt < 25000) return;
+    if (D.partiesFetchedAt && Date.now() - D.partiesFetchedAt < 25000) return;   /* TA-49: was `D.watchParties.length && ...`: with 0 live parties every render re-fetched and re-rendered forever, killing horizontal row scrolling */
     if (partyListP) return;
     partyListP = getJSON("party/list").then(function (d) {
       partyListP = null;
-      D.watchParties = (d && Array.isArray(d.parties)) ? d.parties : [];
+      var next = (d && Array.isArray(d.parties)) ? d.parties : [];
+      var changed = JSON.stringify(next) !== JSON.stringify(D.watchParties || []);
+      D.watchParties = next;
       D.partiesFetchedAt = Date.now();
-      if (curTab === "series" && !(P && P.kids)) renderSeriesHome();
+      if (changed && curTab === "series" && !(P && P.kids)) renderSeriesHome();
     }).catch(function () { partyListP = null; });
   }
   function partyRailHTML() {
@@ -2265,7 +2328,7 @@
     WP.id = st.id; WP.state = st; WP.synced = false;
     if (!PL.ctx) { PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); }
     PL.ctx = { party: true, partyId: st.id, from: curTab };
-    document.body.classList.remove("series-mode");
+    document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode");
     $("#seriesLane").classList.add("hidden");
     try {
       var u = new URL(location.href);
@@ -2359,26 +2422,40 @@
     var pos = parts.indexOf(PL.active), last = parts.length - 1;
     if (pos < 0) pos = dir > 0 ? last : 0;   /* on the Series-complete card: right = last part, left = first part */
     var np = dir > 0 ? pos + 1 : pos - 1;
-    if (np > last) { toast("You're on the last " + pillWord().toLowerCase() + " 🙏", 1300); return; }
-    if (np < 0) { toast("You're at the first " + pillWord().toLowerCase(), 1300); return; }
+    var liveM = !!(PL.ctx && PL.ctx.live);
+    if (np > last) { if (liveM) { np = 0; } else { toast("You're on the last " + pillWord().toLowerCase() + " 🙏", 1300); return; } }
+    if (np < 0) { if (liveM) { np = last; } else { toast("You're at the first " + pillWord().toLowerCase(), 1300); return; } }
     goTo(parts[np]);
-    toast((dir > 0 ? "▶ " : "◀ ") + pillWord() + " " + (np + 1) + " of " + parts.length, 1300);
+    if (liveM) liveStepToast(dir, np, parts.length); else toast((dir > 0 ? "▶ " : "◀ ") + pillWord() + " " + (np + 1) + " of " + parts.length, 1300);
   }
   function feedIsMultiPart(v) {
     if (!v) return false;
     if (v.type === "clip" && v.sid) return true;
     return !!(v.sid && (v.m | 0) > 1);
   }
-  var swX = 0, swY = 0, swT = 0, swV = null, swIn = false;
+  var swX = 0, swY = 0, swT = 0, swV = null, swIn = false, swLock = "";
+  function partyIsLive() { return !!(PL.ctx && PL.ctx.party && WP.state && WP.state.isLive && !(P && P.kids)); }
+  function leavePartyToLive(dir) {
+    var vid = WP.state && WP.state.videoId;
+    stopPartyPoll(); cleanPartyUrl();
+    var b = buildLiveItems(vid);
+    if (b.items.length < 2) { closeSeries(false); return; }
+    var at = b.at + dir; if (at >= b.items.length) at = 0; if (at < 0) at = b.items.length - 1;
+    PL.ctx = null;   /* openList then treats this as a fresh open and saves the Reels feed for Back */
+    openList(b.items, at, "🔴 Live Now", null, "live");
+    liveStepToast(dir, at, b.items.length);
+  }
   var SW_IGNORE = "input,textarea,select,.vbar.ticker,.sr-row,.mt-chips,.sl-strip,.shelf-row,input[type=range],.wp-dock,.wp-prayers";
   feedEl.addEventListener("touchstart", function (e) {
     swV = null; swIn = false;
     if (e.touches.length !== 1) return;
-    if (PL.ctx && PL.ctx.party) return;
+    if (PL.ctx && PL.ctx.party && !partyIsLive()) return;
     if (e.target.closest(SW_IGNORE)) return;
     var sl = e.target.closest(".slide");
     var v = sl && PL.items[slideIndex(sl)];
-    if (PL.ctx) {
+    if (PL.ctx && PL.ctx.party) {
+      swIn = true;
+    } else if (PL.ctx) {
       var multi = PL.items.filter(function (x) { return x && x.type !== "end"; }).length > 1;
       if (!multi) return;
       swIn = true;
@@ -2386,19 +2463,28 @@
       if (!feedIsMultiPart(v)) return;
       swV = v;
     }
-    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swT = Date.now();
+    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swT = Date.now(); swLock = "";
+  }, { passive: true });
+  /* TA-49: axis lock — once the finger clearly moves vertically, this gesture is a vertical scroll and never becomes a sideways step */
+  feedEl.addEventListener("touchmove", function (e) {
+    if ((!swV && !swIn) || swLock || !e.touches || e.touches.length !== 1) return;
+    var dx = e.touches[0].clientX - swX, dy = e.touches[0].clientY - swY;
+    if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.2) swLock = "v";
+    else if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) swLock = "h";
   }, { passive: true });
   feedEl.addEventListener("touchend", function (e) {
-    var v = swV, inP = swIn; swV = null; swIn = false;
+    var v = swV, inP = swIn, lock = swLock; swV = null; swIn = false; swLock = "";
     if ((!v && !inP) || !e.changedTouches || !e.changedTouches.length) return;
+    if (lock === "v") return;
     var t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
-    if (Date.now() - swT > 900) return;
-    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-      if (inP) { if (PL.ctx && !PL.ctx.party) stepInPlayer(dx < 0 ? 1 : -1); }
+    if (Date.now() - swT > 1200) return;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (inP && PL.ctx && PL.ctx.party) { if (partyIsLive()) leavePartyToLive(dx < 0 ? 1 : -1); }
+      else if (inP) { if (PL.ctx && !PL.ctx.party) stepInPlayer(dx < 0 ? 1 : -1); }
       else if (!PL.ctx) stepSeriesPart(v, dx < 0 ? 1 : -1);
     }
   }, { passive: true });
-  feedEl.addEventListener("touchcancel", function () { swV = null; swIn = false; }, { passive: true });
+  feedEl.addEventListener("touchcancel", function () { swV = null; swIn = false; swLock = ""; }, { passive: true });
 
   /* ---------- TA-44 (?v=1218e): Owner Live Intel Dashboard (?intel=1) ---------- */
   function openIntelModal() {
