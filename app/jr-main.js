@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218n", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218o", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -12,25 +12,82 @@
   };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
-  /* ---------- TA-47 (?v=1218l): Data Saver (jr_data_saver_v1) + Crisp 16:9 Thumbnails (NEVER 4:3 hqdefault) ---------- */
+  /* ---------- TA-58 (?v=1218o): Data Saver AUTO by default - adapts to live network + device (jr_data_saver_v1: unset/"auto" = Auto, "1" = Always On, "0" = Always Off) ----------
+   * Crisp 16:9 Thumbnails (NEVER 4:3 hqdefault): mqdefault in light mode, maxresdefault otherwise. */
   var DATA_SAVER_KEY = "jr_data_saver_v1";
-  function isDataSaver() {
+  var slowNetObserved = false, fastFetchStreak = 0;   /* iOS/Safari fallback: real timing of our own API fetches */
+  function dataSaverMode() {
     try {
       var v = localStorage.getItem(DATA_SAVER_KEY);
-      if (v === "1") return true;
-      if (v === "0") return false;
-      return !!(navigator.connection && navigator.connection.saveData === true);
-    } catch (e) { return false; }
+      if (v === "1" || v === "on") return "on";
+      if (v === "0" || v === "off") return "off";
+      return "auto";
+    } catch (e) { return "auto"; }
   }
-  function setDataSaver(on) {
-    try { localStorage.setItem(DATA_SAVER_KEY, on ? "1" : "0"); } catch (e) {}
-    document.body.classList.toggle("data-saver", !!on);
-    if (curTab === "series") { var sh = $("#seriesHome"); if (sh) sh.__jrHtml = ""; renderSeriesHome(); }
-    if (curTab === "live") renderLiveHome();
-    if (curTab === "music") renderMusicHome();
-    if (curTab === "profile") renderProfile();
+  function lowDataReason() {
+    try {
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (c) {
+        if (c.saveData === true) return "slow net";
+        var et = String(c.effectiveType || "");
+        if (et === "slow-2g" || et === "2g" || et === "3g") return "slow net";
+        if (typeof c.downlink === "number" && c.downlink > 0 && c.downlink < 2.0) return "slow net";
+        if (typeof c.rtt === "number" && c.rtt >= 350) return "slow net";
+      }
+      if ((typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2) ||
+          (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)) return "low RAM";
+      if (slowNetObserved) return "slow net";
+    } catch (e) {}
+    return "";
+  }
+  function detectLowData() { return !!lowDataReason(); }
+  function isDataSaver() {
+    var m = dataSaverMode();
+    if (m === "on") return true;
+    if (m === "off") return false;
+    return detectLowData();
+  }
+  function dataSaverLabel() {
+    var m = dataSaverMode();
+    if (m === "on") return "Always On · Less data";
+    if (m === "off") return "Always Off · HD";
+    var r = lowDataReason();
+    return r ? ("Auto · Light (" + r + ")") : "Auto · HD (fast net)";
+  }
+  function applyDataSaver(force) {
+    var on = isDataSaver(), was = document.body.classList.contains("data-saver");
+    document.body.classList.toggle("data-saver", on);
+    if (!force && was === on) { try { if (typeof curTab !== "undefined" && curTab === "profile") renderProfile(); } catch (e) {} return; }
+    try {
+      if (typeof curTab === "undefined") return;
+      if (curTab === "series") { var sh = $("#seriesHome"); if (sh) sh.__jrHtml = ""; renderSeriesHome(); }
+      if (curTab === "live") renderLiveHome();
+      if (curTab === "music") renderMusicHome();
+      if (curTab === "profile") renderProfile();
+    } catch (e) {}
+  }
+  function setDataSaverMode(m) {
+    try { localStorage.setItem(DATA_SAVER_KEY, m === "on" ? "1" : m === "off" ? "0" : "auto"); } catch (e) {}
+    applyDataSaver(true);
+  }
+  function setDataSaver(on) { setDataSaverMode(on ? "on" : "off"); }
+  function cycleDataSaver() {
+    var m = dataSaverMode();
+    setDataSaverMode(m === "auto" ? "on" : m === "on" ? "off" : "auto");
+    toast("📶 Data Saver · " + dataSaverLabel(), 2400);
+  }
+  function noteFetchMs(ms) {
+    var before = slowNetObserved;
+    if (ms >= 1200) { slowNetObserved = true; fastFetchStreak = 0; }
+    else if (ms < 450) { fastFetchStreak++; if (fastFetchStreak >= 2) slowNetObserved = false; }
+    else fastFetchStreak = 0;
+    if (before !== slowNetObserved && dataSaverMode() === "auto") applyDataSaver(false);
   }
   document.body.classList.toggle("data-saver", isDataSaver());
+  try {
+    var JR_CONN = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (JR_CONN && typeof JR_CONN.addEventListener === "function") JR_CONN.addEventListener("change", function () { if (dataSaverMode() === "auto") applyDataSaver(false); });
+  } catch (e) {}
 
   function ytIdFromUrl(u) {
     var m = String(u || "").match(/(?:ytimg\.com\/vi\/|youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
@@ -131,7 +188,7 @@
     return sc;
   }
   function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.add("hidden"); }, ms || 1800); }
-  function getJSON(p) { return fetch(API + p).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function getJSON(p) { var t0 = Date.now(); return fetch(API + p).then(function (r) { noteFetchMs(Date.now() - t0); return r.ok ? r.json() : null; }).catch(function () { noteFetchMs(Date.now() - t0); return null; }); }
   function postJSON(p, b) { return fetch(API + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return null; }); }).catch(function () { return null; }); }
 
   /* ---------- device + profiles (state 100% isolated per profile) ---------- */
@@ -1904,7 +1961,7 @@
       (P.kids ? "" : volProfileCardHTML()) +
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (P.kids ? "" : '<div class="psec">Parental controls</div><button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Default PIN is 1234 · change it" : "Custom PIN set") + " ›</small></button>") +
-      '<button class="prow" data-p="datasaver" type="button">📶 Data Saver <small>' + (isDataSaver() ? "On · Less data" : "Off · HD thumbs") + " ›</small></button>" +
+      '<button class="prow" data-p="datasaver" type="button">📶 Data Saver <small>' + esc(dataSaverLabel()) + " ›</small></button>" +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
@@ -1913,7 +1970,7 @@
   $("#profileView").addEventListener("click", function (e) {
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "bug") { openBugModal(); }
-    else     if (a === "datasaver") { setDataSaver(!isDataSaver()); toast(isDataSaver() ? "📶 Data Saver ON · Lighter thumbs & less data" : "Data Saver OFF · HD thumbnails"); }
+    else     if (a === "datasaver") { cycleDataSaver(); }
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "pif") openPayItForwardModal();
@@ -3128,6 +3185,10 @@
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
     taste: function () { return loadTaste(); },
     dataSaver: function () { return isDataSaver(); },
+    dataSaverMode: function () { return dataSaverMode(); },
+    dataSaverLabel: function () { return dataSaverLabel(); },
+    detectLowData: function () { return detectLowData(); },
+    setDataSaverMode: setDataSaverMode,
     setDataSaver: setDataSaver,
     goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, startWatchParty: function (i) { var v = PL.items[i == null ? PL.active : i]; if (v) startWatchParty(v); }, openWatchParty: function (id) { openWatchParty(id); }, openIntel: openIntelModal, ended: function () { onEnded(PL.active); } };
   showPicker(false);
