@@ -840,6 +840,8 @@
     otherBase.forEach(function (v) { if (v.tier === 3) olow.push(v); else (inLane(v, lane) ? om : orst).push(v); });
     var otherQ = prioritizeUnseen(om.concat(orst).concat(olow), seenMap, 16);
 
+    if (lane === "dramas" && !isTeen()) { seriesQ = seriesQ.filter(reelIsDrama); musicQ = []; otherQ = otherQ.filter(reelIsDrama); }
+    if (!isTeen()) { seriesQ = seriesQ.filter(function (c) { return !reelIsNonEn(c); }); otherQ = otherQ.filter(function (c) { return !reelIsNonEn(c); }); musicQ = musicQ.filter(function (c) { return !reelIsNonEn(c); }); }
     /* Interleave pattern (5-slot cycle = 60% Series Shorts + 20% Music Chorus-Drop Shorts + 20% Other/Fresh = 80% original Shorts) */
     var pattern = ["s", "s", "m", "s", "o"];
     var out = [], seenKey = {}, lastSid = "", lastArtist = "", safety = 0;
@@ -863,6 +865,7 @@
       if (pick.sid) lastSid = pick.sid;
       if (pick.a) lastArtist = String(pick.a).toLowerCase();
     }
+    out = reelTuneFeed(out);   /* TA-73: day-of-week mood + Amen/taste weighting inside each kind, unseen first */
     out = ensureFreshOpener(out);
     /* Pick Your Next Vibe shelf every ~11 Reels */
     var fin = [];
@@ -1700,6 +1703,7 @@
     if (!MS) { el.innerHTML = '<div class="empty">Music is loading… pull down to refresh.</div>'; return; }
     var chip = MT.chip;
     var pls = MS.playlists.filter(function (pl) { return D.teenLocal[pl.id]; });
+    if (!isTeen()) { renderMusicPrime(el, MS, pls.filter(mtEnPl)); return; }   /* TA-73: Prime-style Adult Music */
     var html = '<div class="mt-head"><h2><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>Christian Music</h2><p>Real official artists · workout, dance party, rock, EDM, concerts & albums</p></div>' +
       '<div class="mt-chips" role="tablist">' + MT_CHIPS.map(function (c) { return '<button type="button" class="mt-chip' + (c[0] === chip ? " on" : "") + '" data-chip="' + c[0] + '" role="tab">' + c[1] + "</button>"; }).join("") + "</div>";
     var shown = 0;
@@ -1742,18 +1746,229 @@
   document.addEventListener("click", function (e) {
     var dpb = e.target.closest("#musicHome [data-mtdia]");
     if (dpb) { MT.dia = dpb.dataset.mtdia || "all"; renderMusicHome(); return; }
+    var mc = e.target.closest("#musicHome [data-mchip]");
+    if (mc) { MT.chip = mc.dataset.mchip || "all"; renderMusicHome(); $("#musicHome").scrollTop = 0; return; }
+    var mn = e.target.closest("#musicHome [data-mtnav]");
+    if (mn) { var hs = $("#mtHero"); mtHeroShow(mtHeroAt + (+mn.dataset.mtnav || 1)); return; }
+    var md = e.target.closest("#musicHome [data-mtdot]");
+    if (md) { mtHeroShow(+md.dataset.mtdot || 0); return; }
     var c = e.target.closest("#musicHome .mt-chip");
     if (c) { MT.chip = c.dataset.chip; renderMusicHome(); $("#musicHome").scrollTop = 0; return; }
     var b = e.target.closest("#musicHome [data-mt]");
-    if (b) { recordTaste({ lanes: ["worship"], a: b.querySelector(".t") ? b.querySelector(".t").textContent : "worship" }, 2); openSeries(b.dataset.mt, +b.dataset.part || 0, !!(P && P.kids)); }
+    if (b) { if (/^mt-/.test(b.dataset.mt || "") && !/^mt-(kids|tagalog|bisaya|ilocano|kapampangan)/.test(b.dataset.mt)) mtRemember(b.dataset.mt); recordTaste({ lanes: ["worship"], a: b.querySelector(".t") ? b.querySelector(".t").textContent : "worship" }, 2); openSeries(b.dataset.mt, +b.dataset.part || 0, !!(P && P.kids)); }
   });
+
+
+  /* ---------- TA-73 (?v=1219a): Prime-style Music tab (Adult) ---------- */
+  var MT_PRIME = [["all", "All"], ["worship", "Worship"], ["workout", "Workout & EDM"], ["rock", "Rock & Hard Rock"], ["concerts", "Concerts & Live"], ["albums", "Albums"], ["ph", "🌏 World"]];
+  var MT_WORK = { workout: 1, party: 1, dance: 1, rave: 1, hiphop: 1 };
+  function mtEnPl(pl) { return !!pl && !/tagalog|bisaya|ilocano|kapampangan|dialect/i.test(pl.id) && !PV_NONEN_RE.test((pl.title || "") + " " + (pl.sub || "")); }
+  function mtKey() { return "jr_music_played_" + ((P && P.id) || "x"); }
+  function mtRemember(id) { try { var a = LS.get(mtKey(), []); if (!Array.isArray(a)) a = []; a = [id].concat(a.filter(function (x) { return x !== id; })).slice(0, 12); LS.set(mtKey(), a); } catch (e) {} }
+  function mtPlayed() { var a = []; try { a = LS.get(mtKey(), []); } catch (e) {} return Array.isArray(a) ? a : []; }
+  function mtPvCard(pl, badge) {
+    var eps = pl.tracks || [], k = pl.kind || "mix", n = eps.length;
+    var b = badge || (k === "album" ? "💿 ALBUM" : k === "concert" || k === "sets" ? "🎤 LIVE" : n + (n === 1 ? " TRACK" : " TRACKS"));
+    return '<button class="mt-card pv-card mt-pv" type="button" data-mt="' + esc(pl.id) + '"><div class="th mt-th">' + thumbImgHTML(eps[0], "th-img", false) + '<b class="mt-pvb">' + esc(b) + '</b><span class="pv-play" aria-hidden="true">▶</span></div><div class="t">' + esc(pl.title) + '</div><div class="c">' + esc(pl.sub || "") + "</div></button>";
+  }
+  function mtPvRow(title, list, see, key, badge, sub) {
+    if (!list.length) return "";
+    return '<section class="shelf pv-shelf" data-shelf="' + esc(key) + '"><div class="pv-rh"><div class="mt-rh-t"><h4>' + title + "</h4>" + (sub ? '<span class="mt-rh-s">' + esc(sub) + "</span>" : "") + "</div>" +
+      (see ? '<button class="pv-see" type="button" data-mchip="' + esc(see) + '">See all <span aria-hidden="true">›</span></button>' : "") +
+      '</div><div class="shelf-row pv-row">' + list.map(function (pl) { return mtPvCard(pl, badge); }).join("") + "</div></section>";
+  }
+  function mtMood() {
+    var d = new Date().getDay();
+    if (d === 0) return { label: "☀️ Sunday Worship Mix", sub: "Worship favorites & live worship sessions", pick: function (pl) { return pl.shelf === "worship" || (pl.chips || []).indexOf("worship") >= 0; } };
+    if (d === 5 || d === 6) return { label: "🎉 Weekend Praise Party", sub: "Dance party & feel-good favorites for the weekend", pick: function (pl) { return pl.shelf === "party" || pl.shelf === "dance"; } };
+    if (d === 1) return { label: "🔥 Monday Motivation", sub: "High-energy workout & rock mixes to start the week", pick: function (pl) { return pl.shelf === "workout" || pl.shelf === "rock"; } };
+    if (d === 3) return { label: "🎸 Midweek Rock Recharge", sub: "Christian rock & hard rock anthems", pick: function (pl) { return pl.shelf === "rock" || (pl.chips || []).indexOf("rock") >= 0; } };
+    return { label: "⚡ Weekday Energy Mix", sub: "Workout, EDM & dance to power your day", pick: function (pl) { return !!MT_WORK[pl.shelf]; } };
+  }
+  function mtHeroHTML(hero) {
+    if (!hero.length) return "";
+    return '<div class="pv-hero mt-hero" id="mtHero" aria-roledescription="carousel">' + hero.map(function (h, i) {
+      var pl = h.pl, eps = pl.tracks || [];
+      return '<div class="pv-slide mt-slide' + (i === 0 ? " on" : "") + '" data-mt="' + esc(pl.id) + '" data-hi="' + i + '" role="button" tabindex="0" aria-label="' + esc(pl.title) + '">' +
+        thumbImgHTML(eps[0], "pv-hero-img", i === 0) +
+        '<div class="pv-hero-ov"><span class="pv-tag">' + esc(h.tag) + "</span><h3>" + esc(pl.title) + '</h3><p class="pv-meta">' + esc((pl.sub || "Official artist") + " · " + eps.length + " tracks") + "</p>" +
+        '<span class="pv-cta">▶ Play Now</span></div></div>';
+    }).join("") +
+      (hero.length > 1 ? '<button class="pv-hn pv-prev" type="button" data-mtnav="-1" aria-label="Previous featured">‹</button><button class="pv-hn pv-next" type="button" data-mtnav="1" aria-label="Next featured">›</button>' +
+      '<div class="pv-dots">' + hero.map(function (h, i) { return '<button type="button" class="pv-dot' + (i === 0 ? " on" : "") + '" data-mtdot="' + i + '" aria-label="Featured ' + (i + 1) + '"></button>'; }).join("") + "</div>" : "") + "</div>";
+  }
+  var mtHeroTimer = 0, mtHeroAt = 0;
+  function mtHeroShow(i) {
+    var h = $("#mtHero"); if (!h) return;
+    var s = h.querySelectorAll(".mt-slide"), d = h.querySelectorAll(".pv-dot"); if (!s.length) return;
+    mtHeroAt = ((i % s.length) + s.length) % s.length;
+    [].forEach.call(s, function (x, k) { x.classList.toggle("on", k === mtHeroAt); });
+    [].forEach.call(d, function (x, k) { x.classList.toggle("on", k === mtHeroAt); });
+  }
+  function mtHeroAuto() {
+    clearInterval(mtHeroTimer);
+    mtHeroTimer = setInterval(function () { if (curTab !== "music" || document.hidden || !$("#mtHero")) return; mtHeroShow(mtHeroAt + 1); }, 7000);
+  }
+  function renderMusicPrime(el, MS, pls) {
+    var chip = MT.chip;
+    if (!MT_PRIME.some(function (p) { return p[0] === chip; }) && chip !== "ph") { chip = "all"; MT.chip = "all"; }
+    var bar = '<nav class="pv-bar mt-bar" aria-label="Music categories">' + MT_PRIME.map(function (c) { return '<button type="button" class="pv-pill mt-chip' + (c[0] === chip ? " on" : "") + '" data-chip="' + c[0] + '" aria-pressed="' + (c[0] === chip) + '">' + c[1] + "</button>"; }).join("") + "</nav>";
+    var html = bar, body = "";
+    if (chip === "ph") {   /* unchanged TA-71 Philippines dialect hub, opt-in only */
+      var dm = D.dialectMusic || { bisaya: [], ilocano: [], kapampangan: [] };
+      var twp = D.teenLocal["mt-tagalog-worship"];
+      var dia = MT.dia || "all";
+      var diaSongs = function (plId, list, badge) {
+        return (list || []).map(function (e, i) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + i + '"><div class="mt-th">' + thumbImgHTML(e.v, "mt-img", false) + '<span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span></div><div class="t">' + esc(e.t) + '</div><div class="c">' + esc(e.a || "") + '</div></button>'; }).join("");
+      };
+      body += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Tagalog, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
+      var shelf = function (key, title, b) { return b ? '<div class="shelf mt-shelf" data-shelf="' + key + '"><h4>' + title + '</h4><div class="shelf-row">' + b + "</div></div>" : ""; };
+      var byArtist = function (list, plId) {
+        var order = [], groups = {};
+        list.forEach(function (e, i) { var a = e.a || "Artist"; if (!groups[a]) { groups[a] = []; order.push(a); } groups[a].push([e, i]); });
+        return order.map(function (a) { return '<div class="shelf mt-shelf" data-shelf="bisaya-artist"><h4>' + esc(a) + ' <small class="mt-dia-tag">Bisaya</small></h4><div class="shelf-row">' + groups[a].map(function (p) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + p[1] + '"><div class="mt-th">' + thumbImgHTML(p[0].v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(p[0].t) + '</div><div class="c">' + esc(a) + '</div></button>'; }).join("") + "</div></div>"; }).join("");
+      };
+      var any = 0;
+      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { body += shelf("tagalog-worship", "🇵🇭 Tagalog Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 TAGALOG")); any++; }
+      if (dia === "all" && dm.bisaya.length) { body += shelf("bisaya-worship", "🇵🇭 Bisaya Worship <small class=\"mt-dia-tag\">" + dm.bisaya.length + " songs</small>", diaSongs("mt-bisaya-worship", dm.bisaya, "🙌 BISAYA")); any++; }
+      if (dia === "bisaya" && dm.bisaya.length) { body += byArtist(dm.bisaya, "mt-bisaya-worship"); any++; }
+      if ((dia === "all" || dia === "ilocano") && dm.ilocano.length) { body += shelf("ilocano-worship", "🇵🇭 Ilocano Worship <small class=\"mt-dia-tag\">ANCLA Gospel Music Singers</small>", diaSongs("mt-ilocano-worship", dm.ilocano, "🙌 ILOCANO")); any++; }
+      if ((dia === "all" || dia === "more") && dm.kapampangan.length) { body += shelf("kapampangan-hymns", "🇵🇭 Kapampangan Hymns <small class=\"mt-dia-tag\">MayapAAnak</small>", diaSongs("mt-kapampangan-hymns", dm.kapampangan, "🙌 KAPAMPANGAN")); any++; }
+      if (!any) body += '<div class="empty">Nothing here yet.</div>';
+    } else if (chip === "all") {
+      var mood = mtMood(), wk = "w" + fzWeek();
+      var seen = {};
+      var take = function (list, n) { var out = []; list.forEach(function (pl) { if (out.length < n && !seen[pl.id]) { seen[pl.id] = 1; out.push(pl); } }); return out; };
+      var rot = function (list, seed) { return list.slice().sort(function (a, b) { return fzHash(seed + "|" + a.id) - fzHash(seed + "|" + b.id); }); };
+      var byShelf = function (names) { return pls.filter(function (pl) { return names.indexOf(pl.shelf) >= 0; }); };
+      var heroPool = rot(pls.filter(function (pl) { return mood.pick(pl) || pl.shelf === "worship"; }), "mhero|" + wk + "|" + new Date().getDay());
+      var hero = take(heroPool, 3).map(function (pl, i) { return { pl: pl, tag: i === 0 ? mood.label : "♫ Featured · Real Official Artists" }; });
+      hero.forEach(function (h, i) { h.tag = i === 0 ? mood.label : "♫ Featured · Real Official Artists"; });
+      var moodItems = take(rot(pls.filter(mood.pick), "mood|" + wk + "|" + new Date().getDay()), 8);
+      var fresh = take(rot(pls, "mnew|" + wk), 8);
+      var played = mtPlayed().map(function (id) { return pls.filter(function (pl) { return pl.id === id; })[0]; }).filter(Boolean);
+      var because = [];
+      if (played.length) {
+        var last = played[0], rel = pls.filter(function (pl) { return pl.shelf === last.shelf || (pl.chips || []).some(function (c) { return (last.chips || []).indexOf(c) >= 0; }); });
+        because = take(played.slice(1).concat(rot(rel, "mbec|" + last.id)), 8);
+      }
+      var workout = take(byShelf(["workout", "party", "dance", "rave", "hiphop"]), 12);
+      var rock = take(pls.filter(function (pl) { return pl.shelf === "rock" || (pl.shelf === "albums" && (pl.chips || []).indexOf("rock") >= 0) || (pl.shelf === "concerts" && (pl.chips || []).indexOf("rock") >= 0); }), 10);
+      var concerts = take(byShelf(["concerts"]).concat(pls.filter(function (pl) { return pl.kind === "sets"; })), 8);
+      var albums = take(byShelf(["albums", "worship"]), 12);
+      var rest = take(pls, 40);
+      body = '<div class="fz-mood mt-mood" data-mood="music"><span class="fz-mood-k">♫ Christian Music</span><span class="fz-mood-s">Real official artists, bands &amp; labels · ad-free</span></div>' +
+        mtHeroHTML(hero) +
+        mtPvRow(mood.label, moodItems, "", "mood-mix", "", mood.sub) +
+        mtPvRow("✨ New This Week", fresh, "", "new-week", "NEW") +
+        (because.length >= 3 ? mtPvRow("Because You Listened · " + esc(played[0].title), because, "", "because-listened") : "") +
+        mtPvRow("🔥 Workout &amp; Dance / EDM", workout, "workout", "workout") +
+        mtPvRow("🎸 Christian Rock &amp; Hard Rock", rock, "rock", "rock") +
+        mtPvRow("🎤 Live Concerts &amp; Sessions", concerts, "concerts", "concerts") +
+        mtPvRow("💿 Full Albums &amp; Worship", albums, "albums", "albums") +
+        mtPvRow("More Music", rest, "", "more");
+    } else {
+      var match = function (pl) {
+        var ch = pl.chips || [];
+        if (chip === "workout") return !!MT_WORK[pl.shelf] || ch.indexOf("workout") >= 0 || ch.indexOf("dance") >= 0;
+        if (chip === "rock") return pl.shelf === "rock" || ch.indexOf("rock") >= 0;
+        if (chip === "worship") return pl.shelf === "worship" || ch.indexOf("worship") >= 0;
+        return pl.shelf === chip || ch.indexOf(chip) >= 0;
+      };
+      var list = pls.filter(match), label = (MT_PRIME.filter(function (p) { return p[0] === chip; })[0] || ["", "Music"])[1];
+      body = list.length ? '<section class="shelf pv-shelf pv-gridsec" data-shelf="' + esc(chip) + '"><div class="pv-rh"><h4>' + esc(label) + '</h4><span class="pv-count">' + list.length + '</span></div><div class="pv-grid mt-grid">' + list.map(function (pl) { return mtPvCard(pl); }).join("") + "</div></section>" : '<div class="empty">Nothing here yet.</div>';
+    }
+    html += '<div class="pv-body">' + body + '<p class="mt-foot">Every track is from a real official artist, VEVO, label or Topic channel.</p></div>';
+    el.classList.add("pv-on", "mt-prime");
+    if (html !== el.__jrHtml) { el.__jrHtml = html; el.innerHTML = html; }
+    mtHeroAt = 0; mtHeroAuto();
+    var on = el.querySelector(".mt-chip.on"); if (on && chip !== "all") try { on.parentElement.scrollTo({ left: Math.max(0, on.offsetLeft - (on.parentElement.clientWidth - on.offsetWidth) / 2) }); } catch (e) {}
+  }
+
+
+  /* ---------- TA-73 (?v=1219a): Reels Prime styling, Dramas pill, Browse sheet, freshness & taste tuning ---------- */
+  var REEL_NONEN_RE = /\b(asia|tagalog|filipino|pinoy|pilipinas|bisaya|cebuano|ilocano|kapampangan|waray|hiligaynon|ilonggo|bicolano|dios|panginoon|salamat|opo)\b/i;
+  function reelIsNonEn(v) { return !!(v && (v.lang || v.dialect || v.ph || REEL_NONEN_RE.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "")))); }
+  function reelIsDrama(v) { return !!(v && (v.dramaSlice || /^dm:/.test(v.id || "") || /^dm-/.test(v.sid || ""))); }
+  function reelDayBoost(v) {
+    var d = new Date().getDay(), tx = ((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.lanes || []).join(" ")).toLowerCase();
+    if (d === 0) return /worship|praise|church|sermon|hymn/.test(tx) ? 3 : 0;
+    if (d === 5 || d === 6) return reelIsDrama(v) || /movie|film|drama/.test(tx) ? 3 : 0;
+    if (d === 3) return /bible|jesus|gospel|parable/.test(tx) ? 2 : 0;
+    return /testimon|story|stories/.test(tx) ? 1.5 : 0;
+  }
+  function reelTune(list) {
+    if (!list || !list.length || (P && P.kids)) return list;
+    var day = new Date().getDay();
+    return list.map(function (v, i) { var am = (S.am && S.am[v.id]) || 0; return { v: v, i: i, k: reelDayBoost(v) + Math.min(4, am * 1.5) + tasteScoreOf(v) * 0.5 + ((fzHash("d" + day + "|" + (v.id || v.v)) % 100) / 100) }; })
+      .sort(function (a, b) { return (b.k - a.k) || (a.i - b.i); }).map(function (x) { return x.v; });
+  }
+  function reelTuneFeed(out) {
+    if (!out || (P && P.kids)) return out;
+    /* keep the 5-slot mix (series / music / other) but order each kind by day mood + Amen taste, fresh-first stays from prioritizeUnseen */
+    var idx = { s: [], m: [], o: [] }, kinds = [];
+    out.forEach(function (v) { if (!v || v.type === "vibe") { kinds.push(null); return; } var k = reelIsDrama(v) || v.sid ? "s" : v.music ? "m" : "o"; kinds.push(k); idx[k].push(v); });
+    var seen = getSeenReels();
+    ["s", "m", "o"].forEach(function (k) {
+      var un = idx[k].filter(function (v) { return !isReelSeen(v, seen); }), sn = idx[k].filter(function (v) { return isReelSeen(v, seen); });
+      idx[k] = reelTune(un).concat(sn);
+    });
+    var pos = { s: 0, m: 0, o: 0 };
+    return out.map(function (v, i) { var k = kinds[i]; return k ? idx[k][pos[k]++] : v; });
+  }
+  function rbShelf(title, items, key) {
+    if (!items.length) return "";
+    return '<section class="shelf pv-shelf" data-shelf="' + key + '"><div class="pv-rh"><h4>' + title + '</h4><span class="pv-count">' + items.length + '</span></div><div class="shelf-row pv-row">' + items.map(function (v) {
+      return '<button class="pv-card rb-card" type="button" data-rbv="' + esc(v.id || v.v) + '"><div class="th">' + thumbImgHTML(v.v, "th-img", false) + '<span class="pv-play" aria-hidden="true">▶</span></div><div class="t">' + esc(v.t || "") + '</div><div class="c">' + esc(v.a || v.series || "") + "</div></button>";
+    }).join("") + "</div></section>";
+  }
+  var RB = { items: {} };
+  function openReelBrowse() {
+    var sh = $("#reelBrowse"); if (!sh || !D.ready) return;
+    var pool = [], seen = {};
+    var add = function (list) { (list || []).forEach(function (v) { var id = v && (v.id || v.v); if (!id || seen[id] || !v.v || DEAD.has(v.v) || blocked(v) || !okForProfile(v) || reelIsNonEn(v)) return; seen[id] = 1; pool.push(v); }); };
+    if (P && P.kids) add(D.kidReels);
+    else {
+      if (!isTeen()) add(D.dramaClips);
+      add(D.bibleClips); add(D.communityClips); add(D.clips); add(D.musicShorts); add(isTeen() ? D.teenReels : D.reels);
+    }
+    RB.items = {}; pool.forEach(function (v) { RB.items[v.id || v.v] = v; });
+    var wk = "rb" + fzWeek(), day = new Date().getDay();
+    var rot = function (l, seed) { return l.slice().sort(function (a, b) { return fzHash(seed + "|" + (a.id || a.v)) - fzHash(seed + "|" + (b.id || b.v)); }); };
+    var used = {}, take = function (l, n) { var o = []; l.forEach(function (v) { var id = v.id || v.v; if (o.length < n && !used[id]) { used[id] = 1; o.push(v); } }); return o; };
+    var seenMap = getSeenReels();
+    var fresh = take(rot(pool.filter(function (v) { return !isReelSeen(v, seenMap); }), wk + "|new" + day), 10);
+    var drama = take(rot(pool.filter(reelIsDrama), wk + "|dr"), 10);
+    var worship = take(rot(pool.filter(function (v) { return v.music || (v.lanes || []).indexOf("worship") >= 0 || /worship|praise/i.test((v.t || "") + " " + (v.a || "")); }), wk + "|wo"), 10);
+    var trend = take(pool.filter(isTrending).concat(reelTune(pool)), 10);
+    sh.innerHTML = '<div class="rb-sheet" role="dialog" aria-modal="true" aria-label="Browse Reels"><div class="rb-top"><b>Browse Reels</b><button type="button" class="rb-x" data-rbx="1" aria-label="Close browse">✕</button></div><div class="rb-body pv-on">' +
+      rbShelf("✨ New Drops", fresh, "rb-new") + rbShelf("🎬 Drama Cliffhangers", drama, "rb-drama") + rbShelf("🙌 Worship Drops", worship, "rb-worship") + rbShelf("🔥 Trending", trend, "rb-trend") +
+      '</div></div>';
+    sh.classList.remove("hidden");
+    document.body.classList.add("rb-open");
+  }
+  function closeReelBrowse() { var sh = $("#reelBrowse"); if (sh) sh.classList.add("hidden"); document.body.classList.remove("rb-open"); }
+  function playReelFromBrowse(id) {
+    var v = RB.items[id]; closeReelBrowse(); if (!v) return;
+    if (PL.ctx) { PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); $("#seriesLane").classList.add("hidden"); }
+    S.lane = "foryou"; save(); renderLanes();
+    switchTab("reels", true);
+    var base = (PL.feedItems && PL.feedItems.length && !PL.ctx) ? PL.feedItems : buildFeed();
+    var feed = base.filter(function (x) { return x && (x.id || x.v) !== (v.id || v.v) && !(v.v && x.v === v.v); });
+    PL.feedItems = null;
+    render([v].concat(feed), 0);
+  }
 
   /* ---------- lanes bar ---------- */
   function renderLanes() {
     var L = P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT;
-    $("#lanes").innerHTML = L.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("");
+    var LL = L.slice();
+    if (!P.kids && !isTeen()) LL = [["foryou", "For You"], ["dramas", "Dramas"]].concat(LL.filter(function (l) { return l[0] !== "foryou"; }));
+    $("#lanes").innerHTML = LL.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("") +
+      '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>';
   }
   $("#lanes").addEventListener("click", function (e) {
+    if (e.target.closest("[data-rbbrowse]")) { openReelBrowse(); return; }
     var b = e.target.closest(".lane"); if (!b) return;
     var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou") trainLanes([lane], 2); save();
     renderLanes(); b = $('.lane[data-lane="' + lane + '"]'); if (b) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -1773,7 +1988,7 @@
     var sb = $("#searchBtn"); if (sb) sb.classList.toggle("on", t === "search");
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "v" + t.charAt(0).toUpperCase() + t.slice(1)); });
     document.body.classList.toggle("on-reels", t === "reels");
-    document.body.classList.toggle("on-series", t === "series");   /* TA-70: wider Prime-style Series on desktop */
+    document.body.classList.toggle("on-series", t === "series"); document.body.classList.toggle("on-music", t === "music"); document.body.classList.toggle("on-live", t === "live"); if (t !== "reels") closeReelBrowse();   /* TA-70: wider Prime-style Series on desktop */
     $("#seriesLane").classList.toggle("hidden", !(PL.ctx && (PL.ctx.sid || PL.ctx.live) && t === "reels"));
     document.body.classList.toggle("series-mode", !!(PL.ctx && (PL.ctx.sid || PL.ctx.live) && t === "reels"));
     document.body.classList.toggle("live-mode", !!(PL.ctx && PL.ctx.live && t === "reels"));
@@ -1936,42 +2151,57 @@
     if (!el || (P && P.kids)) return;
     loadLiveChurches();
     var PH_LIVE_RE = /\b(CCF|Christ's Commission Fellowship|The Feast|Feast TV|Bradford Church Cebu|Knox UMC)\b/i;
-    var isPhLive = function (x) { return !!(x && (x.ph || PH_LIVE_RE.test((x.author || x.a || "") + " " + (x.title || x.t || "")))); };
+    var isPhLive = function (x) { return !!(x && (x.ph || PH_LIVE_RE.test((x.author || x.a || "") + " " + (x.title || x.t || "")) || PV_NONEN_RE.test((x.author || x.a || "") + " " + (x.title || x.t || "")))); };
     var pick = LIVEF.pick || "all";
-    var feat = (D.liveChurches || []).filter(isCleanLiveStream).filter(function (x) { return pick === "ph" ? isPhLive(x) : !isPhLive(x); });
-    var replays = churchReplayItems(feat.map(function (x) { return x.id; }));
+    if (!LV_PILLS.some(function (p) { return p[0] === pick; })) pick = "all";
+    var allLive = (D.liveChurches || []).filter(isCleanLiveStream);
+    var feat = allLive.filter(function (x) { return !isPhLive(x); });
+    var phLive = allLive.filter(isPhLive);
+    var replays = churchReplayItems(allLive.map(function (x) { return x.id; }));
     var phRep = [], enRep = [];
     replays.forEach(function (x) { (isPhLive(x) ? phRep : enRep).push(x); });
     var diaSeen = {}; phRep.forEach(function (x) { diaSeen[x.v] = 1; });
-    (D.dialectLive || []).forEach(function (r) {   /* TA-71: Bradford Church Cebu (Cebuano) + Knox UMC PH (Ilocano) full Sunday services */
+    (D.dialectLive || []).forEach(function (r) {
       if (!r || !r.id || diaSeen[r.id] || DEAD.has(r.id)) return; diaSeen[r.id] = 1;
       var ds = fmtServiceDate(r.published);
-      phRep.push({ type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", published: r.published || "", serviceDate: ds, replay: true, ph: true, dialectLabel: r.label || "", liveLabel: "Latest Service" + (ds ? " · " + ds : "") + " · " + (r.author || "Church"), tier: 1 });
+      phRep.push({ type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", published: r.published || "", serviceDate: ds, replay: true, ph: true, dialectLabel: r.label || "", tier: 1 });
     });
     phRep.sort(function (a, b) { return (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0); });
-    replays = pick === "ph" ? phRep : enRep;
+    enRep.sort(function (a, b) { return (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0); });
 
-    var html = '<div class="live-hero-head"><div><h2><span class="live-pulse-dot" aria-hidden="true"></span>Live &amp; Sunday Services</h2>' +
-      '<p>' + (feat.length ? "Verified churches streaming live right now" : "No verified churches live right now · Live streams typically start Sundays 9 AM–12 PM ET") + '</p></div>' +
-      '<button class="live-add" type="button" data-open-vol="church">+ Add church</button></div>' +
-      '<div class="live-fpills" role="tablist">' + [["all", "All"], ["us", "US"], ["ph", "🇵🇭 Philippines"]].map(function (p) { return '<button type="button" class="pv-pill live-fpill' + (p[0] === pick ? " on" : "") + '" data-livef="' + p[0] + '" aria-pressed="' + (p[0] === pick) + '">' + p[1] + "</button>"; }).join("") + "</div>";
-
-    if (feat.length) {
-      html += '<div class="live-sec-title"><span>🔴 Live Right Now</span><span>Verified churches</span></div>' +
-        '<div class="live-grid">' + feat.slice(0, 10).map(function (x) { return liveTileHTML(x, false); }).join("") + '</div>';
-    } else if (!D.liveFetchedAt) {
-      html += '<div class="live-empty">Checking verified churches streaming live right now…</div>';
-    } else if (pick === "ph") {
-      html += '<div class="live-empty">No verified Philippine church is live right now · latest full Sunday services are below</div>';
+    var bar = '<nav class="pv-bar lv-bar" aria-label="Live filters">' + LV_PILLS.map(function (p) { return '<button type="button" class="pv-pill live-fpill' + (p[0] === pick ? " on" : "") + '" data-livef="' + p[0] + '" aria-pressed="' + (p[0] === pick) + '">' + p[1] + "</button>"; }).join("") + "</nav>";
+    var head = '<div class="live-hero-head lv-head"><div><h2><span class="live-pulse-dot" aria-hidden="true"></span>Live &amp; Sunday Services</h2><p>' +
+      (feat.length ? feat.length + (feat.length === 1 ? " verified church" : " verified churches") + " streaming live right now" : "Verified churches only · no reruns or 24/7 loops") + '</p></div><button class="live-add" type="button" data-open-vol="church">+ Add church</button></div>';
+    var noneLive = D.liveFetchedAt ? "No verified churches are live right now. Live services usually start Sunday mornings. Watch the latest Sunday services below 🙏" : "Checking verified churches streaming live right now…";
+    var body = "";
+    if (pick === "ph") {
+      body = '<div class="mt-ph-head"><b>🇵🇭 Philippines Churches</b><span>CCF · The Feast · Bradford Church Cebu · Knox UMC</span></div>' +
+        lvRow("🔴 Live Now", phLive, false, "ph-live", "", D.liveFetchedAt ? "No verified Philippine church is live right now · latest full Sunday services are below" : "Checking…") +
+        lvRow("⛪ Latest Sunday Services", phRep, true, "ph-sunday", "", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "");
+    } else if (pick === "now") {
+      body = lvRow("🔴 Live Now", feat, false, "live-now", "", noneLive) + (feat.length ? "" : lvRow("⛪ Latest Sunday Services", enRep, true, "sunday", ""));
+    } else if (pick === "sunday") {
+      body = lvRow("⛪ Latest Sunday Services", enRep, true, "sunday", "", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "Loading…");
+    } else if (pick === "churches") {
+      var cc = lvChurches(feat, enRep);
+      body = cc.length ? '<section class="shelf pv-shelf pv-gridsec" data-shelf="churches"><div class="pv-rh"><h4>⛪ Verified Churches</h4><span class="pv-count">' + cc.length + '</span></div><div class="pv-grid lv-grid">' + cc.join("") + "</div></section>" : '<div class="live-empty">Verified churches are loading…</div>';
+    } else {
+      var hero = feat.length ? [feat[0], false] : enRep.length ? [enRep[0], true] : null;
+      if (hero && hero[1]) {   /* prefer a real Sunday service over recaps / specials / invitations for the spotlight */
+        var svc = enRep.filter(function (x) { return /\b(service|sermon|worship|gathering|sunday|message)\b/i.test(x.t || x.title || "") && !/\b(recap|invited|invitation|special)\b/i.test(x.t || x.title || ""); });
+        if (svc.length) hero = [svc[0], true];
+      }
+      var heroId = hero ? (hero[0].v || hero[0].id) : "";
+      var liveRow = feat.filter(function (x) { return (x.v || x.id) !== heroId; });
+      var sunRow = enRep.filter(function (x) { return (x.v || x.id) !== heroId; });
+      var churches = lvChurches(feat, enRep);
+      body = (hero ? lvHeroHTML(hero[0], hero[1]) : "") +
+        lvRow("🔴 Live Now", liveRow, false, "live-now", feat.length > 1 ? "now" : "", feat.length ? "" : noneLive) +
+        lvRow("⛪ Latest Sunday Services", sunRow, true, "sunday", "sunday", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "") +
+        (churches.length ? '<section class="shelf pv-shelf" data-shelf="churches"><div class="pv-rh"><h4>⛪ Verified Churches</h4><button class="pv-see" type="button" data-livef="churches">See all <span aria-hidden="true">›</span></button></div><div class="shelf-row pv-row">' + churches.join("") + "</div></section>" : "");
     }
-
-    if (replays.length) {
-      html += '<div class="live-sec-title"><span>⛪ Latest Sunday Services</span><span>' + (pick === "ph" ? "Verified Philippine churches" : "Verified churches") + '</span></div>' +
-        '<div class="live-grid">' + replays.slice(0, 10).map(function (x) { return liveTileHTML(x, true); }).join("") + '</div>';
-    } else if (D.liveFetchedAt) {
-      html += '<div class="live-empty">Latest Sunday services are refreshing — check back in a moment 🙏</div>';
-    }
-
+    var html = bar + '<div class="pv-body">' + head + body + "</div>";
+    el.classList.add("pv-on", "lv-prime");
     if (html !== el.__jrHtml) {
       var keepY = el.scrollTop;
       el.__jrHtml = html;
@@ -1995,7 +2225,7 @@
       startWatchParty({ v: vid, t: (found && (found.title || found.t)) || "Sunday Service", a: (found && (found.author || found.a)) || "Church", live: !!(found && !found.replay) });
       return;
     }
-    var lt = e.target.closest("[data-live-vid]");
+    var lt = e.target.closest("[data-live-vid], #liveHome .lv-slide");
     if (lt) {
       var vid2 = lt.dataset.liveVid;
       var isRep = lt.dataset.liveRep === "1";
@@ -2004,6 +2234,36 @@
       openLiveFeed(vid2, match ? { id: vid2, title: match.title || match.t, author: match.author || match.a, replay: isRep } : { id: vid2, replay: isRep });
     }
   });
+
+
+  /* ---------- TA-73 (?v=1219a): Prime-style Live tab ---------- */
+  var LV_PILLS = [["all", "All"], ["now", "Live Now"], ["sunday", "Sunday Services"], ["churches", "Churches"], ["ph", "🇵🇭 Philippines"]];
+  function lvCard(x, isReplay) {
+    var ds = isReplay ? (x.serviceDate || fmtServiceDate(x.published)) : "";
+    var badge = isReplay ? '<b class="lv-b rep">' + (ds ? "Sunday · " + esc(ds) : "Latest Service") + "</b>" : '<b class="lv-b"><span class="live-pulse-dot" aria-hidden="true"></span> LIVE</b>';
+    return '<button class="live-tile pv-card lv-card" type="button" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" aria-label="' + esc((isReplay ? "Watch latest service from " : "Watch live from ") + (x.author || x.a || "Church")) + '">' +
+      '<div class="th lt-thumb">' + thumbImgHTML(x.v || x.id || x.thumb, "th-img", false) + badge + '<span class="pv-play" aria-hidden="true">▶</span></div>' +
+      '<div class="t">' + esc(x.author || x.a || "Church") + '</div><div class="c">' + esc(x.title || x.t || "Church Service") + "</div></button>";
+  }
+  function lvRow(title, items, isReplay, key, see, note) {
+    if (!items.length && !note) return "";
+    return '<section class="shelf pv-shelf" data-shelf="' + esc(key) + '"><div class="pv-rh"><h4>' + title + "</h4>" + (see ? '<button class="pv-see" type="button" data-livef="' + see + '">See all <span aria-hidden="true">›</span></button>' : "") + "</div>" +
+      (items.length ? '<div class="shelf-row pv-row">' + items.map(function (x) { return lvCard(x, isReplay); }).join("") + "</div>" : '<div class="live-empty lv-empty-row">' + note + "</div>") + "</section>";
+  }
+  function lvChurches(live, reps) {
+    var m = {}, order = [];
+    live.forEach(function (x) { var a = x.author || "Church"; if (!m[a]) { m[a] = { x: x, live: true, n: 0 }; order.push(a); } });
+    reps.forEach(function (x) { var a = x.author || x.a || "Church"; if (!m[a]) { m[a] = { x: x, live: false, n: 0 }; order.push(a); } m[a].n++; });
+    return order.map(function (a) { var c = m[a], x = c.x; return '<button class="pv-card lv-church" type="button" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (c.live ? "0" : "1") + '"><div class="th">' + thumbImgHTML(x.v || x.id, "th-img", false) + (c.live ? '<b class="lv-b"><span class="live-pulse-dot" aria-hidden="true"></span> LIVE</b>' : "") + '</div><div class="t">' + esc(a) + '</div><div class="c">' + (c.live ? "Streaming live now" : "Verified church · latest Sunday service") + "</div></button>"; });
+  }
+  function lvHeroHTML(x, isReplay) {
+    if (!x) return "";
+    var ds = isReplay ? (x.serviceDate || fmtServiceDate(x.published)) : "";
+    return '<div class="pv-hero lv-hero" id="lvHero"><div class="pv-slide lv-slide on" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" role="button" tabindex="0" aria-label="' + esc(x.author || x.a || "Church") + '">' +
+      thumbImgHTML(x.v || x.id, "pv-hero-img", true) +
+      '<div class="pv-hero-ov"><span class="pv-tag lv-tag' + (isReplay ? " rep" : "") + '">' + (isReplay ? "⛪ SUNDAY SERVICE" + (ds ? " · " + esc(ds) : "") : '<span class="live-pulse-dot" aria-hidden="true"></span> LIVE NOW') + "</span><h3>" + esc(x.author || x.a || "Church") + '</h3><p class="pv-meta">' + esc(x.title || x.t || "Sunday Service") + "</p>" +
+      '<span class="pv-cta">▶ Watch Now</span></div></div></div>';
+  }
 
   /* ---------- TA-70 (?v=1218y): Amazon Prime Video–style Series tab ----------
    * Sticky category pills, featured hero carousel, Continue Watching, consolidated Prime rows with "See all ›",
@@ -4212,4 +4472,13 @@
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
   else showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
+
+  (function () {
+    var sh = document.getElementById("reelBrowse"); if (!sh) return;
+    sh.addEventListener("click", function (e) {
+      if (e.target === sh || e.target.closest("[data-rbx]")) { closeReelBrowse(); return; }
+      var c = e.target.closest("[data-rbv]"); if (c) playReelFromBrowse(c.dataset.rbv);
+    });
+  })();
+
 })();
