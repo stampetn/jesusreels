@@ -164,6 +164,87 @@ export async function refreshFilipinoPack(env, opts = {}) {
 
 export async function getFilipinoPack(env) {
   const p = (await doCall(env, "series/get", { keys: [FILIPINO_KEY] }))?.values?.[FILIPINO_KEY] || null;
-  if (!p) return { ok: true, stories: [], music: [], superbook: [], churches: [], updatedAt: 0, runs: 0 };
-  return { ok: true, stories: p.stories || [], music: p.music || [], superbook: p.superbook || [], churches: p.churches || [], updatedAt: p.updatedAt || 0, runs: p.runs || 0, lastLog: p.lastLog || [] };
+  if (!p) return { ok: true, stories: [], music: [], superbook: [], churches: [], dialects: { bisaya: [], ilocano: [], kapampangan: [] }, superbookBisaya: [], dialectChurches: [], updatedAt: 0, runs: 0 };
+  return { ok: true, stories: p.stories || [], music: p.music || [], superbook: p.superbook || [], churches: p.churches || [], dialects: p.dialects || { bisaya: [], ilocano: [], kapampangan: [] }, superbookBisaya: p.superbookBisaya || [], dialectChurches: p.dialectChurches || [], updatedAt: p.updatedAt || 0, runs: p.runs || 0, lastLog: p.lastLog || [], dialectRuns: p.dialectRuns || 0, dialectLog: p.dialectLog || [] };
+}
+
+/* TA-71 (?v=1218z): Philippine dialects refresh (Bisaya, Ilocano) on the same free 6-hour crons.
+ * Rotates through the verified official dialect channels (DIALECT_CHANNELS_PER_RUN per run to stay inside the subrequest budget),
+ * applies lane/dialect title filters, attack + AI filters, duration minimums and oEmbed (public, embeddable, 16:9),
+ * and stores accepted NEW items inside the same "filipino:pack" DO entry. The app merges them only into the World / PH views. */
+export const DIALECT_SOURCES = [
+  { id: "UCqUO3pkzFFe9vm3bhWKoawQ", name: "Batang Superbook", lane: "superbookBisaya", dialect: "bisaya" },
+  { id: "UCgNWS4cVfBUHAcwWKMcGaDA", name: "Bradford Church Cebu", lane: "dialectChurches", dialect: "bisaya", label: "Cebuano" },
+  { id: "UCc5dwkO5318h26Jw8GLJ8LQ", name: "Knox UMC PH", lane: "dialectChurches", dialect: "ilocano", label: "Ilocano" },
+  { id: "UC2EftQi7PELsgW8t-BbJ6VQ", name: "ANCLA Gospel Music Singers", lane: "music", dialect: "ilocano" },
+  { id: "UCXUX0KGuACRZSHYTHvpr_aQ", name: "Influence Worship", lane: "music", dialect: "bisaya" },
+  { id: "UCqa1gAGRBMaSPrW7u5axYYg", name: "All For Jesus Worship", lane: "music", dialect: "bisaya" },
+  { id: "UCg0REhzWIAkq3PcoDMit1Dg", name: "MJ Flores TV", lane: "music", dialect: "bisaya" },
+  { id: "UCIB6drSHpnmL2C7J8l0g8RA", name: "New Heights Music", lane: "music", dialect: "bisaya" },
+  { id: "UC2QPQpAq31gzT2K4L1FI0Og", name: "Simba'ng Bisaya", lane: "music", dialect: "bisaya" }
+];
+const DIALECT_SEED_IDS = new Set("Xrn2AfbsjiE ymSCStjNf8I ChU_fnqdbDA b0tfxd97N0Q iFJP4jul2ok be1y_BkoKgQ mZOchE-7lOE ZG5fW_pXe9A JNJqnRI9d50 3PlATfABOlQ XtR3MNLVfO0 vkM4RtoG3A0 kYCEpBg-8KM q-IgEXaj1NQ sGIasifou84 EhhWxHfre94 iwh05pfUzhA P5GVx6JKtNg T4dd3MjdI0U aNUGcLrSCMY oV-3rVJJJ_k ns3WBd3doMw x4Qy1OR2APs PnVTqqgcLik hr-9w8bfV3M hkfLCbdzfFw efiF-H25sLE lBtozwkfO38 dw9z_kF01zY 1RSjtYkBORc PbeZgaMMxZU MPIOlpWRd3o nIrsRD0kv40 rXbekDrEs20 TL1OiHvJzug ERrOtkRP9HU abtDbkHbMrY lr4IaB6km6U RDFxtei-olI qhIfoLRhvuo cJl97wrmmUs disaliFtH-U CyyPLUU53Ek zpYPAmr_4rc 6yV7W7Xmnts scgVZv30nB4 u3XpfjzsPWQ aXuhqccQz7w 1W5hZBc-KIs 8ESt3mHlAmQ Sv8rNUjDtrg HQ7N2fooDK4 hHwjetATtlY Eed8dU_SR2c 3YaRPMJbU20 KzgyPsUnFtg 4e-nRcMEgP8 CTEeN4vs8Z0 7_uU3AlO2Z0 _Alotrv4LzU x9hVYe66N10 aKnOz2NKbwM BbSiTPWYKOU xRrxqcZnOJs 3tRCxl8HkXw jQXfec05W2I MiatB_S4YNs IxD50A2cNRg KPaNSMXooz8 ZaE5HPY6Aoc UmVsw4doDP4 cuK8x6c7c0g P6XqcwtVrDY hgUU9fPE4pM 7f7HN1eBkNw duvd4Qy2SlQ oSwEfSZC61E 3urHkF10MVo N-jiyKwGuk8 mRjpG-wfWGU AE9rrV07EA0 55GGSlUeoNA SnMO0mSOF6o 2C-s-e8toJE 9sS_xIvNymE d6ie6uiGyK4 06u9WJHA4Ng hhBNbMhSVDE Hr_mvjq_xhg xdXou7xnlFo tfn9AnkFkkE dTCdXOVIz9M YHj_kf5ED5E LhnqH59K5jc 4pE0OxY1xds kul2xy7fFTg qXGibuj6OLc q_kJbNdN4wQ U5GWaBcD0D8 0T4bZFF1L7I Gbqwla_6AdQ zliu5IxaU_I r1AjNUVFsR8 n8MNIhNvoUE EuDAO8qAtvQ x26FwV8isX0 W_bAgl8qsm4 tyoFC6C9pTw 177kAtnWwi8 YWJ8m7i6Je8 vzbvNwmEYo8 Frva_WOaXzg kgdWtC1fftE A9Zd9BdWa1A w8-wIyJ9u2g n13DsV3xQpg UkcvRy3rZTk pljUUQ0tB8w uId5r1PZz5k".split(" "));
+const DIALECT_CHANNELS_PER_RUN = 4;
+const DIA_SKIP_RE = /(karaoke|instrumental|minus one|cover|reaction|shorts|#shorts|teaser|trailer|lyric breakdown|tutorial|behind the scenes|podcast|vlog|dance practice|challenge)/i;
+const TAGALOG_HINT_RE = /\b(tagalog|filipino)\b|\(tagalog version\)/i;
+function dialectLaneOk(ch, it) {
+  const t = it.t || "";
+  if (it.shorts || DIA_SKIP_RE.test(t)) return false;
+  if (isAttackOrDramaVideo(t, ch.name, ch.id, it.v)) return false;
+  if (AI_SLOP_RE.test(t) || AI_MUSIC_RE.test(t) || FAKE_RERUN_LIVE_RE.test(t)) return false;
+  if (ch.lane === "superbookBisaya") return /superbook/i.test(t) && /bisaya/i.test(t) && /full/i.test(t);
+  if (ch.lane === "dialectChurches") return ch.dialect === "bisaya" ? /cebuano worship/i.test(t) : /ilocano worship service/i.test(t);
+  if (ch.lane === "music") return !MUSIC_SKIP_RE.test(t) && !TAGALOG_HINT_RE.test(t);
+  return false;
+}
+const DIA_MIN = { superbookBisaya: 600, dialectChurches: 2700, music: 150 };
+const DIA_CAP = { superbookBisaya: 8, dialectChurches: 8, music: 24 };
+
+export async function refreshDialectPack(env) {
+  const started = Date.now();
+  const prev = (await doCall(env, "series/get", { keys: [FILIPINO_KEY] }))?.values?.[FILIPINO_KEY] || {};
+  const dia = { bisaya: [], ilocano: [], kapampangan: [] };
+  for (const k of Object.keys(dia)) dia[k] = ((prev.dialects && prev.dialects[k]) || []).slice();
+  const sbB = (prev.superbookBisaya || []).slice(), chD = (prev.dialectChurches || []).slice();
+  const known = new Set([...DIALECT_SEED_IDS, ...SEED_IDS, ...[].concat(dia.bisaya, dia.ilocano, dia.kapampangan, sbB, chD).map((x) => x.v || x.id)]);
+  const runs = (prev.dialectRuns || 0);
+  const start = (runs * DIALECT_CHANNELS_PER_RUN) % DIALECT_SOURCES.length;
+  const todo = [];
+  for (let i = 0; i < DIALECT_CHANNELS_PER_RUN; i++) todo.push(DIALECT_SOURCES[(start + i) % DIALECT_SOURCES.length]);
+  const log = [], cands = [];
+  for (const ch of todo) {
+    const up = await latestUploads(env, ch);
+    let pass = 0;
+    for (const it of up.items) {
+      if (known.has(it.v) || cands.some((c) => c.it.v === it.v)) continue;
+      if (!dialectLaneOk(ch, it)) continue;
+      pass++; cands.push({ ch, it });
+    }
+    log.push({ lane: ch.lane, dialect: ch.dialect, channel: ch.name, ok: up.ok, via: up.via, entries: up.items.length, candidates: pass });
+  }
+  const meta = cands.length && hasYtApiKey(env) ? await ytVideosBatch(env, cands.map((c) => c.it.v)) : null;
+  const added = { music: 0, superbookBisaya: 0, dialectChurches: 0 };
+  let oe = 0;
+  for (const c of cands) {
+    if (oe >= 10) break;
+    const m = meta ? meta.get(c.it.v) : null;
+    if (meta && (!m || !m.embeddable || m.isLiveNow)) continue;
+    if (m && (m.durationSec || 0) < DIA_MIN[c.ch.lane]) continue;
+    oe++;
+    if (!(await oembedOk(c.it.v))) continue;
+    const title = (m && m.title) || c.it.t;
+    if (!dialectLaneOk(c.ch, { t: title })) continue;
+    const base = { v: c.it.v, published: (m && m.publishedAt) || c.it.published, durationSec: m ? m.durationSec : undefined, addedAt: Date.now(), cron: true };
+    if (c.ch.lane === "music") { dia[c.ch.dialect].unshift(Object.assign(base, { t: title.slice(0, 90), a: c.ch.name })); added.music++; }
+    else if (c.ch.lane === "superbookBisaya") { sbB.unshift(Object.assign(base, { t: title.slice(0, 90) })); added.superbookBisaya++; }
+    else { chD.unshift(Object.assign(base, { id: c.it.v, title, author: c.ch.name, channelId: c.ch.id, dialect: c.ch.dialect, label: c.ch.label, replay: true, verified: true, ph: true })); added.dialectChurches++; }
+  }
+  const next = Object.assign({}, prev, {
+    dialects: { bisaya: dia.bisaya.slice(0, DIA_CAP.music), ilocano: dia.ilocano.slice(0, DIA_CAP.music), kapampangan: dia.kapampangan.slice(0, DIA_CAP.music) },
+    superbookBisaya: sbB.slice(0, DIA_CAP.superbookBisaya),
+    dialectChurches: chD.slice(0, DIA_CAP.dialectChurches),
+    dialectRuns: runs + 1, dialectLog: log, dialectUpdatedAt: Date.now()
+  });
+  await doCall(env, "series/put", { entries: { [FILIPINO_KEY]: next } });
+  return { ok: true, ms: Date.now() - started, channels: log, added, stored: { bisaya: next.dialects.bisaya.length, ilocano: next.dialects.ilocano.length, superbookBisaya: next.superbookBisaya.length, dialectChurches: next.dialectChurches.length } };
 }

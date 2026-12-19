@@ -1153,3 +1153,35 @@ body.screen-lock #pulseBtn{opacity:0;pointer-events:none}
 body.series-mode .sl-strip .sl-part.sl-full{background-color:#f5c542!important;border-color:#ffe08a;color:#1c1400!important}
 body.series-mode .sl-strip .sl-part{height:36px}
 .sl-close.sl-back-series{color:#f5c542}
+
+/* TA-71 (?v=1218z): freshness engine, dialect pills, Live region filter */
+.fz-mood{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 16px 10px}
+.fz-mood-k{font-size:15px;font-weight:900;color:#f5c542;letter-spacing:-.01em}
+.fz-mood-s{font-size:12.5px;color:#9aa6bb}
+.fz-pill{position:absolute;left:7px;top:7px;z-index:3;font-size:10px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:4px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.fz-new{background:#e50914;color:#fff}
+.fz-leave{background:rgba(7,10,16,.86);color:#ffd36b;border:1px solid rgba(245,197,66,.55);letter-spacing:.02em}
+.fz-drop{background:rgba(7,10,16,.86);color:#cfe6ff;border:1px solid rgba(143,196,255,.55);letter-spacing:.02em}
+.pv-dia{position:absolute;left:7px;top:7px;z-index:3;font-size:10px;font-weight:800;padding:3px 7px;border-radius:4px;background:rgba(16,42,84,.9);color:#d6e8ff;border:1px solid rgba(143,196,255,.45)}
+#seriesHome .fz-soon{width:224px;flex:none;display:flex;flex-direction:column;gap:8px}
+#seriesHome .fz-soon .pv-card{width:100%!important}
+.fz-soon .fz-dim .th .th-img{filter:saturate(.75) brightness(.82)}
+.fz-save{align-self:flex-start;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#f3f5fa;font-size:13px;font-weight:800}
+.fz-save.on{background:#f5c542;border-color:#f5c542;color:#1c1400}
+.pv-dia-bar{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.pv-dia-bar::-webkit-scrollbar{display:none}
+.pv-dia-pill{flex:0 0 auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(143,196,255,.4);background:#111a2b;color:#d6e8ff;font-size:13px;font-weight:700;white-space:nowrap}
+.pv-dia-pill.on{background:#d6e8ff;border-color:#d6e8ff;color:#0b1a33}
+.pv-links{display:flex;flex-direction:column;gap:8px;margin:0 16px 18px}
+.pv-note{margin:0 0 2px;color:#9aa6bb;font-size:13px}
+.pv-link{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#141c2b;color:#f3f5fa;font-size:14px;font-weight:700;text-align:left}
+.pv-link span{color:#8fc4ff;font-size:18px}
+.mt-ph-head{display:flex;flex-direction:column;gap:2px;margin:6px 16px 10px}
+.mt-ph-head b{font-size:17px;color:#fff}
+.mt-ph-head span{font-size:12.5px;color:#9aa6bb}
+.mt-dia-tag{font-size:11px;font-weight:700;color:#9fd0ff;margin-left:6px}
+.live-fpills{display:flex;gap:8px;padding:2px 16px 12px;overflow-x:auto;scrollbar-width:none}
+@media (min-width:900px){.fz-mood{margin-left:24px;margin-right:24px}body.on-series .pv-dia-bar{padding-left:24px;padding-right:24px}body.on-series .pv-links{margin-left:24px;margin-right:24px}#seriesHome .fz-soon{width:262px}}
+
+/* TA-71 visual fix: no hero arrows on narrow mobile (swipe + dots instead) */
+@media (max-width:640px){.pv-hero .pv-hn{display:none!important}}

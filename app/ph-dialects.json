@@ -1,0 +1,904 @@
+{
+ "v": "1218z",
+ "films": [
+  {
+   "v": "UkcvRy3rZTk",
+   "title": "The Jesus Film (1979) HD · Cebuano (Bisaya)",
+   "channel": "Jesus Film Project",
+   "dialect": "bisaya",
+   "label": "Bisaya",
+   "durationSec": 7666,
+   "summary": "The official life-of-Jesus film from the Gospel of Luke, in Cebuano (Bisaya).",
+   "slices": [
+    {
+     "start": 300,
+     "end": 385,
+     "hook": "Mary hears the angel's message"
+    },
+    {
+     "start": 1500,
+     "end": 1585,
+     "hook": "Jesus calls his first disciples"
+    },
+    {
+     "start": 2700,
+     "end": 2785,
+     "hook": "A miracle on the stormy sea"
+    }
+   ]
+  },
+  {
+   "v": "pljUUQ0tB8w",
+   "title": "The Jesus Film (1979) HD · Kapampangan",
+   "channel": "Jesus Film Project",
+   "dialect": "kapampangan",
+   "label": "Kapampangan",
+   "durationSec": 7666,
+   "summary": "The official life-of-Jesus film from the Gospel of Luke, in Kapampangan.",
+   "slices": [
+    {
+     "start": 300,
+     "end": 385,
+     "hook": "Mary hears the angel's message"
+    },
+    {
+     "start": 1500,
+     "end": 1585,
+     "hook": "Jesus calls his first disciples"
+    },
+    {
+     "start": 2700,
+     "end": 2785,
+     "hook": "A miracle on the stormy sea"
+    }
+   ]
+  },
+  {
+   "v": "uId5r1PZz5k",
+   "title": "The Jesus Film (1979) HD · Waray",
+   "channel": "Jesus Film Project",
+   "dialect": "waray",
+   "label": "Waray",
+   "durationSec": 7666,
+   "summary": "The official life-of-Jesus film from the Gospel of Luke, in Waray.",
+   "slices": [
+    {
+     "start": 300,
+     "end": 385,
+     "hook": "Mary hears the angel's message"
+    },
+    {
+     "start": 1500,
+     "end": 1585,
+     "hook": "Jesus calls his first disciples"
+    },
+    {
+     "start": 2700,
+     "end": 2785,
+     "hook": "A miracle on the stormy sea"
+    }
+   ]
+  }
+ ],
+ "music": {
+  "bisaya": [
+   {
+    "v": "Xrn2AfbsjiE",
+    "t": "DAHUNOG",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 241
+   },
+   {
+    "v": "ymSCStjNf8I",
+    "t": "SAYAW",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 284
+   },
+   {
+    "v": "ChU_fnqdbDA",
+    "t": "DIOS IKAW LANG",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 400
+   },
+   {
+    "v": "b0tfxd97N0Q",
+    "t": "GUGMA MO",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 431
+   },
+   {
+    "v": "iFJP4jul2ok",
+    "t": "TAKUS",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 459
+   },
+   {
+    "v": "be1y_BkoKgQ",
+    "t": "ANG DIOS MAAYO",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 350
+   },
+   {
+    "v": "mZOchE-7lOE",
+    "t": "SA GUGMA MO",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 250
+   },
+   {
+    "v": "ZG5fW_pXe9A",
+    "t": "TONO SA PAGDAYEG",
+    "a": "Influence Worship",
+    "d": "bisaya",
+    "dur": 253
+   },
+   {
+    "v": "JNJqnRI9d50",
+    "t": "Imong Gunit",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 381
+   },
+   {
+    "v": "3PlATfABOlQ",
+    "t": "Kinsa Man Lang Ko",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 246
+   },
+   {
+    "v": "XtR3MNLVfO0",
+    "t": "Yukbuan",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 377
+   },
+   {
+    "v": "vkM4RtoG3A0",
+    "t": "Lahi Ra Gyud",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 365
+   },
+   {
+    "v": "kYCEpBg-8KM",
+    "t": "Gihuman Ang Tanan",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 416
+   },
+   {
+    "v": "q-IgEXaj1NQ",
+    "t": "Naa Pabay",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 587
+   },
+   {
+    "v": "sGIasifou84",
+    "t": "Kalayo Mo",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 565
+   },
+   {
+    "v": "EhhWxHfre94",
+    "t": "Dios Ka Sa Tanan - Live at TJFC",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 313
+   },
+   {
+    "v": "iwh05pfUzhA",
+    "t": "Hamiling Dugo - Live at TJFC",
+    "a": "All For Jesus Worship",
+    "d": "bisaya",
+    "dur": 314
+   },
+   {
+    "v": "P5GVx6JKtNg",
+    "t": "Sa Ngalan Mo",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 496
+   },
+   {
+    "v": "T4dd3MjdI0U",
+    "t": "Adlaw-Adlaw",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 330
+   },
+   {
+    "v": "aNUGcLrSCMY",
+    "t": "Balaang Kalayo (Live)",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 443
+   },
+   {
+    "v": "oV-3rVJJJ_k",
+    "t": "Dilaab",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 325
+   },
+   {
+    "v": "ns3WBd3doMw",
+    "t": "Ang Gugma Mo",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 419
+   },
+   {
+    "v": "x4Qy1OR2APs",
+    "t": "Pasilong (Live)",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 519
+   },
+   {
+    "v": "PnVTqqgcLik",
+    "t": "Dios Sa Saad",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 487
+   },
+   {
+    "v": "hr-9w8bfV3M",
+    "t": "Nangandoy",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 436
+   },
+   {
+    "v": "hkfLCbdzfFw",
+    "t": "Ngano Man",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 481
+   },
+   {
+    "v": "efiF-H25sLE",
+    "t": "Imong Kaayo",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 371
+   },
+   {
+    "v": "lBtozwkfO38",
+    "t": "Ulan (Bisaya Version)",
+    "a": "MJ Flores TV",
+    "d": "bisaya",
+    "dur": 314
+   },
+   {
+    "v": "dw9z_kF01zY",
+    "t": "Wala'y Sama",
+    "a": "Simba'ng Bisaya",
+    "d": "bisaya",
+    "dur": 383
+   },
+   {
+    "v": "1RSjtYkBORc",
+    "t": "Katagbawan",
+    "a": "Simba'ng Bisaya",
+    "d": "bisaya",
+    "dur": 281
+   },
+   {
+    "v": "PbeZgaMMxZU",
+    "t": "DAGAN",
+    "a": "Simba'ng Bisaya",
+    "d": "bisaya",
+    "dur": 365
+   },
+   {
+    "v": "MPIOlpWRd3o",
+    "t": "Dughan Sa Amahan feat. Brant Ivan & Wella Laine",
+    "a": "Simba'ng Bisaya",
+    "d": "bisaya",
+    "dur": 285
+   },
+   {
+    "v": "nIrsRD0kv40",
+    "t": "Gugma’s Amahan",
+    "a": "Simba'ng Bisaya",
+    "d": "bisaya",
+    "dur": 357
+   },
+   {
+    "v": "rXbekDrEs20",
+    "t": "Labod",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 430
+   },
+   {
+    "v": "TL1OiHvJzug",
+    "t": "Labihan",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 453
+   },
+   {
+    "v": "ERrOtkRP9HU",
+    "t": "Awit sa Gugma",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 347
+   },
+   {
+    "v": "abtDbkHbMrY",
+    "t": "Walay Rason",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 276
+   },
+   {
+    "v": "lr4IaB6km6U",
+    "t": "Gipangga Mo Ako",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 280
+   },
+   {
+    "v": "RDFxtei-olI",
+    "t": "Katorse Sais",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 477
+   },
+   {
+    "v": "qhIfoLRhvuo",
+    "t": "NAGPAUBOS",
+    "a": "Victory Band",
+    "d": "bisaya",
+    "dur": 215
+   },
+   {
+    "v": "cJl97wrmmUs",
+    "t": "Himaya",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 269
+   },
+   {
+    "v": "disaliFtH-U",
+    "t": "Kahibulongan",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 302
+   },
+   {
+    "v": "CyyPLUU53Ek",
+    "t": "Hangin",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 315
+   },
+   {
+    "v": "zpYPAmr_4rc",
+    "t": "Ang Ngalan",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 479
+   },
+   {
+    "v": "6yV7W7Xmnts",
+    "t": "Ayaw Kahadlok",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 324
+   },
+   {
+    "v": "scgVZv30nB4",
+    "t": "Kaluwasan",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 218
+   },
+   {
+    "v": "u3XpfjzsPWQ",
+    "t": "Hataas",
+    "a": "New Heights Music",
+    "d": "bisaya",
+    "dur": 285
+   },
+   {
+    "v": "aXuhqccQz7w",
+    "t": "KADAUGAN",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 370
+   },
+   {
+    "v": "1W5hZBc-KIs",
+    "t": "PAGPASALAMAT",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 282
+   },
+   {
+    "v": "8ESt3mHlAmQ",
+    "t": "GIPILI MO AKO",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 386
+   },
+   {
+    "v": "Sv8rNUjDtrg",
+    "t": "HARI SI HESUS",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 308
+   },
+   {
+    "v": "HQ7N2fooDK4",
+    "t": "BALAANG TRINIDAD",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 263
+   },
+   {
+    "v": "hHwjetATtlY",
+    "t": "SA PULONG MO",
+    "a": "Twelve Tribes Worship",
+    "d": "bisaya",
+    "dur": 212
+   },
+   {
+    "v": "Eed8dU_SR2c",
+    "t": "Angayan",
+    "a": "Blissful Worship",
+    "d": "bisaya",
+    "dur": 408
+   },
+   {
+    "v": "3YaRPMJbU20",
+    "t": "Hesus",
+    "a": "Blissful Worship",
+    "d": "bisaya",
+    "dur": 345
+   },
+   {
+    "v": "KzgyPsUnFtg",
+    "t": "Ikaw ang kahayag",
+    "a": "Blissful Worship",
+    "d": "bisaya",
+    "dur": 458
+   },
+   {
+    "v": "4e-nRcMEgP8",
+    "t": "Tagbawa",
+    "a": "Blissful Worship",
+    "d": "bisaya",
+    "dur": 404
+   },
+   {
+    "v": "CTEeN4vs8Z0",
+    "t": "Hari",
+    "a": "Blissful Worship",
+    "d": "bisaya",
+    "dur": 359
+   },
+   {
+    "v": "7_uU3AlO2Z0",
+    "t": "BAYAWON KO IKAW",
+    "a": "Jun Gamboa Music",
+    "d": "bisaya",
+    "dur": 373
+   },
+   {
+    "v": "_Alotrv4LzU",
+    "t": "IKAW ANG KINABUHI KO",
+    "a": "Jun Gamboa Music",
+    "d": "bisaya",
+    "dur": 312
+   },
+   {
+    "v": "x9hVYe66N10",
+    "t": "SIMBAHON ANG NGALAN MO",
+    "a": "Jun Gamboa Music",
+    "d": "bisaya",
+    "dur": 410
+   },
+   {
+    "v": "aKnOz2NKbwM",
+    "t": "HUGYAW",
+    "a": "Jun Gamboa Music",
+    "d": "bisaya",
+    "dur": 371
+   },
+   {
+    "v": "BbSiTPWYKOU",
+    "t": "TAKUS KA",
+    "a": "4GIG BAND",
+    "d": "bisaya",
+    "dur": 347
+   },
+   {
+    "v": "xRrxqcZnOJs",
+    "t": "SA GUGMA MO",
+    "a": "4GIG BAND",
+    "d": "bisaya",
+    "dur": 353
+   },
+   {
+    "v": "3tRCxl8HkXw",
+    "t": "SIYANG MAGBUBUHAT",
+    "a": "4GIG BAND",
+    "d": "bisaya",
+    "dur": 239
+   },
+   {
+    "v": "jQXfec05W2I",
+    "t": "HAIN NA",
+    "a": "4GIG BAND",
+    "d": "bisaya",
+    "dur": 280
+   },
+   {
+    "v": "MiatB_S4YNs",
+    "t": "DIOS NA DAKO",
+    "a": "4GIG BAND",
+    "d": "bisaya",
+    "dur": 299
+   },
+   {
+    "v": "IxD50A2cNRg",
+    "t": "PAGLAUM KA",
+    "a": "Rhema Band",
+    "d": "bisaya",
+    "dur": 298
+   },
+   {
+    "v": "KPaNSMXooz8",
+    "t": "Kasaligan (Kanunay'ng Anaa)",
+    "a": "Rhema Band",
+    "d": "bisaya",
+    "dur": 354
+   },
+   {
+    "v": "ZaE5HPY6Aoc",
+    "t": "HALARAN",
+    "a": "Rhema Band",
+    "d": "bisaya",
+    "dur": 453
+   },
+   {
+    "v": "UmVsw4doDP4",
+    "t": "Milagroso",
+    "a": "Rhema Band",
+    "d": "bisaya",
+    "dur": 380
+   },
+   {
+    "v": "cuK8x6c7c0g",
+    "t": "Kupti Ako",
+    "a": "Rhema Band",
+    "d": "bisaya",
+    "dur": 293
+   },
+   {
+    "v": "P6XqcwtVrDY",
+    "t": "ANG PAGHANDOM",
+    "a": "Emunah",
+    "d": "bisaya",
+    "dur": 312
+   },
+   {
+    "v": "hgUU9fPE4pM",
+    "t": "KKK",
+    "a": "Emunah",
+    "d": "bisaya",
+    "dur": 342
+   },
+   {
+    "v": "7f7HN1eBkNw",
+    "t": "BUHING DIOS",
+    "a": "Emunah",
+    "d": "bisaya",
+    "dur": 746
+   },
+   {
+    "v": "duvd4Qy2SlQ",
+    "t": "DILI UNTA AKO ANGAYAN",
+    "a": "MUSIC OF HOPE",
+    "d": "bisaya",
+    "dur": 318
+   },
+   {
+    "v": "oSwEfSZC61E",
+    "t": "SALAMAT O DIOS KO",
+    "a": "MUSIC OF HOPE",
+    "d": "bisaya",
+    "dur": 314
+   },
+   {
+    "v": "3urHkF10MVo",
+    "t": "Dili Kabayran",
+    "a": "MUSIC OF HOPE",
+    "d": "bisaya",
+    "dur": 260
+   },
+   {
+    "v": "N-jiyKwGuk8",
+    "t": "Ang Balaan nga Kasulatan",
+    "a": "MUSIC OF HOPE",
+    "d": "bisaya",
+    "dur": 227
+   },
+   {
+    "v": "mRjpG-wfWGU",
+    "t": "Dyutay Nga Mga Sagbot",
+    "a": "MUSIC OF HOPE",
+    "d": "bisaya",
+    "dur": 284
+   },
+   {
+    "v": "AE9rrV07EA0",
+    "t": "Pitik Ning Dughan",
+    "a": "Sounds of Heaven TJFC Worship",
+    "d": "bisaya",
+    "dur": 260
+   },
+   {
+    "v": "55GGSlUeoNA",
+    "t": "Di na Sayangan",
+    "a": "Sounds of Heaven TJFC Worship",
+    "d": "bisaya",
+    "dur": 384
+   }
+  ],
+  "ilocano": [
+   {
+    "v": "SnMO0mSOF6o",
+    "t": "DIAKON TALYAWEN",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 343
+   },
+   {
+    "v": "2C-s-e8toJE",
+    "t": "MADAYDAYAW KA",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 321
+   },
+   {
+    "v": "9sS_xIvNymE",
+    "t": "Sikat kumamangak",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 275
+   },
+   {
+    "v": "d6ie6uiGyK4",
+    "t": "Ni Hesus Tenglen Nat Biag Ko",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 323
+   },
+   {
+    "v": "06u9WJHA4Ng",
+    "t": "Ita Apo Idaydayaw Ka",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 234
+   },
+   {
+    "v": "hhBNbMhSVDE",
+    "t": "Ni Hesus Laeng",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 225
+   },
+   {
+    "v": "Hr_mvjq_xhg",
+    "t": "AMIN TOY PUSOK",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 308
+   },
+   {
+    "v": "xdXou7xnlFo",
+    "t": "Nu Pammatim Adda",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 239
+   },
+   {
+    "v": "tfn9AnkFkkE",
+    "t": "Diak Agdanag",
+    "a": "ANCLA Gospel Music Singers",
+    "d": "ilocano",
+    "dur": 237
+   }
+  ],
+  "kapampangan": [
+   {
+    "v": "dTCdXOVIz9M",
+    "t": "Salamat Ginu, Salamat",
+    "a": "MayapAAnak",
+    "d": "kapampangan",
+    "dur": 357
+   },
+   {
+    "v": "YHj_kf5ED5E",
+    "t": "Ing Ginu 'Yang Pastul Ku",
+    "a": "MayapAAnak",
+    "d": "kapampangan",
+    "dur": 352
+   },
+   {
+    "v": "LhnqH59K5jc",
+    "t": "Hesus Ko",
+    "a": "MayapAAnak",
+    "d": "kapampangan",
+    "dur": 363
+   },
+   {
+    "v": "4pE0OxY1xds",
+    "t": "Magbalik Naka",
+    "a": "MayapAAnak",
+    "d": "kapampangan",
+    "dur": 325
+   },
+   {
+    "v": "kul2xy7fFTg",
+    "t": "Balu Ku Ginu",
+    "a": "MayapAAnak",
+    "d": "kapampangan",
+    "dur": 488
+   }
+  ]
+ },
+ "kids": {
+  "bisaya": [
+   {
+    "v": "qXGibuj6OLc",
+    "t": "Revelation: The Final Battle! (Bisaya)",
+    "fullTitle": "Superbook - Pagpadayag: Katapusang Gubat (Revelation: The Final Battle!) - Full Bisaya Episode"
+   },
+   {
+    "v": "q_kJbNdN4wQ",
+    "t": "Road to Damascus (Bisaya)",
+    "fullTitle": "Superbook - Ang Dalan Paingon Sa Damascus (Road to Damascus) - Full Bisaya Episode"
+   },
+   {
+    "v": "U5GWaBcD0D8",
+    "t": "He is Risen (Bisaya)",
+    "fullTitle": "Superbook - Nagbanhaw Siya (He is Risen) - Full Bisaya Episode"
+   },
+   {
+    "v": "0T4bZFF1L7I",
+    "t": "The Last Supper (Bisaya)",
+    "fullTitle": "Superbook - Ang Katapusang Panihapon (The Last Supper) - Full Bisaya Episode"
+   },
+   {
+    "v": "Gbqwla_6AdQ",
+    "t": "Miracles of Jesus (Bisaya)",
+    "fullTitle": "Superbook - Mga Milagro ni Hesus (Miracles of Jesus) - Full Bisaya Episode"
+   },
+   {
+    "v": "zliu5IxaU_I",
+    "t": "The First Christmas (Bisaya)",
+    "fullTitle": "Superbook - Ang Unang Pasko (The First Christmas) - Full Bisaya Episode"
+   },
+   {
+    "v": "r1AjNUVFsR8",
+    "t": "Roar (Bisaya)",
+    "fullTitle": "Superbook - Nagngulog (Roar) - Full Bisaya Episode"
+   },
+   {
+    "v": "n8MNIhNvoUE",
+    "t": "A Giant Adventure (Bisaya)",
+    "fullTitle": "Superbook - Ang Higanteng Panimapalad (A Giant Adventure) - Full Bisaya Episode"
+   },
+   {
+    "v": "EuDAO8qAtvQ",
+    "t": "The Ten Commandments (Bisaya)",
+    "fullTitle": "Superbook - Ang Napulo Ka Sugo Sa Diyos (The Ten Commandments) - Full Bisaya Episode"
+   },
+   {
+    "v": "x26FwV8isX0",
+    "t": "Let My People Go (Bisaya)",
+    "fullTitle": "Superbook - Hatagi Ug Kagawasan Ang Akong Katawhan (Let My People Go) - Full Bisaya Episode"
+   },
+   {
+    "v": "W_bAgl8qsm4",
+    "t": "Jacob and Esau (Bisaya)",
+    "fullTitle": "Superbook - Jacob Ug Esau (Jacob and Esau) - Full Bisaya Episode  A Bible Story about Forgiveness"
+   },
+   {
+    "v": "tyoFC6C9pTw",
+    "t": "The Test (Bisaya)",
+    "fullTitle": "Superbook -  Pagsulay (The Test) - Full Bisaya Episode  A Bible Story about Faith and Trusting God"
+   },
+   {
+    "v": "177kAtnWwi8",
+    "t": "In The Beginning (Bisaya)",
+    "fullTitle": "Superbook - “Ang Sinugdanan” (In The Beginning) - Full Bisaya Episode | Bible Story about Obedience"
+   }
+  ]
+ },
+ "live": [
+  {
+   "id": "YWJ8m7i6Je8",
+   "title": "PART 3: The VICTORY PROCLAIMED l Cebuano Worship l December 13, 2026, 10:15AM",
+   "author": "Bradford Church Cebu",
+   "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA",
+   "published": "2026-12-13T00:00:00Z",
+   "durationSec": 6733,
+   "dialect": "bisaya",
+   "label": "Cebuano"
+  },
+  {
+   "id": "vzbvNwmEYo8",
+   "title": "PART 2. THE VICTORY PROPHESIED l Cebuano Worship l December 6, 2026, 10:15AM",
+   "author": "Bradford Church Cebu",
+   "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA",
+   "published": "2026-12-06T00:00:00Z",
+   "durationSec": 7274,
+   "dialect": "bisaya",
+   "label": "Cebuano"
+  },
+  {
+   "id": "Frva_WOaXzg",
+   "title": "PART 1. THE VICTORY OF CHRISTMAS PROMISED l Cebuano Worship l November 29, 2026, 10:15AM",
+   "author": "Bradford Church Cebu",
+   "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA",
+   "published": "2026-11-29T00:00:00Z",
+   "durationSec": 8469,
+   "dialect": "bisaya",
+   "label": "Cebuano"
+  },
+  {
+   "id": "kgdWtC1fftE",
+   "title": "PART 3: REJOICE IN CHRIST ABOVE ALL l Cebuano Worship l November 15, 2026, 10:15AM",
+   "author": "Bradford Church Cebu",
+   "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA",
+   "published": "2026-11-15T00:00:00Z",
+   "durationSec": 7536,
+   "dialect": "bisaya",
+   "label": "Cebuano"
+  },
+  {
+   "id": "A9Zd9BdWa1A",
+   "title": "ILOCANO WORSHIP SERVICE | DECEMBER 13, 2026 | SUNDAY | 7:00 AM",
+   "author": "Knox UMC PH",
+   "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ",
+   "published": "2026-12-13T00:00:00Z",
+   "durationSec": 6748,
+   "dialect": "ilocano",
+   "label": "Ilocano"
+  },
+  {
+   "id": "w8-wIyJ9u2g",
+   "title": "ILOCANO WORSHIP SERVICE | DECEMBER 6, 2026 | SUNDAY | 7:00 AM",
+   "author": "Knox UMC PH",
+   "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ",
+   "published": "2026-12-06T00:00:00Z",
+   "durationSec": 6964,
+   "dialect": "ilocano",
+   "label": "Ilocano"
+  },
+  {
+   "id": "n13DsV3xQpg",
+   "title": "ILOCANO WORSHIP SERVICE | NOVEMBER 29, 2026 | SUNDAY | 7:00 AM",
+   "author": "Knox UMC PH",
+   "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ",
+   "published": "2026-11-29T00:00:00Z",
+   "durationSec": 7497,
+   "dialect": "ilocano",
+   "label": "Ilocano"
+  }
+ ]
+}

@@ -33,6 +33,13 @@ export const PH_LIVE_CHURCHES = [
   { id: "UCF1Wrrlls2ioQyn5WG-_nIQ", name: "Christ's Commission Fellowship (CCF)", handle: "@ccfmaintv", ph: true },
   { id: "UC5U5wofi9KAbuJmJ4miUjPw", name: "The Feast (Feast TV)", handle: "@feasttvofficial", ph: true }
 ];
+const EN_SUNDAY_SEED = [
+  { id: "4y3de2UjxuY", title: "Bethel Church Service | Kris Vallotton Sermon | Worship with Haley Kennedy, Aubree Archibeck", author: "Bethel Church", channelId: "UCCXeH0YaG1FgC5a3Ueie-EA", published: "2026-12-14T04:49:54Z", durationSec: 9756 },
+  { id: "qdo0p40xf5s", title: "Bethel Church Service | Hayley Braun Sermon | Worship with David Funk, Eliza Osborne", author: "Bethel Church", channelId: "UCCXeH0YaG1FgC5a3Ueie-EA", published: "2026-12-13T20:48:37Z", durationSec: 8075 },
+  { id: "INWVA2GTAHU", title: "Bethel Church Service | Kris Vallotton Sermon | Worship with Peter Mattis, Leah Valenzuela", author: "Bethel Church", channelId: "UCCXeH0YaG1FgC5a3Ueie-EA", published: "2026-12-06T20:46:56Z", durationSec: 8012 }
+];
+/* TA-71 (?v=1218z): verified Bradford Church Cebu (Cebuano Worship) + Knox UMC PH (Ilocano Worship Service) full Sunday services (seed; the 6-hour cron adds newer ones). */
+const DIALECT_SUNDAY_SEED = [{"id": "YWJ8m7i6Je8", "title": "PART 3: The VICTORY PROCLAIMED l Cebuano Worship l December 13, 2026, 10:15AM", "author": "Bradford Church Cebu", "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA", "published": "2026-12-13T00:00:00Z", "durationSec": 6733, "dialect": "bisaya", "label": "Cebuano", "ph": true}, {"id": "vzbvNwmEYo8", "title": "PART 2. THE VICTORY PROPHESIED l Cebuano Worship l December 6, 2026, 10:15AM", "author": "Bradford Church Cebu", "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA", "published": "2026-12-06T00:00:00Z", "durationSec": 7274, "dialect": "bisaya", "label": "Cebuano", "ph": true}, {"id": "Frva_WOaXzg", "title": "PART 1. THE VICTORY OF CHRISTMAS PROMISED l Cebuano Worship l November 29, 2026, 10:15AM", "author": "Bradford Church Cebu", "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA", "published": "2026-11-29T00:00:00Z", "durationSec": 8469, "dialect": "bisaya", "label": "Cebuano", "ph": true}, {"id": "kgdWtC1fftE", "title": "PART 3: REJOICE IN CHRIST ABOVE ALL l Cebuano Worship l November 15, 2026, 10:15AM", "author": "Bradford Church Cebu", "channelId": "UCgNWS4cVfBUHAcwWKMcGaDA", "published": "2026-11-15T00:00:00Z", "durationSec": 7536, "dialect": "bisaya", "label": "Cebuano", "ph": true}, {"id": "A9Zd9BdWa1A", "title": "ILOCANO WORSHIP SERVICE | DECEMBER 13, 2026 | SUNDAY | 7:00 AM", "author": "Knox UMC PH", "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ", "published": "2026-12-13T00:00:00Z", "durationSec": 6748, "dialect": "ilocano", "label": "Ilocano", "ph": true}, {"id": "w8-wIyJ9u2g", "title": "ILOCANO WORSHIP SERVICE | DECEMBER 6, 2026 | SUNDAY | 7:00 AM", "author": "Knox UMC PH", "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ", "published": "2026-12-06T00:00:00Z", "durationSec": 6964, "dialect": "ilocano", "label": "Ilocano", "ph": true}, {"id": "n13DsV3xQpg", "title": "ILOCANO WORSHIP SERVICE | NOVEMBER 29, 2026 | SUNDAY | 7:00 AM", "author": "Knox UMC PH", "channelId": "UCc5dwkO5318h26Jw8GLJ8LQ", "published": "2026-11-29T00:00:00Z", "durationSec": 7497, "dialect": "ilocano", "label": "Ilocano", "ph": true}];
 const PH_SUNDAY_SEED = [
   { id: "sNhv3eHrS6M", title: "Be Ready For His Coming | Paul Tan-Chi | December 13, 2026", author: "Christ's Commission Fellowship (CCF)", channelId: "UCF1Wrrlls2ioQyn5WG-_nIQ", published: "2026-12-13T00:00:00Z", durationSec: 3480 },
   { id: "4p0sksDZIFc", title: "The Feast | 9:00 AM | 13 December 2026", author: "The Feast (Feast TV)", channelId: "UC5U5wofi9KAbuJmJ4miUjPw", published: "2026-12-13T00:00:00Z", durationSec: 10886 }
@@ -379,7 +386,15 @@ export async function discoverLiveChurches(env, opts = {}) {
     phSeen.add(x.id); phOut.push(Object.assign({ replay: true, verified: true, featured: true, ph: true, thumb: "https://i.ytimg.com/vi/" + x.id + "/mqdefault.jpg" }, x, { id: x.id }));
   }
   phOut.sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
-  const replaysOut = phOut.slice(0, 3).concat(replays).slice(0, 12);
+  for (const x of DIALECT_SUNDAY_SEED) {   /* TA-71 */
+    if (!x || !x.id || phSeen.has(x.id) || FAKE_RERUN_LIVE_RE.test(x.title || "")) continue;
+    phSeen.add(x.id); phOut.push(Object.assign({ replay: true, verified: true, featured: true, ph: true, thumb: "https://i.ytimg.com/vi/" + x.id + "/mqdefault.jpg" }, x));
+  }
+  phOut.sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
+  /* TA-71 (?v=1218z): English Sunday fallback. When YouTube RSS is down for the US/global allowlist, keep default Live English-first
+     with verified full Bethel Church Sunday services (embeddable, public, oEmbed 200, 2h+ full services) instead of an empty list. */
+  const enSeed = replays.length ? [] : EN_SUNDAY_SEED.map((x) => Object.assign({ replay: true, verified: true, featured: true, seedFallback: true, thumb: "https://i.ytimg.com/vi/" + x.id + "/mqdefault.jpg" }, x)).filter((x) => isRecentEnough(x.published));
+  const replaysOut = phOut.slice(0, 8).concat(replays.length ? replays : enSeed).slice(0, 20);
 
   /* Record top real live IDs into WatchHub DO for the Live -> Replay -> Auto-Sliced Series pipeline */
   const trackPool = featuredOut.concat(moreOut).slice(0, 10);

@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218y", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218z", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -344,7 +344,7 @@
 
   /* ---------- live data ---------- */
   var D = { dramaLocal: {}, dramaClips: [], dramaCats: [], ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts"), fetch("dramas-movies.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("filipino-pack.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("filipino")]).then(function (r) {
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts"), fetch("dramas-movies.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("filipino-pack.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("filipino"), fetch("ph-dialects.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -495,6 +495,41 @@
       var seenS = {}, eps2 = [];
       sbBase.concat(sbExtra).forEach(function (e) { if (e && okV(e.v) && !seenS[e.v]) { seenS[e.v] = 1; eps2.push({ v: e.v, t: e.t || "Superbook Tagalog", start: 0, end: 0, a: "Batang Superbook" }); } });
       if (eps2.length) D.kidLocal["kids-superbook-tagalog"] = { id: "kids-superbook-tagalog", title: "Superbook Tagalog", channel: "Batang Superbook", poster: "https://i.ytimg.com/vi/" + eps2[0].v + "/hqdefault.jpg", count: eps2.length, episodes: eps2, audience: "kids", row: "stories", kind: "faith", local: true, superbookTagalog: true };
+    })();
+    /* TA-71 (?v=1218z): Philippine Dialects pack (Bisaya, Ilocano, Kapampangan, Waray) from app/ph-dialects.json + dialect items the free 6-hour cron accepted.
+       Everything here lives ONLY behind the World / Philippines pills (Series, Music, Kids, Live): default views stay 100% English.
+       Adult-only dialect films go to D.dramaLocal (getSeries blocks Kids/Teen). Dialect music playlists are Music-tab only. Superbook Bisaya is Kids-only. */
+    (function () {
+      var PD = r[17] || null, FC = r[16] && r[16].ok ? r[16] : null;
+      if (!PD) return;
+      var okV = function (v) { return /^[\w-]{11}$/.test(v || ""); };
+      (PD.films || []).forEach(function (m) {
+        if (!m || !okV(m.v)) return;
+        var id = "dm-" + m.v; if (D.dramaLocal[id]) return;
+        var sl = (m.slices || []).slice(0, 3);
+        var eps = sl.map(function (c, i) { return { v: m.v, t: c.hook || m.title, start: c.start | 0, end: c.end | 0, cid: "dm:" + m.v + ":" + i, dramaSlice: true }; });
+        eps.push({ v: m.v, t: "Watch Full Movie: " + m.title, start: 0, end: 0, cid: "dm:" + m.v + ":full", fullMovie: true });
+        D.dramaLocal[id] = { id: id, title: m.title, channel: m.channel || "Jesus Film Project", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: "Philippine Dialects", kind: "movie", summary: m.summary || "", fullLabel: "Watch Full Movie", durationSec: m.durationSec | 0, lang: m.dialect, dialect: m.dialect, dialectLabel: m.label, shelfOnly: true };
+      });
+      var mkPl = function (id, title, sub, tracks, dialect) {
+        if (!tracks.length) return;
+        D.teenLocal[id] = { id: id, title: title, channel: sub, count: tracks.length, episodes: tracks, musicSeries: true, musicTab: true, kind: "mix", dialectMusic: dialect };
+      };
+      var seen = {}, byD = { bisaya: [], ilocano: [], kapampangan: [] };
+      ["bisaya", "ilocano", "kapampangan"].forEach(function (dia) {
+        ((PD.music && PD.music[dia]) || []).concat(((FC && FC.dialects && FC.dialects[dia]) || [])).forEach(function (t) {
+          if (t && okV(t.v) && !seen[t.v]) { seen[t.v] = 1; byD[dia].push({ v: t.v, t: t.t || "", start: 0, end: 0, a: t.a || "" }); }
+        });
+      });
+      D.dialectMusic = byD;
+      mkPl("mt-bisaya-worship", "Bisaya Worship", "Official Bisaya / Cebuano artists", byD.bisaya, "bisaya");
+      mkPl("mt-ilocano-worship", "Ilocano Worship", "ANCLA Gospel Music Singers", byD.ilocano, "ilocano");
+      mkPl("mt-kapampangan-hymns", "Kapampangan Hymns", "MayapAAnak", byD.kapampangan, "kapampangan");
+      var sb = ((PD.kids && PD.kids.bisaya) || []).concat((FC && FC.superbookBisaya) || []);
+      var seenS = {}, epsB = [];
+      sb.forEach(function (e) { if (e && okV(e.v) && !seenS[e.v]) { seenS[e.v] = 1; epsB.push({ v: e.v, t: e.t || "Superbook Bisaya", start: 0, end: 0, a: "Batang Superbook" }); } });
+      if (epsB.length) D.kidLocal["kids-superbook-bisaya"] = { id: "kids-superbook-bisaya", title: "Superbook Bisaya", channel: "Batang Superbook", poster: "https://i.ytimg.com/vi/" + epsB[0].v + "/hqdefault.jpg", count: epsB.length, episodes: epsB, audience: "kids", row: "stories", kind: "faith", local: true, superbookBisaya: true };
+      D.dialectLive = ((PD.live) || []).concat((FC && FC.dialectChurches) || []);
     })();
 
         sl.forEach(function (c, i) {
@@ -1641,8 +1676,9 @@
 
 
   /* ---------- TA-40 (?v=1218a): Music tab (Workout, Dance Party, Rock, Dance/EDM, Rave & Techno, Concerts, Albums, Hip-Hop, Worship) ---------- */
-  var MT = { chip: "all" };
-  var MT_CHIPS = [["all", "All"], ["workout", "🔥 Workout"], ["party", "🎉 Dance Party"], ["rock", "🎸 Rock & Metal"], ["dance", "⚡ Dance & EDM"], ["rave", "🔊 Rave & Techno"], ["concerts", "🎤 Concerts"], ["albums", "💿 Albums"], ["hiphop", "Hip-Hop"], ["worship", "🙌 Worship"]];
+  var MT = { chip: "all", dia: "all" };
+  var LIVEF = { pick: "all" };
+  var MT_CHIPS = [["all", "All"], ["workout", "🔥 Workout"], ["party", "🎉 Dance Party"], ["rock", "🎸 Rock & Metal"], ["dance", "⚡ Dance & EDM"], ["rave", "🔊 Rave & Techno"], ["concerts", "🎤 Concerts"], ["albums", "💿 Albums"], ["hiphop", "Hip-Hop"], ["worship", "🙌 Worship"], ["ph", "🌏 World / PH"]];
   function mtCard(pl) {
     var eps = pl.tracks || [], n = eps.length, k = pl.kind || "mix";
     var unit = k === "concert" || k === "sets" ? (n === 1 ? "video" : "videos") : n === 1 ? "track" : "tracks";
@@ -1667,10 +1703,30 @@
     var html = '<div class="mt-head"><h2><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>Christian Music</h2><p>Real official artists · workout, dance party, rock, EDM, concerts & albums</p></div>' +
       '<div class="mt-chips" role="tablist">' + MT_CHIPS.map(function (c) { return '<button type="button" class="mt-chip' + (c[0] === chip ? " on" : "") + '" data-chip="' + c[0] + '" role="tab">' + c[1] + "</button>"; }).join("") + "</div>";
     var shown = 0;
-    var tw = D.teenLocal["mt-tagalog-worship"];
-    if (tw && tw.episodes.length && (chip === "all" || chip === "worship")) {   /* TA-69: Tagalog Worship shelf, Adult & Teen Music tab, full songs */
-      html += '<div class="shelf mt-shelf" data-shelf="tagalog-worship"><h4>🇵🇭 Tagalog Worship</h4><div class="shelf-row">' + tw.episodes.map(function (e, i) { return '<button class="mt-card" type="button" data-mt="mt-tagalog-worship" data-part="' + i + '"><div class="mt-th">' + thumbImgHTML(e.v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(e.t) + '</div><div class="c">' + esc(e.a || "") + '</div></button>'; }).join("") + "</div></div>";
-      shown++;
+    var diaSongs = function (plId, list, badge) {
+      return (list || []).map(function (e, i) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + i + '"><div class="mt-th">' + thumbImgHTML(e.v, "mt-img", false) + '<span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span></div><div class="t">' + esc(e.t) + '</div><div class="c">' + esc(e.a || "") + '</div></button>'; }).join("");
+    };
+    if (chip === "ph") {   /* TA-71: Philippines dialect hub, opt-in only (Adult & Teen Music). Default Music stays English. */
+      var dm = D.dialectMusic || { bisaya: [], ilocano: [], kapampangan: [] };
+      var twp = D.teenLocal["mt-tagalog-worship"];
+      var dia = MT.dia || "all";
+      html += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Tagalog, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
+      var shelf = function (key, title, body) { return body ? '<div class="shelf mt-shelf" data-shelf="' + key + '"><h4>' + title + '</h4><div class="shelf-row">' + body + "</div></div>" : ""; };
+      var byArtist = function (list, plId) {
+        var order = [], groups = {};
+        list.forEach(function (e, i) { var a = e.a || "Artist"; if (!groups[a]) { groups[a] = []; order.push(a); } groups[a].push([e, i]); });
+        return order.map(function (a) { return '<div class="shelf mt-shelf" data-shelf="bisaya-artist"><h4>' + esc(a) + ' <small class="mt-dia-tag">Bisaya</small></h4><div class="shelf-row">' + groups[a].map(function (p) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + p[1] + '"><div class="mt-th">' + thumbImgHTML(p[0].v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(p[0].t) + '</div><div class="c">' + esc(a) + '</div></button>'; }).join("") + "</div></div>"; }).join("");
+      };
+      var any = 0;
+      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { html += shelf("tagalog-worship", "🇵🇭 Tagalog Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 TAGALOG")); any++; }
+      if (dia === "all" && dm.bisaya.length) { html += shelf("bisaya-worship", "🇵🇭 Bisaya Worship <small class=\"mt-dia-tag\">" + dm.bisaya.length + " songs</small>", diaSongs("mt-bisaya-worship", dm.bisaya, "🙌 BISAYA")); any++; }
+      if (dia === "bisaya" && dm.bisaya.length) { html += byArtist(dm.bisaya, "mt-bisaya-worship"); any++; }
+      if ((dia === "all" || dia === "ilocano") && dm.ilocano.length) { html += shelf("ilocano-worship", "🇵🇭 Ilocano Worship <small class=\"mt-dia-tag\">ANCLA Gospel Music Singers</small>", diaSongs("mt-ilocano-worship", dm.ilocano, "🙌 ILOCANO")); any++; }
+      if ((dia === "all" || dia === "more") && dm.kapampangan.length) { html += shelf("kapampangan-hymns", "🇵🇭 Kapampangan Hymns <small class=\"mt-dia-tag\">MayapAAnak</small>", diaSongs("mt-kapampangan-hymns", dm.kapampangan, "🙌 KAPAMPANGAN")); any++; }
+      if (!any) html += '<div class="empty">Nothing here yet.</div>';
+      html += '<p class="mt-foot">Every track is from a real official artist, band or label channel.</p>';
+      el.innerHTML = html;
+      return;
     }
     MS.shelves.forEach(function (sh) {
       var list = pls.filter(function (pl) { return pl.shelf === sh[0] && (chip === "all" || pl.shelf === chip || (pl.chips || []).indexOf(chip) >= 0); });
@@ -1684,6 +1740,8 @@
     var on = el.querySelector(".mt-chip.on"); if (on && chip !== "all") on.scrollIntoView({ inline: "center", block: "nearest" });
   }
   document.addEventListener("click", function (e) {
+    var dpb = e.target.closest("#musicHome [data-mtdia]");
+    if (dpb) { MT.dia = dpb.dataset.mtdia || "all"; renderMusicHome(); return; }
     var c = e.target.closest("#musicHome .mt-chip");
     if (c) { MT.chip = c.dataset.chip; renderMusicHome(); $("#musicHome").scrollTop = 0; return; }
     var b = e.target.closest("#musicHome [data-mt]");
@@ -1800,6 +1858,9 @@
       if (curTab === "live" && !(P && P.kids)) renderLiveHome();
     }).catch(function () { liveP = null; });
   }
+  function dialectLiveItems() {
+    return (D.dialectLive || []).filter(function (r) { return r && r.id && !DEAD.has(r.id); }).map(function (r) { return { type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", published: r.published || "", replay: true, ph: true, tier: 1 }; });
+  }
   function churchReplayItems(exclude) {
     var ex = {}; (exclude || []).forEach(function (id) { ex[id] = 1; });
     var out = [];
@@ -1874,22 +1935,38 @@
     var el = $("#liveHome");
     if (!el || (P && P.kids)) return;
     loadLiveChurches();
-    var feat = (D.liveChurches || []).filter(isCleanLiveStream);
+    var PH_LIVE_RE = /\b(CCF|Christ's Commission Fellowship|The Feast|Feast TV|Bradford Church Cebu|Knox UMC)\b/i;
+    var isPhLive = function (x) { return !!(x && (x.ph || PH_LIVE_RE.test((x.author || x.a || "") + " " + (x.title || x.t || "")))); };
+    var pick = LIVEF.pick || "all";
+    var feat = (D.liveChurches || []).filter(isCleanLiveStream).filter(function (x) { return pick === "ph" ? isPhLive(x) : !isPhLive(x); });
     var replays = churchReplayItems(feat.map(function (x) { return x.id; }));
+    var phRep = [], enRep = [];
+    replays.forEach(function (x) { (isPhLive(x) ? phRep : enRep).push(x); });
+    var diaSeen = {}; phRep.forEach(function (x) { diaSeen[x.v] = 1; });
+    (D.dialectLive || []).forEach(function (r) {   /* TA-71: Bradford Church Cebu (Cebuano) + Knox UMC PH (Ilocano) full Sunday services */
+      if (!r || !r.id || diaSeen[r.id] || DEAD.has(r.id)) return; diaSeen[r.id] = 1;
+      var ds = fmtServiceDate(r.published);
+      phRep.push({ type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", published: r.published || "", serviceDate: ds, replay: true, ph: true, dialectLabel: r.label || "", liveLabel: "Latest Service" + (ds ? " · " + ds : "") + " · " + (r.author || "Church"), tier: 1 });
+    });
+    phRep.sort(function (a, b) { return (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0); });
+    replays = pick === "ph" ? phRep : enRep;
 
     var html = '<div class="live-hero-head"><div><h2><span class="live-pulse-dot" aria-hidden="true"></span>Live &amp; Sunday Services</h2>' +
       '<p>' + (feat.length ? "Verified churches streaming live right now" : "No verified churches live right now · Live streams typically start Sundays 9 AM–12 PM ET") + '</p></div>' +
-      '<button class="live-add" type="button" data-open-vol="church">+ Add church</button></div>';
+      '<button class="live-add" type="button" data-open-vol="church">+ Add church</button></div>' +
+      '<div class="live-fpills" role="tablist">' + [["all", "All"], ["us", "US"], ["ph", "🇵🇭 Philippines"]].map(function (p) { return '<button type="button" class="pv-pill live-fpill' + (p[0] === pick ? " on" : "") + '" data-livef="' + p[0] + '" aria-pressed="' + (p[0] === pick) + '">' + p[1] + "</button>"; }).join("") + "</div>";
 
     if (feat.length) {
       html += '<div class="live-sec-title"><span>🔴 Live Right Now</span><span>Verified churches</span></div>' +
         '<div class="live-grid">' + feat.slice(0, 10).map(function (x) { return liveTileHTML(x, false); }).join("") + '</div>';
     } else if (!D.liveFetchedAt) {
       html += '<div class="live-empty">Checking verified churches streaming live right now…</div>';
+    } else if (pick === "ph") {
+      html += '<div class="live-empty">No verified Philippine church is live right now · latest full Sunday services are below</div>';
     }
 
     if (replays.length) {
-      html += '<div class="live-sec-title"><span>⛪ Latest Sunday Services</span><span>Verified churches</span></div>' +
+      html += '<div class="live-sec-title"><span>⛪ Latest Sunday Services</span><span>' + (pick === "ph" ? "Verified Philippine churches" : "Verified churches") + '</span></div>' +
         '<div class="live-grid">' + replays.slice(0, 10).map(function (x) { return liveTileHTML(x, true); }).join("") + '</div>';
     } else if (D.liveFetchedAt) {
       html += '<div class="live-empty">Latest Sunday services are refreshing — check back in a moment 🙏</div>';
@@ -1904,6 +1981,8 @@
   }
   var liveHomeEl = $("#liveHome");
   if (liveHomeEl) liveHomeEl.addEventListener("click", function (e) {
+    var lf = e.target.closest("[data-livef]");
+    if (lf) { LIVEF.pick = lf.dataset.livef || "all"; renderLiveHome(); return; }
     var ov = e.target.closest("[data-open-vol]");
     if (ov) { openVolunteerModal(ov.dataset.openVol || "church"); return; }
     var jp = e.target.closest("[data-party-id]");
@@ -1911,7 +1990,7 @@
     var sw = e.target.closest("[data-start-wt]");
     if (sw) {
       var vid = sw.dataset.startWt;
-      var all = (D.liveChurches || []).concat(D.moreLiveChurches || [], churchReplayItems([]));
+      var all = (D.liveChurches || []).concat(D.moreLiveChurches || [], (churchReplayItems([]).concat(dialectLiveItems())));
       var found = all.find(function (x) { return (x.v || x.id) === vid; });
       startWatchParty({ v: vid, t: (found && (found.title || found.t)) || "Sunday Service", a: (found && (found.author || found.a)) || "Church", live: !!(found && !found.replay) });
       return;
@@ -1920,7 +1999,7 @@
     if (lt) {
       var vid2 = lt.dataset.liveVid;
       var isRep = lt.dataset.liveRep === "1";
-      var pool = (D.liveChurches || []).concat(D.moreLiveChurches || [], churchReplayItems([]));
+      var pool = (D.liveChurches || []).concat(D.moreLiveChurches || [], (churchReplayItems([]).concat(dialectLiveItems())));
       var match = pool.find(function (x) { return (x.v || x.id) === vid2; });
       openLiveFeed(vid2, match ? { id: vid2, title: match.title || match.t, author: match.author || match.a, replay: isRep } : { id: vid2, replay: isRep });
     }
@@ -1974,8 +2053,9 @@
     o = o || {};
     var badge = pvBadge(s), prog = "";
     if (o.cw) { var pct = o.total ? Math.max(8, Math.min(100, Math.round(((o.part + 1) / o.total) * 100))) : 8; prog = '<i class="pv-prog"><i style="width:' + pct + '%"></i></i>'; }
+    var dia = o.dialect || s.dialectLabel || "";
     return '<button class="vcard pv-card' + (o.rank ? " pv-ranked" : "") + '" type="button" data-sid="' + esc(s.id) + '" data-part="' + (o.cw ? (o.part | 0) : (s.part || 0)) + '" data-row="' + esc(s.row || "") + '">' +
-      '<div class="th' + (P && P.kids ? " k" : "") + '">' + thumbImgHTML(pvPic(s), "th-img", !!o.eager) + (badge ? "<b>" + esc(badge) + "</b>" : "") + '<span class="pv-play" aria-hidden="true">▶</span>' + prog + "</div>" +
+      '<div class="th' + (P && P.kids ? " k" : "") + '">' + thumbImgHTML(pvPic(s), "th-img", !!o.eager) + (badge ? "<b>" + esc(badge) + "</b>" : "") + (dia ? '<span class="pv-dia">' + esc(dia) + "</span>" : "") + '<span class="pv-play" aria-hidden="true">▶</span>' + prog + "</div>" +
       '<div class="t">' + esc(s.title || s.t || "") + '</div><div class="c">' + esc(o.cw ? "Part " + ((o.part | 0) + 1) + (o.total ? " of " + o.total : "") + (pvSub(s) ? " · " + pvSub(s) : "") : pvSub(s)) + "</div></button>";
   }
   function pvRow(title, items, o) {
@@ -1989,6 +2069,135 @@
     return '<section class="shelf pv-shelf pv-gridsec"' + (key ? ' data-shelf="' + esc(key) + '"' : "") + '><div class="pv-rh"><h4>' + esc(title) + '</h4><span class="pv-count">' + items.length + '</span></div><div class="pv-grid">' + items.map(function (x) { return pvCard(x); }).join("") + "</div></section>";
   }
   function pvGroupHead(label, sub) { return '<div class="pv-group"><span class="pv-group-k">World Languages</span><h3>' + esc(label) + "</h3>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>"; }
+
+  /* ---------- TA-71 (?v=1218z): Netflix / Prime freshness & retention engine (Series, zero server cost, English by default) ---------- */
+  function fzHash(str) { var h = 2166136261; str = String(str); for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function fzWeek(d, offset) {   /* ISO-like week index, weeks start Sunday-midnight local (the "drop" moment) */
+    d = d || new Date();
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    t.setDate(t.getDate() - t.getDay() + 7 * (offset || 0));
+    return Math.floor((t.getTime() - new Date(2024, 0, 7).getTime()) / 604800000);
+  }
+  function fzRotate(list, seed, n) {
+    var arr = pvUniq(list).slice();
+    arr.sort(function (a, b) { return fzHash(seed + "|" + a.id) - fzHash(seed + "|" + b.id); });
+    return n ? arr.slice(0, n) : arr;
+  }
+  function fzMood() {
+    var day = new Date().getDay();
+    if (day === 5 || day === 6) return { key: "weekend", label: day === 5 ? "🍿 Friday Movie Night" : "🍿 Weekend Movie Night", sub: "Top dramas & full movies for the weekend" };
+    if (day === 0) return { key: "sunday", label: "☀️ Sunday Morning Spotlight", sub: "Uplifting films, Bible stories & family picks" };
+    return { key: "midweek", label: "⚡ Midweek Quick Watch", sub: "Gripping stories & cliffhanger series" };
+  }
+  function fzLeaveLabel() {
+    var day = new Date().getDay();            /* 0 = Sunday */
+    var left = (7 - day) % 7;                  /* days until next Sunday midnight */
+    if (day === 0) return "Leaves tonight";
+    if (left === 1) return "Leaves Sunday";
+    return left + " days left";
+  }
+  function fzSaveKey() { return "jr_coming_saved_" + ((P && P.id) || "x") + "_" + pvTier(); }
+  function fzSaved() { var a = []; try { a = LS.get(fzSaveKey(), []); } catch (e) {} return Array.isArray(a) ? a : []; }
+  function fzAmen(s) {
+    var sc = (D.votes && D.votes.scores) || {}, n = 0, vid = /^dm-([\w-]{11})$/.test(s.id) ? s.id.slice(3) : "";
+    Object.keys(sc).forEach(function (k) {
+      if (k === s.id || k.indexOf("s:" + s.id + ":") === 0 || (vid && (k.indexOf(":" + vid + ":") >= 0 || k === vid || k.indexOf("dm:" + vid) === 0))) n += Math.max(0, ((sc[k] && sc[k].up) | 0) - ((sc[k] && sc[k].down) | 0));
+    });
+    ((D.trends && D.trends.daily) || []).forEach(function (x) { if (x && (x.sid === s.id || (vid && x.v === vid))) n += Math.max(0, x.score || 0); });
+    return n;
+  }
+  function fzLocalPlays(sid) { try { var a = LS.get(pvCwKey(), []); return Array.isArray(a) && a.some(function (x) { return x && x.sid === sid; }) ? 1 : 0; } catch (e) { return 0; } }
+  function fzTop10(pool, week) {
+    var arr = pvUniq(pool);
+    var scored = arr.map(function (s, i) { return { s: s, real: fzAmen(s) + fzLocalPlays(s.id) * 0.5, base: arr.length - i, j: fzHash(week + "|top|" + s.id) % 1000 }; });
+    var anyReal = scored.some(function (x) { return x.real > 0; });
+    scored.sort(function (a, b) {
+      if (anyReal && b.real !== a.real) return b.real - a.real;
+      var wa = a.base + ((a.j % 7) - 3) * 1.5, wb = b.base + ((b.j % 7) - 3) * 1.5;   /* weekly-seeded shuffle within the curated order */
+      return wb - wa;
+    });
+    return scored.slice(0, 10).map(function (x) { return x.s; });
+  }
+  function fzCard(s, kind, label) {
+    var html = pvCard(s);
+    var pill = '<span class="fz-pill fz-' + kind + '">' + esc(label) + "</span>";
+    return html.replace('<span class="pv-play"', pill + '<span class="pv-play"');
+  }
+  function fzRow(title, items, kind, labelFn, key, sub) {
+    items = pvUniq(items); if (!items.length) return "";
+    return '<section class="shelf pv-shelf fz-shelf" data-shelf="' + esc(key) + '"><div class="pv-rh"><h4>' + esc(title) + "</h4>" + (sub ? '<span class="pv-count">' + esc(sub) + "</span>" : '<span class="pv-count">' + items.length + "</span>") +
+      '</div><div class="shelf-row pv-row">' + items.map(function (x) { return fzCard(x, kind, labelFn(x)); }).join("") + "</div></section>";
+  }
+  function fzComingRow(items, dropLabel) {
+    items = pvUniq(items); if (!items.length) return "";
+    var saved = fzSaved();
+    return '<section class="shelf pv-shelf fz-shelf fz-coming" data-shelf="coming-week"><div class="pv-rh"><h4>🔔 Coming This Week</h4><span class="pv-count">Next week\'s spotlight</span></div><div class="shelf-row pv-row">' +
+      items.map(function (s) {
+        var on = saved.indexOf(s.id) >= 0;
+        return '<div class="pv-card fz-soon" data-soon="' + esc(s.id) + '">' + fzCard(s, "drop", dropLabel).replace('class="vcard pv-card', 'class="vcard pv-card fz-dim') +
+          '<button class="fz-save' + (on ? " on" : "") + '" type="button" data-fzsave="' + esc(s.id) + '" aria-pressed="' + on + '">' + (on ? "✓ Saved" : "🔔 Save") + "</button></div>";
+      }).join("") + "</div></section>";
+  }
+  function fzThemeOf(s) {
+    if (!s) return "";
+    if (s.category) return s.category;
+    if (/^bs-/.test(s.id)) return "bible";
+    return s.row || s.kind || "";
+  }
+  function fzBecause(C) {
+    var arr = []; try { arr = LS.get(pvCwKey(), []); } catch (e) {}
+    if (!Array.isArray(arr) || !arr.length) return "";
+    var last = null, src = null;
+    for (var i = 0; i < arr.length && !src; i++) { src = arr[i] && pvFind(arr[i].sid); if (src && (src.musicTab || /^mt-/.test(src.id))) src = null; if (src) last = arr[i]; }
+    if (!src) return "";
+    if (pvTier() === "adult" && (src.lang || src.dialect)) return "";   /* never recommend dialect titles from an English default view */
+    var theme = fzThemeOf(src), pool = [];
+    C.rows.forEach(function (r) { pool = pool.concat(r.items || []); });
+    if (pvTier() === "adult") Object.keys(D.dramaLocal).forEach(function (k) { var x = D.dramaLocal[k]; if (x && !x.lang) pool.push(x); });
+    pool = pvUniq(pool).filter(function (x) { return x.id !== src.id && !x.lang; });
+    var same = pool.filter(function (x) { return fzThemeOf(x) === theme; });
+    var pick = same.length >= 4 ? same : same.concat(pool.filter(function (x) { return same.indexOf(x) < 0; }));
+    pick = fzRotate(pick.slice(0, Math.max(12, same.length)), "byw|" + src.id, 10);
+    if (pick.length < 3) return "";
+    var t = String(src.title || "").replace(/\s*\(\d{4}\)\s*$/, "");
+    if (t.length > 34) t = t.slice(0, 32).replace(/\s+\S*$/, "") + "…";
+    return pvRow("Because You Watched " + t, pick, { key: "because-watched" });
+  }
+  function fzEngine(C, tier) {
+    var mood = fzMood(), wk = fzWeek(), nwk = fzWeek(null, 1);
+    var pool = [], newReal = [];
+    C.rows.forEach(function (r) {
+      if (r.key === "just-added") { newReal = newReal.concat(r.items || []); return; }
+      if (r.rank) return;
+      pool = pool.concat(r.items || []);
+    });
+    pool = pvEn(pvUniq(pool)).filter(function (x) { return !/^mt-/.test(x.id); });
+    var moodPool = pool;
+    if (tier === "adult") {
+      var dm = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return x && !x.lang; });
+      if (mood.key === "weekend") moodPool = dm.filter(function (x) { return x.category !== "Cinematic AI Bible Movies & Stories"; });
+      else if (mood.key === "sunday") moodPool = dm.filter(function (x) { return /Wholesome|Family/.test(x.category || ""); }).concat(pool.filter(function (x) { return /^bs-/.test(x.id); }));
+      else moodPool = dm.filter(function (x) { return x.kind === "series_ep" || x.kind === "short_film" || (x.durationSec && x.durationSec <= 5400 && x.category !== "Wholesome Full Movies"); }).concat(pool.filter(function (x) { return !x.dramaMovie; }));
+      if (moodPool.length < 5) moodPool = pool;
+    }
+    var spot = fzRotate(moodPool, "mood|" + wk + "|" + mood.key, 5);
+    var fresh = pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8))).slice(0, 8);
+    var last = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0; }), "last|" + wk, 6);
+    var coming = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0 && last.indexOf(x) < 0; }), "new|" + nwk, 4);
+    /* saved "Coming" titles that unlocked this week pin to the front of New This Week */
+    var saved = fzSaved().map(function (id) { return pvFind(id); }).filter(function (x) { return x && !x.lang; });
+    fresh = pvUniq(saved.concat(fresh)).slice(0, 8);
+    var hero = spot.map(function (s, i) { return { s: s, tag: (i === 0 ? mood.label.replace(/^\S+\s/, "") + " · " : "") + (s.dramaMovie ? (s.kind === "series_ep" ? "Full Episode" : s.category === "Cinematic AI Bible Movies & Stories" ? "AI Bible Film" : "Featured") : "Featured") }; });
+    if (hero.length < 3) hero = C.hero;
+    var top = null;
+    C.rows.forEach(function (r) { if (r.rank) top = r; });
+    return { mood: mood, hero: hero, fresh: fresh, last: last, coming: coming, top: top ? fzTop10(top.items.concat(tier === "adult" ? pool.filter(function (x) { return x.dramaMovie; }) : []), wk) : null, leave: fzLeaveLabel(), drop: mood.key === "weekend" ? "Drops Friday" : "Drops Sunday" };
+  }
+
+  /* TA-71: English-default guard. Non-English series that arrive through the worker catalog (e.g. "The 700 Club Asia: Testimonies") never appear on default English rows. */
+  var PV_NONEN_RE = /\b(asia|tagalog|filipino|pinoy|pilipinas|bisaya|cebuano|ilocano|kapampangan|waray|hiligaynon|ilonggo|bicolano)\b/i;
+  function pvIsNonEn(x) { return !!(x && (x.lang || x.dialect || PV_NONEN_RE.test((x.title || x.t || "") + " " + (x.channel || x.by || "")))); }
+  function pvEn(list) { return (list || []).filter(function (x) { return !pvIsNonEn(x); }); }
   function pvCatalog() {
     var list = seriesList(), rows = P && P.kids ? D.kidsRows : D.rows, tier = pvTier();
     var row = function (k) { var r = (rows || []).find(function (x) { return x.key === k; }); return r ? byIds(r.ids, list) : []; };
@@ -2019,11 +2228,12 @@
       var kSbTl = D.kidLocal["kids-superbook-tagalog"] ? [D.kidLocal["kids-superbook-tagalog"]] : [];
       var kSb = list.filter(function (s) { return /superbook/i.test((s.title || "") + " " + (s.channel || "")) && s.id !== "kids-superbook-tagalog"; });
       var kExtra = []; (rows || []).forEach(function (r) { kExtra.push([r.title, byIds(r.ids, list)]); });
-      C.pills = [["all", "All"], ["superbook", "Superbook"], ["bible", "Bible Stories"], ["learning", "Learning"]].concat(kSbTl.length ? [["tagalog", "Tagalog"]] : []);
+      var kSbBs = D.kidLocal["kids-superbook-bisaya"] ? [D.kidLocal["kids-superbook-bisaya"]] : [];
+      var kPh = kSbTl.length || kSbBs.length;
+      C.pills = [["all", "All"], ["superbook", "Superbook"], ["bible", "Bible Stories"], ["learning", "Learning"]].concat(kPh ? [["tagalog", "🇵🇭 Philippines"]] : []);   /* TA-71: Tagalog + Bisaya only behind this opt-in pill */
       C.rows = [
         { t: "⭐ Superbook", items: kSb, cat: "superbook" },
         { t: "📖 Christian Bible Stories", items: kStories.concat(kBible).filter(function (s) { return kSb.indexOf(s) < 0; }), cat: "bible" },
-        { t: "🇵🇭 Superbook Tagalog", items: kSbTl, cat: "tagalog", key: "superbook-tagalog" },
         { t: "🌱 Christian Early Learning (2–6)", items: kEarly, cat: "learning" },
         { t: "🎵 Kids Worship & Songs", items: kSongs, cat: "bible" },
         { t: "🔬 Science, Math & Art", items: kLearn, cat: "learning" }
@@ -2032,11 +2242,11 @@
         if (cat === "superbook") return pvGrid("⭐ Superbook", kSb, "superbook") + pvRow("📖 More Bible Adventures", kStories.filter(function (s) { return kSb.indexOf(s) < 0; }).slice(0, 8));
         if (cat === "bible") return pvGrid("📖 Christian Bible Stories", kStories.concat(kBible).filter(function (s) { return kSb.indexOf(s) < 0; })) + pvRow("🎵 Kids Worship & Songs", kSongs);
         if (cat === "learning") return pvGrid("🌱 Christian Early Learning (2–6)", kEarly) + pvGrid("🔬 Science, Math & Art", kLearn);
-        if (cat === "tagalog") return pvGrid("🇵🇭 Superbook Tagalog", kSbTl, "superbook-tagalog");
+        if (cat === "tagalog") return pvGroupHead("🇵🇭 Philippines · Tagalog & Bisaya", "Full Superbook episodes in Filipino languages.") + pvRow("🇵🇭 Superbook Tagalog", kSbTl, { key: "superbook-tagalog" }) + pvRow("🇵🇭 Superbook Bisaya", kSbBs, { key: "superbook-bisaya" });
         return "";
       };
       var kh = [byId(list, "kids-superbook"), kBible[0], byId(list, "kids-the-chosen-adventures"), byId(list, "kids-veggietales-official"), kBible[1]].filter(Boolean);
-      C.hero = pvUniq(kh.concat(kStories)).slice(0, 5).map(function (s, i) { return { s: s, tag: i === 0 && /superbook/i.test(s.title) ? "Kids Favorite" : /superbook tagalog/i.test(s.title) ? "Tagalog" : "Bible Story" }; });
+      C.hero = pvUniq(kh.concat(kStories)).slice(0, 5).map(function (s, i) { return { s: s, tag: i === 0 && /superbook/i.test(s.title) ? "Kids Favorite" : "Bible Story" }; });
     } else if (tier === "teen") {
       var tFaith = list.filter(function (s) { return s.row === "teen_faith"; });
       var tLife = list.filter(function (s) { return s.row === "teen_life"; });
@@ -2068,17 +2278,20 @@
       var wholesome = dmCat("Wholesome Full Movies"), ai = dmCat("Cinematic AI Bible Movies & Stories");
       var tl = dmCat("Tagalog Dramas & Movies"), fil = dmCat("Filipino Real-Life Stories");
       var dramas = pvUniq(marriage.concat(betray, money, family));
-      var epic = bibleShelf("bible_stories");
+      var diaFilms = dmCat("Philippine Dialects");
+      var bisFilm = diaFilms.filter(function (x) { return x.dialect === "bisaya"; }), moreFilms = diaFilms.filter(function (x) { return x.dialect !== "bisaya"; });
+      var epic = pvEn(bibleShelf("bible_stories"));
       var sermons = freshReplays(), testi = row("testimonies"), fight = comShelf("fighting"), unexp = comShelf("unexpected"), street = comShelf("streetqa");
-      var teachAll = pvUniq(sermons.concat(testi, fight, unexp, street));
-      var justNew = row("new"), worship = row("worship").filter(function (s) { return !/^music-/.test(s.id); });
+      var teachAll = pvEn(pvUniq(sermons.concat(testi, fight, unexp, street)));
+      sermons = pvEn(sermons); testi = pvEn(testi); fight = pvEn(fight); unexp = pvEn(unexp); street = pvEn(street);
+      var justNew = pvEn(row("new")), worship = row("worship").filter(function (s) { return !/^music-/.test(s.id); });
       var bibleMovies = row("stories").concat(row("animated"), row("jesus"));
-      var tr = ((D.trends && D.trends.daily) || []).filter(function (x) { return x.k === "series" || x.k === "clip"; }).map(function (x) {
+      var tr = pvEn(((D.trends && D.trends.daily) || []).filter(function (x) { return x.k === "series" || x.k === "clip"; }).map(function (x) {
         var sid = x.sid || (x.k === "series" ? x.id : null); var s = list.find(function (y) { return y.id === sid; });
         return sid ? { id: sid, title: x.t, channel: x.by || (s && s.channel), poster: x.thumb || (s && s.poster), count: x.m || (s && s.count), row: s && s.row, part: x.k === "clip" ? Math.max(0, (x.n || 1) - 1) : 0 } : null;
-      }).filter(Boolean);
+      }).filter(Boolean));
       C.pills = [["all", "All"], ["dramas", "Dramas"], ["movies", "Full Movies"], ["ai", "AI Bible"], ["teachings", "Teachings"], ["world", "World"]];
-      C.world = { tl: tl, fil: fil };
+      C.world = { tl: tl, fil: fil, bis: bisFilm, more: moreFilms };
       C.rows = [
         { t: "Top 10 Christian Dramas", items: dramas, cat: "dramas", rank: true, max: 10 },
         { t: "💍 Marriage on the Edge", items: marriage, cat: "dramas" },
@@ -2090,8 +2303,7 @@
         { t: "📖 Epic Bible Stories", items: epic, cat: "ai" },
         { t: "⛪ Sermons, Testimonies & Teachings", items: teachAll, cat: "teachings" },
         { t: "🔥 Trending Today", items: tr, cat: "teachings" },
-        { t: "🆕 Just Added", items: justNew, cat: "teachings" },
-        { t: "🎞 Bible & Movies", items: bibleMovies, cat: "ai" },
+        { t: "🆕 Just Added", items: justNew, cat: "teachings", key: "just-added" },
         { t: "🎵 Worship", items: worship, cat: "teachings" }
       ];
       C.filtered = function (cat) {
@@ -2099,7 +2311,7 @@
         if (cat === "movies") return pvGrid("🎬 Wholesome Full Movies", wholesome);
         if (cat === "ai") return pvGrid("✨ Cinematic AI Bible Movies & Stories", ai) + pvGrid("📖 Epic Bible Stories", epic) + (pvUniq(bibleMovies).length ? pvGrid("🎞 Bible & Movies", bibleMovies) : "");
         if (cat === "teachings") return pvGrid("⛪ Sermons & Teachings", sermons) + pvGrid("🙌 Testimonies", testi) + pvGrid("🛡 What Are You Fighting?", fight) + pvGrid("🎙 Unexpected Voices", unexp) + pvGrid("🎤 Street & Campus Q&A", street);
-        if (cat === "world") return pvGroupHead("🇵🇭 Tagalog & Filipino", "More languages are coming soon.") + pvRow("Tagalog Dramas & Movies", tl, { key: "tagalog-dramas" }) + pvRow("Filipino Real-Life Stories", fil, { key: "filipino-stories" });
+        if (cat === "world") return pvWorldHub(tl, fil, bisFilm, moreFilms);
         return "";
       };
       var pick = function (arr, id) { return byId(arr, id) || arr[0] || null; };
@@ -2107,12 +2319,29 @@
         [pick(marriage, "dm-BtqDuMF7VGA"), "Featured Drama"],
         [pick(wholesome, "dm-5p5CVviX1dE"), "Full Movie"],
         [pick(ai, "dm-nfpMvVE8LGU"), "AI Bible Film"],
-        [fil[0], "Filipino Real-Life Story"],
         [epic[0], "Epic Bible Story"]
       ];
       C.hero = heroSrc.filter(function (x) { return x[0]; }).map(function (x) { return { s: x[0], tag: x[1] }; });
     }
     return C;
+  }
+  var PV_DIA = [["all", "All PH"], ["tagalog", "Tagalog"], ["bisaya", "Bisaya"], ["ilocano", "Ilocano"], ["more", "More Dialects"]];
+  function pvDiaBar(cur, attr) {
+    return '<div class="pv-dia-bar" role="tablist">' + PV_DIA.map(function (p) { return '<button type="button" class="pv-dia-pill' + (p[0] === cur ? " on" : "") + '" data-' + attr + '="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + "</button>"; }).join("") + "</div>";
+  }
+  function pvWorldHub(tl, fil, bis, more) {
+    var d = PV.dia || "all";
+    var tagalog = pvRow("Tagalog Dramas & Movies", tl, { key: "tagalog-dramas" }) + pvRow("Filipino Real-Life Stories", fil, { key: "filipino-stories" });
+    var bisaya = pvRow("Bisaya · The Jesus Film (Cebuano)", bis, { key: "bisaya-film" }) +
+      '<div class="pv-links"><button type="button" class="pv-link" data-gobridge="music-bisaya">🎵 Bisaya Worship in Music <span>›</span></button><button type="button" class="pv-link" data-gobridge="live-ph">⛪ Cebuano &amp; Ilocano Sunday Services in Live <span>›</span></button></div>';
+    var moreD = pvRow("More Dialects · Kapampangan & Waray", more, { key: "more-dialects" });
+    var body = "";
+    if (d === "tagalog") body = tagalog;
+    else if (d === "bisaya") body = bisaya;
+    else if (d === "ilocano") body = '<div class="pv-links"><p class="pv-note">Ilocano picks are worship songs and Sunday services.</p><button type="button" class="pv-link" data-gobridge="music-ilocano">🎵 Ilocano Worship in Music <span>›</span></button><button type="button" class="pv-link" data-gobridge="live-ph">⛪ Ilocano Sunday Services in Live <span>›</span></button></div>';
+    else if (d === "more") body = moreD;
+    else body = tagalog + bisaya + moreD;
+    return '<section class="pv-world">' + pvGroupHead("🇵🇭 Philippines", "Tagalog, Bisaya, Ilocano, Kapampangan & Waray · official channels only") + pvDiaBar(d, "pvdia") + body + "</section>";
   }
   function pvHeroMeta(s) {
     if (s.dramaMovie) {
@@ -2158,12 +2387,51 @@
     var body = "";
     if (PV.cat === "all") {
       var cw = pvContinue();
-      body = pvHeroHTML(C.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") +
-        C.rows.map(function (r) { return pvRow(r.t, r.items, { see: r.cat, rank: r.rank, max: r.max }); }).join("");
-      if (tier === "adult" && C.world && (C.world.tl.length || C.world.fil.length)) {
-        body += '<section class="pv-world">' + pvGroupHead("🇵🇭 Tagalog & Filipino", "More languages are coming soon.") +
-          pvRow("Tagalog Dramas & Movies", C.world.tl, { see: "world", key: "tagalog-dramas" }) + pvRow("Filipino Real-Life Stories", C.world.fil, { see: "world", key: "filipino-stories" }) + "</section>";
+      var FZ = fzEngine(C, tier);
+      /* TA-71 visual fix: every title appears AT MOST ONCE across the visible rows on All (hero slides count too). */
+      var seenAll = {};
+      FZ.hero.forEach(function (h) { if (h && h.s) seenAll[h.s.id] = 1; });
+      var take = function (items, n, min) {
+        var out = [];
+        pvUniq(items).forEach(function (x) { if (out.length < n && !seenAll[x.id]) { seenAll[x.id] = 1; out.push(x); } });
+        return out.length >= (min || 1) ? out : [];
+      };
+      var topItems = [];
+      if (FZ.top) {
+        if (tier === "adult") {
+          var dmA = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return x && !x.lang; });
+          var buckets = ["Marriage on the Edge", "Betrayed & Second Chance", "Money & Pressure", "Family Drama", "Wholesome Full Movies", "Cinematic AI Bible Movies & Stories"].map(function (c, bi) {
+            return fzRotate(dmA.filter(function (x) { return x.category === c; }), "top10|" + fzWeek() + "|" + bi);
+          });
+          var quota = [2, 2, 2, 2, 1, 1], mix = [];
+          for (var pass = 0; pass < 2; pass++) buckets.forEach(function (b, bi) { if (pass < quota[bi] && b.length) mix.push(b.shift()); });
+          buckets.forEach(function (b) { mix = mix.concat(b); });
+          topItems = take(mix.concat(FZ.top), 10, 5);
+        } else topItems = take(FZ.top, 10, 3);
+        /* live signals can reorder, but never let a title already shown above lead the row twice in a row visually */
       }
+      var byw = fzBecause(C);
+      if (byw) {   /* dedupe Because You Watched against hero */
+        var tmp = document.createElement("div"); tmp.innerHTML = byw;
+        var keepIds = []; [].forEach.call(tmp.querySelectorAll("[data-sid]"), function (b) { if (!seenAll[b.dataset.sid]) { seenAll[b.dataset.sid] = 1; keepIds.push(b.dataset.sid); } });
+        var srcItems = keepIds.map(function (id) { return pvFind(id); }).filter(Boolean);
+        var h4 = tmp.querySelector("h4");
+        byw = srcItems.length >= 3 ? pvRow(h4 ? h4.textContent : "Because You Watched", srcItems, { key: "because-watched" }) : "";
+      }
+      var freshItems = take(FZ.fresh, 8, 3);
+      var comingItems = take(FZ.coming, 4, 2);
+      var lastItems = take(FZ.last, 6, 3);
+      body = '<div class="fz-mood" data-mood="' + FZ.mood.key + '"><span class="fz-mood-k">' + esc(FZ.mood.label) + '</span><span class="fz-mood-s">' + esc(FZ.mood.sub) + "</span></div>" +
+        pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
+        fzRow("✨ New This Week", freshItems, "new", function () { return "NEW"; }, "new-week") +
+        (topItems.length ? pvRow("Top 10 " + (tier === "adult" ? "Christian Dramas & Movies" : "This Week"), topItems, { rank: true, max: 10, key: "top10" }) : "") +
+        fzComingRow(comingItems, FZ.drop) +
+        fzRow("⏳ Last Chance This Week", lastItems, "leave", function () { return FZ.leave; }, "last-chance") +
+        C.rows.filter(function (r) { return !r.rank && r.key !== "just-added"; }).map(function (r) {
+          var rest = pvUniq(r.items).filter(function (x) { return !seenAll[x.id]; });
+          rest.forEach(function (x) { seenAll[x.id] = 1; });
+          return rest.length ? pvRow(r.t, rest, { see: r.cat, max: r.max, key: r.key }) : "";
+        }).join("");
     } else {
       body = '<div class="pv-filtered" data-cat="' + esc(PV.cat) + '">' + C.filtered(PV.cat) + "</div>";
     }
@@ -2172,9 +2440,9 @@
     el.classList.add("pv-on");
     if (html !== el.__jrHtml) {
       var keepBar = el.querySelector(".pv-bar"), keepBarX = keepBar ? keepBar.scrollLeft : 0;
-      var sameCat = el.dataset.pvstate === PV.cat + tier, keepY = sameCat ? el.scrollTop : 0;
+      var sameCat = el.dataset.pvstate === PV.cat + tier + (PV.dia || "all"), keepY = sameCat ? el.scrollTop : 0;
       var keepX = sameCat ? [].map.call(el.querySelectorAll(".shelf-row"), function (r) { return r.scrollLeft; }) : [];
-      el.__jrHtml = html; el.innerHTML = html; el.dataset.pvstate = PV.cat + tier;
+      el.__jrHtml = html; el.innerHTML = html; el.dataset.pvstate = PV.cat + tier + (PV.dia || "all");
       var nb = el.querySelector(".pv-bar"); if (nb && keepBarX) nb.scrollLeft = keepBarX;
       [].forEach.call(el.querySelectorAll(".shelf-row"), function (r, i) { if (keepX[i]) r.scrollLeft = keepX[i]; });
       el.scrollTop = keepY;
@@ -2200,6 +2468,19 @@
     var el = $("#seriesHome");
     el.addEventListener("click", function (e) {
       if (PV.swiped && Date.now() - PV.swiped < 400) { PV.swiped = 0; return; }
+      var dp = e.target.closest("[data-pvdia]");
+      if (dp) { PV.dia = dp.dataset.pvdia || "all"; renderSeriesHome(); return; }
+      var sv = e.target.closest("[data-fzsave]");
+      if (sv) {
+        var sid = sv.dataset.fzsave, arr = fzSaved(), on = arr.indexOf(sid) >= 0;
+        arr = on ? arr.filter(function (x) { return x !== sid; }) : [sid].concat(arr).slice(0, 40);
+        try { LS.set(fzSaveKey(), arr); } catch (er) {}
+        sv.classList.toggle("on", !on); sv.textContent = on ? "🔔 Save" : "✓ Saved"; sv.setAttribute("aria-pressed", String(!on));
+        if (!on) { try { var ml = LS.get("jr_mylist_" + ((P && P.id) || "x"), []); if (Array.isArray(ml) && ml.indexOf(sid) < 0) { ml.unshift(sid); LS.set("jr_mylist_" + ((P && P.id) || "x"), ml.slice(0, 100)); } } catch (er2) {} }
+        return;
+      }
+      var gb = e.target.closest("[data-gobridge]");
+      if (gb) { var g = gb.dataset.gobridge; if (g === "live-ph") { LIVEF.pick = "ph"; switchTab("live"); } else { MT.chip = "ph"; MT.dia = g === "music-ilocano" ? "ilocano" : "bisaya"; switchTab("music"); } return; }
       var pill = e.target.closest(".pv-pill[data-pvcat], .pv-see[data-pvcat]");
       if (pill) { PV.cat = pill.dataset.pvcat || "all"; el.__jrHtml = ""; renderSeriesHome(); el.scrollTop = 0; var on = el.querySelector(".pv-pill.on"); var bar = on && on.parentElement; if (bar) try { bar.scrollTo({ left: Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2), behavior: "smooth" }); } catch (er) {}   /* never scroll #seriesHome sideways */ return; }
       var nav = e.target.closest("[data-pvnav]"); if (nav) { pvHeroShow(PV.hero + (+nav.dataset.pvnav)); return; }

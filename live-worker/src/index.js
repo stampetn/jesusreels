@@ -31,7 +31,7 @@ import { handleCommunity } from "./community.js";   /* TA-66 */
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf, ARTIST_QUERY_RE, COOKING_OFFTOPIC_RE, OFFICIAL_MUSIC_CH } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
-import { refreshFilipinoPack, getFilipinoPack } from "./filipino.js";   /* TA-69 */
+import { refreshFilipinoPack, getFilipinoPack, refreshDialectPack } from "./filipino.js";   /* TA-69 */
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
@@ -340,11 +340,12 @@ export default {
       }
       if (op === "filipino/refresh" && req.method === "GET") {   /* TA-69: one-time manual refresh check (same job the 6-hour crons run) */
         const fr = await refreshFilipinoPack(env, {});
+        fr.dialects = await refreshDialectPack(env).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
         return json(fr, 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
       }
       if (op === "live-churches" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218x");
+        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218z");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);
@@ -778,9 +779,9 @@ export default {
   },
   /* Phase 2 cron: trusted-channel Shorts ingest. Rotates through the internal trusted list stored in the WatchHub DO. */
   async scheduled(event, env, ctx) {
-    if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {})); return; }   /* TA-69: Filipino pack refresh */   /* own cron: own subrequest budget */
+    if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {}))); return; }   /* TA-69: Filipino pack refresh */   /* own cron: own subrequest budget */
     if (!PHASE2_ENABLED) return;
     ctx.waitUntil(runIngest(env, {}).catch(() => {}));
-    ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}));   /* TA-69: Filipino pack refresh */
+    ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {})));   /* TA-69: Filipino pack refresh */
   }
 };
