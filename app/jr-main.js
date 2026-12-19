@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218v", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218w", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -463,6 +463,7 @@
         eps.push({ v: m.v, t: (m.kind === "series_ep" ? "Watch Full Episode: " : "Watch Full Movie: ") + m.title, start: 0, end: 0, cid: "dm:" + m.v + ":full", fullMovie: true });
         var sx = { id: m.id, title: m.title, channel: m.channel || "", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: m.category, kind: m.kind, summary: m.summary || "", fullLabel: m.kind === "series_ep" ? "Watch Full Episode" : "Watch Full Movie" };
         D.dramaLocal[m.id] = sx;
+        if (m.shelfOnly) return;   /* TA-68 (?v=1218w): Tagalog titles stay in their Series shelf + Search, never auto-injected into Adult Reels */
         sl.forEach(function (c, i) {
           D.dramaClips.push({ type: "clip", id: "dm:" + m.v + ":" + i, v: m.v, start: c.start | 0, end: c.end | 0, t: c.hook || m.title, a: m.channel || "", series: m.title, sid: m.id, n: i + 1, m: eps.length, tags: ["drama", "movie", m.category || ""], dramaSlice: true, category: m.category, tier: 1 });
         });
@@ -1970,7 +1971,7 @@
     var heroPic = hero ? (hero.poster || hero.thumb || (hero.episodes && hero.episodes[0] && hero.episodes[0].v) || "") : "";
     var keepX = [].map.call(el.querySelectorAll(".shelf-row"), function (r) { return r.scrollLeft; }), keepY = el.scrollTop;
     var html = (hero ? '<button class="hero" type="button" data-sid="' + esc(hero.id) + '" data-row="' + esc(hero.row || "") + '">' + thumbImgHTML(heroPic, "hero-img", true) + '<div class="hero-ov"><small>' + (P.kids ? "KIDS FEATURED" : isTeen() ? "TEEN FEATURED" : "FEATURED SERIES") + "</small><h3>" + esc(hero.title) + "</h3><span>" + esc(hero.channel || "JesusReels Original") + (hero.count ? " · " + hero.count + " parts" : "") + '</span><div class="hero-cta">▶ Watch Now</div></div></button>' : "") +
-      shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 14).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
+      shelves.filter(function (s) { return s[1].length; }).map(function (s) { return '<div class="shelf"><h4>' + esc(s[0]) + '</h4><div class="shelf-row">' + s[1].slice(0, 20).map(function (x) { return cardHTML(x, x.part); }).join("") + "</div></div>"; }).join("");
     if (html !== el.__jrHtml) {
       el.__jrHtml = html; el.innerHTML = html;
       [].forEach.call(el.querySelectorAll(".shelf-row"), function (r, i) { if (keepX[i]) r.scrollLeft = keepX[i]; });
@@ -2059,6 +2060,10 @@
     var hit = function (tx) { tx = tx.toLowerCase(); return words.every(function (w) { return tx.indexOf(w) >= 0; }); };
     var ser = seriesList().filter(function (s) { return hit(s.title + " " + s.channel + " " + (s.desc || "") + " " + (s.row || "")); }).slice(0, 10);
     var reels = reelPool().filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme + " " + (v.g || "")); }).slice(0, 30);
+    if (!P.kids && !isTeen()) {   /* TA-68: dramas & movies (incl. Tagalog shelf) discoverable in Search for adult profiles */
+      var dmHit = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return hit(x.title + " " + x.channel + " " + (x.category || "") + " " + (x.summary || "") + (x.lang === "tl" ? " tagalog filipino pinoy" : "")); });
+      if (dmHit.length) { var haveS = {}; ser.forEach(function (x) { haveS[x.id] = 1; }); ser = dmHit.filter(function (x) { return !haveS[x.id]; }).concat(ser).slice(0, 16); }
+    }
     if (!P.kids && !isTeen()) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
     if (isMusicQ(q)) {   /* TA-39: curated Christian music first, then other genuinely-music matches */
       var mq = q.toLowerCase().replace(/\s+/g, " ").trim().replace(/^christian\s+/, "").replace(/\s+(music|songs?)$/, "");

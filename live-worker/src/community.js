@@ -231,7 +231,7 @@ async function picksFor(env, q) {
   };
   const dramaAsk = /\b(movies?|films?|dramas?|marriage|husband|wife|spouse|family|forgiv\w*|betray\w*|second chance|money|debt|hard week|encourag\w*)\b/i.test(q);
   const topicCats = vs.slice(0, 2).flatMap((v) => DRAMA_TOPIC[v.k] || []);
-  if (!wantsMusic && !asksKids) (DRAMAS_MOVIES.items || []).forEach((m) => {
+  if (!wantsMusic && !asksKids) (DRAMAS_MOVIES.items || []).filter((m) => !m.shelfOnly).forEach((m) => {
     const ci = topicCats.indexOf(m.category);
     const base = sc(m.title, "") + 0.5 * sc(m.summary || "", "");
     let s = base + (ci === 0 ? 4 : ci > 0 ? 2.5 : 0) + (dramaAsk ? 0.8 : 0) + (wantsSeries ? 0.6 : 0);
