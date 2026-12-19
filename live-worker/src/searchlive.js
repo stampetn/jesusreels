@@ -4,6 +4,7 @@
  * search keys, and return. Searches never end empty: related faith videos fill the rest. */
 import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE, shortsFarmSpam, AI_MUSIC_RE } from "./ingest.js";
+import { hasYtApiKey, ytSearchHybrid, ytVideosBatch } from "./ytapi.js";
 
 /* ---------- text ---------- */
 export function lev(a, b) {
@@ -167,6 +168,9 @@ const LIVE_BAD = /\b(porn\w*|nude|naked|sex\w*|onlyfans|nsfw|hentai|xxx|horny)\b
 /* note: YouTube's Shorts filter often returns NOTHING for "<q> christian ..." queries, so variations use faith words that do return Shorts */
 /* TA-39 (?v=1217y): Music/genre searches query regular YouTube for REAL official Christian artist/label music videos (not Shorts, which are flooded with Suno AI music farms). */
 export const MUSIC_QUERY_RE = /^(?:christian\s+)?(?:music|songs?|band|worship(?:\s+(?:songs?|music))?|metal|heavy\s+metal|christian\s+metal|rock|hard\s*rock|hardrock|punk|dance|edm|electronic|house|hip\s*hop|hiphop|rap|pop|acoustic|folk|gospel)(?:\s+(?:music|songs?))?$/i;
+export const ARTIST_QUERY_RE = /^(?:skillet|thousand foot krutch|tfk|disciple|demon ?hunter|stryper|p\.?o\.?d|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|hulvey|brandon lake|phil wickham|josiah queen|elevation worship|lauren daigle|crowder|hillsong|bethel music|casting crowns|mercyme|chris tomlin|andy mineo|social club misfits|petra|newsboys|audio ?adrenaline|kutless|hawk nelson|pillar|project 86|august burns red|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick city|passion|kari jobe|for king (?:and|&) country|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force 5|kj-?52|red band|skillet band)$/i;
+export const COOKING_OFFTOPIC_RE = /\b(cast[- ]?iron|frying pan|cook(?:ing|ed|s)?|recipe|steak|chicken|bacon|egg|pasta|garlic|butter|saut[eé]|kitchen|chef|dinner|breakfast|lunch|bake|roast|pan[- ]?seared|seasoning a|omelet|hashbrown|potato|air ?fryer|grill(?:ed|ing)?|skillet (?:meal|dinner|breakfast|cookie|brownie|pizza|pasta|chicken|steak|beef|pork|shrimp|potatoes|veggies|recipes?))\b/i;
+const MUSIC_SIGNAL_RE = /\b(music|songs?|band|rock|metal|worship|concert|album|lyrics?|vevo|official video|official audio|john cooper|christian|jesus|christ|god|gospel|praise|hymn)\b/i;
 export const OFFICIAL_MUSIC_CH = /skillet|thousand foot|\btfk\b|disciple|demon ?hunter|stryper|\bp\.?o\.?d\b|flyleaf|switchfoot|needtobreathe|third day|capital kings|forrest frank|toby ?mac|tauren wells|gawvi|lecrae|\bhulvey\b|brandon lake|phil wickham|josiah queen|elevation|lauren daigle|crowder|hillsong|bethel|casting crowns|mercyme|chris tomlin|andy mineo|social club|petra|newsboys|audio ?adren|kutless|hawk nelson|pillar|project 86|august burns|wolves at the gate|fit for a king|oh sleeper|jesus culture|maverick|passion|kari jobe|for king|sidewalk prophets|jeremy camp|matthew west|zach williams|anne wilson|cody carnes|chandler moore|naomi raine|family force|\bnf\b|kj-?52|reach records|solid state|tooth & nail|gotee|provident|capitol cmg|essential|sparrow|word entertainment|centricty|centricity|vevo|\btopic\b|red - topic|redvevo|redmusic/i;
 const MUSIC_JUNK_RE = /\b(ai[- ]?generated|suno|udio|karaoke|instrumental cover|type beat|nightcore|slowed|reverb|8d audio|metal detecting|detectorist|roblox|minecraft|gaming|reaction|podcast|interview|is it a sin|kpop|metallica|judas priest|kid rock|bon jovi|michael jackson|god of war|rock crawl|hard rock cafe)\b/i;
 
@@ -245,14 +249,16 @@ const LIVE_VARIANTS = ["jesus", "god", "worship song", "bible", "prayer", "gospe
 export async function liveChristianSearch(q, ctx, page, env) {
   q = String(q || "").trim().toLowerCase().slice(0, 60); if (!q) return [];
   page = Math.max(0, Math.min(8, page | 0));
-  const isMus = MUSIC_QUERY_RE.test(q.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim());
+  const qClean = q.replace(/[^a-z0-9\s&.]/g, " ").replace(/\s+/g, " ").trim();
+  const isMus = MUSIC_QUERY_RE.test(qClean);
+  const isArtist = !isMus && ARTIST_QUERY_RE.test(qClean);
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ck = new Request("https://jr-live-search.cache/v5?q=" + encodeURIComponent(q) + "&p=" + page + (hasYtApiKey(env) ? "&v3=1" : ""));
+  const ck = new Request("https://jr-live-search.cache/v6?q=" + encodeURIComponent(q) + "&p=" + page + (hasYtApiKey(env) ? "&v3=1" : ""));
   if (cache) { try { const hit = await cache.match(ck); if (hit) return await hit.json(); } catch {} }
   /* Hybrid YouTube Data API v3 path (cached 60 min so quota stays tiny; auto-falls back to free scraper on miss/quota) */
   if (hasYtApiKey(env) && page === 0) {
     try {
-      const apiQuery = isMus ? (musicQueriesFor(q, 0)[0] || (q + " official christian music video")) : (q + " christian jesus");
+      const apiQuery = isMus ? (musicQueriesFor(q, 0)[0] || (q + " official christian music video")) : isArtist ? (q + " christian official music video") : (q + " christian jesus");
       const raw = await ytSearchHybrid(env, apiQuery, { maxResults: 15, videoDuration: isMus ? "medium" : undefined });
       if (raw && raw.length) {
         const meta = await ytVideosBatch(env, raw.map((x) => x.vidId));
@@ -262,13 +268,14 @@ export async function liveChristianSearch(q, ctx, page, env) {
           const m = meta && meta.get(c.vidId);
           if (m && !m.embeddable) continue;
           const title = (m && m.title) || c.title || "";
-          const creator = (m && m.author) || c.creator || "";
+          const creator = String((m && m.author) || c.creator || "").trim();
+          if (!creator) continue;
           const hay = title + " " + creator;
-          if (LIVE_BAD.test(hay) || SENSATIONAL_RE.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay)) continue;
+          if (LIVE_BAD.test(hay) || SENSATIONAL_RE.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay) || COOKING_OFFTOPIC_RE.test(hay)) continue;
           if (isAttackOrDramaVideo(title, creator, m && m.channelId, c.vidId)) continue;   /* TA-55 */
-          if (isMus) {
+          if (isMus || isArtist) {
             if (MUSIC_JUNK_RE.test(hay)) continue;
-            if (!OFFICIAL_MUSIC_CH.test(creator) && !OFFICIAL_MUSIC_CH.test(title)) continue;
+            if (!OFFICIAL_MUSIC_CH.test(creator) && !OFFICIAL_MUSIC_CH.test(title) && !MUSIC_SIGNAL_RE.test(hay)) continue;
           } else {
             if (!LIVE_FAITH.test(hay)) continue;
           }
@@ -293,8 +300,10 @@ export async function liveChristianSearch(q, ctx, page, env) {
       }
     } catch {}
   }
-  if (isMus) {
-    const qs = musicQueriesFor(q, page);
+  if (isMus || isArtist) {
+    const qs = isArtist
+      ? (page === 0 ? [q + " official music video", q + " christian music band"] : [q + " live worship music", q + " official audio song"])
+      : musicQueriesFor(q, page);
     const lists = await Promise.all(qs.map((x) => ytMusicSearch(x).catch(() => [])));
     const seen = new Set(), out = [];
     const n = Math.max(...lists.map((l) => l.length), 0);
@@ -304,7 +313,10 @@ export async function liveChristianSearch(q, ctx, page, env) {
       if (LIVE_BAD.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay) || MUSIC_JUNK_RE.test(hay)) continue;
       if (isAttackOrDramaVideo(c.title, c.creator, "", c.vidId)) continue;   /* TA-55 */
       if (shortsFarmSpam(c.title, c.creator)) continue;
-      if (!OFFICIAL_MUSIC_CH.test(c.creator || "")) continue; /* 100% real official artist/label YouTube accounts */
+      const cr = String(c.creator || "").trim();
+      if (!cr || COOKING_OFFTOPIC_RE.test(hay)) continue;
+      if (isMus && !OFFICIAL_MUSIC_CH.test(cr)) continue; /* 100% real official artist/label YouTube accounts */
+      if (isArtist && !OFFICIAL_MUSIC_CH.test(hay) && !MUSIC_SIGNAL_RE.test(hay)) continue;
       out.push({ id: "yt_" + c.vidId, provider: "youtube", vidId: c.vidId, url: "https://www.youtube.com/watch?v=" + c.vidId, title: c.title || "", author: c.creator || "", handle: "", authorUrl: "",
         thumb: "https://i.ytimg.com/vi/" + c.vidId + "/mqdefault.jpg", channel: "main", pinned: false, verse: null, rx: { amen: 0, pray: 0, bless: 0, heart: 0 }, live: true, match: true, ts: 0 });
     }
@@ -321,8 +333,10 @@ export async function liveChristianSearch(q, ctx, page, env) {
   const n = Math.max(...lists.map((l) => l.length), 0);
   for (let i = 0; i < n; i++) for (const l of lists) {
     const c = l[i]; if (!c || seen.has(c.vidId)) continue; seen.add(c.vidId);
-    const hay = (c.title || "") + " " + (c.creator || "");
-    if (LIVE_BAD.test(hay) || AI_JUNK.test(hay)) continue;
+    const cr = String(c.creator || "").trim();
+    if (!cr) continue;
+    const hay = (c.title || "") + " " + cr;
+    if (LIVE_BAD.test(hay) || AI_JUNK.test(hay) || COOKING_OFFTOPIC_RE.test(hay)) continue;
     if (shortsFarmSpam(c.title, c.creator)) continue;
     if (isAttackOrDramaVideo(c.title, c.creator, "", c.vidId)) continue;   /* TA-55 */
     const low = hay.toLowerCase();

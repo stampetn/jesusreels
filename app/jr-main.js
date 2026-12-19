@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218s", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218t", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -318,7 +318,8 @@
   var ADULT_WEAK_T = /watch @\w+ new video|happy thanksgiving from|bible app that|holds you accountable|can'?t open any app until|number \d+ will|printables|color, cut|karaoke|slowed & reverb|\b8d\b|#substack|spiritual thought of the day|^\s*(#\w+\s*)+$|neuroscience and scripture-backed|books that could change your life/i;
   var ADULT_WEAK_A = /^(bible streak|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
   function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
-  function blocked(v) { var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
+  var ATTACK_UI_RE = /\b(false (?:teachers?|prophets?|apostles?|pastors?|preachers?|gospels?|teaching)|fake (?:teachers?|pastors?|prophets?|preachers?)|heresy|heretic\w*|exposes|exposed|call[- ]?outs?|why (?:i|we) (?:don't|dont|do not|no longer|stopped) (?:listen|listening) to)\b|#falseteachers?\b|#heresy\b/i;
+  function blocked(v) { var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || ATTACK_UI_RE.test(v.t || "") || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function isKidLearning(v) {
     if (!v) return false;
     return v.kind === "learning" || KID_LEARNING_CH.test((v.a || "") + " " + (v.series || ""));
@@ -505,7 +506,7 @@
     return isTeen() ? D.teenSeries : D.series;
   }
   function reelPool() {
-    if (P && P.kids) return D.kidReels.concat(D.reels);
+    if (P && P.kids) return D.kidReels.slice();
     if (isTeen()) return weaveMusic(D.teenReels, 3);
     return weaveMusic(D.reels, 6);
   }
@@ -871,14 +872,13 @@
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
     var hOn = !!(S.helped && S.helped[v.id]), hCnt = (D.helped[v.id] | 0) + (hOn && !(D.helped[v.id] | 0) ? 1 : 0);
     var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">🙏 This helped me' + (hCnt ? " · " + hCnt : "") + "</button>" : "";
-    var wpBtn = !(P && P.kids) ? '<button class="wp-btn" data-a="watchparty" type="button">🎉 Watch Party</button>' : "";
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", !isDataSaver() && i < 2) + '</div>' + seriesBar + railHTML(v) +
-      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="cap-foot">' + whoEl + helpedBtn + wpBtn + "</div></div></div>";
+      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
   }
-  function render(items, start) {
+  function render(items, start, keepFs) {
     setTimeout(tuneVerses, 60);
-    parkPlayer(false); hideUpNext();
+    parkPlayer(!!(keepFs || PL.fs)); hideUpNext();
     PL.items = items; PL.active = -1;
     feedEl.innerHTML = items.length ? items.map(slideHTML).join("") : '<div class="empty" style="padding-top:40%">' + (D.ready ? "Nothing here yet. Try another lane." : "Loading Reels…") + "</div>";
     bindPosters();
@@ -953,7 +953,7 @@
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
     PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
-    host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon(); syncSoundPill();
+    host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape(); showCtl(); setPlayIcon(); syncSoundPill();
     lpStart();
     intelSend("play", v.v || v.id);
     if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
@@ -984,7 +984,7 @@
     if (!(window.YT && YT.Player)) { if (!PL.wait) PL.wait = setTimeout(function () { PL.wait = 0; if (PL.on >= 0 && !PL.yt) createPlayer(); }, 180); return; }
     var v = PL.cur; if (!v) return;
     PL.ready = false; PL.readyWaitAt = Date.now(); PL.loadAt = Date.now(); PL.loads = 1; PL.kick = 0; PL.iosKick = 0;
-    /* TA-62 (?v=1218s): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
+    /* TA-62 (?v=1218t): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
     var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: 1, start: v.start || 0, origin: location.origin };
     if (v.end) pv.end = v.end;
     if (lightStart()) pv.suggestedQuality = "small";
@@ -1005,7 +1005,7 @@
     });
     prepIframe(host.querySelector("iframe"));
   }
-  /* TA-62 (?v=1218s): on slow connections / Data Saver ask YouTube to start at a lighter quality so the first frames arrive sooner (hint only; YouTube still adapts) */
+  /* TA-62 (?v=1218t): on slow connections / Data Saver ask YouTube to start at a lighter quality so the first frames arrive sooner (hint only; YouTube still adapts) */
   function lightStart() { try { return isDataSaver() || !!lowDataReason(); } catch (e) { return false; } }
   function loadInto(v) {
     var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; if (lightStart()) o.suggestedQuality = "small";
@@ -1043,7 +1043,7 @@
   }
   function onErr(e) {
     if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i), code = e && e.data;
-    /* TA-62 (?v=1218s): auto-skip dead/unavailable/invalid/embed-blocked videos (2, 100, 101, 150, 153); show Tap to Retry only for transient/HTML5 errors (e.g. 5). */
+    /* TA-62 (?v=1218t): auto-skip dead/unavailable/invalid/embed-blocked videos (2, 100, 101, 150, 153); show Tap to Retry only for transient/HTML5 errors (e.g. 5). */
     if (!(code === 2 || code === 100 || code === 101 || code === 150 || code === 153)) { lpError(); return; }
     if (b) b.classList.add("dead"); markDeadId(PL.cur.v);
     setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700);
@@ -1084,7 +1084,7 @@
     var buffering = st === 3;
     if (IS_IOS && !PL.playing && !PL.paused && !buffering && Date.now() - PL.loadAt > 1500 && !PL.iosKick) { PL.iosKick = 1; try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }   /* iOS: unstarted/cued -> start muted */
     if (!PL.playing && PL.sound && !PL.webUnlocked && !buffering && Date.now() - PL.loadAt > 2200) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap */
-    /* TA-62 (?v=1218s): YouTube's embed player can deadlock permanently at st === -1 when cold-seeking start > 0 on long videos.
+    /* TA-62 (?v=1218t): YouTube's embed player can deadlock permanently at st === -1 when cold-seeking start > 0 on long videos.
      * Give start > 0 a clean window (4.5s normal / 9s slow), then fall back ONCE to startSeconds: 0 (muted) so playback always starts instead of hanging forever. */
     if (!PL.playing && !PL.paused && (v.start | 0) > 0 && !PL.startFb && Date.now() - PL.loadAt > (lightStart() ? 9000 : 4500)) {
       PL.startFb = true; PL.loadAt = Date.now(); PL.kick = 1;
@@ -1105,8 +1105,11 @@
     var v = PL.items[i];
     if (v && !v._icomp) { v._icomp = 1; intelSend("complete", v.v || v.id); }
     if (PL.ctx && PL.ctx.sid) { var ec = (Number(localStorage.getItem("jrm_ep_done") || 0) || 0) + 1; try { localStorage.setItem("jrm_ep_done", String(ec)); } catch (e) {} if (ec >= 3) maybeRequestPlayReview("series_ep3"); }
-    if (PL.ctx && PL.ctx.sid && i < PL.items.length - 1 && PL.items[i + 1].type === "clip") return showUpNext(i + 1);
-    if (PL.ctx && PL.ctx.sid) { if (PL.items[i + 1] && PL.items[i + 1].type === "end") return goTo(i + 1); toast("Series complete 🙏 Swipe down to rewatch"); return; }
+    if (PL.ctx && PL.ctx.sid && i < PL.items.length - 1 && PL.items[i + 1].type === "clip") {
+      if (PL.fs) { fsSwipe(1); return; }
+      return showUpNext(i + 1);
+    }
+    if (PL.ctx && PL.ctx.sid) { if (PL.items[i + 1] && PL.items[i + 1].type === "end") { if (PL.fs) fsExit(false); return goTo(i + 1); } toast("Series complete 🙏 Swipe down to rewatch", 1500); return; }
     /* standalone Reels (and clip parts in the main feed) loop cleanly */
     try { PL.yt.seekTo(v.start || 0, true); PL.yt.playVideo(); } catch (e) {}
     setTimeout(function () { PL.ended = false; }, 1500);
@@ -1187,6 +1190,8 @@
     var b = e.target.closest("[data-c]"); if (!b) return; var c = b.dataset.c;
     if (c === "back") seekBy(-10); else if (c === "fwd") seekBy(10);
     else if (c === "play") { try { if (PL.paused) { PL.userPaused = false; PL.yt.playVideo(); PL.paused = false; } else { PL.userPaused = true; PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); setTimeout(nativeReport, 0); }
+    else if (c === "next") { if (PL.fs) fsSwipe(1); else goTo(PL.active + 1); }
+    else if (c === "lock") { if (!SLK.on) { hintDismiss(); slkSet(true); } else slkPillTap(); return; }
     else if (c === "fs") { if (PL.fs) fsExit(false); else fsEnter(); }
     else if (c === "pip") {
       /* TA-34 (?v=1217s, APK 1.0.15): inside the Android app, pop straight out into the floating OS PiP window over Home / other apps. */
@@ -1243,9 +1248,9 @@
     if (!PL.fs) return false;
     var n = PL.active + dir;
     while (n >= 0 && n < PL.items.length && PL.items[n].type === "vibe") n += dir;
-    if (n < 0 || n >= PL.items.length) { toast(dir > 0 ? (PL.ctx ? "Series complete 🙏" : "That's all for now 🙏") : "You're at the first one", 1400); return false; }
-    hideUpNext(); feedEl.scrollTop = n * feedEl.clientHeight; activate(n); showCtl();
-    var v = PL.items[n]; if (v && v.type === "clip") toast("Part " + v.n + " of " + v.m + (v.series ? " · " + v.series : ""), 1300);
+    if (n < 0 || n >= PL.items.length || (PL.items[n] && PL.items[n].type === "end")) { toast(dir > 0 ? (PL.ctx ? "Series complete 🙏" : "That's all for now 🙏") : "You're at the first one", 1200); return false; }
+    hideUpNext(); PL.fsT = Date.now(); feedEl.scrollTop = n * feedEl.clientHeight; activate(n); fsLandscape(); placeHostSoon(); showCtl();
+    var v = PL.items[n]; if (v && v.type === "clip") toast("Part " + v.n + " of " + v.m, 1200);
     return true;
   }
   document.addEventListener("keydown", function (e) {
@@ -1518,7 +1523,8 @@
     $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part" type="button" data-p="' + i + '" aria-label="' + esc(mode === "live" ? (v.a || v.t || "Church") : (sid ? pillWord() + " " + (i + 1) : (v.a || "Video " + (i + 1)))) + '">' + (mode === "live" ? (v.replay ? "▶ " : "🔴 ") + esc((v.a || v.t || "Church").slice(0, 18)) : sid ? pillWord() + " " + (i + 1) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("");
     setStripFold(false);
     switchTab("reels", true);
-    requestAnimationFrame(function () { render(items, idx); });
+    var keepFs = !!PL.fs;
+    requestAnimationFrame(function () { render(items, idx, keepFs); });
   }
   function pillWord() { var c = PL.ctx; if (!c || !c.music) return "Part"; return c.kind === "concert" || c.kind === "sets" ? "Video" : c.kind === "kids" ? "Song" : "Track"; }
   function syncLane() {
@@ -1697,6 +1703,14 @@
     return true;
   }
   var liveP = null;
+  function fmtServiceDate(iso) {
+    if (!iso) return "";
+    try {
+      var dt = new Date(iso);
+      if (isNaN(dt.getTime())) return "";
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    } catch (e) { return ""; }
+  }
   function loadLiveChurches() {
     if (P && P.kids) return;
     if (D.liveFetchedAt && Date.now() - D.liveFetchedAt < 4 * 60000) return;
@@ -1704,10 +1718,9 @@
     liveP = getJSON("live-churches").then(function (d) {
       liveP = null;
       var feat = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
-      var more = (d && Array.isArray(d.moreLive) ? d.moreLive : []).filter(isCleanLiveStream);
       var reps = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       D.liveChurches = feat;
-      D.moreLiveChurches = more;
+      D.moreLiveChurches = [];
       D.verifiedReplays = reps;
       D.liveFetchedAt = Date.now();
       if (curTab === "live" && !(P && P.kids)) renderLiveHome();
@@ -1719,26 +1732,14 @@
     (D.verifiedReplays || []).forEach(function (r) {
       if (!r || !r.id || ex[r.id] || DEAD.has(r.id)) return;
       ex[r.id] = 1;
-      out.push({ type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", theme: "church worship sermon", live: false, replay: true, liveLabel: "Latest Service · " + (r.author || "Church"), tier: 1 });
+      var ds = fmtServiceDate(r.published);
+      out.push({ type: "reel", id: "replay:" + r.id, v: r.id, start: 0, end: 0, t: r.title || "Sunday Service", a: r.author || "Church", published: r.published || "", serviceDate: ds, theme: "church worship sermon", live: false, replay: true, liveLabel: "Latest Service" + (ds ? " · " + ds : "") + " · " + (r.author || "Church"), tier: 1 });
     });
-    if (out.length < 8) {
-      var auto = (D.series || []).filter(function (s) { return s && (s.source === "clip-series" || /^(lr-|auto-)/.test(s.id)); });
-      var clipsRow = (D.rows || []).find(function (r) { return r.key === "clips"; });
-      var church = clipsRow ? byIds(clipsRow.ids, D.series || []) : [];
-      auto.concat(church).forEach(function (s) {
-        if (!s || out.length >= 12) return;
-        var v = s.videoId || (s.episodes && s.episodes[0] && s.episodes[0].v);
-        if (!v && s.poster) { var m = String(s.poster).match(/\/vi\/([A-Za-z0-9_-]{11})\//); if (m) v = m[1]; }
-        if (!v || ex[v] || DEAD.has(v)) return;
-        ex[v] = 1;
-        out.push({ type: "reel", id: "replay:" + v, v: v, start: 0, end: 0, t: s.title || "Recent Church Service", a: s.channel || "Church", theme: "church worship sermon", live: false, replay: true, liveLabel: "Latest Service · " + (s.channel || "Church"), tier: 1 });
-      });
-    }
     return out;
   }
   function buildLiveItems(startId) {
     var seen = {}, items = [];
-    var allLive = (D.liveChurches || []).concat(D.moreLiveChurches || []);
+    var allLive = (D.liveChurches || []);
     allLive.forEach(function (x) {
       if (!isCleanLiveStream(x) || seen[x.id]) return;
       seen[x.id] = 1;
@@ -1776,7 +1777,7 @@
     if (D.liveFetchedAt) return go();
     getJSON("live-churches").then(function (d) {
       D.liveChurches = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
-      D.moreLiveChurches = (d && Array.isArray(d.moreLive) ? d.moreLive : []).filter(isCleanLiveStream);
+      D.moreLiveChurches = [];
       D.verifiedReplays = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       D.liveFetchedAt = Date.now();
       go();
@@ -1787,39 +1788,27 @@
     toast((dir > 0 ? "▶ " : "◀ ") + (it && it.replay ? "Latest Service · " : "🔴 LIVE · ") + ((it && it.a) || "Church"), 1300);
   }
   function liveTileHTML(x, isReplay) {
+    var ds = isReplay ? (x.serviceDate || fmtServiceDate(x.published)) : "";
     var badge = isReplay
-      ? '<span class="lt-badge is-replay">Latest Service</span>'
+      ? '<span class="lt-badge is-replay">' + (ds ? "Sunday · " + esc(ds) : "Latest Service") + '</span>'
       : '<span class="lt-badge"><span class="live-pulse-dot" aria-hidden="true"></span> LIVE' + (x.viewers >= 2 ? " · " + x.viewers + " watching" : "") + '</span>';
     return '<button class="live-tile" type="button" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" aria-label="' + esc((isReplay ? "Watch latest service from " : "Watch live from ") + (x.author || x.a || "Church")) + '">' +
       '<div class="lt-thumb">' + thumbImgHTML(x.v || x.id || x.thumb, "lt-img", false) + badge + '</div>' +
-      '<div class="lt-body"><b>' + esc(x.title || x.t || "Church Service") + '</b><small>' + esc(x.author || x.a || "Church") + '</small></div></button>';
+      '<div class="lt-body"><b>' + esc(x.title || x.t || "Church Service") + '</b><small>' + esc(x.author || x.a || "Church") + (ds ? " · " + esc(ds) : "") + '</small></div></button>';
   }
   function renderLiveHome() {
     var el = $("#liveHome");
     if (!el || (P && P.kids)) return;
     loadLiveChurches();
-    loadWatchParties();
     var feat = (D.liveChurches || []).filter(isCleanLiveStream);
-    var more = (D.moreLiveChurches || []).filter(isCleanLiveStream);
-    var replays = churchReplayItems(feat.concat(more).map(function (x) { return x.id; }));
-    var pubParties = (D.watchParties || []).filter(function (p) { return p && (p.viewers | 0) >= 3; });
+    var replays = churchReplayItems(feat.map(function (x) { return x.id; }));
 
     var html = '<div class="live-hero-head"><div><h2><span class="live-pulse-dot" aria-hidden="true"></span>Live &amp; Sunday Services</h2>' +
-      '<p>' + (feat.length ? "Verified churches streaming live right now" : "No verified churches live right now — watch their latest Sunday services") + '</p></div>' +
+      '<p>' + (feat.length ? "Verified churches streaming live right now" : "No verified churches live right now · Live streams typically start Sundays 9 AM–12 PM ET") + '</p></div>' +
       '<button class="live-add" type="button" data-open-vol="church">+ Add church</button></div>';
 
-    if (pubParties.length) {
-      html += '<div class="shelf party-shelf"><h4>🎉 Active Watch Parties</h4><div class="shelf-row">' +
-        pubParties.slice(0, 10).map(function (p) {
-          return '<button class="party-card" type="button" data-party-id="' + esc(p.id) + '">' +
-            '<span class="pc-top"><span>🎉 LIVE PARTY</span><span>👥 ' + (p.viewers | 0) + ' watching</span></span>' +
-            '<b>' + esc(p.title || "Watch Together") + '</b>' +
-            '<small>Hosted by ' + esc(p.hostName || "Friend") + '</small></button>';
-        }).join("") + '</div></div>';
-    }
-
     if (feat.length) {
-      html += '<div class="live-sec-title"><span>🔴 Spotlighted Live Churches</span><span>Verified ministries</span></div>' +
+      html += '<div class="live-sec-title"><span>🔴 Live Right Now</span><span>Verified churches</span></div>' +
         '<div class="live-grid">' + feat.slice(0, 10).map(function (x) { return liveTileHTML(x, false); }).join("") + '</div>';
     } else if (!D.liveFetchedAt) {
       html += '<div class="live-empty">Checking verified churches streaming live right now…</div>';
@@ -1828,17 +1817,8 @@
     if (replays.length) {
       html += '<div class="live-sec-title"><span>⛪ Latest Sunday Services</span><span>Verified churches</span></div>' +
         '<div class="live-grid">' + replays.slice(0, 10).map(function (x) { return liveTileHTML(x, true); }).join("") + '</div>';
-    }
-
-    if (more.length) {
-      html += '<div class="live-sec-title"><span>📡 More Live Churches</span><span>Live right now</span></div>' +
-        '<div class="live-grid">' + more.slice(0, 10).map(function (x) { return liveTileHTML(x, false); }).join("") + '</div>';
-    }
-
-    var pickForParty = feat[0] || replays[0] || more[0];
-    if (pickForParty) {
-      html += '<div class="wt-banner"><div><b>🎉 Watch Together with Friends</b><small>Start a private room and share an instant jesusreels.com invite link.</small></div>' +
-        '<button type="button" data-start-wt="' + esc(pickForParty.v || pickForParty.id) + '">Start Room</button></div>';
+    } else if (D.liveFetchedAt) {
+      html += '<div class="live-empty">Latest Sunday services are refreshing — check back in a moment 🙏</div>';
     }
 
     if (html !== el.__jrHtml) {
@@ -1971,7 +1951,7 @@
   /* ---------- Search + voice ---------- */
   function renderSearchHome() {
     $("#addChBtn").classList.remove("fb-hide");
-    var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : isTeen() ? ["BibleProject", "Big questions", "Does God exist", "Doubts", "Christian rock", "Worship"] : ["Peace", "Healing", "Worship", "Christian rock", "Dance", "Testimony", "Prayer", "Sermon", "Hope"];
+    var chips = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship songs"] : isTeen() ? ["Forgiveness", "Anxiety", "Peace", "BibleProject", "Christian rock", "Worship"] : ["Forgiveness", "Anxiety", "Peace", "Kids Bible Stories", "Healing", "Worship", "Christian rock", "Prayer", "Hope"];
     $("#chips").innerHTML = chips.map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join("");
     $("#addChBtn").classList.toggle("hidden", !!P.kids);
     $("#q").placeholder = P.kids ? "Search Bible stories…" : isTeen() ? "Search Bible questions, teen talks, music…" : "Search Jesus, worship, Christian rock, dance…";
@@ -2019,6 +1999,27 @@
     if (fam && !MUS_FAM[fam].test(hay + " " + (v.g || "") + " " + (v.theme || ""))) return false;   /* "hard rock" keeps rock/metal, not unrelated worship/EDM */
     return true;
   }
+  var TOPIC_VERSES = [
+    { re: /\b(forgiv\w*|pardon|mercy)\b/i, label: "Forgiveness", ref: "Ephesians 4:32", text: "Be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you." },
+    { re: /\b(anxiet\w*|anxious|worr\w*|stress\w*|panic)\b/i, label: "Anxiety & Worry", ref: "Philippians 4:6-7", text: "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus." },
+    { re: /\b(peace|calm|rest|sleep)\b/i, label: "Peace", ref: "John 14:27", text: "Peace I leave with you. My peace I give to you; not as the world gives, I give to you. Don’t let your heart be troubled, neither let it be fearful." },
+    { re: /\b(hope|future|discourag\w*)\b/i, label: "Hope", ref: "Jeremiah 29:11", text: "For I know the thoughts that I think toward you, says the LORD, thoughts of peace, and not of evil, to give you hope and a future." },
+    { re: /\b(fear\w*|afraid|scared|courage)\b/i, label: "Courage over Fear", ref: "Isaiah 41:10", text: "Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you. Yes, I will help you." },
+    { re: /\b(heal\w*|sick\w*|health|pain)\b/i, label: "Healing", ref: "Psalm 147:3", text: "He heals the broken in heart, and binds up their wounds." },
+    { re: /\b(grief|griev\w*|loss|mourn\w*|sad\w*|depress\w*|lonely)\b/i, label: "Comfort", ref: "Psalm 34:18", text: "The LORD is near to those who have a broken heart, and saves those who have a crushed spirit." },
+    { re: /\b(strength|strong|tired|weary|endur\w*)\b/i, label: "Strength", ref: "Isaiah 40:31", text: "Those who wait for the LORD will renew their strength. They will mount up with wings like eagles." },
+    { re: /\b(marriage|husband|wife|family)\b/i, label: "Marriage & Love", ref: "1 Corinthians 13:4-5", text: "Love is patient and is kind. Love doesn’t envy. Love doesn’t brag, is not proud, doesn’t behave itself inappropriately, doesn’t seek its own way." },
+    { re: /\b(pray\w*)\b/i, label: "Prayer", ref: "1 Thessalonians 5:16-18", text: "Always rejoice. Pray without ceasing. In everything give thanks, for this is the will of God in Christ Jesus toward you." },
+    { re: /\b(faith|trust|believ\w*)\b/i, label: "Faith", ref: "Hebrews 11:1", text: "Now faith is assurance of things hoped for, proof of things not seen." },
+    { re: /\b(salvation|saved|gospel|eternal)\b/i, label: "Salvation", ref: "John 3:16", text: "For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life." },
+    { re: /\b(jesus|christ)\b/i, label: "Jesus", ref: "John 14:6", text: "Jesus said to him, “I am the way, the truth, and the life. No one comes to the Father, except through me.”" }
+  ];
+  function searchTopicVerse(q) {
+    var s = String(q || "").trim();
+    if (!s) return null;
+    for (var i = 0; i < TOPIC_VERSES.length; i++) if (TOPIC_VERSES[i].re.test(s)) return TOPIC_VERSES[i];
+    return null;
+  }
   function runSearchLocal(q) {
     q = String(q || "").trim(); var el = $("#results"); if (!q) return renderSearchHome();
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2045,12 +2046,15 @@
     reels.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.type === "clip" ? 1 : tierOf(v); });
     searchHits = reels;
     searchHits = reels;
-    el.innerHTML = (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
+    var sv = searchTopicVerse(q);
+    var vCard = sv ? '<button class="sr-verse" type="button" data-sr-ref="' + esc(sv.ref) + '"><div class="srv-k">📖 Scripture for ' + esc(sv.label) + '</div><div class="srv-t">“' + esc(sv.text) + '”</div><div class="srv-r">' + esc(sv.ref) + ' · Read chapter ›</div></button>' : "";
+    el.innerHTML = vCard + (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
       (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + v.m : "") + "</span></div></button>"; }).join("") : "") ||
       "";
   }
   var searchHits = [];
   $("#results").addEventListener("click", function (e) {
+    var sv = e.target.closest("[data-sr-ref]"); if (sv) { openReader(sv.dataset.srRef); return; }
     var c = e.target.closest(".vcard"); if (c) return openFromCard(c, false);
     var r = e.target.closest("[data-r]"); if (r) openList(searchHits.slice(), +r.dataset.r, "Search · " + $("#q").value.trim(), null);
   });
@@ -2371,7 +2375,7 @@
     });
     var spin = el.querySelector(".sr-spin"); if (spin) spin.remove();
     var fb = el.querySelector(".sr-fallback"); if (fb) fb.remove();
-    var hd = el.querySelector(".sr-head"); if (!hd && SQ.q && (add.length || searchHits.length || el.querySelector(".vcard"))) { el.insertAdjacentHTML("afterbegin", '<h5 class="sr-head">Results for “' + esc(SQ.q) + '”</h5>'); }
+    var hd = el.querySelector(".sr-head"); if (!hd && SQ.q && (add.length || searchHits.length || el.querySelector(".vcard"))) { var vEl = el.querySelector(".sr-verse"); if (vEl) vEl.insertAdjacentHTML("afterend", '<h5 class="sr-head">Results for “' + esc(SQ.q) + '”</h5>'); else el.insertAdjacentHTML("afterbegin", '<h5 class="sr-head">Results for “' + esc(SQ.q) + '”</h5>'); }
     if (d && d.smart && d.smart.corrected && d.smart.corrected !== SQ.q.toLowerCase() && !el.querySelector(".sr-also") && add.length) { var hh = el.querySelector(".sr-head"); if (hh) hh.insertAdjacentHTML("afterend", '<div class="sr-also">Showing Christian videos for “' + esc(d.smart.corrected) + '”</div>'); }
     if (add.length) {
       var emp = el.querySelector(":scope > .empty"); if (emp) emp.remove();
@@ -2513,7 +2517,7 @@
   }
   function consumeDeepLink() {
     var d = DL; DL = null; if (!d || !P) return false;
-    if (d.party && !P.kids) { openWatchParty(d.party); return true; }
+    if (d.party) { cleanPartyUrl(); return false; }
     if (d.sid && /^[a-z0-9-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
     if (!d.v) return false;
     var vid = cleanVidId(d.v);
@@ -3308,7 +3312,7 @@
     var nativePlay = hasPlayBilling();
     return '<div class="pif-card" id="pifCard">' +
       '<h4>💛 Pay It Forward · Keep JesusReels Free' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
-      '<p>100% free &amp; ad-free for everyone. Every video, song, and Watch Party stays free — optionally Pay It Forward to keep JesusReels free worldwide.</p>' +
+      '<p>100% free &amp; ad-free for everyone. Every video, song, and church service stays free — optionally Pay It Forward to keep JesusReels free worldwide.</p>' +
       (nativePlay
         ? '<div class="pif-acts"><button class="pif-btn" data-p="pif" type="button">💛 Pay It Forward</button><button class="pif-btn sec" data-p="pif-restore" type="button">Restore</button></div>'
         : '<div class="pif-note">100% Free &amp; Ad-Free · Optional Pay It Forward Supporter tiers available in the Google Play app.</div>') +
@@ -3327,7 +3331,7 @@
       }).join("");
       openModal(
         '<h3>💛 Pay It Forward</h3>' +
-        '<p class="sub">100% optional · Zero paywalls. Every video, song &amp; Watch Party stays free for everyone.</p>' +
+        '<p class="sub">100% optional · Zero paywalls. Every video, song &amp; church service stays free for everyone.</p>' +
         '<div class="pif-tabs">' +
           '<button data-pif-tab="inapp" class="' + (mode === "inapp" ? "on" : "") + '" type="button">One-Time Gift</button>' +
           '<button data-pif-tab="subs" class="' + (mode === "subs" ? "on" : "") + '" type="button">Monthly Supporter</button>' +
@@ -3402,7 +3406,7 @@
   var SLK = { on: false, armedAt: 0, t: 0 };
   function slkPill() {
     var p = $("#slkPill");
-    if (!p) { p = document.createElement("button"); p.id = "slkPill"; p.type = "button"; p.className = "slk-pill"; $("#main").appendChild(p); p.addEventListener("click", slkPillTap); }
+    if (!p) { p = document.createElement("button"); p.id = "slkPill"; p.type = "button"; p.className = "slk-pill"; document.body.appendChild(p); p.addEventListener("click", slkPillTap); }
     return p;
   }
   function slkSet(on) {
@@ -3422,12 +3426,12 @@
     clearTimeout(SLK.t);
     SLK.t = setTimeout(function () { if (!SLK.on) return; SLK.armedAt = 0; p.classList.remove("armed", "pulse"); p.textContent = "🔒 Locked · Tap twice to unlock"; }, 2500);
   }
-  $("#lockBtn").addEventListener("click", function () { if (!SLK.on) { hintDismiss(); slkSet(true); } });
+  $("#lockBtn").addEventListener("click", function () { if (!SLK.on) { hintDismiss(); slkSet(true); } else slkPillTap(); });
   /* Lock guard: while locked, swallow swipes/scrolls/keys and chrome taps on the Reels feed; the YouTube player keeps its own controls. */
   (function () {
     var guard = function (e) {
       if (!SLK.on) return;
-      if (e.target && e.target.closest && (e.target.closest("#slkPill") || e.target.closest("#lockBtn"))) return;
+      if (e.target && e.target.closest && (e.target.closest("#slkPill") || e.target.closest("#lockBtn") || e.target.closest("#fsLockBtn"))) return;
       if (e.target && e.target.closest && e.target.closest(".vbox")) return;   /* let the video player itself work */
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
@@ -3440,12 +3444,12 @@
   function hintDismiss() { var h = $("#swipeHint"); if (h) h.classList.remove("show"); clearTimeout(HINT.t); try { localStorage.setItem("jr_swipe_hint_v1", "1"); } catch (e) {} }
   function hintMaybeShow() {
     var seen = "1"; try { seen = localStorage.getItem("jr_swipe_hint_v1") || ""; } catch (e) {}
-    if (seen || !P || SLK.on) return;
+    if (seen || !P || SLK.on || PL.fs) return;
     var h = $("#swipeHint");
     if (!h) { h = document.createElement("div"); h.id = "swipeHint"; h.className = "swipe-hint"; h.setAttribute("role", "status"); h.textContent = "↕ Swipe up/down for Reels · ↔ left/right for categories"; $("#main").appendChild(h); }
     h.classList.add("show");
     try { localStorage.setItem("jr_swipe_hint_v1", "1"); } catch (e) {}
-    clearTimeout(HINT.t); HINT.t = setTimeout(hintDismiss, 4500);
+    clearTimeout(HINT.t); HINT.t = setTimeout(hintDismiss, 1500);
   }
   feedEl.addEventListener("touchstart", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, { passive: true, capture: true });
   $("#lanes").addEventListener("click", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, true);
@@ -3531,7 +3535,7 @@
     } catch (e) {}
   }
 
-  /* TA-62 (?v=1218s): if opened via a shared link (?v=, ?series=, ?party=), skip "Who's watching?" and open directly in the last-used adult (or default Dad) profile */
+  /* TA-62 (?v=1218t): if opened via a shared link (?v=, ?series=, ?party=), skip "Who's watching?" and open directly in the last-used adult (or default Dad) profile */
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
   else showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}

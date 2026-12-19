@@ -926,3 +926,88 @@ body.screen-lock #feed{overflow:hidden!important;touch-action:none!important}
 .load-pill .lp-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.28);border-top-color:var(--gold);animation:lpSpin .8s linear infinite;display:inline-block;margin-right:2px}
 @keyframes lpSpin{to{transform:rotate(360deg)}}
 body.screen-lock .load-pill.btn{pointer-events:none}
+
+
+/* ===== TA-64 / TA-65 (?v=1218t): Bigger Mobile Video Screen, 44px Thumb-Friendly Buttons, Fullscreen/Lock Polish, Search Bible Verse Card ===== */
+
+/* 1. Bigger video screen on mobile: edge-to-edge video box + tighter chrome with zero Amen clipping on 390x660 */
+:root{--top:48px;--nav:58px;--rail:58px;--cap:126px}
+#topbar{padding:0 6px}
+.lanes-bar{height:38px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #views{top:calc(var(--top) + 38px)}
+.slide:not(.vibe) .vbox{margin:0;border-radius:0}
+.slide:not(.vibe) .cap{margin-bottom:50px;padding:4px 6px 2px 10px}
+.slide:not(.vibe) .cap .ttl{font-size:13px;line-height:1.25}
+@media (max-height:700px){
+  :root{--top:46px;--nav:54px;--rail:56px;--cap:112px}
+  .rail{gap:6px;padding:0 0 8px}
+  .rb{gap:1px;font-size:10.5px}
+  .rb i{width:44px;height:44px;font-size:19px}
+}
+
+/* 2. Thumb-friendly >=44x44px hit targets across all primary controls */
+.top-lock-btn,#searchBtn,.avatar-pill,.sl-close,.rd-x,.m-x{min-width:44px;min-height:44px}
+#tabs button{min-width:44px;min-height:48px}
+.rb{min-width:48px;min-height:44px}
+.rb i{width:44px;height:44px}
+
+/* Control bar: bigger, easier-to-tap buttons (Play, Back, Fwd, Next, Lock, Fullscreen) */
+.ctl{height:50px;padding:0 6px;gap:4px}
+.ctl button{min-width:40px;min-height:44px;height:44px;font-size:13.5px}
+.ctl button.pp{min-width:44px;min-height:44px;height:44px;font-size:16px}
+.ctl button.ic{min-width:44px;min-height:44px;height:44px;font-size:20px}
+.ctl button.fs-btn{min-width:44px;min-height:44px;background:rgba(245,197,66,.18);border:1px solid rgba(245,197,66,.55);color:#ffd166;font-size:20px;border-radius:12px}
+.ctl button.fs-only{display:none}
+body.fs-mode .ctl button.fs-only{display:grid;place-items:center}
+body.fs-mode .ctl{height:54px;padding:0 8px;gap:6px;bottom:calc(16px + env(safe-area-inset-bottom))}
+body.fs-mode .ctl button{min-width:44px;min-height:44px}
+
+/* 3. Bigger, safe-area Exit Fullscreen button (easy to tap with thumb, never tucked under notch) */
+#fsExit{
+  min-width:44px;min-height:44px;
+  top:calc(16px + env(safe-area-inset-top));
+  left:calc(16px + env(safe-area-inset-left));
+  padding:10px 18px;
+  font-size:15px;font-weight:800;
+  background:rgba(10,12,18,.86);
+  border:1.5px solid rgba(245,197,66,.65);
+  color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+
+/* 4. Combined Screen Lock pill (hide dead #lockBtn and #fsLockBtn while locked; visible above Fullscreen) */
+body.screen-lock #lockBtn,body.screen-lock #fsLockBtn,body.screen-lock #fsExit,body.screen-lock .ctl{display:none!important}
+.slk-pill{
+  position:fixed;
+  left:16px;
+  top:calc(16px + env(safe-area-inset-top));
+  z-index:80;
+  min-width:44px;min-height:44px;
+  padding:10px 18px;
+  font-size:14px;
+  cursor:pointer;
+}
+
+/* 5. No lingering white overlay message in Fullscreen */
+body.fs-mode .swipe-hint,body.fs-mode .tap-sound-pill{display:none!important}
+body.fs-mode .toast{
+  pointer-events:none!important;
+  background:rgba(10,12,18,.78)!important;
+  color:#f3e2b0!important;
+  border-color:rgba(245,197,66,.3)!important;
+  font-size:13px;
+  top:calc(70px + env(safe-area-inset-top));
+}
+
+/* 6. Search Bible-verse header card */
+.sr-verse{
+  display:block;width:100%;text-align:left;
+  margin:4px 0 12px;padding:13px 14px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(245,197,66,.14),rgba(20,23,34,.92));
+  border:1px solid rgba(245,197,66,.4);
+  color:#f6f1e1;
+}
+.sr-verse .srv-k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.sr-verse .srv-t{font-size:14px;line-height:1.45;color:#f6f3ea;font-family:Georgia,"Times New Roman",serif}
+.sr-verse .srv-r{margin-top:7px;font-size:12px;font-weight:700;color:var(--gold)}

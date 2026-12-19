@@ -206,6 +206,8 @@ async function fetchLatestVerifiedReplay(ch, env) {
     const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, 10);
     for (const m of entries) {
       const e = m[1];
+      const link = (e.match(/<link[^>]+rel="alternate"[^>]+href="([^"]+)"/) || [])[1] || "";
+      if (/\/shorts\//i.test(link)) continue; /* TA-64: skip YouTube Shorts so we get real Sunday services */
       const id = (e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
       const title = decodeEntities((e.match(/<title>([^<]+)<\/title>/) || [])[1] || "").slice(0, 140);
       const published = (e.match(/<published>([^<]+)<\/published>/) || [])[1] || "";
@@ -244,32 +246,22 @@ export async function discoverLiveChurches(env, opts = {}) {
   const slot = Math.floor(Date.now() / (15 * 60000));
   const rotatedVerified = VERIFIED_LIVE_CHURCHES.slice(slot % VERIFIED_LIVE_CHURCHES.length)
     .concat(VERIFIED_LIVE_CHURCHES.slice(0, slot % VERIFIED_LIVE_CHURCHES.length));
+  /* TA-64: Strictly allowlist-only Live (verified churches + approved submitted churches; zero unverified YouTube search streams) */
   const liveTargets = subs.concat(rotatedVerified.slice(0, 10));
-  const replayTargets = rotatedVerified.slice(0, 8);
-  const queries = opts.queries || MORE_LIVE_QUERIES;
+  const replayTargets = rotatedVerified.slice(0, 12);
 
   const useApi = hasYtApiKey(env);
-  const [verifiedChecked, replayCandLists, moreLists] = await Promise.all([
+  const [verifiedChecked, replayCandLists] = await Promise.all([
     Promise.all(liveTargets.map(checkChurchLive)),
-    Promise.all(replayTargets.map((ch) => fetchLatestVerifiedReplay(ch, env))),
-    Promise.all(queries.map(fetchLiveQuery))
+    Promise.all(replayTargets.map((ch) => fetchLatestVerifiedReplay(ch, env)))
   ]);
 
-  /* Collect all live candidates and replay candidates */
+  /* Collect strictly allowlisted live candidates */
   const rawFeatured = [], rawMore = [], seenLive = new Set();
   for (const it of verifiedChecked) {
     if (it && it.id && !seenLive.has(it.id) && isRealChurchLive(it)) {
       seenLive.add(it.id);
       rawFeatured.push(it);
-    }
-  }
-  for (const list of moreLists) {
-    for (const it of list) {
-      if (!it || !it.id || seenLive.has(it.id)) continue;
-      if (!isRealChurchLive(it)) continue;
-      seenLive.add(it.id);
-      if (it.verified) rawFeatured.push(it);
-      else rawMore.push(it);
     }
   }
 
@@ -324,38 +316,36 @@ export async function discoverLiveChurches(env, opts = {}) {
     }
   }
 
-  /* Free fallback for replays when API key is absent (or returned null): probe top candidate per church for >= 20 min duration */
+  /* TA-64: Free fallback for replays when API key is absent (or returned null):
+   * RSS already filtered out /shorts/ and promos; verify each verified church's latest non-Short upload via YouTube oEmbed
+   * (confirms public, embeddable, and 16:9 landscape; never bot-blocked on Cloudflare Workers). */
   if (!replays.length && replayPool.length) {
     const byChurch = new Map();
     for (const c of replayPool) {
       if (!byChurch.has(c.channelId)) byChurch.set(c.channelId, []);
       byChurch.get(c.channelId).push(c);
     }
-    const firstBatch = [...byChurch.values()].map((arr) => arr[0]).slice(0, 8);
-    const probed = await Promise.all(firstBatch.map((c) => probeReplayVideo(c.id).catch(() => null)));
-    const seenRep = new Set(featured.concat(moreLive).map((x) => x.id));
+    const oembedCheck = async (vid) => {
+      try {
+        const r = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid) + "&format=json", { headers: { "User-Agent": UA } });
+        if (!r.ok) return null;
+        const j = await r.json();
+        return { ok: true, width: j.width || 0, height: j.height || 0, title: j.title || "" };
+      } catch { return null; }
+    };
+    const firstBatch = [...byChurch.values()].map((arr) => arr[0]).slice(0, 10);
+    const checked = await Promise.all(firstBatch.map((c) => oembedCheck(c.id)));
+    const seenRep = new Set(featured.map((x) => x.id));
     for (let i = 0; i < firstBatch.length; i++) {
-      const c = firstBatch[i], p = probed[i];
+      const c = firstBatch[i], oe = checked[i];
       if (!c || seenRep.has(c.id)) continue;
-      if (p && p.ok && p.finished && p.playable && (p.durationSec || 0) >= MIN_REPLAY_DURATION_SEC) {
+      if (oe && oe.ok && (!oe.height || oe.width >= oe.height)) {
         seenRep.add(c.id);
-        replays.push(Object.assign({}, c, { durationSec: p.durationSec }));
+        replays.push(Object.assign({}, c, { title: oe.title || c.title, verified: true, replay: true }));
       }
     }
-    /* If first candidates were short clips (< 20 min), try second candidate for remaining churches */
-    if (replays.length < 4) {
-      const covered = new Set(replays.map((x) => x.channelId));
-      const secondBatch = [...byChurch.values()].filter((arr) => arr.length > 1 && !covered.has(arr[0].channelId)).flatMap((arr) => arr.slice(1, 3)).slice(0, 8);
-      const probed2 = await Promise.all(secondBatch.map((c) => probeReplayVideo(c.id).catch(() => null)));
-      for (let i = 0; i < secondBatch.length; i++) {
-        const c = secondBatch[i], p = probed2[i];
-        if (!c || seenRep.has(c.id)) continue;
-        if (p && p.ok && p.finished && p.playable && (p.durationSec || 0) >= MIN_REPLAY_DURATION_SEC) {
-          seenRep.add(c.id);
-          replays.push(Object.assign({}, c, { durationSec: p.durationSec }));
-        }
-      }
-    }
+    /* Sort newest Sunday service first */
+    replays.sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
   }
 
   featured.sort((a, b) => (b.viewers | 0) - (a.viewers | 0));

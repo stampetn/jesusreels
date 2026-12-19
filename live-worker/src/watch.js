@@ -129,7 +129,7 @@ export class WatchHub {
     }
     /* TA-55 (Dec 19 2026): purge attack / callout / drama / reaction hit-piece videos + the blocked
      * "Real Talk with Jordan Riley" channel (and 7dDpDjqMOf0) from the WatchHub catalog (idempotent). */
-    const ATK = "purge:attack-drama-ta55b";
+    const ATK = "purge:attack-drama-ta64";
     if (!(await st.get(ATK))) {
       const removed = [];
       for (const [k, v] of await st.list({ prefix: "v:" })) {
@@ -137,7 +137,10 @@ export class WatchHub {
         if (isAttackVideoObj(v) || v.vidId === "7dDpDjqMOf0") {
           removed.push({ id: v.id, vidId: v.vidId, title: String(v.title || "").slice(0, 120), author: String(v.author || "").slice(0, 60), status: v.status });
           await st.delete(k);
-          if (v.provider && v.vidId) await st.put("ing:" + v.vidId, { s: "reject", r: "attack_or_drama", t: now() });
+          if (v.provider && v.vidId) {
+            await st.delete("k:" + v.provider + ":" + v.vidId);
+            await st.put("ing:" + v.vidId, { s: "reject", r: "attack_or_drama", t: now() });
+          }
         }
       }
       await st.put(ATK, { ts: now(), removed: removed.length, items: removed.slice(0, 300) });

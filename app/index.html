@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="dns-prefetch" href="https://googlevideo.com">
-<link rel="stylesheet" href="jr-main.css?v=1218s">
-<script src="config.js?v=1218s"></script>
+<link rel="stylesheet" href="jr-main.css?v=1218t">
+<script src="config.js?v=1218t"></script>
 </head>
 <body>
-<div id="app" data-version="main-v4" data-build="1218s">
+<div id="app" data-version="main-v4" data-build="1218t">
   <!-- Who's Watching? -->
   <section id="picker" class="screen">
     <div class="pk-brand"><span class="pk-cross">✝</span> JesusReels</div>
@@ -89,11 +89,13 @@
       <button data-c="fwd" type="button" aria-label="Forward 10 seconds">↻10</button>
       <input id="ctlR" type="range" min="0" max="1000" value="0" aria-label="Seek">
       <span id="ctlT">0:00 / 0:00</span>
-      <button data-c="fs" class="ic" type="button" aria-label="Full screen">⛶</button>
+      <button data-c="next" class="ic fs-only" type="button" aria-label="Next episode" title="Next">⏭</button>
+      <button data-c="lock" id="fsLockBtn" class="ic fs-only" type="button" aria-label="Screen Lock" title="Screen Lock">🔒</button>
+      <button data-c="fs" class="ic fs-btn" type="button" aria-label="Full screen" title="Full screen">⛶</button>
       <button data-c="pip" class="ic pipb" type="button" aria-label="Mini player (picture in picture)">PiP</button>
     </div>
     <div id="fsTap" aria-hidden="true"></div>
-    <button id="fsExit" type="button" aria-label="Exit full screen">✕ Exit full screen</button>
+    <button id="fsExit" type="button" aria-label="Exit full screen">✕ Exit</button>
   </section>
 
   <!-- clean Bible chapter reader (opened from the verse on every Reel / Series part) -->
@@ -109,9 +111,9 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script src="verses.js?v=1218s"></script>
-<script src="jr-main.js?v=1218s"></script>
-<script src="growth.js?v=1218s"></script>
-<script src="live-update.js?v=1218s"></script>
+<script src="verses.js?v=1218t"></script>
+<script src="jr-main.js?v=1218t"></script>
+<script src="growth.js?v=1218t"></script>
+<script src="live-update.js?v=1218t"></script>
 </body>
 </html>

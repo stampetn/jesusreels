@@ -27,7 +27,7 @@ import { discoverLiveChurches } from "./livechurches.js";
 import { isAttackVideoObj } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v)) : arr;
 import { buildPulse } from "./pulse.js";
-import { ingestForSearch, liveChristianSearch, creatorLive, topicOf } from "./searchlive.js";
+import { ingestForSearch, liveChristianSearch, creatorLive, topicOf, ARTIST_QUERY_RE, COOKING_OFFTOPIC_RE, OFFICIAL_MUSIC_CH } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
@@ -303,7 +303,18 @@ export default {
         } catch (e) { out.liveError = String(e && e.message || e).slice(0, 80); }
         try { await smartSearch(env, ctx, nq, out); } catch (e) { out.smartError = String(e && e.message || e).slice(0, 80); }   /* TA-32 */
         if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
-        if (Array.isArray(out.results)) { out.results = dropAttacks(out.results); if (Array.isArray(out.directIds)) { const keep = new Set(out.results.map((v) => v.id)); out.directIds = out.directIds.filter((id) => keep.has(id)); } }   /* TA-55 */
+        if (Array.isArray(out.results)) {
+          const isArt = ARTIST_QUERY_RE.test(nq);
+          const musicOrFaith = /\b(jesus|christ|christian\w*|god|bible|worship|music|song|band|rock|metal|concert|album|vevo|john cooper|praise|gospel|sermon|church|prayer|faith)\b/i;
+          out.results = dropAttacks(out.results).filter((v) => {
+            if (!v || !String(v.author || "").trim()) return false;
+            const hay = (v.title || "") + " " + (v.author || "");
+            if (COOKING_OFFTOPIC_RE.test(hay)) return false;
+            if (isArt && !OFFICIAL_MUSIC_CH.test(hay) && !musicOrFaith.test(hay)) return false;
+            return true;
+          });
+          if (Array.isArray(out.directIds)) { const keep = new Set(out.results.map((v) => v.id)); out.directIds = out.directIds.filter((id) => keep.has(id)); }
+        }   /* TA-55 + TA-64 */
         return json(out, 200, h);
       }
       if (PHASE2_ENABLED && op === "suggest" && req.method === "GET") {
@@ -323,7 +334,7 @@ export default {
       }
       if (op === "live-churches" && req.method === "GET") {
         const cache = caches.default;
-        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218l");
+        const cKey = new Request("https://jr-cache.internal/watch/api/live-churches?v=1218t");
         const hit = await cache.match(cKey);
         if (hit) {
           const rh = new Headers(hit.headers);
