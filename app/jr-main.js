@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218p", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218q", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -2041,13 +2041,13 @@
   function renderProfile() {
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
     el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + (!P.kids && isSupporter() ? '<span class="sup-badge">💛 Supporter</span>' : "") + "</b><span>" + (P.kids ? "🔒 Kid Mode · " + esc(kidsMixLabel()) + " · " + esc(kidsAgeLabel()) : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
-      '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids ? "PIN or hold avatar 2s" : "›") + "</small></button>" +
+      '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids ? "" : volProfileCardHTML()) +
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (isTeen() ? "" : '<div class="psec">' + (P.kids ? "Kids Feed Balance" : "Kids &amp; Parental Settings") + "</div>" + kidsControlsCardHTML()) +
-      (P.kids ? "" : '<button class="prow" data-p="pin" type="button">Parent PIN <small>' + (pin() === "1234" ? "Optional · default 1234" : "Custom PIN set") + " ›</small></button>") +
+      (P.kids ? "" : '<div class="prow pin-row"><button class="pin-main" data-p="pin" type="button">Parent PIN <small>' + (pinEnabled() ? "On · tap to change PIN" : "Off · switching profiles is one tap") + "</small></button><button class=\"pin-toggle" + (pinEnabled() ? " on" : "") + '" data-p="pintoggle" type="button">' + (pinEnabled() ? "Turn Off" : "Turn On") + "</button></div>") +
       '<button class="prow" data-p="datasaver" type="button">📶 Data Saver <small>' + esc(dataSaverLabel()) + " ›</small></button>" +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
@@ -2086,6 +2086,7 @@
     else if (a === "saved") { if (!S.saved.length) return toast("Nothing saved yet · tap 🔖 on a Reel"); openList(S.saved.filter(function (v) { return (!P.kids || kidSafe(v)) && (!isTeen() || teenSafe(v)); }).map(function (v) { return Object.assign({}, v); }), 0, P.name + "'s List", null); }
     else if (a === "hist") { if (!S.hist.length) return toast("No history yet"); var seen = {}; openList(S.hist.filter(function (h) { if (seen[h.id]) return false; seen[h.id] = 1; return true; }).map(function (h) { return { type: "reel", id: h.id, v: h.v, t: h.t, a: h.a, tier: 2 }; }), 0, "Watch history", null); }
     else if (a === "pin") changePin();
+    else if (a === "pintoggle") togglePin();
     else if (a === "reset") { if (confirm("Reset " + P.name + "'s feed? Taste, lanes, history and hidden videos start fresh.")) { var keep = S.saved; S = loadState("__none__"); S.saved = keep; LS.set("jrm_p_" + P.id, S); renderLanes(); render(buildFeed(), 0); switchTab("reels"); toast("Feed reset for " + P.name); } }
   });
 
@@ -2140,8 +2141,16 @@
       if (val.length === 4) { if (ok(val)) closeModal(); else { dots.classList.remove("bad"); void dots.offsetWidth; dots.classList.add("bad"); val = ""; setTimeout(function () { dots.querySelectorAll("i").forEach(function (d) { d.classList.remove("f"); }); }, 200); } }
     });
   }
+  function askNewPin() {
+    pinPad("New Parent PIN", "Choose 4 digits to lock leaving Kids Mode", function (n) { LS.set("jrm_pin", n); setPinEnabled(true); toast("Parent PIN is on"); if (curTab === "profile") renderProfile(); return true; });
+  }
+  function togglePin() {
+    if (!pinEnabled()) return askNewPin();
+    pinPad("Parent PIN", "Enter your Parent PIN to turn it off", function (v) { if (v !== pin()) return false; setPinEnabled(false); toast("Parent PIN is off · switching profiles is one tap"); setTimeout(function () { if (curTab === "profile") renderProfile(); }, 30); return true; });
+  }
   function changePin() {
-    pinPad("Current Parent PIN", "Enter the current PIN (default 1234)", function (v) {
+    if (!pinEnabled()) return askNewPin();
+    pinPad("Current Parent PIN", "Enter your current Parent PIN", function (v) {
       if (v !== pin()) return false;
       setTimeout(function () { pinPad("New Parent PIN", "Choose 4 digits to lock Kids (7)", function (n) { LS.set("jrm_pin", n); toast("Parent PIN updated"); if (curTab === "profile") renderProfile(); return true; }); }, 50);
       return true;
@@ -2149,7 +2158,7 @@
   }
 
   /* ---------- profile picker ---------- */
-  function lockedPicker() { var last = profiles.find(function (p) { return p.id === LS.get("jrm_last", ""); }); return !!(last && last.kids); }
+  function lockedPicker() { if (!pinEnabled()) return false; var last = profiles.find(function (p) { return p.id === LS.get("jrm_last", ""); }); return !!(last && last.kids); }
   function showPicker(unlocked) {
     parkPlayer(false); hideUpNext();
     var lock = !unlocked && lockedPicker();
@@ -2237,12 +2246,16 @@
     var ready = P.kids ? loadKidParts() : dataP;
     intelSend("visit");
     ready.then(function () { if (P === p && !PL.ctx && !consumeDeepLink()) render(buildFeed(), 0); });
+    setTimeout(hintMaybeShow, 900);
     toast((p.kids ? "🐑 Kids Mode · " : tierOfProfile(p) === "teen" ? "🔥 Teen · " : "Welcome, ") + p.name);
   }
-  /* avatar pill: adult tap = picker; Kids tap = Parent PIN; any profile: hold 2 s = picker */
+  /* avatar pill: tap = profile picker (Kids asks for the Parent PIN only if a parent turned it on); hold 2 s = picker */
   var pill = $("#avatarPill"), hold = { t: 0, raf: 0, done: false };
   function holdReset() { cancelAnimationFrame(hold.raf); hold.t = 0; pill.style.setProperty("--hold", "0%"); }
-  function requestSwitch() { if (P.kids) pinPad("Parent PIN", "Grown-ups only · enter the PIN to leave Kids Mode (or hold the avatar 2 seconds)", function (v) { if (v !== pin()) return false; setTimeout(function () { showPicker(true); }, 30); return true; }); else showPicker(true); }
+  /* TA-61 (?v=1218q): Parent PIN is OFF by default - leaving Kids Mode is an instant tap. Only when a parent turns the PIN on (jr_pin_enabled="1" + a user-set PIN) is it asked. */
+  function pinEnabled() { try { return localStorage.getItem("jr_pin_enabled") === "1" && /^\d{4}$/.test(String(LS.get("jrm_pin", "") || "")); } catch (e) { return false; } }
+  function setPinEnabled(on) { try { if (on) localStorage.setItem("jr_pin_enabled", "1"); else localStorage.removeItem("jr_pin_enabled"); } catch (e) {} }
+  function requestSwitch() { if (P.kids && pinEnabled()) pinPad("Parent PIN", "Enter your Parent PIN to switch profiles", function (v) { if (v !== pin()) return false; setTimeout(function () { showPicker(true); }, 30); return true; }); else showPicker(true); }
   pill.addEventListener("pointerdown", function (e) {
     e.preventDefault(); hold.done = false; hold.t = performance.now();
     var step = function () { if (!hold.t) return; var p = (performance.now() - hold.t) / 2000; pill.style.setProperty("--hold", Math.min(100, p * 100) + "%"); if (p >= 1) { hold.done = true; holdReset(); showPicker(true); return; } hold.raf = requestAnimationFrame(step); };
@@ -3298,6 +3311,58 @@
     setDataSaverMode: setDataSaverMode,
     setDataSaver: setDataSaver,
     goTo: function (i) { goTo(i); }, fsSwipe: function (d) { return fsSwipe(d); }, openAddChannel: function () { openAddChannel("test"); }, openReport: function () { openReport(PL.items[PL.active]); }, openMore: function () { openMore(PL.items[PL.active]); }, openCreator: function () { openCreator(PL.items[PL.active]); }, closeModal: function () { closeModal(); }, openSeries: function (id, part) { openSeries(id, part || 0, !!(P && P.kids)); }, shareUrl: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareUrl(v) : ""; }, shareText: function (i) { var v = PL.items[i == null ? PL.active : i]; return v ? shareText(v) : ""; }, openVolunteer: function (t) { openVolunteerModal(t || "video"); }, startWatchParty: function (i) { var v = PL.items[i == null ? PL.active : i]; if (v) startWatchParty(v); }, openWatchParty: function (id) { openWatchParty(id); }, openIntel: openIntelModal, ended: function () { onEnded(PL.active); } };
+  /* ---------- TA-61 (?v=1218q): Screen Lock on every profile + one-time swipe hint ---------- */
+  var SLK = { on: false, armedAt: 0, t: 0 };
+  function slkPill() {
+    var p = $("#slkPill");
+    if (!p) { p = document.createElement("button"); p.id = "slkPill"; p.type = "button"; p.className = "slk-pill"; $("#main").appendChild(p); p.addEventListener("click", slkPillTap); }
+    return p;
+  }
+  function slkSet(on) {
+    SLK.on = !!on; SLK.armedAt = 0; clearTimeout(SLK.t);
+    document.body.classList.toggle("screen-lock", SLK.on);
+    var b = $("#lockBtn"); if (b) { b.setAttribute("aria-pressed", SLK.on ? "true" : "false"); b.classList.toggle("on", SLK.on); }
+    var p = slkPill(); p.classList.remove("armed", "pulse");
+    if (SLK.on) { p.textContent = "🔒 Locked · Tap twice to unlock"; p.classList.add("show"); }
+    else p.classList.remove("show");
+  }
+  function slkPillTap() {
+    if (!SLK.on) return;
+    var now = Date.now();
+    if (SLK.armedAt && now - SLK.armedAt <= 2500) { slkSet(false); toast("🔓 Unlocked", 1200); return; }
+    SLK.armedAt = now;
+    var p = slkPill(); p.textContent = "🔒 Tap again to unlock"; p.classList.add("armed", "pulse");
+    clearTimeout(SLK.t);
+    SLK.t = setTimeout(function () { if (!SLK.on) return; SLK.armedAt = 0; p.classList.remove("armed", "pulse"); p.textContent = "🔒 Locked · Tap twice to unlock"; }, 2500);
+  }
+  $("#lockBtn").addEventListener("click", function () { if (!SLK.on) { hintDismiss(); slkSet(true); } });
+  /* Lock guard: while locked, swallow swipes/scrolls/keys and chrome taps on the Reels feed; the YouTube player keeps its own controls. */
+  (function () {
+    var guard = function (e) {
+      if (!SLK.on) return;
+      if (e.target && e.target.closest && (e.target.closest("#slkPill") || e.target.closest("#lockBtn"))) return;
+      if (e.target && e.target.closest && e.target.closest(".vbox")) return;   /* let the video player itself work */
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    };
+    ["touchstart", "touchmove", "touchend", "wheel", "pointerdown", "click"].forEach(function (ev) { document.addEventListener(ev, guard, { capture: true, passive: false }); });
+    document.addEventListener("keydown", function (e) { if (SLK.on && /^(ArrowDown|ArrowUp|ArrowLeft|ArrowRight|PageDown|PageUp| )$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  })();
+
+  var HINT = { t: 0 };
+  function hintDismiss() { var h = $("#swipeHint"); if (h) h.classList.remove("show"); clearTimeout(HINT.t); try { localStorage.setItem("jr_swipe_hint_v1", "1"); } catch (e) {} }
+  function hintMaybeShow() {
+    var seen = "1"; try { seen = localStorage.getItem("jr_swipe_hint_v1") || ""; } catch (e) {}
+    if (seen || !P || SLK.on) return;
+    var h = $("#swipeHint");
+    if (!h) { h = document.createElement("div"); h.id = "swipeHint"; h.className = "swipe-hint"; h.setAttribute("role", "status"); h.textContent = "↕ Swipe up/down for Reels · ↔ left/right for categories"; $("#main").appendChild(h); }
+    h.classList.add("show");
+    try { localStorage.setItem("jr_swipe_hint_v1", "1"); } catch (e) {}
+    clearTimeout(HINT.t); HINT.t = setTimeout(hintDismiss, 4500);
+  }
+  feedEl.addEventListener("touchstart", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, { passive: true, capture: true });
+  $("#lanes").addEventListener("click", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, true);
+
   showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 })();
