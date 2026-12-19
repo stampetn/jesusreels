@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218t", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218u", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1657,6 +1657,8 @@
     if (t === "music") renderMusicHome();
     if (t === "search") renderSearchHome();
     if (t === "profile") renderProfile();
+    if (t === "pulse") { renderPulse(); loadPulse(false); }
+    var pbx = $("#pulseBtn"); if (pbx) pbx.classList.toggle("on", t === "pulse");
     syncSoundPill();
   }
   var searchBtnEl = $("#searchBtn");
@@ -3534,6 +3536,127 @@
       }
     } catch (e) {}
   }
+
+
+  /* ---------- TA-66 (?v=1218u): 100% in-house 3-tier Community Pulse + Adult Shared Discovery Q&A ---------- */
+  var CP = { tier: "", data: null, at: 0, busy: false };
+  function cpTier() { return P && P.kids ? "kids" : isTeen() ? "teen" : "adult"; }
+  function cpCid() {
+    var c = LS.get("jr_pulse_cid", "");
+    if (!/^[a-z0-9]{12,40}$/i.test(c)) { c = ""; var abc = "abcdefghijklmnopqrstuvwxyz0123456789"; for (var i = 0; i < 20; i++) c += abc.charAt(Math.floor(Math.random() * abc.length)); LS.set("jr_pulse_cid", c); }
+    return c;
+  }
+  function cpPost(p, body) { return fetch(API + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); }).catch(function () { return { ok: false, message: "Couldn't connect. Please try again." }; }); }
+  /* Client-side mirror of the server moderation (the server always checks again) */
+  function cpClientCheck(q) {
+    q = String(q || "").trim();
+    if (q.length < 3) return "Please type a short question (3–160 characters).";
+    if (q.length > 160) return "Please keep your question under 160 characters.";
+    if (/[a-z0-9._%+-]+\s*@\s*[a-z0-9-]+\s*\.\s*[a-z]{2,}/i.test(q)) return "Email addresses aren't allowed here.";
+    if (/(https?:|www\s*\.|\b[a-z0-9-]{2,}\s*\.\s*(?:com|net|org|io|co|ly|me|tv|app|xyz|info|biz|ph)\b)/i.test(q)) return "Links aren't allowed here. Please ask without a link.";
+    if (/(^|[\s(,;:!?])@[a-z0-9_.]{2,}/i.test(q)) return "@handles aren't allowed here.";
+    if (/(?:\+?\d[\s().-]*){7,}/.test(q)) return "Phone numbers aren't allowed here.";
+    if (typeof ATTACK_UI_RE !== "undefined" && ATTACK_UI_RE.test(q)) return "JesusReels keeps this space encouraging. Attack, callout, or drama questions aren't posted.";
+    return "";
+  }
+  var CP_PROMPTS = ["Bible verse for anxiety", "Encouraging series for a hard week", "Worship songs for morning prayer", "Marriage encouragement"];
+  function cpKindLabel(x) { return x.kind === "series" ? "Series" : x.kind === "music" ? "Music" : x.kind === "live" ? (x.replay ? "Sunday Service" : "Live") : (CP.tier === "kids" ? "Kids" : CP.tier === "teen" ? "Teen" : "Reel"); }
+  function cpCardHTML(x, i, src) {
+    return '<button class="cp-card" type="button" data-cp-src="' + src + '" data-cp-i="' + i + '" aria-label="Play ' + esc(x.t || "video") + '">' +
+      '<span class="cp-th"><img alt="" loading="lazy" src="' + esc(x.thumb || thumbOf(x.v)) + '"><span class="cp-kind k-' + esc(x.kind || "reel") + '">' + esc(x.label || cpKindLabel(x)) + '</span></span>' +
+      '<span class="cp-tx"><b>' + esc(x.t || "") + '</b><small>' + esc(x.a || "") + '</small></span></button>';
+  }
+  function cpPickHTML(p, qi, pi) {
+    return '<button class="cp-pick" type="button" data-cp-q="' + qi + '" data-cp-p="' + pi + '"><img alt="" loading="lazy" src="' + esc(p.thumb || thumbOf(p.v)) + '"><span><b>' + esc(p.t || "") + '</b><small>' + esc((p.kind === "series" ? "Series · " : p.kind === "music" ? "Music · " : "") + (p.a || "")) + '</small></span><i aria-hidden="true">▶</i></button>';
+  }
+  function cpQaHTML(it, qi) {
+    var v = it.verse || {};
+    return '<article class="cp-qa" data-cp-id="' + esc(it.id) + '"><div class="cp-qa-top"><span class="cp-q">“' + esc(it.q) + '”</span><button class="cp-report" type="button" data-cp-report="' + esc(it.id) + '" aria-label="Report and hide this question">⚑ Report &amp; hide</button></div>' +
+      (v.ref ? '<button class="cp-verse" type="button" data-sr-ref="' + esc(v.ref) + '"><span class="cp-vt">“' + esc(v.text || "") + '”</span><span class="cp-vr">📖 ' + esc(v.ref) + ' · Read chapter ›</span></button>' : "") +
+      ((it.picks || []).length ? '<div class="cp-picks">' + it.picks.map(function (p, pi) { return cpPickHTML(p, qi, pi); }).join("") + '</div>' : "") + '</article>';
+  }
+  function renderPulse() {
+    var el = $("#pulseHome"); if (!el) return;
+    var tier = cpTier(); CP.tier = tier;
+    var title = tier === "kids" ? "Kids Discoveries" : tier === "teen" ? "Teen Discoveries" : "Community Pulse";
+    var sub = tier === "kids" ? "Bible stories and songs kids are enjoying on JesusReels" : tier === "teen" ? "What teens are discovering across JesusReels" : "What people are discovering right now across JesusReels";
+    var d = CP.data && CP.data.tier === tier ? CP.data : null;
+    var html = '<div class="cp-head"><div><h2><span class="cp-dot" aria-hidden="true"></span>' + title + '</h2><p>' + sub + '</p></div><button class="cp-refresh" type="button" data-cp-refresh aria-label="Refresh">↻</button></div>';
+    if (tier === "adult") {
+      html += '<section class="cp-ask"><h3>Ask for encouragement</h3><p>Ask a short question and get a Scripture verse with JesusReels picks.</p>' +
+        '<form id="cpForm" class="cp-form" autocomplete="off"><input id="cpInput" type="text" maxlength="160" placeholder="e.g. Bible verse for anxiety" aria-label="Your question" enterkeyhint="send"><button type="submit" id="cpSend">Ask</button></form>' +
+        '<div class="cp-prompts">' + CP_PROMPTS.map(function (t) { return '<button type="button" data-cp-prompt="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
+        '<div id="cpMsg" class="cp-msg" role="status" aria-live="polite"></div></section>';
+      var qa = d ? (d.qa || []) : [];
+      html += '<h4 class="cp-sec">Shared Discoveries</h4>' + (qa.length ? qa.map(cpQaHTML).join("") : '<div class="cp-empty">' + (d ? "No questions yet. Be the first to ask 🙏" : "Loading…") + '</div>');
+    }
+    var disc = d ? (d.discoveries || []) : [];
+    html += '<h4 class="cp-sec">' + (tier === "adult" ? "Live Discoveries" : "Discoveries") + '</h4>' +
+      (disc.length ? '<div class="cp-grid">' + disc.map(function (x, i) { return cpCardHTML(x, i, "d"); }).join("") + '</div>' : '<div class="cp-empty">' + (d ? "Nothing to show yet." : "Loading discoveries…") + '</div>');
+    el.innerHTML = html;
+  }
+  function loadPulse(force) {
+    var tier = cpTier();
+    if (!force && CP.data && CP.data.tier === tier && Date.now() - CP.at < 60000) return;
+    if (CP.busy) return; CP.busy = true;
+    getJSON("community?tier=" + tier + "&cid=" + encodeURIComponent(cpCid())).then(function (d) {
+      CP.busy = false;
+      if (d && d.ok) { CP.data = d; CP.at = Date.now(); }
+      if (curTab === "pulse") renderPulse();
+    });
+  }
+  function cpOpen(x) {
+    if (!x) return;
+    if (x.kind === "series" && x.sid) return openSeries(x.sid, 0, !!(P && P.kids));
+    if (x.kind === "live" && !(P && P.kids) && !isTeen()) return openLiveFeed(x.v, { id: x.v, title: x.t, author: x.a, replay: !!x.replay });
+    if (!/^[\w-]{11}$/.test(x.v || "")) return;
+    var it = { type: "reel", id: (P && P.kids ? "kid:" : "pulse:") + x.v, v: x.v, t: x.t || "", a: x.a || "", start: 0, end: 0, tier: 1, music: x.kind === "music" };
+    if (P && P.kids) it.kidCurated = true;
+    if (isTeen()) it.teenCurated = true;
+    it.lanes = lanesOf(it); openList([it], 0, "Pulse · " + (x.t || "JesusReels"), null);
+  }
+  (function () {
+    var pb = $("#pulseBtn"); if (pb) pb.addEventListener("click", function () { if (curTab === "pulse") switchTab("reels"); else switchTab("pulse"); });
+    var el = $("#pulseHome"); if (!el) return;
+    el.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.closest("[data-cp-refresh]")) { CP.at = 0; loadPulse(true); return; }
+      var pr = t.closest("[data-cp-prompt]"); if (pr) { var inp = $("#cpInput"); if (inp) { inp.value = pr.dataset.cpPrompt; inp.focus(); } return; }
+      var rp = t.closest("[data-cp-report]");
+      if (rp) {
+        var id = rp.dataset.cpReport;
+        cpPost("community/report", { tier: "adult", id: id, cid: cpCid() }).then(function () {
+          if (CP.data && CP.data.qa) CP.data.qa = CP.data.qa.filter(function (x) { return x.id !== id; });
+          var card = el.querySelector('.cp-qa[data-cp-id="' + id + '"]'); if (card) card.remove();
+          toast("Thanks — hidden for you", 1400);
+        });
+        return;
+      }
+      var vr = t.closest("[data-sr-ref]"); if (vr) { openReader(vr.dataset.srRef); return; }
+      var pk = t.closest("[data-cp-p]");
+      if (pk && CP.data) { var q = (CP.data.qa || [])[+pk.dataset.cpQ]; if (q) cpOpen((q.picks || [])[+pk.dataset.cpP]); return; }
+      var cd = t.closest("[data-cp-src]");
+      if (cd && CP.data) cpOpen((CP.data.discoveries || [])[+cd.dataset.cpI]);
+    });
+    el.addEventListener("submit", function (e) {
+      if (!e.target || e.target.id !== "cpForm") return;
+      e.preventDefault();
+      if (cpTier() !== "adult") return;
+      var inp = $("#cpInput"), msg = $("#cpMsg"), q = inp ? inp.value.trim() : "";
+      var bad = cpClientCheck(q);
+      if (bad) { if (msg) { msg.textContent = bad; msg.className = "cp-msg err"; } return; }
+      var btn = $("#cpSend"); if (btn) btn.disabled = true;
+      if (msg) { msg.textContent = "Finding Scripture and picks…"; msg.className = "cp-msg"; }
+      cpPost("community/ask", { tier: "adult", q: q, cid: cpCid() }).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (!r || !r.ok) { if (msg) { msg.textContent = (r && r.message) || "Couldn't post that question."; msg.className = "cp-msg err"; } return; }
+        if (inp) inp.value = "";
+        if (msg) { msg.textContent = ""; }
+        if (CP.data && CP.data.tier === "adult") { CP.data.qa = [r.item].concat((CP.data.qa || []).filter(function (x) { return x.id !== r.item.id; })); }
+        renderPulse();
+      });
+    });
+  })();
 
   /* TA-62 (?v=1218t): if opened via a shared link (?v=, ?series=, ?party=), skip "Who's watching?" and open directly in the last-used adult (or default Dad) profile */
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());

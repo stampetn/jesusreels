@@ -27,6 +27,7 @@ import { discoverLiveChurches } from "./livechurches.js";
 import { isAttackVideoObj } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
 const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v)) : arr;
 import { buildPulse } from "./pulse.js";
+import { handleCommunity } from "./community.js";   /* TA-66 */
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf, ARTIST_QUERY_RE, COOKING_OFFTOPIC_RE, OFFICIAL_MUSIC_CH } from "./searchlive.js";
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
@@ -347,6 +348,7 @@ export default {
         return resp;
       }
       /* TA-44 (?v=1218e): Free, 5-min edge-cached "Live & Trending Today" Daily Pulse */
+      if (op === "community" || op.startsWith("community/")) { const ip = req.headers.get("CF-Connecting-IP") || "local"; if (req.method === "POST" && tooFast("cp|" + ip, 12, 600000)) return json({ ok: false, error: "rate_limited", message: "Please wait a few minutes and try again." }, 429, h); const r = await handleCommunity(req, env, url, op, h, json); if (r) return r; return json({ ok: false, error: "not_found" }, 404, h); }   /* TA-66 */
       if (op === "pulse" && req.method === "GET") {
         const cache = caches.default;
         const cKey = new Request("https://jr-cache.internal/watch/api/pulse?v=1218l");

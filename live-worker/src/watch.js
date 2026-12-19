@@ -10,7 +10,8 @@ import { AI_MUSIC_RE } from "./ingest.js";
 import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
 import { shortsFarmSpam, SPAM_PURGE } from "./ingest.js";
-import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
+import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";
+import { communityDoOp } from "./community.js";   /* TA-66 */   /* TA-55: no attack / callout / drama videos */
 import * as C from "./core.js";
 import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
 import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "./searchlive.js";
@@ -1248,6 +1249,7 @@ export class WatchHub {
         });
       }
     }
+    if (op === "cp/list" || op === "cp/ask" || op === "cp/report") { const r = await communityDoOp(op, b, st); if (r) return r; }   /* TA-66: Community Pulse Q&A */
     /* TA-44 (?v=1218e): Compact daily pulse data from WatchHub DO */
     if (op === "pulse/data") {
       const nowMs = Date.now(), ACTIVE_MS = 5 * 60000, EXPIRE_MS = 6 * 3600000, VIEWER_TTL = 45000;
