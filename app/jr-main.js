@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218u", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218v", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -343,8 +343,8 @@
   }
 
   /* ---------- live data ---------- */
-  var D = { ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts")]).then(function (r) {
+  var D = { dramaLocal: {}, dramaClips: [], dramaCats: [], ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts"), fetch("dramas-movies.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -451,6 +451,23 @@
       (IB.demote || []).forEach(function (id) { dm[id] = 1; });
       D.intelBoosts = { boost: bm, demote: dm };
     }
+    /* TA-67 (?v=1218v): verified Christian dramas, wholesome full movies & cinematic AI Bible movies (adult profiles only).
+       Each title = 3 cliffhanger 60-90s slices + the full movie as the last part. */
+    var DM = r[14] || null;
+    if (DM && Array.isArray(DM.items)) {
+      D.dramaCats = DM.categories || [];
+      DM.items.forEach(function (m) {
+        if (!m || !/^[\w-]{11}$/.test(m.v || "") || !/^dm-/.test(m.id || "")) return;
+        var sl = (m.slices || []).slice(0, 3);
+        var eps = sl.map(function (c, i) { return { v: m.v, t: c.hook || m.title, start: c.start | 0, end: c.end | 0, cid: "dm:" + m.v + ":" + i, dramaSlice: true }; });
+        eps.push({ v: m.v, t: (m.kind === "series_ep" ? "Watch Full Episode: " : "Watch Full Movie: ") + m.title, start: 0, end: 0, cid: "dm:" + m.v + ":full", fullMovie: true });
+        var sx = { id: m.id, title: m.title, channel: m.channel || "", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: m.category, kind: m.kind, summary: m.summary || "", fullLabel: m.kind === "series_ep" ? "Watch Full Episode" : "Watch Full Movie" };
+        D.dramaLocal[m.id] = sx;
+        sl.forEach(function (c, i) {
+          D.dramaClips.push({ type: "clip", id: "dm:" + m.v + ":" + i, v: m.v, start: c.start | 0, end: c.end | 0, t: c.hook || m.title, a: m.channel || "", series: m.title, sid: m.id, n: i + 1, m: eps.length, tags: ["drama", "movie", m.category || ""], dramaSlice: true, category: m.category, tier: 1 });
+        });
+      });
+    }
     D.ready = true;
   });
   /* kid-safe Series parts woven into the Kids feed (fetched once, only for a kids profile) */
@@ -478,6 +495,7 @@
     if (D.full[key]) return Promise.resolve(D.full[key]);
     if (kids && D.kidLocal[id]) { D.full[key] = D.kidLocal[id]; return Promise.resolve(D.kidLocal[id]); }
     if (D.teenLocal[id]) { D.full[key] = D.teenLocal[id]; return Promise.resolve(D.teenLocal[id]); }
+    if (D.dramaLocal[id]) { if (kids || (P && P.kids) || isTeen()) return Promise.resolve(null); D.full[key] = D.dramaLocal[id]; return Promise.resolve(D.dramaLocal[id]); }   /* TA-67: adult-only dramas & movies */
     if (D.bibleLocal[id]) { var bsx = D.bibleLocal[id]; if ((kids && bsx.audience === "kids") || (!kids && bsx.audience !== "kids")) { D.full[key] = bsx; return Promise.resolve(bsx); } }
     if (!kids && D.communityLocal[id]) { if (!isTeen() || D.communityLocal[id].audience !== "adult") { D.full[key] = D.communityLocal[id]; return Promise.resolve(D.communityLocal[id]); } }
     if (kids && id === "torchlighters") {
@@ -499,7 +517,7 @@
     });
   }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.a && s.musicSeries ? e.a : s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
+    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.a && s.musicSeries ? e.a : s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
   function seriesList() {
     if (P && P.kids) return kidsMix() === "100" ? D.kidsSeries.filter(function (s) { return s.kind !== "learning" && !KID_LEARNING_CH.test((s.channel || "") + " " + (s.title || "")); }) : D.kidsSeries;
@@ -715,6 +733,13 @@
     var bsClips = D.bibleClips.filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
     var comClips = D.communityClips.filter(function (c) { if (isTeen() && c.audience === "adult") return false; return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
     var sPool = bsClips.concat(comClips, D.clips.filter(function (c) { return !ex[c.id] && okForProfile(c); }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; }));
+    if (!isTeen() && !(P && P.kids) && D.dramaClips.length) {   /* TA-67: adult-only cliffhanger drama/movie slices, ~1 in 4 Series-Short slots */
+      var dPool = rotateBy(D.dramaClips.filter(function (c) { return !ex[c.id] && !S.hidden[c.id]; }), function (c) { return c.sid; }).map(function (c) { c.lanes = lanesOf(c); c.tier = 1; return c; });
+      var mixed = [], di = 0;
+      sPool.forEach(function (c, i) { if (i % 3 === 2 && di < dPool.length) mixed.push(dPool[di++]); mixed.push(c); });
+      while (di < dPool.length && !sPool.length) mixed.push(dPool[di++]);
+      sPool = mixed;
+    }
     var ibBoost = (D.intelBoosts && D.intelBoosts.boost) || {}, ibDemote = (D.intelBoosts && D.intelBoosts.demote) || {};
     var intelRank = function (x) { var k = (x && (x.v || x.id)) || ""; if (ibBoost[k] || ibBoost[x && x.id]) return 100 + (ibBoost[k] || ibBoost[x && x.id] || 0); if (ibDemote[k] || ibDemote[x && x.id]) return -100; return 0; };
     sPool.sort(function (a, b) { return intelRank(b) - intelRank(a); });
@@ -859,14 +884,14 @@
           '<span class="sb-kicker">◀ Swipe · Part ' + v.n + ' of ' + v.m + ' ▶</span>' +
           (v.series ? '<span class="sb-name">' + esc(v.series) + '</span>' : '') + '</button>' +
           '<button class="sb-nav" data-a="snext" type="button" aria-label="Next part">▶</button>' +
-          '<button class="sb-cta" data-a="peel" type="button">Series →</button></div>'
+          '<button class="sb-cta" data-a="peel" type="button">Series →</button>' + (v.dramaSlice && !(P && P.kids) && !isTeen() ? '<button class="sb-cta sb-full" data-a="dmfull" type="button">▶ ' + (/^dm-/.test(v.sid || "") && D.dramaLocal[v.sid] && D.dramaLocal[v.sid].kind === "series_ep" ? "Watch Full Episode" : "Watch Full Movie") + '</button>' : '') + '</div>'
       : (showMusicBar
         ? '<button class="music-bar" data-a="openmusic" type="button" aria-label="Open full song and playlist: ' + esc(v.musicSeriesTitle || "Christian Music") + '">' +
             '<span class="sb-main"><span class="sb-kicker">🎵 MUSIC SHORT · ' + esc(v.musicSeriesTitle || "Christian Music") + '</span>' +
             '<span class="sb-name">' + esc(v.a ? v.a + " — " + v.t : v.t) + '</span></span>' +
             '<span class="sb-cta">Full song →</span></button>'
         : "");
-    var pill = v.liveLabel && PL.ctx && PL.ctx.live ? '<span class="live-feed-pill' + (v.replay ? " replay" : "") + '">' + esc(v.liveLabel) + "</span>" : v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" : "";
+    var pill = v.liveLabel && PL.ctx && PL.ctx.live ? '<span class="live-feed-pill' + (v.replay ? " replay" : "") + '">' + esc(v.liveLabel) + "</span>" : v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" + (v.dramaSlice && PL.ctx && D.dramaLocal[PL.ctx.sid] ? '<button class="part-pill dm-full-pill" data-a="dmfullpart" type="button">▶ ' + esc(D.dramaLocal[PL.ctx.sid].fullLabel || "Watch Full Movie") + "</button>" : "") : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
@@ -1370,7 +1395,7 @@
     return s;
   }
   function shareUrl(v) {
-    if (v && v.sid && /^[a-z0-9-]{2,48}$/.test(v.sid)) return JR_BASE + "?series=" + encodeURIComponent(v.sid) + "&part=" + Math.max(1, v.n | 0 || 1);
+    if (v && v.sid && /^[A-Za-z0-9_-]{2,48}$/.test(v.sid)) return JR_BASE + "?series=" + encodeURIComponent(v.sid) + "&part=" + Math.max(1, v.n | 0 || 1);
     var vid = cleanVidId(v && (v.v || v.id));
     return JR_BASE + "?v=" + encodeURIComponent(vid);
   }
@@ -1438,6 +1463,8 @@
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
     else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
+    else if (a === "dmfull") { if (v.sid && D.dramaLocal[v.sid] && !(P && P.kids) && !isTeen()) openSeries(v.sid, (D.dramaLocal[v.sid].episodes.length - 1), false); }
+    else if (a === "dmfullpart") { var dmx = PL.ctx && PL.ctx.sid && D.dramaLocal[PL.ctx.sid]; if (dmx) goTo(dmx.episodes.length - 1); }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
     else if (a === "openmusic") { if (!v || !v.musicSeriesId) return; trainLanes(v.lanes, 1); openSeries(v.musicSeriesId, v.trackIdx || 0, false); }
     else if (a === "more") openMore(v);
@@ -1902,6 +1929,10 @@
       shelves.push(["⛪ Fresh Sermons & Teachings", freshReplays()]);
     } else {
       shelves.push(["📖 Epic Bible Stories", bibleShelf("bible_stories")]);
+      (D.dramaCats || []).forEach(function (cat) {   /* TA-67 (?v=1218v): Dramas & Movies rows */
+        var dm = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return x.category === cat; });
+        if (dm.length) shelves.push([cat, dm]);
+      });
       shelves.push(["🛡 What Are You Fighting?", comShelf("fighting")]);
       shelves.push(["⛪ Sermons & Teachings", freshReplays()]);
       shelves.push(["🎙 Unexpected Voices", comShelf("unexpected")]);
@@ -2520,7 +2551,7 @@
   function consumeDeepLink() {
     var d = DL; DL = null; if (!d || !P) return false;
     if (d.party) { cleanPartyUrl(); return false; }
-    if (d.sid && /^[a-z0-9-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
+    if (d.sid && /^[A-Za-z0-9_-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
     if (!d.v) return false;
     var vid = cleanVidId(d.v);
     var hit = D.reels.concat(D.clips).filter(function (x) { return x.v === vid || x.id === vid || x.id === d.v; })[0];

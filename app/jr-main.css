@@ -1062,3 +1062,7 @@ body.screen-lock #pulseBtn{opacity:0;pointer-events:none}
 
 /* TA-66 (?v=1218u): Pulse entry meets the 44x44 touch target */
 #pulseBtn.top-pulse-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+
+/* TA-67 (?v=1218v): Watch Full Movie buttons on drama/movie slices */
+.series-bar .sb-cta.sb-full{min-height:44px;padding:0 10px;background:linear-gradient(90deg,#f5c542,#ffb020);color:#1d1400;border-color:#f5c542}
+.part-pill.dm-full-pill{margin-left:6px;min-height:44px;padding:0 14px;border:0;cursor:pointer;background:linear-gradient(90deg,#ffe494,#f5c542)}

@@ -7,6 +7,7 @@
 import { isAttackOrDramaVideo, isAttackVideoObj } from "./attack.js";
 import { PULSE_SEED } from "./community-seed.js";
 import { SERIES_SEED } from "./series-seed.js";
+import { DRAMAS_MOVIES } from "./dramas-movies.js";   /* TA-67 */
 
 const TIERS = new Set(["adult", "teen", "kids"]);
 export const MAX_Q = 160;
@@ -214,6 +215,33 @@ async function picksFor(env, q) {
   vids.forEach((v) => { const base = sc(v.title, v.author); const th = themes.has(String(v.theme || "").toLowerCase()) ? 0.6 : 0; const s = base + th + (wantsMusic ? -0.5 : 0); if (base > 0 || th > 0) add(s, { kind: "reel", v: v.vidId, t: v.title || "", a: v.author || "", thumb: thumb(v.vidId) }, v.title); });
   series.forEach((s0) => { const base = (sc(s0.title, s0.channel || "") || 0.5 * sc("", (s0.desc || "") + " " + (s0.episodes || []).slice(0, 12).map((e) => e.t || "").join(" "))); const s = base + (wantsSeries && base > 0 ? 1.5 : 0.3) + (top.k === "hard" && base > 0 ? 0.4 : 0); if (base > 0) { const e = s0.episodes[0] || {}; add(s, { kind: "series", sid: s0.id, v: e.v || "", t: s0.title || "", a: s0.channel || "", thumb: s0.poster || thumb(e.v || "") }, s0.title); } });
   PULSE_SEED.music.tracks.forEach((m) => { const base = sc(m.t, m.a + " " + m.g); const s = base + (wantsMusic ? 2.5 : -1); if (wantsMusic || base > 0) add(s, { kind: "music", v: m.v, t: m.t, a: m.a, thumb: thumb(m.v) }, m.t); });
+  /* TA-67 (?v=1218v): verified dramas & movies as Series picks (sid dm-<vid> opens the in-app drama Series) */
+  const DRAMA_TOPIC = {
+    marriage: ["Marriage on the Edge", "Betrayed & Second Chance"],
+    family: ["Family Drama", "Marriage on the Edge"],
+    hard: ["Family Drama", "Betrayed & Second Chance", "Marriage on the Edge"],
+    forgiveness: ["Betrayed & Second Chance", "Marriage on the Edge"],
+    hope: ["Betrayed & Second Chance", "Family Drama"],
+    grief: ["Family Drama"],
+    healing: ["Family Drama", "Betrayed & Second Chance"],
+    christmas: ["Wholesome Full Movies"],
+    depression: ["Family Drama", "Betrayed & Second Chance"],
+    faith: ["Wholesome Full Movies", "Cinematic AI Bible Movies & Stories"],
+    salvation: ["Cinematic AI Bible Movies & Stories", "Betrayed & Second Chance"],
+  };
+  const dramaAsk = /\b(movies?|films?|dramas?|marriage|husband|wife|spouse|family|forgiv\w*|betray\w*|second chance|money|debt|hard week|encourag\w*)\b/i.test(q);
+  const topicCats = vs.slice(0, 2).flatMap((v) => DRAMA_TOPIC[v.k] || []);
+  if (!wantsMusic && !asksKids) (DRAMAS_MOVIES.items || []).forEach((m) => {
+    const ci = topicCats.indexOf(m.category);
+    const base = sc(m.title, "") + 0.5 * sc(m.summary || "", "");
+    let s = base + (ci === 0 ? 4 : ci > 0 ? 2.5 : 0) + (dramaAsk ? 0.8 : 0) + (wantsSeries ? 0.6 : 0);
+    if (/\bmovies?|films?\b/i.test(q) && /Wholesome|Cinematic/.test(m.category)) s += 1.5;
+    if (/\bbible\b/i.test(q) && /Cinematic/.test(m.category)) s += 1;
+    if (ci < 0 && base <= 0 && !dramaAsk) return;
+    if (s <= 0.8) return;
+    const e = (m.slices || [])[0] || {};
+    add(s, { kind: "series", sid: m.id, v: m.v, t: m.title, a: m.channel || "", thumb: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", drama: true }, m.title);
+  });
   cands.sort((a, b) => b.s - a.s);
   const out = [], seen = new Set();
   for (const c of cands) { const k = c.sid || c.v; if (!k || seen.has(k) || c.s <= 0) continue; seen.add(k); const { s, ...rest } = c; out.push(rest); if (out.length >= 3) break; }
@@ -256,6 +284,18 @@ export async function handleCommunity(req, env, url, op, h, json) {
 /* ---------------- WatchHub DO ops (called from watch.js) ---------------- */
 export async function communityDoOp(op, b, st) {
   if (op === "cp/list") {
+    if (!(await st.get("cp:purge:1218v-final"))) {   /* TA-67: clear automated ?v=1218u verification questions once */
+      const TEST_Q = new Set(["hope when grieving a loss", "verses about forgiveness", "marriage encouragement", "worship songs for morning prayer", "bible verse for anxiety", "encouraging series for a hard week", "hope for a new day", "strength for tomorrow"]);
+      const all = (await st.get("cp:idx")) || [];
+      const keep = [];
+      for (const id of all) {
+        const it = await st.get("cp:q:" + id);
+        if (it && TEST_Q.has(String(it.q || "").trim().toLowerCase())) { await st.delete("cp:q:" + id); await st.delete("cp:rep:" + id); }
+        else keep.push(id);
+      }
+      await st.put("cp:idx", keep);
+      await st.put("cp:purge:1218v-final", Date.now());
+    }
     const idx = (await st.get("cp:idx")) || [];
     const hidden = b.cid ? new Set((await st.get("cp:hide:" + String(b.cid).slice(0, 40))) || []) : new Set();
     const items = [];
