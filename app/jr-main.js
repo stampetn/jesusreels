@@ -1744,6 +1744,7 @@
     var on = el.querySelector(".mt-chip.on"); if (on && chip !== "all") on.scrollIntoView({ inline: "center", block: "nearest" });
   }
   document.addEventListener("click", function (e) {
+    if (HS.swiped && Date.now() - HS.swiped < 450 && e.target.closest && e.target.closest("#musicHome")) { HS.swiped = 0; e.preventDefault(); e.stopPropagation(); return; }
     var dpb = e.target.closest("#musicHome [data-mtdia]");
     if (dpb) { MT.dia = dpb.dataset.mtdia || "all"; renderMusicHome(); return; }
     var mc = e.target.closest("#musicHome [data-mchip]");
@@ -2191,17 +2192,27 @@
         var svc = enRep.filter(function (x) { return /\b(service|sermon|worship|gathering|sunday|message)\b/i.test(x.t || x.title || "") && !/\b(recap|invited|invitation|special)\b/i.test(x.t || x.title || ""); });
         if (svc.length) hero = [svc[0], true];
       }
-      var heroId = hero ? (hero[0].v || hero[0].id) : "";
-      var liveRow = feat.filter(function (x) { return (x.v || x.id) !== heroId; });
-      var sunRow = enRep.filter(function (x) { return (x.v || x.id) !== heroId; });
+      var heroList = [];
+      if (hero) {
+        heroList.push(hero);
+        feat.concat(enRep).forEach(function (x) {   /* TA-73b: swipeable Live hero (live streams first, then latest Sunday services) */
+          if (heroList.length >= 4) return;
+          var id = x.v || x.id; if (heroList.some(function (h) { return (h[0].v || h[0].id) === id; })) return;
+          heroList.push([x, feat.indexOf(x) < 0]);
+        });
+      }
+      var heroIds = {}; heroList.forEach(function (h) { heroIds[h[0].v || h[0].id] = 1; });
+      var liveRow = feat.filter(function (x) { return !heroIds[x.v || x.id]; });
+      var sunRow = enRep.filter(function (x) { return !heroIds[x.v || x.id]; });
       var churches = lvChurches(feat, enRep);
-      body = (hero ? lvHeroHTML(hero[0], hero[1]) : "") +
+      body = (hero ? lvHeroHTML(heroList) : "") +
         lvRow("🔴 Live Now", liveRow, false, "live-now", feat.length > 1 ? "now" : "", feat.length ? "" : noneLive) +
         lvRow("⛪ Latest Sunday Services", sunRow, true, "sunday", "sunday", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "") +
         (churches.length ? '<section class="shelf pv-shelf" data-shelf="churches"><div class="pv-rh"><h4>⛪ Verified Churches</h4><button class="pv-see" type="button" data-livef="churches">See all <span aria-hidden="true">›</span></button></div><div class="shelf-row pv-row">' + churches.join("") + "</div></section>" : "");
     }
     var html = bar + '<div class="pv-body">' + head + body + "</div>";
     el.classList.add("pv-on", "lv-prime");
+    lvHeroAuto();
     if (html !== el.__jrHtml) {
       var keepY = el.scrollTop;
       el.__jrHtml = html;
@@ -2225,6 +2236,9 @@
       startWatchParty({ v: vid, t: (found && (found.title || found.t)) || "Sunday Service", a: (found && (found.author || found.a)) || "Church", live: !!(found && !found.replay) });
       return;
     }
+    var ln = e.target.closest("#liveHome [data-lvnav]"); if (ln) { lvHeroShow(LVH.at + (+ln.dataset.lvnav || 1)); return; }
+    var ld = e.target.closest("#liveHome [data-lvdot]"); if (ld) { lvHeroShow(+ld.dataset.lvdot || 0); return; }
+    if (HS.swiped && Date.now() - HS.swiped < 450) { HS.swiped = 0; return; }
     var lt = e.target.closest("[data-live-vid], #liveHome .lv-slide");
     if (lt) {
       var vid2 = lt.dataset.liveVid;
@@ -2256,13 +2270,30 @@
     reps.forEach(function (x) { var a = x.author || x.a || "Church"; if (!m[a]) { m[a] = { x: x, live: false, n: 0 }; order.push(a); } m[a].n++; });
     return order.map(function (a) { var c = m[a], x = c.x; return '<button class="pv-card lv-church" type="button" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (c.live ? "0" : "1") + '"><div class="th">' + thumbImgHTML(x.v || x.id, "th-img", false) + (c.live ? '<b class="lv-b"><span class="live-pulse-dot" aria-hidden="true"></span> LIVE</b>' : "") + '</div><div class="t">' + esc(a) + '</div><div class="c">' + (c.live ? "Streaming live now" : "Verified church · latest Sunday service") + "</div></button>"; });
   }
-  function lvHeroHTML(x, isReplay) {
-    if (!x) return "";
-    var ds = isReplay ? (x.serviceDate || fmtServiceDate(x.published)) : "";
-    return '<div class="pv-hero lv-hero" id="lvHero"><div class="pv-slide lv-slide on" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" role="button" tabindex="0" aria-label="' + esc(x.author || x.a || "Church") + '">' +
-      thumbImgHTML(x.v || x.id, "pv-hero-img", true) +
+  var LVH = { at: 0, timer: 0 };
+  function lvHeroHTML(list) {
+    if (!list || !list.length) return "";
+    var idx = LVH.at % list.length;
+    return '<div class="pv-hero lv-hero" id="lvHero" aria-roledescription="carousel">' + list.map(function (h, i) {
+      var x = h[0], isReplay = h[1];
+      var ds = isReplay ? (x.serviceDate || fmtServiceDate(x.published)) : "";
+      return '<div class="pv-slide lv-slide' + (i === idx ? " on" : "") + '" data-live-vid="' + esc(x.v || x.id) + '" data-live-rep="' + (isReplay ? "1" : "0") + '" role="button" tabindex="0" aria-label="' + esc(x.author || x.a || "Church") + '">' +
+      thumbImgHTML(x.v || x.id, "pv-hero-img", i === idx) +
       '<div class="pv-hero-ov"><span class="pv-tag lv-tag' + (isReplay ? " rep" : "") + '">' + (isReplay ? "⛪ SUNDAY SERVICE" + (ds ? " · " + esc(ds) : "") : '<span class="live-pulse-dot" aria-hidden="true"></span> LIVE NOW') + "</span><h3>" + esc(x.author || x.a || "Church") + '</h3><p class="pv-meta">' + esc(x.title || x.t || "Sunday Service") + "</p>" +
-      '<span class="pv-cta">▶ Watch Now</span></div></div></div>';
+      '<span class="pv-cta">▶ Watch Now</span></div></div>';
+    }).join("") + (list.length > 1 ? '<button class="pv-hn pv-prev" type="button" data-lvnav="-1" aria-label="Previous featured">‹</button><button class="pv-hn pv-next" type="button" data-lvnav="1" aria-label="Next featured">›</button>' +
+      '<div class="pv-dots">' + list.map(function (h, i) { return '<button type="button" class="pv-dot' + (i === idx ? " on" : "") + '" data-lvdot="' + i + '" aria-label="Featured ' + (i + 1) + '"></button>'; }).join("") + "</div>" : "") + "</div>";
+  }
+  function lvHeroShow(i) {
+    var h = $("#lvHero"); if (!h) return;
+    var sl = h.querySelectorAll(".lv-slide"), d = h.querySelectorAll(".pv-dot"); if (!sl.length) return;
+    LVH.at = ((i % sl.length) + sl.length) % sl.length;
+    [].forEach.call(sl, function (x, k) { x.classList.toggle("on", k === LVH.at); });
+    [].forEach.call(d, function (x, k) { x.classList.toggle("on", k === LVH.at); });
+  }
+  function lvHeroAuto() {
+    clearInterval(LVH.timer);
+    LVH.timer = setInterval(function () { if (curTab !== "live" || document.hidden || !$("#lvHero")) return; lvHeroShow(LVH.at + 1); }, 7500);
   }
 
   /* ---------- TA-70 (?v=1218y): Amazon Prime Video–style Series tab ----------
@@ -2728,6 +2759,7 @@
     var el = $("#seriesHome");
     el.addEventListener("click", function (e) {
       if (PV.swiped && Date.now() - PV.swiped < 400) { PV.swiped = 0; return; }
+      if (HS.swiped && Date.now() - HS.swiped < 450) { HS.swiped = 0; return; }
       var dp = e.target.closest("[data-pvdia]");
       if (dp) { PV.dia = dp.dataset.pvdia || "all"; renderSeriesHome(); return; }
       var sv = e.target.closest("[data-fzsave]");
@@ -2748,12 +2780,8 @@
       var b = e.target.closest("[data-sid]"); if (b) openFromCard(b, false);
     });
     el.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("pv-slide")) { e.preventDefault(); openFromCard(e.target, false); } });
-    el.addEventListener("touchstart", function (e) { var t = e.touches[0]; PV.sx = t.clientX; PV.sy = t.clientY; PV.inHero = !!e.target.closest("#pvHero"); }, { passive: true });
-    el.addEventListener("touchend", function (e) {
-      if (!PV.inHero) return; PV.inHero = false;
-      var t = e.changedTouches[0], dx = t.clientX - PV.sx, dy = t.clientY - PV.sy;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) { PV.swiped = Date.now(); pvHeroShow(PV.hero + (dx < 0 ? 1 : -1)); }
-    }, { passive: true });
+    /* TA-73b: Series hero swipe now handled by the shared pointer-event handler (HS) below */
+
   })();
 
   /* ---------- Search + voice ---------- */
@@ -4481,4 +4509,35 @@
     });
   })();
 
+
+  /* ---------- TA-73b (?v=1219b): reliable left/right touch swipe on Music, Live & Series hero carousels ----------
+   * Pointer events cover touch, pen and mouse on Android Chrome & iOS Safari; touch-action: pan-y keeps vertical page scroll
+   * native while horizontal drags reach us. A swipe never opens the slide (click is swallowed for 450 ms). */
+  var HS = { el: null, id: -1, x: 0, y: 0, swiped: 0, moved: false };
+  (function () {
+    var heroOf = function (t) { return t && t.closest ? t.closest("#mtHero, #lvHero, #pvHero") : null; };
+    var activeIdx = function (h) { var sl = h.querySelectorAll(".pv-slide"), k = 0; [].forEach.call(sl, function (x, i) { if (x.classList.contains("on")) k = i; }); return k; };
+    document.addEventListener("pointerdown", function (e) {
+      var h = heroOf(e.target); if (!h || (e.pointerType === "mouse" && e.button !== 0)) { HS.el = null; return; }
+      HS.el = h; HS.id = e.pointerId; HS.x = e.clientX; HS.y = e.clientY; HS.moved = false;
+    }, { passive: true, capture: true });
+    document.addEventListener("pointermove", function (e) {
+      if (!HS.el || e.pointerId !== HS.id) return;
+      if (Math.abs(e.clientX - HS.x) > 10 && Math.abs(e.clientX - HS.x) > Math.abs(e.clientY - HS.y)) HS.moved = true;
+    }, { passive: true, capture: true });
+    var end = function (e) {
+      var h = HS.el; if (!h || e.pointerId !== HS.id) return; HS.el = null;
+      if (!h.isConnected) return;
+      var dx = e.clientX - HS.x, dy = e.clientY - HS.y;
+      if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      HS.swiped = Date.now();
+      var dir = dx < 0 ? 1 : -1, cur = activeIdx(h);
+      if (h.id === "mtHero") { mtHeroShow(cur + dir); mtHeroAuto(); }
+      else if (h.id === "lvHero") { lvHeroShow(cur + dir); lvHeroAuto(); }
+      else { pvHeroShow(cur + dir); pvHeroAuto(); }
+    };
+    document.addEventListener("pointerup", end, { passive: true, capture: true });
+    document.addEventListener("pointercancel", function (e) { if (e.pointerId === HS.id) HS.el = null; }, { passive: true, capture: true });
+    document.addEventListener("dragstart", function (e) { if (heroOf(e.target)) e.preventDefault(); }, true);
+  })();
 })();
