@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218q", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218r", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -954,6 +954,7 @@
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
     PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false;
     host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon(); syncSoundPill();
+    lpStart();
     intelSend("play", v.v || v.id);
     if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
   }
@@ -962,6 +963,7 @@
     var v = PL.cur; PL.loadAt = Date.now(); PL.loads = 1;
     var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: PL.sound ? 0 : 1, start: v.start || 0, origin: location.origin };
     if (v.end) pv.end = v.end;
+    if (lightStart()) pv.suggestedQuality = "small";
     PL.yt = new YT.Player("ytOne", {
       videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com", playerVars: pv,
       events: {
@@ -977,8 +979,10 @@
       }
     });
   }
+  /* TA-62 (?v=1218r): on slow connections / Data Saver ask YouTube to start at a lighter quality so the first frames arrive sooner (hint only; YouTube still adapts) */
+  function lightStart() { try { return isDataSaver() || !!lowDataReason(); } catch (e) { return false; } }
   function loadInto(v) {
-    var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end;
+    var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; if (lightStart()) o.suggestedQuality = "small";
     PL.loadAt = Date.now(); PL.loads++; PL.kick = 0; PL.iosKick = 0;
     /* TA-54: load the next Reel MUTED so the switch between Reels is silent (no leftover audio / unmute pop from the previous Reel). Sound comes back in onState when the new Reel really starts playing. */
     PL.sndTok = (PL.sndTok || 0) + 1;
@@ -989,6 +993,7 @@
     var d = e.data; setTimeout(nativeReport, 0); if (PL.on < 0 || !PL.cur) return;
     var vid = curVid(); if (vid && vid !== PL.cur.v) return;   /* a late event from the previous video */
     var box = boxOf(PL.on);
+    lpState(d);
     if (d === 1) {
       host.classList.add("on"); if (box) box.classList.add("playing");
       var first = !PL.playing || PL.paused;
@@ -997,8 +1002,10 @@
     } else if (d === 2) { PL.paused = true; setPlayIcon(); showCtl(true); }
     else if (d === 0) { if (Date.now() - PL.loadAt > 800) onEnded(PL.on); }
   }
-  function onErr() {
+  function onErr(e) {
     if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i);
+    /* TA-62: a slow/failed start shows "Tap to Retry" instead of silently skipping (keep auto-skip for embed-blocked 101/150) */
+    if (!(e && (e.data === 101 || e.data === 150))) { lpError(); return; }
     if (b) b.classList.add("dead"); markDeadId(PL.cur.v);
     setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700);
   }
@@ -1008,6 +1015,7 @@
     var b = boxOf(PL.on); if (b) b.classList.remove("playing");
     PL.on = -1; PL.cur = null; PL.playing = false; PL.sndTok = (PL.sndTok || 0) + 1;
     host.classList.remove("on"); ctl.classList.add("hide"); clearTimeout(PL.ctlT);
+    lpHide();
     try { if (PL.ready) { PL.yt.mute(); PL.yt.pauseVideo(); } } catch (e) {}   /* TA-54: mute first so leaving a Reel is silent */
   }
   /* the proven /app/ audio lifecycle (watch.js ytSound): unMute + full volume, repeated while the video is still loading */
@@ -3362,6 +3370,85 @@
   }
   feedEl.addEventListener("touchstart", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, { passive: true, capture: true });
   $("#lanes").addEventListener("click", function () { var h = $("#swipeHint"); if (h && h.classList.contains("show")) hintDismiss(); }, true);
+
+  /* ---------- TA-62 (?v=1218r): Loading pill + tappable "Tap to Play" / "Tap to Retry" while the active Reel connects ---------- */
+  var LP = { t0: 0, iv: 0, state: "off", err: false, btn: false, lastT: 0, lastPos: -1 };
+  function lpEl() {
+    var el = $("#loadPill");
+    if (!el) {
+      el = document.createElement("button"); el.id = "loadPill"; el.type = "button"; el.className = "load-pill"; el.setAttribute("aria-live", "polite");
+      mainEl.appendChild(el);
+      el.addEventListener("click", function (e) { e.stopPropagation(); if (LP.btn) lpTap(); });
+    }
+    return el;
+  }
+  function lpPlace() {
+    var el = lpEl(); if (!host || host.classList.contains("away")) return;
+    var r = host.getBoundingClientRect(), m = mainEl.getBoundingClientRect();
+    if (!r.height) return;
+    el.style.left = (r.left - m.left + r.width / 2) + "px";
+    el.style.top = (r.top - m.top + r.height * 0.72) + "px";
+  }
+  function lpRender() {
+    var el = lpEl(), waited = Date.now() - LP.t0;
+    var light = false; try { light = lightStart(); } catch (e) {}
+    var label, btn = false;
+    if (LP.state === "starting" && waited < 6000 && !LP.err) label = "Starting…";
+    else if (LP.err || waited >= 6000) { label = "↻ Tap to Retry"; btn = true; }
+    else if (waited >= 2500) { label = "▶ Tap to Play"; btn = true; }
+    else label = '<i class="lp-spin" aria-hidden="true"></i>' + (light ? "Loading (Light Data)…" : "Loading video…");
+    if (el.__lbl !== label) { el.innerHTML = label; el.__lbl = label; }
+    LP.btn = btn;
+    el.classList.toggle("btn", btn);
+    el.classList.toggle("spin", !btn && LP.state !== "starting");
+    el.setAttribute("aria-label", btn ? label.replace(/^[▶↻]\s*/, "") : "Loading video");
+    lpPlace();
+    el.classList.add("show");
+  }
+  function lpStart() {
+    LP.t0 = Date.now(); LP.err = false; LP.state = "loading"; LP.lastPos = -1;
+    lpRender();
+    clearInterval(LP.iv);
+    LP.iv = setInterval(function () {
+      if (LP.state === "off" || PL.on < 0 || !PL.cur) return lpHide();
+      if (PL.playing && !PL.paused) return lpHide();
+      if (PL.paused && !LP.err && LP.state !== "starting") return lpHide();   /* user paused on purpose: the normal play button handles it */
+      lpRender();
+    }, 250);
+  }
+  function lpHide() {
+    LP.state = "off"; LP.err = false; clearInterval(LP.iv); LP.iv = 0;
+    var el = $("#loadPill"); if (el) { el.classList.remove("show", "btn"); }
+  }
+  function lpState(d) {
+    if (d === 1) { lpHide(); return; }
+    if (LP.state === "off") return;
+    if (d === 3) { /* buffering: keep showing */ }
+  }
+  function lpError() { LP.lastErr = true; if (PL.on < 0) return; LP.err = true; if (LP.state === "off") lpStart(); LP.err = true; lpRender(); }
+  function lpTap() {
+    if (PL.on < 0 || !PL.cur) return;
+    var v = PL.cur, waited = Date.now() - LP.t0, retry = LP.err || waited >= 6000;
+    LP.state = "starting"; LP.err = false; LP.t0 = Date.now() - (retry ? 0 : 2500); lpRender();
+    PL.webUnlocked = true;
+    try {
+      if (!PL.yt || !PL.ready) { if (!PL.yt) createPlayer(); return; }
+      /* Never restart a download that is still buffering on a slow link: reload only after an error, or if the player is still unstarted/cued. */
+      var ps = -1; try { ps = PL.yt.getPlayerState(); } catch (er) {}
+      if (LP.lastErr || (retry && (ps === -1 || ps === 5))) {
+        var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; o.suggestedQuality = "small";
+        PL.loadAt = Date.now(); PL.kick = 0; LP.lastErr = false; PL.yt.mute(); PL.yt.loadVideoById(o);
+      }
+      PL.yt.playVideo();
+      if (PL.sound) setTimeout(function () { if (PL.playing && PL.sound) ytSound(PL.yt, true); }, 600);
+    } catch (e) {}
+  }
+  /* tapping the poster/video area before playback starts = same as Tap to Play (only while the pill is a button, so normal taps are untouched) */
+  feedEl.addEventListener("click", function (e) {
+    if (LP.state === "off" || !LP.btn || PL.playing) return;
+    if (!e.target.closest(".vbox") || e.target.closest("button,a,input")) return;
+    lpTap();
+  });
 
   showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
