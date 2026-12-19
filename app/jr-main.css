@@ -1066,3 +1066,90 @@ body.screen-lock #pulseBtn{opacity:0;pointer-events:none}
 /* TA-67 (?v=1218v): Watch Full Movie buttons on drama/movie slices */
 .series-bar .sb-cta.sb-full{min-height:44px;padding:0 10px;background:linear-gradient(90deg,#f5c542,#ffb020);color:#1d1400;border-color:#f5c542}
 .part-pill.dm-full-pill{margin-left:6px;min-height:44px;padding:0 14px;border:0;cursor:pointer;background:linear-gradient(90deg,#ffe494,#f5c542)}
+
+/* ===== TA-70 (?v=1218y): Amazon Prime Video–style Series tab ===== */
+#vSeries{background:#0b0f17}
+#seriesHome.pv-on{background:linear-gradient(180deg,#0f1723 0%,#0b0f17 320px);padding-bottom:28px;overflow-x:hidden}
+.pv-bar{position:sticky;top:0;z-index:6;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 14px 10px;background:rgba(11,15,23,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06);-webkit-overflow-scrolling:touch}
+.pv-bar::-webkit-scrollbar{display:none}
+.pv-pill{flex:none;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#dbe2ee;font-size:13.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.pv-pill.on{background:#f5c542;border-color:#f5c542;color:#14100a;box-shadow:0 4px 14px rgba(245,197,66,.28)}
+.pv-pill:active{transform:scale(.96)}
+.pv-body{padding-top:12px}
+
+/* Featured hero carousel */
+.pv-hero{position:relative;margin:0 12px 22px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#121a28;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 36px rgba(0,0,0,.5);touch-action:pan-y}
+.pv-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease;cursor:pointer;display:flex;align-items:flex-end}
+.pv-slide.on{opacity:1;visibility:visible}
+.pv-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pv-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,23,0) 12%,rgba(11,15,23,.45) 38%,rgba(11,15,23,.9) 66%,rgba(11,15,23,.98) 100%),linear-gradient(90deg,rgba(11,15,23,.8) 0%,rgba(11,15,23,.45) 45%,rgba(11,15,23,.05) 85%)}
+.pv-hero-ov{position:relative;z-index:2;background:linear-gradient(180deg,rgba(11,15,23,0),rgba(11,15,23,.62) 28%,rgba(11,15,23,.8));width:100%;padding:40px 56px 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pv-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;background:rgba(76,163,255,.18);border:1px solid rgba(96,176,255,.55);color:#9fd0ff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.pv-hero-ov h3{margin:0;font-size:22px;line-height:1.15;font-weight:900;color:#fff;letter-spacing:-.01em;text-shadow:0 1px 2px #000,0 2px 10px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.9);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-meta{margin:0;font-size:12.5px;color:#c9d2e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pv-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;margin-top:4px;border-radius:8px;background:#fff;color:#0b0f17;font-size:14.5px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.pv-slide:active .pv-cta{background:#e6e9ef}
+.pv-hn{position:absolute;top:38%;z-index:3;width:36px;height:44px;border-radius:10px;background:rgba(11,15,23,.45);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.85}
+.pv-prev{left:6px}.pv-next{right:6px}
+.pv-dots{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;gap:6px}
+.pv-dot{width:8px;height:8px;min-width:8px;padding:0;border-radius:999px;background:rgba(255,255,255,.38);transition:width .2s,background .2s}
+.pv-dot.on{width:20px;background:#f5c542}
+
+/* Rows + headers */
+.pv-shelf{margin-bottom:26px}
+.pv-rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 16px 10px}
+.pv-rh h4{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#f5f7fb;min-width:0}
+.pv-see{flex:none;min-height:32px;padding:0 2px 0 8px;color:#8fc4ff;font-size:13px;font-weight:700;white-space:nowrap}
+.pv-see span{font-size:17px;vertical-align:-1px}
+.pv-count{flex:none;color:#7f8aa0;font-size:12.5px;font-weight:700}
+.pv-row{gap:12px;padding:2px 16px 6px;scroll-snap-type:x proximity}
+#seriesHome .pv-card{width:224px;flex:none;text-align:left;background:transparent;border:0;padding:0;scroll-snap-align:start;position:relative}
+#seriesHome .pv-card .th{width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;overflow:hidden;position:relative;background:#141c2b;border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#seriesHome .pv-card .th .th-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+#seriesHome .pv-card .th b{position:absolute;right:7px;bottom:7px;left:auto;z-index:2;background:rgba(7,10,16,.84);color:#f3f5fa;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.12)}
+#seriesHome .pv-card .t{margin-top:8px;font-size:14px;font-weight:700;line-height:1.28;color:#f3f5fa;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#seriesHome .pv-card .c{margin-top:2px;font-size:12px;color:#8f9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-play{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(11,15,23,.62);border:1.5px solid rgba(255,255,255,.8);color:#fff;font-size:16px;opacity:0;transition:opacity .18s;z-index:2;pointer-events:none}
+.pv-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28);z-index:3;display:block}
+.pv-prog i{display:block;height:100%;background:#4ca3ff}
+#seriesHome .pv-card .th:has(.pv-prog) b{bottom:11px}
+
+
+/* World Languages group */
+.pv-world,.pv-filtered[data-cat="world"]{margin-top:6px}
+.pv-group{margin:8px 16px 16px;padding:14px 14px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(76,163,255,.12),rgba(245,197,66,.06));border:1px solid rgba(255,255,255,.08)}
+.pv-group-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9fd0ff}
+.pv-group h3{margin:3px 0 2px;font-size:19px;font-weight:900;color:#fff}
+.pv-group p{margin:0;font-size:12.5px;color:#9aa6bb}
+
+/* Filtered category grids */
+.pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:2px 16px 6px}
+.pv-grid .pv-card{width:auto!important}
+.pv-filtered .pv-shelf{margin-bottom:28px}
+
+/* Desktop: wider Prime canvas while the Series tab is open */
+@media (min-width:900px){
+  body.on-series #app{max-width:1180px;transition:none}
+  body.on-series .pv-hero{margin:0 24px 28px;aspect-ratio:auto;height:min(46vw,460px);border-radius:16px}
+  body.on-series .pv-hero-ov{padding:60px 80px 30px 36px;gap:8px;max-width:720px}
+  body.on-series .pv-hero-ov h3{font-size:36px}
+  body.on-series .pv-meta{font-size:15px}
+  body.on-series .pv-cta{font-size:16px;min-height:48px;padding:0 26px}
+  body.on-series .pv-bar{padding:12px 24px}
+  body.on-series .pv-rh,body.on-series .pv-group{margin-left:24px;margin-right:24px}
+  body.on-series .pv-row,body.on-series .pv-grid{padding-left:24px;padding-right:24px}
+  body.on-series #seriesHome .pv-card{width:262px}
+  body.on-series .pv-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}
+  body.on-series .pv-rh h4{font-size:19px}
+}
+@media (hover:hover){
+  #seriesHome .pv-card:hover .th .th-img{transform:scale(1.04)}
+  #seriesHome .pv-card:hover .pv-play{opacity:1}
+  #seriesHome .pv-card:hover .th{border-color:rgba(255,255,255,.28)}
+  .pv-pill:hover:not(.on){border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+}
+
+/* Series player strip: Prime-style episode pills + full movie/episode pill */
+body.series-mode .sl-strip .sl-part.sl-full{background-color:#f5c542!important;border-color:#ffe08a;color:#1c1400!important}
+body.series-mode .sl-strip .sl-part{height:36px}
+.sl-close.sl-back-series{color:#f5c542}
