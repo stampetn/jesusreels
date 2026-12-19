@@ -29,6 +29,15 @@ export const VERIFIED_LIVE_CHURCHES = [
   { id: "UCmfT0wt28Nlx22DU9cVgRyQ", name: "Mark Barclay Ministries", handle: "@marktbarclay" }
 ];
 
+export const PH_LIVE_CHURCHES = [
+  { id: "UCF1Wrrlls2ioQyn5WG-_nIQ", name: "Christ's Commission Fellowship (CCF)", handle: "@ccfmaintv", ph: true },
+  { id: "UC5U5wofi9KAbuJmJ4miUjPw", name: "The Feast (Feast TV)", handle: "@feasttvofficial", ph: true }
+];
+const PH_SUNDAY_SEED = [
+  { id: "sNhv3eHrS6M", title: "Be Ready For His Coming | Paul Tan-Chi | December 13, 2026", author: "Christ's Commission Fellowship (CCF)", channelId: "UCF1Wrrlls2ioQyn5WG-_nIQ", published: "2026-12-13T00:00:00Z", durationSec: 3480 },
+  { id: "4p0sksDZIFc", title: "The Feast | 9:00 AM | 13 December 2026", author: "The Feast (Feast TV)", channelId: "UC5U5wofi9KAbuJmJ4miUjPw", published: "2026-12-13T00:00:00Z", durationSec: 10886 }
+];
+
 const MAX_REPLAY_AGE_MS = 30 * 86400000;
 const MIN_REPLAY_DURATION_SEC = 1200; /* 20+ minutes: real full Sunday services/sermons only */
 const REPLAY_SKIP_RE = /(?:#shorts\b|\bshorts?\b|\bpromo\b|\btrailer\b|\bteaser\b|\blimited time offer\b|\bdvd\b|\bpopup\b|\bpop-?up\b|\bhighlight\b|\bclip\b|\bannouncement\b|\bwelcome video\b|\binvite\b|\b20(?:0[5-9]|1\d|2[0-3])\b)/i;
@@ -353,7 +362,24 @@ export async function discoverLiveChurches(env, opts = {}) {
 
   const featuredOut = featured.slice(0, 12);
   const moreOut = moreLive.slice(0, 12);
-  const replaysOut = replays.slice(0, 10);
+  /* TA-69 (?v=1218x): verified Philippine churches (allowlist only): CCF + The Feast full Sunday services.
+     Seed replays below were verified (embeddable, public, US+PH, oEmbed 200, >= 45 min). The 6-hour cron adds newer ones. */
+  let phReplays = PH_SUNDAY_SEED.slice();
+  try {
+    if (env && env.WATCH) {
+      const fp = await doCall(env, "series/get", { keys: ["filipino:pack"] });
+      const cronPh = fp?.values?.["filipino:pack"]?.churches;
+      if (Array.isArray(cronPh) && cronPh.length) phReplays = cronPh.concat(phReplays);
+    }
+  } catch {}
+  const phSeen = new Set(replays.map((x) => x.id));
+  const phOut = [];
+  for (const x of phReplays) {
+    if (!x || !x.id || phSeen.has(x.id) || FAKE_RERUN_LIVE_RE.test(x.title || "")) continue;
+    phSeen.add(x.id); phOut.push(Object.assign({ replay: true, verified: true, featured: true, ph: true, thumb: "https://i.ytimg.com/vi/" + x.id + "/mqdefault.jpg" }, x, { id: x.id }));
+  }
+  phOut.sort((a, b) => (Date.parse(b.published || "") || 0) - (Date.parse(a.published || "") || 0));
+  const replaysOut = phOut.slice(0, 3).concat(replays).slice(0, 12);
 
   /* Record top real live IDs into WatchHub DO for the Live -> Replay -> Auto-Sliced Series pipeline */
   const trackPool = featuredOut.concat(moreOut).slice(0, 10);

@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218w", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218x", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -344,7 +344,7 @@
 
   /* ---------- live data ---------- */
   var D = { dramaLocal: {}, dramaClips: [], dramaCats: [], ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
-  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts"), fetch("dramas-movies.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
+  var dataP = Promise.all([getJSON("feed"), getJSON("series"), getJSON("series/clips"), getJSON("trends"), getJSON("votes"), getJSON("series?audience=kids"), fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("teen-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("music-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("community-series.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("helped"), fetch("bible-stories.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("intel/boosts"), fetch("dramas-movies.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), fetch("filipino-pack.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), getJSON("filipino")]).then(function (r) {
     var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
     D.reels = (F.videos || []).filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
@@ -464,6 +464,39 @@
         var sx = { id: m.id, title: m.title, channel: m.channel || "", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: m.category, kind: m.kind, summary: m.summary || "", fullLabel: m.kind === "series_ep" ? "Watch Full Episode" : "Watch Full Movie" };
         D.dramaLocal[m.id] = sx;
         if (m.shelfOnly) return;   /* TA-68 (?v=1218w): Tagalog titles stay in their Series shelf + Search, never auto-injected into Adult Reels */
+    /* TA-69 (?v=1218x): Full Filipino Pack. Seed file + items the free 6-hour cron refresh accepted (worker /watch/api/filipino).
+       Adult-only Filipino Real-Life Stories join the drama shelves (shelfOnly: never injected into Adult Reels, never for Kids/Teen).
+       Tagalog Worship is a Music tab playlist (Adult & Teen). Superbook Tagalog is a Kids-only Series shelf. */
+    (function () {
+      var FP = r[15] || null, FC = r[16] && r[16].ok ? r[16] : null;
+      if (!FP && !FC) return;
+      var okV = function (v) { return /^[\w-]{11}$/.test(v || ""); };
+      var stories = ((FP && FP.stories) || []).concat((FC && FC.stories) || []);
+      stories.forEach(function (m) {
+        if (!m || !okV(m.v)) return;
+        var id = "dm-" + m.v; if (D.dramaLocal[id]) return;
+        var sl = (m.slices && m.slices.length ? m.slices : [{ start: 25, end: 110 }, { start: 115, end: 200 }, { start: 205, end: 290 }]).slice(0, 3);
+        var eps = sl.map(function (c, i) { return { v: m.v, t: c.hook || m.title, start: c.start | 0, end: c.end | 0, cid: "dm:" + m.v + ":" + i, dramaSlice: true }; });
+        eps.push({ v: m.v, t: "Watch Full Episode: " + m.title, start: 0, end: 0, cid: "dm:" + m.v + ":full", fullMovie: true });
+        D.dramaLocal[id] = { id: id, title: m.title, channel: m.channel || "CBN Asia", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: "Filipino Real-Life Stories", kind: "series_ep", summary: m.summary || "", fullLabel: "Watch Full Episode", lang: "tl" };
+      });
+      if (D.dramaCats.indexOf("Filipino Real-Life Stories") < 0) D.dramaCats.push("Filipino Real-Life Stories");
+      var base = (FP && FP.music && FP.music.tracks) || [];
+      var extra = (FC && FC.music) || [];
+      var seenM = {}, tracks = [];
+      base.concat(extra).forEach(function (t) { if (t && okV(t.v) && !seenM[t.v]) { seenM[t.v] = 1; tracks.push(t); } });
+      if (tracks.length) {
+        var mt = tracks.map(function (t) { return { v: t.v, t: t.t || "", start: 0, end: 0, a: t.a || "" }; });
+        D.teenLocal["mt-tagalog-worship"] = { id: "mt-tagalog-worship", title: "Tagalog Worship", channel: (FP && FP.music && FP.music.sub) || "Official Filipino worship", count: mt.length, episodes: mt, musicSeries: true, musicTab: true, kind: "mix", tagalogWorship: true };
+        D.tagalogWorship = mt;
+      }
+      var sbBase = (FP && FP.superbook && FP.superbook.episodes) || [];
+      var sbExtra = (FC && FC.superbook) || [];
+      var seenS = {}, eps2 = [];
+      sbBase.concat(sbExtra).forEach(function (e) { if (e && okV(e.v) && !seenS[e.v]) { seenS[e.v] = 1; eps2.push({ v: e.v, t: e.t || "Superbook Tagalog", start: 0, end: 0, a: "Batang Superbook" }); } });
+      if (eps2.length) D.kidLocal["kids-superbook-tagalog"] = { id: "kids-superbook-tagalog", title: "Superbook Tagalog", channel: "Batang Superbook", poster: "https://i.ytimg.com/vi/" + eps2[0].v + "/hqdefault.jpg", count: eps2.length, episodes: eps2, audience: "kids", row: "stories", kind: "faith", local: true, superbookTagalog: true };
+    })();
+
         sl.forEach(function (c, i) {
           D.dramaClips.push({ type: "clip", id: "dm:" + m.v + ":" + i, v: m.v, start: c.start | 0, end: c.end | 0, t: c.hook || m.title, a: m.channel || "", series: m.title, sid: m.id, n: i + 1, m: eps.length, tags: ["drama", "movie", m.category || ""], dramaSlice: true, category: m.category, tier: 1 });
         });
@@ -1629,6 +1662,11 @@
     var html = '<div class="mt-head"><h2><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>Christian Music</h2><p>Real official artists · workout, dance party, rock, EDM, concerts & albums</p></div>' +
       '<div class="mt-chips" role="tablist">' + MT_CHIPS.map(function (c) { return '<button type="button" class="mt-chip' + (c[0] === chip ? " on" : "") + '" data-chip="' + c[0] + '" role="tab">' + c[1] + "</button>"; }).join("") + "</div>";
     var shown = 0;
+    var tw = D.teenLocal["mt-tagalog-worship"];
+    if (tw && tw.episodes.length && (chip === "all" || chip === "worship")) {   /* TA-69: Tagalog Worship shelf, Adult & Teen Music tab, full songs */
+      html += '<div class="shelf mt-shelf" data-shelf="tagalog-worship"><h4>🇵🇭 Tagalog Worship</h4><div class="shelf-row">' + tw.episodes.map(function (e, i) { return '<button class="mt-card" type="button" data-mt="mt-tagalog-worship" data-part="' + i + '"><div class="mt-th">' + thumbImgHTML(e.v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(e.t) + '</div><div class="c">' + esc(e.a || "") + '</div></button>'; }).join("") + "</div></div>";
+      shown++;
+    }
     MS.shelves.forEach(function (sh) {
       var list = pls.filter(function (pl) { return pl.shelf === sh[0] && (chip === "all" || pl.shelf === chip || (pl.chips || []).indexOf(chip) >= 0); });
       if (chip !== "all") list = list.filter(function (pl) { return pl.shelf === chip; }).concat(list.filter(function (pl) { return pl.shelf !== chip; }));
@@ -1913,6 +1951,7 @@
       var kSongs = list.filter(function (s) { return s.row === "songs"; });
       var kLearn = kidsMix() === "100" ? [] : list.filter(function (s) { return s.row === "learning" || s.kind === "learning"; });
       shelves.push(["📖 Christian Bible Stories", kStories.concat(bibleShelf("kids_bible_stories"))]);
+      if (D.kidLocal["kids-superbook-tagalog"]) shelves.push(["🇵🇭 Superbook Tagalog", [D.kidLocal["kids-superbook-tagalog"]]]);   /* TA-69: Kids-only */
       shelves.push(["🌱 Christian Early Learning (2–6)", kEarly]);
       shelves.push(["🎵 Kids Worship & Songs", kSongs]);
       if (kLearn.length) shelves.push(["🔬 Science, Math & Art", kLearn]);
