@@ -1,11 +1,122 @@
 {
- "v": "teen-1217w",
+ "v": 2,
+ "builtAt": "2026-12-19",
  "videos": [
+  {
+   "v": "keOITg-PWOg",
+   "t": "Who Can Pass The Present Last? 🎁",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 51,
+   "verse": {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+   }
+  },
+  {
+   "v": "cK8eqfXmK_c",
+   "t": "Longest Kick WINS 🤯",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 33,
+   "verse": {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you, says Yahweh, thoughts of peace, and not of evil, to give you hope and a future."
+   }
+  },
+  {
+   "v": "1Tkll6PdJnA",
+   "t": "Toilet Paper Race 🤣",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 47,
+   "verse": {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding."
+   }
+  },
+  {
+   "v": "6m4cvsfA1pU",
+   "t": "DON’T MISS THE LAST ONE 🤣",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 50,
+   "verse": {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+   }
+  },
+  {
+   "v": "naGePAWXJHk",
+   "t": "Can You Guess The Word In REVERSE?",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 68,
+   "verse": {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you, says Yahweh, thoughts of peace, and not of evil, to give you hope and a future."
+   }
+  },
+  {
+   "v": "t_8NhuDrv3Q",
+   "t": "Who Made The Noise?",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 68,
+   "verse": {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding."
+   }
+  },
+  {
+   "v": "QlWWjFoFDYs",
+   "t": "Most Shots Wins 👀",
+   "a": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "theme": "life",
+   "dur": 37,
+   "verse": {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+   }
+  },
+  {
+   "v": "Gh88CCLvAHE",
+   "t": "Stories You Shared—and What’s Ahead in 2027",
+   "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
+   "theme": "bible",
+   "dur": 304,
+   "verse": {
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
+   }
+  },
+  {
+   "v": "R2THuz2u8HM",
+   "t": "God is on his way.",
+   "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
+   "theme": "bible",
+   "dur": 36,
+   "verse": {
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
+   }
+  },
   {
    "v": "yfx_i9-a0JU",
    "t": "Samson and the Spirit of God",
    "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
    "theme": "bible",
+   "dur": 102,
    "verse": {
     "ref": "Judges 14:6",
     "text": "Yahweh’s Spirit came mightily on him, and he tore him as he would have torn a young goat with his bare hands, but he didn’t tell his father or his mother what he had done."
@@ -15,307 +126,1173 @@
    "v": "NDUnOhyqfC0",
    "t": "Pentecost and the Spirit of God",
    "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
    "theme": "bible",
+   "dur": 108,
    "verse": {
     "ref": "Acts 2:4",
     "text": "They were all filled with the Holy Spirit and began to speak with other languages, as the Spirit gave them the ability to speak."
    }
   },
   {
+   "v": "7DMesMz35UU",
+   "t": "Super-boosted by the Spirit",
+   "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
+   "theme": "bible",
+   "dur": 100,
+   "verse": {
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
+   }
+  },
+  {
    "v": "fxDfuTDJWbQ",
    "t": "Isaiah 61 and the Spirit of God",
    "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
    "theme": "bible",
+   "dur": 143,
    "verse": {
     "ref": "Isaiah 61:1",
     "text": "The Lord Yahweh’s Spirit is on me, because Yahweh has anointed me to preach good news to the humble. He has sent me to bind up the broken hearted, to proclaim liberty to the captives and release to those who are bound,"
    }
   },
   {
-   "v": "YMOB4hWKqfw",
-   "t": "Jesus Feeds People in the Wilderness",
+   "v": "c1hHvyUYMtw",
+   "t": "The Spirit Moves From the One to the Many",
    "a": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
    "theme": "bible",
+   "dur": 86,
    "verse": {
-    "ref": "John 6:35",
-    "text": "Jesus said to them, “I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty."
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
    }
   },
   {
-   "v": "NBaQaGvkQyg",
-   "t": "Water of Life in the Wilderness",
-   "a": "BibleProject",
+   "v": "oSMHnQqrZ7M",
+   "t": "Is this star a sign of prosperity, or ruin? Three kings journey to find out",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 91,
    "verse": {
-    "ref": "John 4:14",
-    "text": "but whoever drinks of the water that I will give him will never thirst again; but the water that I will give him will become in him a well of water springing up to eternal life.”"
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
    }
   },
   {
-   "v": "xmB5sEW-1u4",
-   "t": "Hagar in the Wilderness",
-   "a": "BibleProject",
+   "v": "1ncCCeYwTYc",
+   "t": "Your Behind-the-Scenes Look at The Three Kings Christmas Episode",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 659,
    "verse": {
-    "ref": "Genesis 16:13",
-    "text": "She called the name of Yahweh who spoke to her, “You are a God who sees,” for she said, “Have I even stayed alive after seeing him?”"
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
    }
   },
   {
-   "v": "OBQNY_vIHGU",
-   "t": "Israel, Pharaoh, and Redemption",
-   "a": "BibleProject",
+   "v": "TJtsSJh6s60",
+   "t": "What will Atticus do when the truth is standing right in front of him?",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 45,
    "verse": {
-    "ref": "Exodus 6:6",
-    "text": "Therefore tell the children of Israel, ‘I am Yahweh, and I will bring you out from under the burdens of the Egyptians, and I will rid you out of their bondage, and I will redeem you with an outstretched arm, and with great judgments."
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
    }
   },
   {
-   "v": "uTbIEwwncNM",
-   "t": "The Year of Jubilee and Redemption",
-   "a": "BibleProject",
+   "v": "w2h_o5vLcVM",
+   "t": "What happens when the denier and the betrayer meet face-to-face after Jesus' arrest?",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 56,
    "verse": {
-    "ref": "Leviticus 25:10",
-    "text": "You shall make the fiftieth year holy, and proclaim liberty throughout the land to all its inhabitants. It shall be a jubilee to you; and each of you shall return to his own property, and each of you shall return to his family."
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
    }
   },
   {
-   "v": "2g_3FNjSGHU",
-   "t": "The Blood of the Lamb",
-   "a": "BibleProject",
+   "v": "UL30AiuLdrc",
+   "t": "Reasonable? Sure. Inconvenient for Andrew? Definitely.",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 67,
    "verse": {
-    "ref": "John 1:29",
-    "text": "The next day, he saw Jesus coming to him, and said, “Behold, the Lamb of God, who takes away the sin of the world!"
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
    }
   },
   {
-   "v": "V_UL7evhaBg",
-   "t": "Wisdom in the 2nd Commandment: No Idols 🔥",
-   "a": "BibleProject",
+   "v": "UTd6-zgHgdo",
+   "t": "They see a blasphemous rebel. She sees her little boy.",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 41,
    "verse": {
-    "ref": "Exodus 20:4",
-    "text": "“You shall not make for yourselves an idol, nor any image of anything that is in the heavens above, or that is on the earth beneath, or that is in the water under the earth:"
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
    }
   },
   {
-   "v": "w0iZ-hc7G9M",
-   "t": "Wisdom in the 1st Commandment",
-   "a": "BibleProject",
+   "v": "KCXLH3hE2lU",
+   "t": "It Doesn’t Get Any Darker",
+   "a": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
    "theme": "bible",
+   "dur": 335,
    "verse": {
-    "ref": "Exodus 20:3",
-    "text": "“You shall have no other gods before me."
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
    }
   },
   {
-   "v": "Yb77-e9qJjI",
-   "t": "Why Rules Aren't Enough",
-   "a": "BibleProject",
-   "theme": "bible",
+   "v": "lxzUkXcXgpk",
+   "t": "FOMO? 😮 RSVP 👍 ASAP 😲 to reserve a seat..",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 48,
    "verse": {
-    "ref": "Galatians 2:16",
-    "text": "yet knowing that a man is not justified by the works of the law but through faith in Jesus Christ, even we believed in Christ Jesus, that we might be justified by faith in Christ and not by the works of the law, because no flesh will be justified by the works of the law."
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
    }
   },
   {
-   "v": "0nnshX1UoIE",
-   "t": "The entire Bible in one sentence.",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "6bM4Z7MB1pc",
+   "t": "the Christmas aliens 👽 have landed",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 46,
    "verse": {
-    "ref": "Luke 24:27",
-    "text": "Beginning from Moses and from all the prophets, he explained to them in all the Scriptures the things concerning himself."
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
    }
   },
   {
-   "v": "iKy8PDcPGUM",
-   "t": "Is there a difference between the God of the Old Testament and New Testament?",
-   "a": "Spoken Gospel",
-   "theme": "questions",
+   "v": "hse_GXL9LUA",
+   "t": "Christmas movie night just got a little more exciting! 🎄🥁",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 33,
    "verse": {
-    "ref": "Hebrews 13:8",
-    "text": "Jesus Christ is the same yesterday, today, and forever."
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
    }
   },
   {
-   "v": "u9WcU-qkflI",
-   "t": "Does a good God wait to answer prayers?",
-   "a": "Spoken Gospel",
-   "theme": "questions",
+   "v": "n4vsNLYxKc8",
+   "t": "Acoustic ‘Little Drummer Boy’ from 2020? 🥁",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 83,
    "verse": {
-    "ref": "Psalm 13:1",
-    "text": "For the Chief Musician. A Psalm by David. How long, Yahweh? Will you forget me forever? How long will you hide your face from me?"
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
    }
   },
   {
-   "v": "hfSwiVlZhjo",
-   "t": "Why did Jesus curse a fig tree?",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "TUXeXFVvE0k",
+   "t": "generally speaking you’re 6️⃣",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 34,
    "verse": {
-    "ref": "Mark 11:22-23",
-    "text": "Jesus answered them, “Have faith in God. For most certainly I tell you, whoever may tell this mountain, ‘Be taken up and cast into the sea,’ and doesn’t doubt in his heart, but believes that what he says is happening, he shall have whatever he says."
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
    }
   },
   {
-   "v": "pZW1LP9giGI",
-   "t": "Why did Jesus clear the temple courts?",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "gVGqjMYWUXg",
+   "t": "DRUMMER BOY The Movie returns to theaters by popular demand",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 111,
    "verse": {
-    "ref": "Matthew 21:13",
-    "text": "He said to them, “It is written, ‘My house shall be called a house of prayer,’ but you have made it a den of robbers!”"
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
    }
   },
   {
-   "v": "rxuckcXZgWA",
-   "t": "Why did Jesus ride into Jerusalem on a donkey?",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "OJfT0Cn5BDQ",
+   "t": "Little Drummer Boy",
+   "a": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "theme": "worship",
+   "dur": 53,
    "verse": {
-    "ref": "Zechariah 9:9",
-    "text": "Rejoice greatly, daughter of Zion! Shout, daughter of Jerusalem! Behold, your King comes to you! He is righteous, and having salvation; lowly, and riding on a donkey, even on a colt, the foal of a donkey."
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
    }
   },
   {
-   "v": "mRp1EzOi-8w",
-   "t": "What is Jeremiah 29:11 really saying?",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "U92JMy6KBmU",
+   "t": "24 DAYS OF JESUS (Day 18, Luke 18)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 354,
    "verse": {
-    "ref": "Jeremiah 29:11",
-    "text": "For I know the thoughts that I think toward you,” says Yahweh, “thoughts of peace, and not of evil, to give you hope and a future."
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
    }
   },
   {
-   "v": "uci6Ip4r2Ck",
-   "t": "Can we sin so much that grace runs out?",
-   "a": "Spoken Gospel",
-   "theme": "questions",
+   "v": "EX9XvkyVP18",
+   "t": "24 DAYS OF JESUS (Day 17, Luke 17)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 284,
    "verse": {
-    "ref": "Romans 5:20",
-    "text": "The law came in that the trespass might abound; but where sin abounded, grace abounded more exceedingly,"
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
    }
   },
   {
-   "v": "5FfOSGk63WA",
-   "t": "A book about God that never mentions God.",
-   "a": "Spoken Gospel",
-   "theme": "bible",
+   "v": "vfp2GZLSyPs",
+   "t": "24 DAYS OF JESUS (Day 16, Luke 16)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 304,
    "verse": {
-    "ref": "Esther 4:14",
-    "text": "For if you remain silent now, then relief and deliverance will come to the Jews from another place, but you and your father’s house will perish. Who knows if you haven’t come to the kingdom for such a time as this?”"
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
    }
   },
   {
-   "v": "57mM-pod7EU",
-   "t": "The Universe Had a Beginning, But What Caused It? #CreationArgument #GodExists",
+   "v": "bKpjqyD0ETQ",
+   "t": "24 DAYS OF JESUS (Day 15, Luke 15)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 283,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "yl-Mp0tiN_o",
+   "t": "Girls asks to dance on stage 😅",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 30,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "O9TyGmvYDhE",
+   "t": "24 DAYS OF JESUS (Day 14, Luke 14)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 307,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "rQTIg0utJmo",
+   "t": "24 DAYS OF JESUS (Day 13, Luke 13)",
+   "a": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "theme": "worship",
+   "dur": 319,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "m9NiXWkvFeQ",
+   "t": "Christmas Hits Different",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 39,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "q1L51EpPt9g",
+   "t": "Light Of Christmas",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 35,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "PGCa1OLOk_Q",
+   "t": "The Hard Times",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 37,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "NzFXzFshF14",
+   "t": "If Christmas Hits Different",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 52,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "BDVTNrc6JEA",
+   "t": "Bring On The Holidays",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 35,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "iNaK5_F6H_c",
+   "t": "The Hard Times Official Music Video is out now",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 43,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "SPr3MOkrT5Q",
+   "t": "Help is on the way 🔥",
+   "a": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "theme": "worship",
+   "dur": 43,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "Ut3qqC4dp64",
+   "t": "In a wild way, these songs go together…",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 90,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "m4S8h1DRv9Q",
+   "t": "Will be singing this one for a long time",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 65,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "ClGkk130pr4",
+   "t": "Come worship with me for a minute.",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 75,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "4vccTIoWm2c",
+   "t": "Anybody else ever feel like everything really does just come back to...Do I trust God?",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 31,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "AsBvVK4Wki8",
+   "t": "I'm gonna praise!!!",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 41,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "7Pl0H4C3ec4",
+   "t": "YOU ARE THE LORD.",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 48,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "tDgWWnBuywI",
+   "t": "Amen.",
+   "a": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "theme": "worship",
+   "dur": 41,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "WvFKMyO854E",
+   "t": "How to Use the Inductive Bible Study Method- SIMPLIFIED",
    "a": "Impact Video Ministries",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
    "theme": "questions",
+   "dur": 1100,
    "verse": {
-    "ref": "Genesis 1:1",
-    "text": "In the beginning, God created the heavens and the earth."
+    "ref": "Jeremiah 29:13",
+    "text": "You will seek me, and find me, when you search for me with all your heart."
    }
   },
   {
-   "v": "xPzR_kNYn4M",
-   "t": "Why Are We Here? The Creation Argument Explained!",
+   "v": "Vq5UVay5AAI",
+   "t": "I Tried 10 Bible Study Methods. Here's What Actually Helped.",
    "a": "Impact Video Ministries",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
    "theme": "questions",
+   "dur": 812,
    "verse": {
-    "ref": "Isaiah 43:7",
-    "text": "everyone who is called by my name, and whom I have created for my glory, whom I have formed, yes, whom I have made.’”"
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
    }
   },
   {
-   "v": "E1dtPY7v-Xs",
-   "t": "Does God Exist? Here Are the Top Arguments for His Existence",
+   "v": "ahw-6_222MM",
+   "t": "Help me share the gospel. Watch and share this video",
    "a": "Impact Video Ministries",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
    "theme": "questions",
+   "dur": 783,
    "verse": {
-    "ref": "Romans 1:20",
-    "text": "For the invisible things of him since the creation of the world are clearly seen, being perceived through the things that are made, even his everlasting power and divinity, that they may be without excuse."
+    "ref": "James 1:5",
+    "text": "If any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach."
    }
   },
   {
-   "v": "AhQzKV9ge0Y",
-   "t": "Jonah's Dark Secret: Why He Hated Nineveh",
+   "v": "CgvRzQeE-eU",
+   "t": "Is Your View of Christianity CORRECT? Take this Quiz",
    "a": "Impact Video Ministries",
-   "theme": "bible",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
+   "theme": "questions",
+   "dur": 946,
    "verse": {
-    "ref": "Jonah 4:2",
-    "text": "He prayed to Yahweh, and said, “Please, Yahweh, wasn’t this what I said when I was still in my own country? Therefore I hurried to flee to Tarshish, for I knew that you are a gracious God and merciful, slow to anger, and abundant in loving kindness, and you relent of doing harm."
+    "ref": "Jeremiah 29:13",
+    "text": "You will seek me, and find me, when you search for me with all your heart."
    }
   },
   {
-   "v": "qXyEzRksTuA",
-   "t": "The 8-Word Sermon That Converted a City!",
+   "v": "ZiKbAMg6Oa8",
+   "t": "What you NEED to know about Evangelism",
    "a": "Impact Video Ministries",
-   "theme": "bible",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
+   "theme": "questions",
+   "dur": 696,
    "verse": {
-    "ref": "Jonah 3:5",
-    "text": "The people of Nineveh believed God; and they proclaimed a fast and put on sackcloth, from their greatest even to their least."
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
    }
   },
   {
-   "v": "eeTf1MMZKqw",
-   "t": "Jesus’ Greatest Commandments: Love God, Love Others!",
+   "v": "ocjJWWP51Wo",
+   "t": "What you NEED to know about DEATH",
    "a": "Impact Video Ministries",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
+   "theme": "questions",
+   "dur": 766,
+   "verse": {
+    "ref": "James 1:5",
+    "text": "If any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach."
+   }
+  },
+  {
+   "v": "wDL6a8DqHu8",
+   "t": "What you NEED to know before it's TOO LATE",
+   "a": "Impact Video Ministries",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
+   "theme": "questions",
+   "dur": 625,
+   "verse": {
+    "ref": "Jeremiah 29:13",
+    "text": "You will seek me, and find me, when you search for me with all your heart."
+   }
+  },
+  {
+   "v": "acPMwFX9uck",
+   "t": "This Sunday our house is coming together at The FIVE",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 70,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "UF9WHgYZik8",
+   "t": "Come unbox some Passion Music apparel with us 👀",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 136,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "5mdWrdQW0WE",
+   "t": "His Name is GREAT and WORTHY! 👑",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 65,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "KLNVyTneXZo",
+   "t": "There is nothing like gathering to worship Jesus together. @passionconferences",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 56,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "P21OePfr-To",
+   "t": "Christ will reign forevermore ❤️‍🔥",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 49,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "u9y450fDUkU",
+   "t": "All for His name and His renown. 🙌 ​⁠",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 31,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "5-RUr9OzqGU",
+   "t": "We love getting to sing new songs for the first time with our @PassionCityChurch  family!",
+   "a": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "theme": "worship",
+   "dur": 46,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "wbYA5R-Ecb8",
+   "t": "We didn’t set out to make a “worship” album, but God had other plans!",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 46,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "qMZrQ8sysVM",
+   "t": "GOD’S STILL MOVING! Let’s blow up this gofundme! We’re all praying for you, Landon!",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 58,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "Q-UxFEZwPK0",
+   "t": "PRAISE is all HE wants you to bring!! Love  getting to collab with the fam over at @gatewayworship",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 67,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "1fJu7DXzp3w",
+   "t": "What do you need to COME ALIVE again in your life? Throw it in the comments & lets believe TOGETHER!",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 33,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "wSig6WiEUko",
+   "t": "Yo! 🛑 and worship with me and my guy @sephschlueter!",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 38,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "fQUrHdJLCYY",
+   "t": "This is what a miracle feels like… 🙏🏽🫶🏽",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 59,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "pGM7iTNvCmI",
+   "t": "@tashacobbs didn’t have to show up like this for the LIVE record, but I’m glad she did!!",
+   "a": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "theme": "worship",
+   "dur": 60,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "L68ttVeX9gE",
+   "t": "A Group of Christians Stops to Pray for Bryce",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
    "theme": "faith",
+   "dur": 82,
    "verse": {
-    "ref": "Matthew 22:37-39",
-    "text": "Jesus said to him, “‘You shall love the Lord your God with all your heart, with all your soul, and with all your mind.’ This is the first and great commandment. A second likewise is this, ‘You shall love your neighbor as yourself.’"
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
    }
   },
   {
-   "v": "DO5iC17ykxc",
-   "t": "The Gospel: God’s Power for Salvation!",
-   "a": "Impact Video Ministries",
+   "v": "S6TheJY8pSw",
+   "t": "Why Doesn't a Good God Stop Every Tragedy?",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
    "theme": "faith",
+   "dur": 82,
+   "verse": {
+    "ref": "1 Timothy 4:12",
+    "text": "Let no man despise your youth; but be an example to those who believe, in word, in your way of life, in love, in spirit, in faith, and in purity."
+   }
+  },
+  {
+   "v": "AwJ1qUzyX7c",
+   "t": "Why God Might Not Take Your Pain Away",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "theme": "faith",
+   "dur": 38,
    "verse": {
     "ref": "Romans 1:16",
-    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes."
    }
   },
   {
-   "v": "9HO7HzQdpag",
-   "t": "Misunderstood and Overlooked: Who Is the Holy Spirit?",
-   "a": "Impact Video Ministries",
+   "v": "cXjXyuQ8-OI",
+   "t": "Is God Responsible for What He Allows?",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
    "theme": "faith",
+   "dur": 73,
    "verse": {
-    "ref": "John 14:26",
-    "text": "But the Counselor, the Holy Spirit, whom the Father will send in my name, will teach you all things, and will remind you of all that I said to you."
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
    }
   },
   {
-   "v": "fW-4ARfg_Ng",
-   "t": "The Bible Describes a Fire-Breathing Dinosaur?",
-   "a": "Impact Video Ministries",
-   "theme": "questions",
+   "v": "eYrZOx88lpY",
+   "t": "Death Isn’t the End for Christians",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "theme": "faith",
+   "dur": 93,
    "verse": {
-    "ref": "Job 40:15",
-    "text": "“See now behemoth, which I made as well as you. He eats grass as an ox."
+    "ref": "1 Timothy 4:12",
+    "text": "Let no man despise your youth; but be an example to those who believe, in word, in your way of life, in love, in spirit, in faith, and in purity."
    }
   },
   {
-   "v": "WacZWLVkg5c",
-   "t": "Unbelievable Grace: Nineveh's Miraculous Repentance",
-   "a": "Impact Video Ministries",
-   "theme": "bible",
+   "v": "eyslMwMKcYo",
+   "t": "Why Would God Let Kids Get Cancer?",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "theme": "faith",
+   "dur": 85,
    "verse": {
-    "ref": "Jonah 3:10",
-    "text": "God saw their works, that they turned from their evil way. God relented of the disaster which he said he would do to them, and he didn’t do it."
+    "ref": "Romans 1:16",
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes."
+   }
+  },
+  {
+   "v": "EYP0Op1QhFk",
+   "t": "Does God Cause Kids to Get Cancer?",
+   "a": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "theme": "faith",
+   "dur": 74,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "SEjTqXAGjQo",
+   "t": "Josiah Queen, The Lofi Christian - demons (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 165,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "gEXxrzJ6iZ0",
+   "t": "Josiah Queen, The Lofi Christian - My Promised Land (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 183,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "4jy6uGCfz_4",
+   "t": "Josiah Queen, The Lofi Christian - Watch Your Mouth (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 168,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "3dj9QyNkz9Y",
+   "t": "Josiah Queen, The Lofi Christian - Dusty Bibles (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 170,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "QCIr_WSdh3I",
+   "t": "Josiah Queen, The Lofi Christian - Garden in Manhattan (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 139,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "MTHMeXlwLeA",
+   "t": "Josiah Queen, The Lofi Christian - The Prodigal (Lofi)(Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 170,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "2FGobO6enhQ",
+   "t": "Josiah Queen, The Lofi Christian - Two Wooden Beams (Lofi) (Official Visualizer)",
+   "a": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "theme": "worship",
+   "dur": 178,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "sAvjZrQ6qt4",
+   "t": "What My Dad Told Me Before the Cameras Ever Rolled | Sadie Robertson Huff | Willie & Korie Robertson",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3218,
+   "verse": {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding."
+   }
+  },
+  {
+   "v": "sYnLPTv10oc",
+   "t": "I Hit Every Life Goal & Still Felt Empty | Sadie & Christian Huff | Nick & Stef Bare",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3552,
+   "verse": {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+   }
+  },
+  {
+   "v": "fZ_JhIDR7H0",
+   "t": "I Don’t Have to Wait to Live Out My Faith | Sadie & Christian Huff | Louie & Shelley Giglio",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3595,
+   "verse": {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you, says Yahweh, thoughts of peace, and not of evil, to give you hope and a future."
+   }
+  },
+  {
+   "v": "k9vmzgt-tSM",
+   "t": "How to Rewire Your Brain & Renew Your Mind | Sadie Robertson Huff | Dr. Lee Warren",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3375,
+   "verse": {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding."
+   }
+  },
+  {
+   "v": "hqmdYhgR_QI",
+   "t": "Loving God Doesn’t Mean Knowing Every Answer | Sadie Robertson Huff | Lisa Harper",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3587,
+   "verse": {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+   }
+  },
+  {
+   "v": "wJRkxScJGKA",
+   "t": "A Thrill of Hope | Sadie Robertson Huff | LO Conference 2026",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 2599,
+   "verse": {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you, says Yahweh, thoughts of peace, and not of evil, to give you hope and a future."
+   }
+  },
+  {
+   "v": "A3wpS0ME4w8",
+   "t": "The Savannah Bananas Gave My Old Dream New Life | Sadie & Christian Huff | Coach RAC",
+   "a": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "theme": "life",
+   "dur": 3525,
+   "verse": {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding."
+   }
+  },
+  {
+   "v": "SVgNvuSVSQk",
+   "t": "dancing on the grave that I once lived in 😭🙌🏽",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 41,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "Ythm1WQDSGo",
+   "t": "TYJ 🙌🏽",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 41,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "bQmXWw9vUdw",
+   "t": "JESUS IS OUR SALVATION",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 57,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "R-N9p4R__KI",
+   "t": "I THINK THE ROOM IS READY FOR A MIRACLE",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 46,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "WaQfvERW2go",
+   "t": "Thank You Jesus for what You did on the cross 😭",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 37,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "SuvNJvqCjm8",
+   "t": "this moment from puerto rico 🙌🏽😭",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 42,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "cCEo7WJkQ7g",
+   "t": "MORE OF YOU LORD",
+   "a": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "theme": "worship",
+   "dur": 49,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "LRLegC80lYk",
+   "t": "DEAR MR GRADUATION,",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 32,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "1KVYKCwtmHs",
+   "t": "Hulvey, Kijan Boone - RICH LIKE THI$ (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 167,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "4yVDyM8bTUA",
+   "t": "Hulvey - FOREVER SHINE (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 207,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "8G9l9y0FRPA",
+   "t": "Hulvey, Connor Price - AUTOMATIC (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 129,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "96BXtZ6Rq2I",
+   "t": "Hulvey - RACHAEL'S INTERLUDE (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 108,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "C6hw3pXcQqI",
+   "t": "Hulvey - $EPARATION (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 117,
+   "verse": {
+    "ref": "Psalm 96:1",
+    "text": "Sing to Yahweh a new song! Sing to Yahweh, all the earth."
+   }
+  },
+  {
+   "v": "DRw6smIfKO4",
+   "t": "Hulvey, DC3 - AMERICAN IDOLZ (Official Lyric Video)",
+   "a": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "theme": "worship",
+   "dur": 179,
+   "verse": {
+    "ref": "Colossians 3:16",
+    "text": "Let the word of Christ dwell in you richly, singing with grace in your hearts to the Lord."
+   }
+  },
+  {
+   "v": "5aI0flCZvHE",
+   "t": "Life Could be Different With This Kind of Hope",
+   "a": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "theme": "faith",
+   "dur": 1180,
+   "verse": {
+    "ref": "1 Timothy 4:12",
+    "text": "Let no man despise your youth; but be an example to those who believe, in word, in your way of life, in love, in spirit, in faith, and in purity."
+   }
+  },
+  {
+   "v": "jPCaC1gjp3I",
+   "t": "The Only One Who Deserves Your Worship",
+   "a": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "theme": "faith",
+   "dur": 38,
+   "verse": {
+    "ref": "Romans 1:16",
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes."
    }
   },
   {
    "v": "sy6nB727Zhg",
    "t": "Context Changes Everything in the Bible!",
    "a": "Switch Youth",
-   "theme": "bible",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "theme": "faith",
+   "dur": 35,
    "verse": {
     "ref": "2 Timothy 2:15",
     "text": "Give diligence to present yourself approved by God, a workman who doesn’t need to be ashamed, properly handling the Word of Truth."
@@ -325,231 +1302,491 @@
    "v": "rEqWiJluO5k",
    "t": "We’re Supposed to Ask Questions When We Read the Bible",
    "a": "Switch Youth",
-   "theme": "questions",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "theme": "faith",
+   "dur": 42,
    "verse": {
     "ref": "Acts 17:11",
     "text": "Now these were more noble than those in Thessalonica, in that they received the word with all readiness of mind, examining the Scriptures daily to see whether these things were so."
    }
   },
   {
+   "v": "Nrmbc6UxvJ8",
+   "t": "When Was the Last Time You Acknowledged Jesus This Way?",
+   "a": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "theme": "faith",
+   "dur": 51,
+   "verse": {
+    "ref": "Romans 1:16",
+    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes."
+   }
+  },
+  {
    "v": "ivAef45sW30",
    "t": "Jesus Has Power and Authority",
    "a": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
    "theme": "faith",
+   "dur": 94,
    "verse": {
     "ref": "Matthew 28:18",
     "text": "Jesus came to them and spoke to them, saying, “All authority has been given to me in heaven and on earth."
    }
   },
   {
-   "v": "oi1XVTuyefo",
-   "t": "How to center your life on Jesus",
+   "v": "K3c9ktx8cHc",
+   "t": "Why context is everything when reading the Bible",
    "a": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
    "theme": "faith",
+   "dur": 59,
    "verse": {
-    "ref": "Colossians 3:17",
-    "text": "Whatever you do, in word or in deed, do all in the name of the Lord Jesus, giving thanks to God the Father through him."
+    "ref": "1 Timothy 4:12",
+    "text": "Let no man despise your youth; but be an example to those who believe, in word, in your way of life, in love, in spirit, in faith, and in purity."
    }
   },
   {
-   "v": "pdtMfo3HuNs",
-   "t": "Confessions of a Chronic People-Pleaser Who Just Wants to Be Enough",
-   "a": "Switch Youth",
-   "theme": "life",
-   "verse": {
-    "ref": "Galatians 1:10",
-    "text": "For am I now seeking the favor of men, or of God? Or am I striving to please men? For if I were still pleasing men, I wouldn’t be a servant of Christ."
-   }
-  },
-  {
-   "v": "AFqNvOj22gY",
-   "t": "Trying to Fit In Can Effect Your Faith",
-   "a": "Switch Youth",
-   "theme": "life",
-   "verse": {
-    "ref": "Romans 12:2",
-    "text": "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."
-   }
-  },
-  {
-   "v": "kmOuqwExYEI",
-   "t": "Ever Feel Like You Have to Be Perfect?",
-   "a": "Switch Youth",
-   "theme": "life",
-   "verse": {
-    "ref": "2 Corinthians 12:9",
-    "text": "He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me."
-   }
-  },
-  {
-   "v": "KL8mzwZrmGU",
-   "t": "How to Share Your Faith Every Day",
-   "a": "Switch Youth",
-   "theme": "faith",
-   "verse": {
-    "ref": "1 Peter 3:15",
-    "text": "But sanctify the Lord God in your hearts. Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear,"
-   }
-  },
-  {
-   "v": "tp0AHkqz0Ao",
-   "t": "How to handle your hardest questions with God",
-   "a": "Switch Youth",
-   "theme": "questions",
-   "verse": {
-    "ref": "James 1:5",
-    "text": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach, and it will be given to him."
-   }
-  },
-  {
-   "v": "OjJTfebWZ38",
-   "t": "Your Questions Are Never Too Big for God",
-   "a": "Switch Youth",
-   "theme": "questions",
-   "verse": {
-    "ref": "Jeremiah 33:3",
-    "text": "‘Call to me, and I will answer you, and will show you great and difficult things, which you don’t know.’"
-   }
-  },
-  {
-   "v": "n4BIBjLbpDU",
-   "t": "Talking about Jesus without it being weird",
-   "a": "Switch Youth",
-   "theme": "faith",
-   "verse": {
-    "ref": "Romans 1:16",
-    "text": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
-   }
-  },
-  {
-   "v": "fV2Jq9-sq3Y",
-   "t": "Don't let your algorithm define you.",
-   "a": "Switch Youth",
-   "theme": "life",
-   "verse": {
-    "ref": "Psalm 119:37",
-    "text": "Turn my eyes away from looking at worthless things. Revive me in your ways."
-   }
-  },
-  {
-   "v": "aZVel8earYw",
-   "t": "Why does Jesus call Himself The  Good Shepherd?",
-   "a": "Switch Youth",
+   "v": "uEUVerMyTy8",
+   "t": "Why We Went to Mexico City",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
    "theme": "bible",
+   "dur": 74,
    "verse": {
-    "ref": "John 10:11",
-    "text": "“I am the good shepherd. The good shepherd lays down his life for the sheep."
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
    }
   },
   {
-   "v": "t4TxScIp0-k",
-   "t": "God sees you when no one else does",
-   "a": "Switch Youth",
-   "theme": "life",
+   "v": "NJpYXLjbs70",
+   "t": "Everywhere There Is a Bible",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 50,
    "verse": {
-    "ref": "Psalm 139:1-3",
-    "text": "For the Chief Musician. A Psalm by David. Yahweh, you have searched me, and you know me. You know my sitting down and my rising up. You perceive my thoughts from afar. You search out my path and my lying down, and are acquainted with all my ways."
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
    }
   },
   {
-   "v": "Yrkw_Hhwq3Q",
-   "t": "When You Have Doubts and Questions",
-   "a": "Switch Youth",
-   "theme": "questions",
+   "v": "t-lGFvPb2G0",
+   "t": "Reading Plans That Follow One Theme Through the Bible",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 48,
    "verse": {
-    "ref": "Mark 9:24",
-    "text": "Immediately the father of the child cried out with tears, “I believe. Help my unbelief!”"
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
    }
   },
   {
-   "v": "XmHpi69KI8w",
-   "t": "Why Jesus is a King worth following",
-   "a": "Switch Youth",
-   "theme": "faith",
+   "v": "XNs_8jACTeM",
+   "t": "A More Ancient Way to Read the Bible",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 96,
    "verse": {
-    "ref": "Revelation 19:16",
-    "text": "He has on his garment and on his thigh a name written, “KING OF KINGS AND LORD OF LORDS.”"
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
    }
   },
   {
-   "v": "vRx7Jm1FYI8",
-   "t": "Letting Go of Who You Used to Be",
-   "a": "Switch Youth",
-   "theme": "life",
+   "v": "OlmzpPC7eAo",
+   "t": "Immanuel | 30 of 30 Pictures of Jesus",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 235,
    "verse": {
-    "ref": "2 Corinthians 5:17",
-    "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active."
    }
   },
   {
-   "v": "YJtKfZE_GL0",
-   "t": "Stuart & Cliffe Knechtle I Are The New Testament Gospels A Scam?",
-   "a": "Give Me An Answer (Cliffe Knechtle)",
-   "theme": "questions",
+   "v": "wpsHaLxRXQg",
+   "t": "Son of Man | 29 of 30 Pictures of Jesus",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 271,
    "verse": {
-    "ref": "2 Peter 1:16",
-    "text": "For we didn’t follow cunningly devised fables when we made known to you the power and coming of our Lord Jesus Christ, but we were eyewitnesses of his majesty."
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "jTrthEZEJYk",
+   "t": "King of Kings | 28 of 30 Pictures of Jesus",
+   "a": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "theme": "bible",
+   "dur": 259,
+   "verse": {
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness."
+   }
+  },
+  {
+   "v": "cV8JDZYZFW8",
+   "t": "Out on all audio platforms now. Catch it on YouTube today at 3 PM EST. See you then.",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 121,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "gC36l7RqJso",
+   "t": "“You can’t go and try to force a people out of their culture”❗️",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 115,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "FWvIUYEG9IU",
+   "t": "“Purposes are temporary and focus on that which is eternal. Which is THE PERSON”❗️🤯",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 62,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "MgWa7HpiTY0",
+   "t": "“Remember, your job is not to feed the 5,000. It’s only to provide the loaves and fish.” 😳",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 181,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "HcbqzD8L59Y",
+   "t": "“Why wouldn’t angels represent the totality of Gods creation?” 🤔",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 101,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "vHenv7bXI-E",
+   "t": "We have to be aware of our weaknesses because that’s where the enemy wants to attacks us❗️😳",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 62,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "TK9PUzSew0M",
+   "t": "“My sheep listen to my voice; I know them, and they follow me.”‭‭John‬ ‭10‬:‭27‬ ‭‼️",
+   "a": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "theme": "worship",
+   "dur": 57,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
    }
   },
   {
    "v": "Pc7o1i0VkUg",
-   "t": "Is God Silent Today?",
-   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "t": "Is God Silent Today? | Stuart Knechtle | Give Me An Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
    "theme": "questions",
+   "dur": 85,
    "verse": {
-    "ref": "Psalm 46:10",
-    "text": "“Be still, and know that I am God. I will be exalted among the nations. I will be exalted on the earth.”"
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
    }
   },
   {
    "v": "4gm_G41I9MI",
-   "t": "True Faith Requires A Heart Change",
-   "a": "Give Me An Answer (Cliffe Knechtle)",
-   "theme": "faith",
-   "verse": {
-    "ref": "Romans 10:9-10",
-    "text": "that if you will confess with your mouth that Jesus is Lord and believe in your heart that God raised him from the dead, you will be saved. For with the heart one believes resulting in righteousness; and with the mouth confession is made resulting in salvation."
-   }
-  },
-  {
-   "v": "KeB_s5AFzas",
-   "t": "Stuart & Cliffe Knechtle I Why Does Obedience Feel So Difficult?",
-   "a": "Give Me An Answer (Cliffe Knechtle)",
-   "theme": "faith",
-   "verse": {
-    "ref": "John 14:15",
-    "text": "If you love me, keep my commandments."
-   }
-  },
-  {
-   "v": "fI4OvpzvvAo",
-   "t": "Stuart & Cliffe Knechtle I Can A Christian Play GTA6?",
-   "a": "Give Me An Answer (Cliffe Knechtle)",
+   "t": "True Faith Requires A Heart Change | Stuart Knechtle | Give Me An Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
    "theme": "questions",
+   "dur": 59,
    "verse": {
-    "ref": "Philippians 4:8",
-    "text": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report: if there is any virtue and if there is anything worthy of praise, think about these things."
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "b1-k66OkIRg",
+   "t": "Stuart Knechtle | You Have To Have Faith That The Sun Will Rise Tomorrow? | Give Me An Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "theme": "questions",
+   "dur": 34,
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "fGsOF3v8IAI",
+   "t": "Stuart Knechtle | Does Self-Worth Come From Others Or from God? | Give Me An Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "theme": "questions",
+   "dur": 44,
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "79SgDoIQODU",
+   "t": "Do Atheists Want To Play God? |Stuart Knechtle | Give Me an Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "theme": "questions",
+   "dur": 145,
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "nnFJDZZoyD8",
+   "t": "Stuart Knechtle | Why Didn't God Stop the Devil? | Give Me An Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "theme": "questions",
+   "dur": 112,
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "yrA8DzPiIak",
+   "t": "Stuart Knechtle | The Average American Does Not Know What The Bible Teaches | Give Me an Answer",
+   "a": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "theme": "questions",
+   "dur": 63,
+   "verse": {
+    "ref": "1 Peter 3:15",
+    "text": "Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear."
+   }
+  },
+  {
+   "v": "Rq6EqUW9s3E",
+   "t": "KB, Kaden Jordan, WHATUPRG - SPEAK THRU ME! (Music Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 233,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "YCODhzPFAqI",
+   "t": "KB - THIS CANNOT BE SOLD (Music Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 201,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "8Aw6MJU60kc",
+   "t": "KB - GOD CAME THROUGH (Audio Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 218,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "W4HZPODqP5I",
+   "t": "KB - TOO UNFAZED (Audio Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 220,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "xUUOQo7b2bg",
+   "t": "KB, Ben Fuller - FATHER (Audio Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 181,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "VBSSwwd7CKU",
+   "t": "KB, Scootie Wop, Bizzle - FLEX (Audio Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 211,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
+   }
+  },
+  {
+   "v": "yDTOss7AkY8",
+   "t": "KB, Kaden Jordan, WHATUPRG - SPEAK THRU ME! (Audio Video)",
+   "a": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "theme": "worship",
+   "dur": 234,
+   "verse": {
+    "ref": "Psalm 34:1",
+    "text": "I will bless Yahweh at all times. His praise will always be in my mouth."
    }
   }
  ],
  "series": [
   {
-   "id": "teen-bp-spirit",
-   "title": "BibleProject: Spirit, Wisdom & the Commandments",
-   "channel": "BibleProject",
-   "row": "teen",
-   "count": 6,
-   "poster": "https://i.ytimg.com/vi/yfx_i9-a0JU/hqdefault.jpg",
+   "id": "teen-dude-perfect",
+   "title": "Dude Perfect",
+   "channel": "Dude Perfect",
+   "cid": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "row": "teen_life",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/keOITg-PWOg/hqdefault.jpg",
    "audience": "teen",
    "local": true,
    "episodes": [
+    {
+     "v": "keOITg-PWOg",
+     "t": "Who Can Pass The Present Last? 🎁",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:6-7",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "cK8eqfXmK_c",
+     "t": "Longest Kick WINS 🤯",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:11",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "1Tkll6PdJnA",
+     "t": "Toilet Paper Race 🤣",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5-6",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "6m4cvsfA1pU",
+     "t": "DON’T MISS THE LAST ONE 🤣",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:6-7",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "naGePAWXJHk",
+     "t": "Can You Guess The Word In REVERSE?",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:11",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "t_8NhuDrv3Q",
+     "t": "Who Made The Noise?",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5-6",
+     "a": "Dude Perfect"
+    },
+    {
+     "v": "QlWWjFoFDYs",
+     "t": "Most Shots Wins 👀",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:6-7",
+     "a": "Dude Perfect"
+    }
+   ]
+  },
+  {
+   "id": "teen-bibleproject",
+   "title": "BibleProject",
+   "channel": "BibleProject",
+   "cid": "UCVfwlh9XpX2Y_tQfjeln9QA",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/Gh88CCLvAHE/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Gh88CCLvAHE",
+     "t": "Stories You Shared—and What’s Ahead in 2027",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Timothy 3:16",
+     "a": "BibleProject"
+    },
+    {
+     "v": "R2THuz2u8HM",
+     "t": "God is on his way.",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 4:12",
+     "a": "BibleProject"
+    },
     {
      "v": "yfx_i9-a0JU",
      "t": "Samson and the Spirit of God",
      "start": 0,
      "end": 0,
      "verse": "Judges 14:6",
-     "verseText": "Yahweh’s Spirit came mightily on him, and he tore him as he would have torn a young goat with his bare hands, but he didn’t tell his father or his mother what he had done."
+     "a": "BibleProject"
     },
     {
      "v": "NDUnOhyqfC0",
@@ -557,7 +1794,15 @@
      "start": 0,
      "end": 0,
      "verse": "Acts 2:4",
-     "verseText": "They were all filled with the Holy Spirit and began to speak with other languages, as the Spirit gave them the ability to speak."
+     "a": "BibleProject"
+    },
+    {
+     "v": "7DMesMz35UU",
+     "t": "Super-boosted by the Spirit",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 4:12",
+     "a": "BibleProject"
     },
     {
      "v": "fxDfuTDJWbQ",
@@ -565,403 +1810,1257 @@
      "start": 0,
      "end": 0,
      "verse": "Isaiah 61:1",
-     "verseText": "The Lord Yahweh’s Spirit is on me, because Yahweh has anointed me to preach good news to the humble. He has sent me to bind up the broken hearted, to proclaim liberty to the captives and release to those who are bound,"
+     "a": "BibleProject"
     },
     {
-     "v": "w0iZ-hc7G9M",
-     "t": "Wisdom in the 1st Commandment",
+     "v": "c1hHvyUYMtw",
+     "t": "The Spirit Moves From the One to the Many",
      "start": 0,
      "end": 0,
-     "verse": "Exodus 20:3",
-     "verseText": "“You shall have no other gods before me."
-    },
-    {
-     "v": "V_UL7evhaBg",
-     "t": "Wisdom in the 2nd Commandment: No Idols 🔥",
-     "start": 0,
-     "end": 0,
-     "verse": "Exodus 20:4",
-     "verseText": "“You shall not make for yourselves an idol, nor any image of anything that is in the heavens above, or that is on the earth beneath, or that is in the water under the earth:"
-    },
-    {
-     "v": "Yb77-e9qJjI",
-     "t": "Why Rules Aren't Enough",
-     "start": 0,
-     "end": 0,
-     "verse": "Galatians 2:16",
-     "verseText": "yet knowing that a man is not justified by the works of the law but through faith in Jesus Christ, even we believed in Christ Jesus, that we might be justified by faith in Christ and not by the works of the law, because no flesh will be justified by the works of the law."
+     "verse": "2 Timothy 3:16",
+     "a": "BibleProject"
     }
    ]
   },
   {
-   "id": "teen-bp-wilderness",
-   "title": "BibleProject: Wilderness & Redemption",
-   "channel": "BibleProject",
-   "row": "teen",
-   "count": 6,
-   "poster": "https://i.ytimg.com/vi/xmB5sEW-1u4/hqdefault.jpg",
+   "id": "teen-the-chosen",
+   "title": "The Chosen",
+   "channel": "The Chosen",
+   "cid": "UCBXOFnNTULFaAnj24PAeblg",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/oSMHnQqrZ7M/hqdefault.jpg",
    "audience": "teen",
    "local": true,
    "episodes": [
     {
-     "v": "xmB5sEW-1u4",
-     "t": "Hagar in the Wilderness",
+     "v": "oSMHnQqrZ7M",
+     "t": "Is this star a sign of prosperity, or ruin? Three kings journey to find out",
      "start": 0,
      "end": 0,
-     "verse": "Genesis 16:13",
-     "verseText": "She called the name of Yahweh who spoke to her, “You are a God who sees,” for she said, “Have I even stayed alive after seeing him?”"
+     "verse": "Hebrews 4:12",
+     "a": "The Chosen"
     },
     {
-     "v": "YMOB4hWKqfw",
-     "t": "Jesus Feeds People in the Wilderness",
+     "v": "1ncCCeYwTYc",
+     "t": "Your Behind-the-Scenes Look at The Three Kings Christmas Episode",
      "start": 0,
      "end": 0,
-     "verse": "John 6:35",
-     "verseText": "Jesus said to them, “I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty."
+     "verse": "Psalm 119:105",
+     "a": "The Chosen"
     },
     {
-     "v": "NBaQaGvkQyg",
-     "t": "Water of Life in the Wilderness",
+     "v": "TJtsSJh6s60",
+     "t": "What will Atticus do when the truth is standing right in front of him?",
      "start": 0,
      "end": 0,
-     "verse": "John 4:14",
-     "verseText": "but whoever drinks of the water that I will give him will never thirst again; but the water that I will give him will become in him a well of water springing up to eternal life.”"
+     "verse": "2 Timothy 3:16",
+     "a": "The Chosen"
     },
     {
-     "v": "OBQNY_vIHGU",
-     "t": "Israel, Pharaoh, and Redemption",
+     "v": "w2h_o5vLcVM",
+     "t": "What happens when the denier and the betrayer meet face-to-face after Jesus' arrest?",
      "start": 0,
      "end": 0,
-     "verse": "Exodus 6:6",
-     "verseText": "Therefore tell the children of Israel, ‘I am Yahweh, and I will bring you out from under the burdens of the Egyptians, and I will rid you out of their bondage, and I will redeem you with an outstretched arm, and with great judgments."
+     "verse": "Hebrews 4:12",
+     "a": "The Chosen"
     },
     {
-     "v": "2g_3FNjSGHU",
-     "t": "The Blood of the Lamb",
+     "v": "UL30AiuLdrc",
+     "t": "Reasonable? Sure. Inconvenient for Andrew? Definitely.",
      "start": 0,
      "end": 0,
-     "verse": "John 1:29",
-     "verseText": "The next day, he saw Jesus coming to him, and said, “Behold, the Lamb of God, who takes away the sin of the world!"
+     "verse": "Psalm 119:105",
+     "a": "The Chosen"
     },
     {
-     "v": "uTbIEwwncNM",
-     "t": "The Year of Jubilee and Redemption",
+     "v": "UTd6-zgHgdo",
+     "t": "They see a blasphemous rebel. She sees her little boy.",
      "start": 0,
      "end": 0,
-     "verse": "Leviticus 25:10",
-     "verseText": "You shall make the fiftieth year holy, and proclaim liberty throughout the land to all its inhabitants. It shall be a jubilee to you; and each of you shall return to his own property, and each of you shall return to his family."
+     "verse": "2 Timothy 3:16",
+     "a": "The Chosen"
+    },
+    {
+     "v": "KCXLH3hE2lU",
+     "t": "It Doesn’t Get Any Darker",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 4:12",
+     "a": "The Chosen"
     }
    ]
   },
   {
-   "id": "teen-spoken",
-   "title": "Spoken Gospel: Big Bible Questions",
-   "channel": "Spoken Gospel",
-   "row": "teen",
-   "count": 9,
-   "poster": "https://i.ytimg.com/vi/0nnshX1UoIE/hqdefault.jpg",
+   "id": "teen-for-king-country",
+   "title": "for KING + COUNTRY",
+   "channel": "for KING + COUNTRY",
+   "cid": "UCeqMRt_qlZOAfQ_fDxc0D4g",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/lxzUkXcXgpk/hqdefault.jpg",
    "audience": "teen",
    "local": true,
    "episodes": [
     {
-     "v": "0nnshX1UoIE",
-     "t": "The entire Bible in one sentence.",
+     "v": "lxzUkXcXgpk",
+     "t": "FOMO? 😮 RSVP 👍 ASAP 😲 to reserve a seat..",
      "start": 0,
      "end": 0,
-     "verse": "Luke 24:27",
-     "verseText": "Beginning from Moses and from all the prophets, he explained to them in all the Scriptures the things concerning himself."
+     "verse": "Psalm 96:1",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "iKy8PDcPGUM",
-     "t": "Is there a difference between the God of the Old Testament and New Testament?",
+     "v": "6bM4Z7MB1pc",
+     "t": "the Christmas aliens 👽 have landed",
      "start": 0,
      "end": 0,
-     "verse": "Hebrews 13:8",
-     "verseText": "Jesus Christ is the same yesterday, today, and forever."
+     "verse": "Colossians 3:16",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "u9WcU-qkflI",
-     "t": "Does a good God wait to answer prayers?",
+     "v": "hse_GXL9LUA",
+     "t": "Christmas movie night just got a little more exciting! 🎄🥁",
      "start": 0,
      "end": 0,
-     "verse": "Psalm 13:1",
-     "verseText": "For the Chief Musician. A Psalm by David. How long, Yahweh? Will you forget me forever? How long will you hide your face from me?"
+     "verse": "Psalm 34:1",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "mRp1EzOi-8w",
-     "t": "What is Jeremiah 29:11 really saying?",
+     "v": "n4vsNLYxKc8",
+     "t": "Acoustic ‘Little Drummer Boy’ from 2020? 🥁",
      "start": 0,
      "end": 0,
-     "verse": "Jeremiah 29:11",
-     "verseText": "For I know the thoughts that I think toward you,” says Yahweh, “thoughts of peace, and not of evil, to give you hope and a future."
+     "verse": "Psalm 96:1",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "uci6Ip4r2Ck",
-     "t": "Can we sin so much that grace runs out?",
+     "v": "TUXeXFVvE0k",
+     "t": "generally speaking you’re 6️⃣",
      "start": 0,
      "end": 0,
-     "verse": "Romans 5:20",
-     "verseText": "The law came in that the trespass might abound; but where sin abounded, grace abounded more exceedingly,"
+     "verse": "Colossians 3:16",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "5FfOSGk63WA",
-     "t": "A book about God that never mentions God.",
+     "v": "gVGqjMYWUXg",
+     "t": "DRUMMER BOY The Movie returns to theaters by popular demand",
      "start": 0,
      "end": 0,
-     "verse": "Esther 4:14",
-     "verseText": "For if you remain silent now, then relief and deliverance will come to the Jews from another place, but you and your father’s house will perish. Who knows if you haven’t come to the kingdom for such a time as this?”"
+     "verse": "Psalm 34:1",
+     "a": "for KING + COUNTRY"
     },
     {
-     "v": "rxuckcXZgWA",
-     "t": "Why did Jesus ride into Jerusalem on a donkey?",
+     "v": "OJfT0Cn5BDQ",
+     "t": "Little Drummer Boy",
      "start": 0,
      "end": 0,
-     "verse": "Zechariah 9:9",
-     "verseText": "Rejoice greatly, daughter of Zion! Shout, daughter of Jerusalem! Behold, your King comes to you! He is righteous, and having salvation; lowly, and riding on a donkey, even on a colt, the foal of a donkey."
-    },
-    {
-     "v": "pZW1LP9giGI",
-     "t": "Why did Jesus clear the temple courts?",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 21:13",
-     "verseText": "He said to them, “It is written, ‘My house shall be called a house of prayer,’ but you have made it a den of robbers!”"
-    },
-    {
-     "v": "hfSwiVlZhjo",
-     "t": "Why did Jesus curse a fig tree?",
-     "start": 0,
-     "end": 0,
-     "verse": "Mark 11:22-23",
-     "verseText": "Jesus answered them, “Have faith in God. For most certainly I tell you, whoever may tell this mountain, ‘Be taken up and cast into the sea,’ and doesn’t doubt in his heart, but believes that what he says is happening, he shall have whatever he says."
+     "verse": "Psalm 96:1",
+     "a": "for KING + COUNTRY"
     }
    ]
   },
   {
-   "id": "teen-impact",
-   "title": "Impact Video Ministries: Does God Exist? + Bible Stories",
+   "id": "teen-forrest-frank",
+   "title": "Forrest Frank",
+   "channel": "Forrest Frank",
+   "cid": "UCLtNLP4wxWCVUv8bSgIfNvw",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/U92JMy6KBmU/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "U92JMy6KBmU",
+     "t": "24 DAYS OF JESUS (Day 18, Luke 18)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "EX9XvkyVP18",
+     "t": "24 DAYS OF JESUS (Day 17, Luke 17)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "vfp2GZLSyPs",
+     "t": "24 DAYS OF JESUS (Day 16, Luke 16)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "bKpjqyD0ETQ",
+     "t": "24 DAYS OF JESUS (Day 15, Luke 15)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "yl-Mp0tiN_o",
+     "t": "Girls asks to dance on stage 😅",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "O9TyGmvYDhE",
+     "t": "24 DAYS OF JESUS (Day 14, Luke 14)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Forrest Frank"
+    },
+    {
+     "v": "rQTIg0utJmo",
+     "t": "24 DAYS OF JESUS (Day 13, Luke 13)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Forrest Frank"
+    }
+   ]
+  },
+  {
+   "id": "teen-tobymac",
+   "title": "TobyMac",
+   "channel": "TobyMac",
+   "cid": "UCl_X3EjSITWnwFVsq0hUvew",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/m9NiXWkvFeQ/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "m9NiXWkvFeQ",
+     "t": "Christmas Hits Different",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "TobyMac"
+    },
+    {
+     "v": "q1L51EpPt9g",
+     "t": "Light Of Christmas",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "TobyMac"
+    },
+    {
+     "v": "PGCa1OLOk_Q",
+     "t": "The Hard Times",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "TobyMac"
+    },
+    {
+     "v": "NzFXzFshF14",
+     "t": "If Christmas Hits Different",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "TobyMac"
+    },
+    {
+     "v": "BDVTNrc6JEA",
+     "t": "Bring On The Holidays",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "TobyMac"
+    },
+    {
+     "v": "iNaK5_F6H_c",
+     "t": "The Hard Times Official Music Video is out now",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "TobyMac"
+    },
+    {
+     "v": "SPr3MOkrT5Q",
+     "t": "Help is on the way 🔥",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "TobyMac"
+    }
+   ]
+  },
+  {
+   "id": "teen-brandon-lake",
+   "title": "Brandon Lake",
+   "channel": "Brandon Lake",
+   "cid": "UCUvrv1Ox5rRwzG-SHCN7zrg",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/Ut3qqC4dp64/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Ut3qqC4dp64",
+     "t": "In a wild way, these songs go together…",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "m4S8h1DRv9Q",
+     "t": "Will be singing this one for a long time",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "ClGkk130pr4",
+     "t": "Come worship with me for a minute.",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "4vccTIoWm2c",
+     "t": "Anybody else ever feel like everything really does just come back to...Do I trust God?",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "AsBvVK4Wki8",
+     "t": "I'm gonna praise!!!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "7Pl0H4C3ec4",
+     "t": "YOU ARE THE LORD.",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Brandon Lake"
+    },
+    {
+     "v": "tDgWWnBuywI",
+     "t": "Amen.",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Brandon Lake"
+    }
+   ]
+  },
+  {
+   "id": "teen-impact-video-ministries",
+   "title": "Impact Video Ministries",
    "channel": "Impact Video Ministries",
-   "row": "teen",
-   "count": 9,
-   "poster": "https://i.ytimg.com/vi/E1dtPY7v-Xs/hqdefault.jpg",
+   "cid": "UCTsRTfwxwj4_ep_MNM17lqg",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/WvFKMyO854E/hqdefault.jpg",
    "audience": "teen",
    "local": true,
    "episodes": [
     {
-     "v": "E1dtPY7v-Xs",
-     "t": "Does God Exist? Here Are the Top Arguments for His Existence",
+     "v": "WvFKMyO854E",
+     "t": "How to Use the Inductive Bible Study Method- SIMPLIFIED",
      "start": 0,
      "end": 0,
-     "verse": "Romans 1:20",
-     "verseText": "For the invisible things of him since the creation of the world are clearly seen, being perceived through the things that are made, even his everlasting power and divinity, that they may be without excuse."
+     "verse": "Jeremiah 29:13",
+     "a": "Impact Video Ministries"
     },
     {
-     "v": "57mM-pod7EU",
-     "t": "The Universe Had a Beginning, But What Caused It? #CreationArgument #GodExists",
-     "start": 0,
-     "end": 0,
-     "verse": "Genesis 1:1",
-     "verseText": "In the beginning, God created the heavens and the earth."
-    },
-    {
-     "v": "xPzR_kNYn4M",
-     "t": "Why Are We Here? The Creation Argument Explained!",
-     "start": 0,
-     "end": 0,
-     "verse": "Isaiah 43:7",
-     "verseText": "everyone who is called by my name, and whom I have created for my glory, whom I have formed, yes, whom I have made.’”"
-    },
-    {
-     "v": "fW-4ARfg_Ng",
-     "t": "The Bible Describes a Fire-Breathing Dinosaur?",
-     "start": 0,
-     "end": 0,
-     "verse": "Job 40:15",
-     "verseText": "“See now behemoth, which I made as well as you. He eats grass as an ox."
-    },
-    {
-     "v": "AhQzKV9ge0Y",
-     "t": "Jonah's Dark Secret: Why He Hated Nineveh",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 4:2",
-     "verseText": "He prayed to Yahweh, and said, “Please, Yahweh, wasn’t this what I said when I was still in my own country? Therefore I hurried to flee to Tarshish, for I knew that you are a gracious God and merciful, slow to anger, and abundant in loving kindness, and you relent of doing harm."
-    },
-    {
-     "v": "qXyEzRksTuA",
-     "t": "The 8-Word Sermon That Converted a City!",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 3:5",
-     "verseText": "The people of Nineveh believed God; and they proclaimed a fast and put on sackcloth, from their greatest even to their least."
-    },
-    {
-     "v": "WacZWLVkg5c",
-     "t": "Unbelievable Grace: Nineveh's Miraculous Repentance",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 3:10",
-     "verseText": "God saw their works, that they turned from their evil way. God relented of the disaster which he said he would do to them, and he didn’t do it."
-    },
-    {
-     "v": "9HO7HzQdpag",
-     "t": "Misunderstood and Overlooked: Who Is the Holy Spirit?",
-     "start": 0,
-     "end": 0,
-     "verse": "John 14:26",
-     "verseText": "But the Counselor, the Holy Spirit, whom the Father will send in my name, will teach you all things, and will remind you of all that I said to you."
-    },
-    {
-     "v": "DO5iC17ykxc",
-     "t": "The Gospel: God’s Power for Salvation!",
-     "start": 0,
-     "end": 0,
-     "verse": "Romans 1:16",
-     "verseText": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
-    }
-   ]
-  },
-  {
-   "id": "teen-switch",
-   "title": "Switch Youth: Faith, Identity & Doubts",
-   "channel": "Switch Youth",
-   "row": "teen",
-   "count": 10,
-   "poster": "https://i.ytimg.com/vi/Yrkw_Hhwq3Q/hqdefault.jpg",
-   "audience": "teen",
-   "local": true,
-   "episodes": [
-    {
-     "v": "Yrkw_Hhwq3Q",
-     "t": "When You Have Doubts and Questions",
-     "start": 0,
-     "end": 0,
-     "verse": "Mark 9:24",
-     "verseText": "Immediately the father of the child cried out with tears, “I believe. Help my unbelief!”"
-    },
-    {
-     "v": "tp0AHkqz0Ao",
-     "t": "How to handle your hardest questions with God",
-     "start": 0,
-     "end": 0,
-     "verse": "James 1:5",
-     "verseText": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach, and it will be given to him."
-    },
-    {
-     "v": "OjJTfebWZ38",
-     "t": "Your Questions Are Never Too Big for God",
-     "start": 0,
-     "end": 0,
-     "verse": "Jeremiah 33:3",
-     "verseText": "‘Call to me, and I will answer you, and will show you great and difficult things, which you don’t know.’"
-    },
-    {
-     "v": "kmOuqwExYEI",
-     "t": "Ever Feel Like You Have to Be Perfect?",
-     "start": 0,
-     "end": 0,
-     "verse": "2 Corinthians 12:9",
-     "verseText": "He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me."
-    },
-    {
-     "v": "pdtMfo3HuNs",
-     "t": "Confessions of a Chronic People-Pleaser Who Just Wants to Be Enough",
-     "start": 0,
-     "end": 0,
-     "verse": "Galatians 1:10",
-     "verseText": "For am I now seeking the favor of men, or of God? Or am I striving to please men? For if I were still pleasing men, I wouldn’t be a servant of Christ."
-    },
-    {
-     "v": "AFqNvOj22gY",
-     "t": "Trying to Fit In Can Effect Your Faith",
-     "start": 0,
-     "end": 0,
-     "verse": "Romans 12:2",
-     "verseText": "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."
-    },
-    {
-     "v": "fV2Jq9-sq3Y",
-     "t": "Don't let your algorithm define you.",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 119:37",
-     "verseText": "Turn my eyes away from looking at worthless things. Revive me in your ways."
-    },
-    {
-     "v": "vRx7Jm1FYI8",
-     "t": "Letting Go of Who You Used to Be",
-     "start": 0,
-     "end": 0,
-     "verse": "2 Corinthians 5:17",
-     "verseText": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
-    },
-    {
-     "v": "n4BIBjLbpDU",
-     "t": "Talking about Jesus without it being weird",
-     "start": 0,
-     "end": 0,
-     "verse": "Romans 1:16",
-     "verseText": "For I am not ashamed of the Good News of Christ, because it is the power of God for salvation for everyone who believes, for the Jew first, and also for the Greek."
-    },
-    {
-     "v": "KL8mzwZrmGU",
-     "t": "How to Share Your Faith Every Day",
+     "v": "Vq5UVay5AAI",
+     "t": "I Tried 10 Bible Study Methods. Here's What Actually Helped.",
      "start": 0,
      "end": 0,
      "verse": "1 Peter 3:15",
-     "verseText": "But sanctify the Lord God in your hearts. Always be ready to give an answer to everyone who asks you a reason concerning the hope that is in you, with humility and fear,"
+     "a": "Impact Video Ministries"
+    },
+    {
+     "v": "ahw-6_222MM",
+     "t": "Help me share the gospel. Watch and share this video",
+     "start": 0,
+     "end": 0,
+     "verse": "James 1:5",
+     "a": "Impact Video Ministries"
+    },
+    {
+     "v": "CgvRzQeE-eU",
+     "t": "Is Your View of Christianity CORRECT? Take this Quiz",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:13",
+     "a": "Impact Video Ministries"
+    },
+    {
+     "v": "ZiKbAMg6Oa8",
+     "t": "What you NEED to know about Evangelism",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "a": "Impact Video Ministries"
+    },
+    {
+     "v": "ocjJWWP51Wo",
+     "t": "What you NEED to know about DEATH",
+     "start": 0,
+     "end": 0,
+     "verse": "James 1:5",
+     "a": "Impact Video Ministries"
+    },
+    {
+     "v": "wDL6a8DqHu8",
+     "t": "What you NEED to know before it's TOO LATE",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:13",
+     "a": "Impact Video Ministries"
     }
    ]
   },
   {
-   "id": "teen-cliffe",
-   "title": "Cliffe Knechtle: Big Questions",
-   "channel": "Give Me An Answer (Cliffe Knechtle)",
-   "row": "teen",
-   "count": 5,
-   "poster": "https://i.ytimg.com/vi/YJtKfZE_GL0/hqdefault.jpg",
+   "id": "teen-passion-music",
+   "title": "Passion Music",
+   "channel": "Passion Music",
+   "cid": "UCsh-HOmo0Fk_5uq1kut8dWw",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/acPMwFX9uck/hqdefault.jpg",
    "audience": "teen",
    "local": true,
    "episodes": [
     {
-     "v": "YJtKfZE_GL0",
-     "t": "Stuart & Cliffe Knechtle I Are The New Testament Gospels A Scam?",
+     "v": "acPMwFX9uck",
+     "t": "This Sunday our house is coming together at The FIVE",
      "start": 0,
      "end": 0,
-     "verse": "2 Peter 1:16",
-     "verseText": "For we didn’t follow cunningly devised fables when we made known to you the power and coming of our Lord Jesus Christ, but we were eyewitnesses of his majesty."
+     "verse": "Psalm 96:1",
+     "a": "Passion Music"
     },
     {
-     "v": "Pc7o1i0VkUg",
-     "t": "Is God Silent Today?",
+     "v": "UF9WHgYZik8",
+     "t": "Come unbox some Passion Music apparel with us 👀",
      "start": 0,
      "end": 0,
-     "verse": "Psalm 46:10",
-     "verseText": "“Be still, and know that I am God. I will be exalted among the nations. I will be exalted on the earth.”"
+     "verse": "Colossians 3:16",
+     "a": "Passion Music"
+    },
+    {
+     "v": "5mdWrdQW0WE",
+     "t": "His Name is GREAT and WORTHY! 👑",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Passion Music"
+    },
+    {
+     "v": "KLNVyTneXZo",
+     "t": "There is nothing like gathering to worship Jesus together. @passionconferences",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Passion Music"
+    },
+    {
+     "v": "P21OePfr-To",
+     "t": "Christ will reign forevermore ❤️‍🔥",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Passion Music"
+    },
+    {
+     "v": "u9y450fDUkU",
+     "t": "All for His name and His renown. 🙌 ​⁠",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Passion Music"
+    },
+    {
+     "v": "5-RUr9OzqGU",
+     "t": "We love getting to sing new songs for the first time with our @PassionCityChurch  family!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Passion Music"
+    }
+   ]
+  },
+  {
+   "id": "teen-tauren-wells",
+   "title": "Tauren Wells",
+   "channel": "Tauren Wells",
+   "cid": "UCl298kDkGWHc4MTjmSu4BAQ",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/wbYA5R-Ecb8/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "wbYA5R-Ecb8",
+     "t": "We didn’t set out to make a “worship” album, but God had other plans!",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "qMZrQ8sysVM",
+     "t": "GOD’S STILL MOVING! Let’s blow up this gofundme! We’re all praying for you, Landon!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "Q-UxFEZwPK0",
+     "t": "PRAISE is all HE wants you to bring!! Love  getting to collab with the fam over at @gatewayworship",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "1fJu7DXzp3w",
+     "t": "What do you need to COME ALIVE again in your life? Throw it in the comments & lets believe TOGETHER!",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "wSig6WiEUko",
+     "t": "Yo! 🛑 and worship with me and my guy @sephschlueter!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "fQUrHdJLCYY",
+     "t": "This is what a miracle feels like… 🙏🏽🫶🏽",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Tauren Wells"
+    },
+    {
+     "v": "pGM7iTNvCmI",
+     "t": "@tashacobbs didn’t have to show up like this for the LIVE record, but I’m glad she did!!",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Tauren Wells"
+    }
+   ]
+  },
+  {
+   "id": "teen-bryce-crawford",
+   "title": "Bryce Crawford",
+   "channel": "Bryce Crawford",
+   "cid": "UCwqcxRCuUxVMQ3Cxn3P2T3Q",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/L68ttVeX9gE/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "L68ttVeX9gE",
+     "t": "A Group of Christians Stops to Pray for Bryce",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "S6TheJY8pSw",
+     "t": "Why Doesn't a Good God Stop Every Tragedy?",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Timothy 4:12",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "AwJ1qUzyX7c",
+     "t": "Why God Might Not Take Your Pain Away",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "cXjXyuQ8-OI",
+     "t": "Is God Responsible for What He Allows?",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "eYrZOx88lpY",
+     "t": "Death Isn’t the End for Christians",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Timothy 4:12",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "eyslMwMKcYo",
+     "t": "Why Would God Let Kids Get Cancer?",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "a": "Bryce Crawford"
+    },
+    {
+     "v": "EYP0Op1QhFk",
+     "t": "Does God Cause Kids to Get Cancer?",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Bryce Crawford"
+    }
+   ]
+  },
+  {
+   "id": "teen-josiah-queen",
+   "title": "Josiah Queen",
+   "channel": "Josiah Queen",
+   "cid": "UCKPq4gV4VztdRwGOBRYkP6A",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/SEjTqXAGjQo/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "SEjTqXAGjQo",
+     "t": "Josiah Queen, The Lofi Christian - demons (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "gEXxrzJ6iZ0",
+     "t": "Josiah Queen, The Lofi Christian - My Promised Land (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "4jy6uGCfz_4",
+     "t": "Josiah Queen, The Lofi Christian - Watch Your Mouth (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "3dj9QyNkz9Y",
+     "t": "Josiah Queen, The Lofi Christian - Dusty Bibles (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "QCIr_WSdh3I",
+     "t": "Josiah Queen, The Lofi Christian - Garden in Manhattan (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "MTHMeXlwLeA",
+     "t": "Josiah Queen, The Lofi Christian - The Prodigal (Lofi)(Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Josiah Queen"
+    },
+    {
+     "v": "2FGobO6enhQ",
+     "t": "Josiah Queen, The Lofi Christian - Two Wooden Beams (Lofi) (Official Visualizer)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Josiah Queen"
+    }
+   ]
+  },
+  {
+   "id": "teen-sadie-robertson-huff",
+   "title": "Sadie Robertson Huff",
+   "channel": "Sadie Robertson Huff",
+   "cid": "UCl2vodgsQPqVhbZNGNyjUiQ",
+   "row": "teen_life",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/sAvjZrQ6qt4/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "sAvjZrQ6qt4",
+     "t": "What My Dad Told Me Before the Cameras Ever Rolled | Sadie Robertson Huff | Willie & Korie Robertson",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5-6",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "sYnLPTv10oc",
+     "t": "I Hit Every Life Goal & Still Felt Empty | Sadie & Christian Huff | Nick & Stef Bare",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:6-7",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "fZ_JhIDR7H0",
+     "t": "I Don’t Have to Wait to Live Out My Faith | Sadie & Christian Huff | Louie & Shelley Giglio",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:11",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "k9vmzgt-tSM",
+     "t": "How to Rewire Your Brain & Renew Your Mind | Sadie Robertson Huff | Dr. Lee Warren",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5-6",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "hqmdYhgR_QI",
+     "t": "Loving God Doesn’t Mean Knowing Every Answer | Sadie Robertson Huff | Lisa Harper",
+     "start": 0,
+     "end": 0,
+     "verse": "Philippians 4:6-7",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "wJRkxScJGKA",
+     "t": "A Thrill of Hope | Sadie Robertson Huff | LO Conference 2026",
+     "start": 0,
+     "end": 0,
+     "verse": "Jeremiah 29:11",
+     "a": "Sadie Robertson Huff"
+    },
+    {
+     "v": "A3wpS0ME4w8",
+     "t": "The Savannah Bananas Gave My Old Dream New Life | Sadie & Christian Huff | Coach RAC",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5-6",
+     "a": "Sadie Robertson Huff"
+    }
+   ]
+  },
+  {
+   "id": "teen-elevation-rhythm",
+   "title": "ELEVATION RHYTHM",
+   "channel": "ELEVATION RHYTHM",
+   "cid": "UCQkkUENA70kTn495yEj6TwQ",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/SVgNvuSVSQk/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "SVgNvuSVSQk",
+     "t": "dancing on the grave that I once lived in 😭🙌🏽",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "Ythm1WQDSGo",
+     "t": "TYJ 🙌🏽",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "bQmXWw9vUdw",
+     "t": "JESUS IS OUR SALVATION",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "R-N9p4R__KI",
+     "t": "I THINK THE ROOM IS READY FOR A MIRACLE",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "WaQfvERW2go",
+     "t": "Thank You Jesus for what You did on the cross 😭",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "SuvNJvqCjm8",
+     "t": "this moment from puerto rico 🙌🏽😭",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "ELEVATION RHYTHM"
+    },
+    {
+     "v": "cCEo7WJkQ7g",
+     "t": "MORE OF YOU LORD",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "ELEVATION RHYTHM"
+    }
+   ]
+  },
+  {
+   "id": "teen-hulvey",
+   "title": "Hulvey",
+   "channel": "Hulvey",
+   "cid": "UCSElgBsypNDYOTRWBo1sNRA",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/LRLegC80lYk/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "LRLegC80lYk",
+     "t": "DEAR MR GRADUATION,",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Hulvey"
+    },
+    {
+     "v": "1KVYKCwtmHs",
+     "t": "Hulvey, Kijan Boone - RICH LIKE THI$ (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Hulvey"
+    },
+    {
+     "v": "4yVDyM8bTUA",
+     "t": "Hulvey - FOREVER SHINE (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Hulvey"
+    },
+    {
+     "v": "8G9l9y0FRPA",
+     "t": "Hulvey, Connor Price - AUTOMATIC (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Hulvey"
+    },
+    {
+     "v": "96BXtZ6Rq2I",
+     "t": "Hulvey - RACHAEL'S INTERLUDE (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Hulvey"
+    },
+    {
+     "v": "C6hw3pXcQqI",
+     "t": "Hulvey - $EPARATION (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 96:1",
+     "a": "Hulvey"
+    },
+    {
+     "v": "DRw6smIfKO4",
+     "t": "Hulvey, DC3 - AMERICAN IDOLZ (Official Lyric Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Colossians 3:16",
+     "a": "Hulvey"
+    }
+   ]
+  },
+  {
+   "id": "teen-switch-youth",
+   "title": "Switch Youth",
+   "channel": "Switch Youth",
+   "cid": "UC5ft8HAMIhEb6CJzNq2XY-Q",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/5aI0flCZvHE/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "5aI0flCZvHE",
+     "t": "Life Could be Different With This Kind of Hope",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Timothy 4:12",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "jPCaC1gjp3I",
+     "t": "The Only One Who Deserves Your Worship",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "sy6nB727Zhg",
+     "t": "Context Changes Everything in the Bible!",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Timothy 2:15",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "rEqWiJluO5k",
+     "t": "We’re Supposed to Ask Questions When We Read the Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Acts 17:11",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "Nrmbc6UxvJ8",
+     "t": "When Was the Last Time You Acknowledged Jesus This Way?",
+     "start": 0,
+     "end": 0,
+     "verse": "Romans 1:16",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "ivAef45sW30",
+     "t": "Jesus Has Power and Authority",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 28:18",
+     "a": "Switch Youth"
+    },
+    {
+     "v": "K3c9ktx8cHc",
+     "t": "Why context is everything when reading the Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Timothy 4:12",
+     "a": "Switch Youth"
+    }
+   ]
+  },
+  {
+   "id": "teen-spoken-gospel",
+   "title": "Spoken Gospel",
+   "channel": "Spoken Gospel",
+   "cid": "UCFOwIsXQ-MN3MkYIagbfPNw",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/uEUVerMyTy8/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "uEUVerMyTy8",
+     "t": "Why We Went to Mexico City",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Timothy 3:16",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "NJpYXLjbs70",
+     "t": "Everywhere There Is a Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 4:12",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "t-lGFvPb2G0",
+     "t": "Reading Plans That Follow One Theme Through the Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "XNs_8jACTeM",
+     "t": "A More Ancient Way to Read the Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Timothy 3:16",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "OlmzpPC7eAo",
+     "t": "Immanuel | 30 of 30 Pictures of Jesus",
+     "start": 0,
+     "end": 0,
+     "verse": "Hebrews 4:12",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "wpsHaLxRXQg",
+     "t": "Son of Man | 29 of 30 Pictures of Jesus",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Spoken Gospel"
+    },
+    {
+     "v": "jTrthEZEJYk",
+     "t": "King of Kings | 28 of 30 Pictures of Jesus",
+     "start": 0,
+     "end": 0,
+     "verse": "2 Timothy 3:16",
+     "a": "Spoken Gospel"
+    }
+   ]
+  },
+  {
+   "id": "teen-lecrae",
+   "title": "Lecrae",
+   "channel": "Lecrae",
+   "cid": "UCxuwb_eErNh6okiCGhIf7ww",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/cV8JDZYZFW8/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "cV8JDZYZFW8",
+     "t": "Out on all audio platforms now. Catch it on YouTube today at 3 PM EST. See you then.",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "gC36l7RqJso",
+     "t": "“You can’t go and try to force a people out of their culture”❗️",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "FWvIUYEG9IU",
+     "t": "“Purposes are temporary and focus on that which is eternal. Which is THE PERSON”❗️🤯",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "MgWa7HpiTY0",
+     "t": "“Remember, your job is not to feed the 5,000. It’s only to provide the loaves and fish.” 😳",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "HcbqzD8L59Y",
+     "t": "“Why wouldn’t angels represent the totality of Gods creation?” 🤔",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "vHenv7bXI-E",
+     "t": "We have to be aware of our weaknesses because that’s where the enemy wants to attacks us❗️😳",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    },
+    {
+     "v": "TK9PUzSew0M",
+     "t": "“My sheep listen to my voice; I know them, and they follow me.”‭‭John‬ ‭10‬:‭27‬ ‭‼️",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "Lecrae"
+    }
+   ]
+  },
+  {
+   "id": "teen-give-me-an-answer-with-stuar",
+   "title": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "channel": "Give Me An Answer with Stuart & Cliffe Knechtle",
+   "cid": "UCKr-liguaGWMf3f94eQXsug",
+   "row": "teen_faith",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/Pc7o1i0VkUg/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Pc7o1i0VkUg",
+     "t": "Is God Silent Today? | Stuart Knechtle | Give Me An Answer",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
     },
     {
      "v": "4gm_G41I9MI",
-     "t": "True Faith Requires A Heart Change",
+     "t": "True Faith Requires A Heart Change | Stuart Knechtle | Give Me An Answer",
      "start": 0,
      "end": 0,
-     "verse": "Romans 10:9-10",
-     "verseText": "that if you will confess with your mouth that Jesus is Lord and believe in your heart that God raised him from the dead, you will be saved. For with the heart one believes resulting in righteousness; and with the mouth confession is made resulting in salvation."
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
     },
     {
-     "v": "KeB_s5AFzas",
-     "t": "Stuart & Cliffe Knechtle I Why Does Obedience Feel So Difficult?",
+     "v": "b1-k66OkIRg",
+     "t": "Stuart Knechtle | You Have To Have Faith That The Sun Will Rise Tomorrow? | Give Me An Answer",
      "start": 0,
      "end": 0,
-     "verse": "John 14:15",
-     "verseText": "If you love me, keep my commandments."
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
     },
     {
-     "v": "fI4OvpzvvAo",
-     "t": "Stuart & Cliffe Knechtle I Can A Christian Play GTA6?",
+     "v": "fGsOF3v8IAI",
+     "t": "Stuart Knechtle | Does Self-Worth Come From Others Or from God? | Give Me An Answer",
      "start": 0,
      "end": 0,
-     "verse": "Philippians 4:8",
-     "verseText": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report: if there is any virtue and if there is anything worthy of praise, think about these things."
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
+    },
+    {
+     "v": "79SgDoIQODU",
+     "t": "Do Atheists Want To Play God? |Stuart Knechtle | Give Me an Answer",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
+    },
+    {
+     "v": "nnFJDZZoyD8",
+     "t": "Stuart Knechtle | Why Didn't God Stop the Devil? | Give Me An Answer",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
+    },
+    {
+     "v": "yrA8DzPiIak",
+     "t": "Stuart Knechtle | The Average American Does Not Know What The Bible Teaches | Give Me an Answer",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Peter 3:15",
+     "a": "Give Me An Answer with Stuart & Cliffe Knechtle"
+    }
+   ]
+  },
+  {
+   "id": "teen-kb",
+   "title": "KB",
+   "channel": "KB",
+   "cid": "UCLmpl4oo00sMvNv9N3H7Vew",
+   "row": "teen_music",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/Rq6EqUW9s3E/hqdefault.jpg",
+   "audience": "teen",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Rq6EqUW9s3E",
+     "t": "KB, Kaden Jordan, WHATUPRG - SPEAK THRU ME! (Music Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "YCODhzPFAqI",
+     "t": "KB - THIS CANNOT BE SOLD (Music Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "8Aw6MJU60kc",
+     "t": "KB - GOD CAME THROUGH (Audio Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "W4HZPODqP5I",
+     "t": "KB - TOO UNFAZED (Audio Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "xUUOQo7b2bg",
+     "t": "KB, Ben Fuller - FATHER (Audio Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "VBSSwwd7CKU",
+     "t": "KB, Scootie Wop, Bizzle - FLEX (Audio Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
+    },
+    {
+     "v": "yDTOss7AkY8",
+     "t": "KB, Kaden Jordan, WHATUPRG - SPEAK THRU ME! (Audio Video)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 34:1",
+     "a": "KB"
     }
    ]
   }

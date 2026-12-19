@@ -1,276 +1,287 @@
 {
- "v": "kids-1217w",
+ "v": 2,
+ "builtAt": "2026-12-19",
  "videos": [
   {
-   "v": "0IgtVIwagIM",
-   "t": "Jesus is Born | Stories of the Bible",
-   "a": "Saddleback Kids",
+   "v": "-o4NffPO7O0",
+   "t": "Jesus Taught His Disciples About Humility | Superbook - The Last Supper English Clip",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sbk",
+   "dur": 83,
    "verse": {
-    "ref": "Luke 2:11",
-    "text": "For there is born to you today, in David’s city, a Savior, who is Christ the Lord."
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
    }
   },
   {
-   "v": "MONsib5qQbw",
-   "t": "Baby Moses | Stories of the Bible",
-   "a": "Saddleback Kids",
+   "v": "CCEu6NPRsQ8",
+   "t": "Jesus Heals a Blind Man | Superbook - Jesus Heals the Blind English Clip",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sbk",
+   "dur": 73,
    "verse": {
-    "ref": "Exodus 2:10",
-    "text": "The child grew, and she brought him to Pharaoh’s daughter, and he became her son. She named him Moses, and said, “Because I drew him out of the water.”"
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
    }
   },
   {
-   "v": "c7AqFc02NNM",
-   "t": "David and Jonathan | Stories of the Bible",
-   "a": "Saddleback Kids",
+   "v": "GdZYx3YgGJ0",
+   "t": "Why did John Baptize Jesus? | Superbook - John the Baptist English Clip",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sbk",
+   "dur": 80,
    "verse": {
-    "ref": "1 Samuel 18:3",
-    "text": "Then Jonathan and David made a covenant, because he loved him as his own soul."
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
    }
   },
   {
-   "v": "eoZl7EqQ5NY",
-   "t": "The Triumphal Entry of Jesus",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
+   "v": "RU7yEXFsyTk",
+   "t": "Worship God Even in Hard Times | Superbook - Paul and Silas English Clip",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "songs",
+   "dur": 90,
    "verse": {
-    "ref": "Matthew 21:9",
-    "text": "The multitudes who went in front of him, and those who followed, kept shouting, “Hosanna to the son of David! Blessed is he who comes in the name of the Lord! Hosanna in the highest!”"
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
    }
   },
   {
-   "v": "S6rj9cAJrWE",
-   "t": "Jesus Feeds the 5,000",
-   "a": "Saddleback Kids",
+   "v": "cUt2e_8jmec",
+   "t": "How did a simple cartoon lead to deeper faith and peace at home? #superbook #christianparenting",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sbk",
+   "dur": 100,
    "verse": {
-    "ref": "John 6:35",
-    "text": "Jesus said to them, “I am the bread of life. Whoever comes to me will not be hungry, and whoever believes in me will never be thirsty."
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
    }
   },
   {
-   "v": "uYLHqdSO9OY",
-   "t": "Jesus Calms the Storm",
-   "a": "Saddleback Kids",
+   "v": "bLZkmz2IjFw",
+   "t": "Share God’s Word No Matter What! | Superbook - Paul and Barnabas English Clip",
+   "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sbk",
+   "dur": 78,
    "verse": {
-    "ref": "Mark 4:39-40",
-    "text": "He awoke and rebuked the wind, and said to the sea, “Peace! Be still!” The wind ceased and there was a great calm. He said to them, “Why are you so afraid? How is it that you have no faith?”"
-   }
-  },
-  {
-   "v": "U69Ag6wEyB0",
-   "t": "Jesus Walks on Water | Stories of the Bible",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Matthew 14:27",
-    "text": "But immediately Jesus spoke to them, saying, “Cheer up! It is I! Don’t be afraid.”"
-   }
-  },
-  {
-   "v": "osfQg4yKtq8",
-   "t": "The Good Samaritan (Luke 10:25-37)",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Luke 10:36-37",
-    "text": "Now which of these three do you think seemed to be a neighbor to him who fell among the robbers?” He said, “He who showed mercy on him.” Then Jesus said to him, “Go and do likewise.”"
-   }
-  },
-  {
-   "v": "DJgROx4wFKM",
-   "t": "The Prodigal Son",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Luke 15:20",
-    "text": "“He arose and came to his father. But while he was still far off, his father saw him and was moved with compassion, and ran, fell on his neck, and kissed him."
-   }
-  },
-  {
-   "v": "5BjtbJFz2ug",
-   "t": "Zacchaeus",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Luke 19:10",
-    "text": "For the Son of Man came to seek and to save that which was lost.”"
-   }
-  },
-  {
-   "v": "qzYjy6lhRag",
-   "t": "Noah's Ark",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Genesis 9:13",
-    "text": "I set my rainbow in the cloud, and it will be a sign of a covenant between me and the earth."
-   }
-  },
-  {
-   "v": "WOSadLyqshg",
-   "t": "Jonah and the Fish",
-   "a": "Saddleback Kids",
-   "theme": "stories",
-   "g": "sbk",
-   "verse": {
-    "ref": "Jonah 2:9",
-    "text": "But I will sacrifice to you with the voice of thanksgiving. I will pay that which I have vowed. Salvation belongs to Yahweh.”"
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
    }
   },
   {
    "v": "B0KOZyd1QT8",
    "t": "How did Barnabas meet Paul? 😊 #SuperbookClips",
    "a": "Superbook",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
    "theme": "stories",
-   "g": "sb",
+   "dur": 52,
    "verse": {
     "ref": "Acts 4:36",
     "text": "Joses, who by the apostles was also called Barnabas (which is, being interpreted, Son of Encouragement), a Levite, a man of Cyprus by race,"
    }
   },
   {
-   "v": "3MiYyZ65i9s",
-   "t": "Thomas doubted that Jesus had risen from the dead. 😮 #SuperbookClips",
-   "a": "Superbook",
+   "v": "6YdEq7WvzMY",
+   "t": "Jingle Bells Claymation Style / Christmas songs for KIDS",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 49,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "Ye3p5Hd7NG4",
+   "t": "Jingle Bells / Claymation style / Christmas songs and videos for kids",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 151,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "9BvuBSQf2xg",
+   "t": "A Claymation Christmas by Listener Kids - Away In A Manger",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 122,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "VP0f_Q1DZc0",
+   "t": "Away In A Manger - Claymation Style - Christmas songs for kids",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 44,
+   "verse": {
+    "ref": "Luke 2:12",
+    "text": "This is the sign to you: you will find a baby wrapped in strips of cloth, lying in a feeding trough.”"
+   }
+  },
+  {
+   "v": "tBZkjjWdrsM",
+   "t": "Jesus Loves Me ASL by Listener Kids",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 124,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "2wYE34Cvt_4",
+   "t": "1 Little, 2 Little, 3 Little Angels | Christian Counting Song for Pre-schoolers",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 125,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "n4d0f3zOkaI",
+   "t": "Patriotic Songs For Kids. Celebrate America's 250th Birthday. God Bless America, Yankee Doodle +more",
+   "a": "Listener Kids",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 754,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "S3ZhcauYsBg",
+   "t": "What Kind of Heart Do You Have? ❤️ The Parable of the Good Soil | Bible Stories for Kids",
+   "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "sb",
+   "dur": 398,
    "verse": {
-    "ref": "John 20:29",
-    "text": "Jesus said to him, “Because you have seen me, you have believed. Blessed are those who have not seen and have believed.”"
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
    }
   },
   {
-   "v": "2oZjS3moewI",
-   "t": "Worship God No Matter What | Superbook - Job English Clip",
-   "a": "Superbook",
-   "theme": "worship",
-   "g": "sb",
-   "verse": {
-    "ref": "Job 1:21",
-    "text": "He said, “Naked I came out of my mother’s womb, and naked will I return there. Yahweh gave, and Yahweh has taken away. Blessed be Yahweh’s name.”"
-   }
-  },
-  {
-   "v": "P5ZFn5HegP0",
-   "t": "Chris receives Jesus as his Lord and Savior! ❤️🥹✝️ #SuperbookClips",
-   "a": "Superbook",
+   "v": "41Xxjjfqcdo",
+   "t": "Before the First Christmas, This Baby Was Born to Make a Way for Jesus... | Bible Stories for Kids",
+   "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "sb",
+   "dur": 484,
    "verse": {
-    "ref": "Romans 10:9",
-    "text": "that if you will confess with your mouth that Jesus is Lord and believe in your heart that God raised him from the dead, you will be saved."
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
    }
   },
   {
-   "v": "6Ed7KczAHEY",
-   "t": "Daniel is thrown in the LION'S DEN 🦁😱 #veggietales #shorts",
-   "a": "VeggieTales Official",
-   "theme": "heroes",
-   "g": "vt",
-   "verse": {
-    "ref": "Daniel 6:22",
-    "text": "My God has sent his angel, and has shut the lions’ mouths, and they have not hurt me, because innocence was found in me before him; and also before you, O king, I have done no harm.”"
-   }
-  },
-  {
-   "v": "Ht_meX1Zrok",
-   "t": "A Mess Down In EGYPT! 🐪 #veggietales #shorts",
-   "a": "VeggieTales Official",
+   "v": "000JAjYNRCw",
+   "t": "Why Did the Foolish Builder's House Fall? | Bible Stories for Kids",
+   "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "vt",
+   "dur": 400,
    "verse": {
-    "ref": "Exodus 8:1",
-    "text": "Yahweh spoke to Moses, “Go in to Pharaoh, and tell him, ‘This is what Yahweh says, “Let my people go, that they may serve me."
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
    }
   },
   {
-   "v": "_eSQNs3E5Ks",
-   "t": "Keep Walking! You Won't Knock Down Our Wall! 🏰 #shorts #veggietales",
-   "a": "VeggieTales Official",
-   "theme": "heroes",
-   "g": "vt",
-   "verse": {
-    "ref": "Joshua 6:20",
-    "text": "So the people shouted and the priests blew the trumpets. When the people heard the sound of the trumpet, the people shouted with a great shout, and the wall fell down flat, so that the people went up into the city, every man straight in front of him, and they took the city."
-   }
-  },
-  {
-   "v": "O-S4i44jFaQ",
-   "t": "God Gives Second Chances! 🙏 #veggietales #shorts",
-   "a": "VeggieTales Official",
+   "v": "bAkdhAgbC5c",
+   "t": "How the Paralyzed Man Got Up and Ran Home! | Bible Stories for Kids",
+   "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "vt",
+   "dur": 355,
    "verse": {
-    "ref": "Jonah 3:1",
-    "text": "Yahweh’s word came to Jonah the second time, saying,"
-   }
-  },
-  {
-   "v": "m1Yv1aSsJZU",
-   "t": "Calling people names because they're different is wrong! 🤝 #veggietales",
-   "a": "VeggieTales Official",
-   "theme": "stories",
-   "g": "vt",
-   "verse": {
-    "ref": "Ephesians 4:32",
-    "text": "And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you."
-   }
-  },
-  {
-   "v": "3mYYwdJ3Gy8",
-   "t": "Rejoice! Rejoice! Emmanuel 🙏🎄 #shorts #veggietales",
-   "a": "VeggieTales Official",
-   "theme": "worship",
-   "g": "vt",
-   "verse": {
-    "ref": "Matthew 1:23",
-    "text": "“Behold, the virgin shall be with child, and shall give birth to a son. They shall call his name Immanuel,” which is, being interpreted, “God with us.”"
-   }
-  },
-  {
-   "v": "28uF3_iS44I",
-   "t": "As Long As We're Together, Everything Is Better! 💛 #veggietales #shorts",
-   "a": "VeggieTales Official",
-   "theme": "stories",
-   "g": "vt",
-   "verse": {
-    "ref": "Ecclesiastes 4:9",
-    "text": "Two are better than one, because they have a good reward for their labor."
-   }
-  },
-  {
-   "v": "bDEbFXv6y04",
-   "t": "VeggieTales | Daniel and the Lions' Den",
-   "a": "VeggieTales Official",
-   "theme": "heroes",
-   "g": "vt",
-   "verse": {
-    "ref": "Daniel 6:22",
-    "text": "My God has sent his angel, and has shut the lions’ mouths, and they have not hurt me, because innocence was found in me before him; and also before you, O king, I have done no harm.”"
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
    }
   },
   {
    "v": "iAnwJGvOhRU",
    "t": "What is a Parable? Jesus' Stories Explained 📖 #bible #kids #jesus",
    "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "mn",
+   "dur": 38,
    "verse": {
     "ref": "Matthew 13:34",
     "text": "Jesus spoke all these things in parables to the multitudes; and without a parable, he didn’t speak to them,"
@@ -280,647 +291,5026 @@
    "v": "Je9MOZvSb9A",
    "t": "God helps conquer your giants!",
    "a": "Minno - Bible Stories for Kids",
-   "theme": "heroes",
-   "g": "mn",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 44,
    "verse": {
     "ref": "1 Samuel 17:47",
     "text": "and that all this assembly may know that Yahweh doesn’t save with sword and spear; for the battle is Yahweh’s, and he will give you into our hand.”"
    }
   },
   {
-   "v": "5IGnfGTFrcE",
-   "t": "What did GOD see in David? 💪 👑",
+   "v": "U4NpJf-vI4g",
+   "t": "70 Years Later, God's People Came Home... #kidsbiblestories #inspiration",
    "a": "Minno - Bible Stories for Kids",
-   "theme": "heroes",
-   "g": "mn",
-   "verse": {
-    "ref": "1 Samuel 16:7",
-    "text": "But Yahweh said to Samuel, “Don’t look on his face, or on the height of his stature, because I have rejected him; for I don’t see as man sees. For man looks at the outward appearance, but Yahweh looks at the heart.”"
-   }
-  },
-  {
-   "v": "1QwgFdejtzw",
-   "t": "Where are you going, Jonah?! 🐳",
-   "a": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "mn",
+   "dur": 56,
    "verse": {
-    "ref": "Jonah 1:3",
-    "text": "But Jonah rose up to flee to Tarshish from the presence of Yahweh. He went down to Joppa, and found a ship going to Tarshish; so he paid its fare, and went down into it, to go with them to Tarshish from the presence of Yahweh."
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
    }
   },
   {
-   "v": "vh9V-YieB9g",
-   "t": "That's no ordinary burning bush... 🔥 🙏  #biblestories #kidsvideo",
-   "a": "Minno - Bible Stories for Kids",
+   "v": "YL7U9d505So",
+   "t": "Church at Home | Elementary | Christmas Week 2 - Dec. 12/13",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "mn",
+   "dur": 1012,
    "verse": {
-    "ref": "Exodus 3:4",
-    "text": "When Yahweh saw that he came over to see, God called to him out of the middle of the bush, and said, “Moses! Moses!” He said, “Here I am.”"
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
    }
   },
   {
-   "v": "0K1HiQB5VAw",
-   "t": "Do you know about Solomon's Temple? #bibleforkids",
-   "a": "Minno - Bible Stories for Kids",
+   "v": "uZBfOUurBtc",
+   "t": "Church at Home | Early Childhood | Fruit of the Spirit Week 5 - Nov. 28/29",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "mn",
+   "dur": 1021,
    "verse": {
-    "ref": "1 Kings 6:1",
-    "text": "In the four hundred and eightieth year after the children of Israel had come out of the land of Egypt, in the fourth year of Solomon’s reign over Israel, in the month Ziv, which is the second month, he began to build Yahweh’s house."
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
    }
   },
   {
-   "v": "t5MKsae0tIU",
-   "t": "Would you make the same choice as Solomon? #bible #wisdom #faith",
-   "a": "Minno - Bible Stories for Kids",
-   "theme": "heroes",
-   "g": "mn",
-   "verse": {
-    "ref": "1 Kings 3:9",
-    "text": "Give your servant therefore an understanding heart to judge your people, that I may discern between good and evil; for who is able to judge this great people of yours?”"
-   }
-  },
-  {
-   "v": "kkdLUfb25BE",
-   "t": "How the Holy Spirit came down on Jesus 🕊",
-   "a": "Minno - Bible Stories for Kids",
+   "v": "kQ2OxbxHeJE",
+   "t": "Church at Home | Elementary | Be a Light Week 5 - Nov. 28/29",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "mn",
-   "verse": {
-    "ref": "Matthew 3:16",
-    "text": "Jesus, when he was baptized, went up directly from the water: and behold, the heavens were opened to him. He saw the Spirit of God descending as a dove, and coming on him."
-   }
-  },
-  {
-   "v": "BEoG-fiG_pk",
-   "t": "The day that 3,000 people started following JESUS! 🤩  #biblestories #kidsvideo #christian",
-   "a": "Minno - Bible Stories for Kids",
-   "theme": "stories",
-   "g": "mn",
-   "verse": {
-    "ref": "Acts 2:41",
-    "text": "Then those who gladly received his word were baptized. There were added that day about three thousand souls."
-   }
-  },
-  {
-   "v": "xeY70KTvN6U",
-   "t": "Remember every FRUIT OF THE SPIRIT with this catchy song!",
-   "a": "Minno - Bible Stories for Kids",
-   "theme": "worship",
-   "g": "mn",
-   "verse": {
-    "ref": "Galatians 5:22-23",
-    "text": "But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faith, gentleness, and self-control. Against such things there is no law."
-   }
-  },
-  {
-   "v": "ciJS4qbn0GU",
-   "t": "Did you know God loves when you sing? 🎵💖 #christiankids #faith #jesus",
-   "a": "Minno - Bible Stories for Kids",
-   "theme": "worship",
-   "g": "mn",
-   "verse": {
-    "ref": "Psalm 98:4",
-    "text": "Make a joyful noise to Yahweh, all the earth! Burst out and sing for joy, yes, sing praises!"
-   }
-  },
-  {
-   "v": "DfEY8Yz5a-Q",
-   "t": "Why did God flood the Earth? Sing along and find out! 🎵",
-   "a": "Minno - Bible Stories for Kids",
-   "theme": "stories",
-   "g": "mn",
-   "verse": {
-    "ref": "Genesis 6:22",
-    "text": "Thus Noah did. He did all that God commanded him."
-   }
-  },
-  {
-   "v": "h5RlOoXSQyg",
-   "t": "Jesus Loves Me by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
+   "dur": 821,
    "verse": {
     "ref": "John 3:16",
-    "text": "For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life."
+    "text": "For God so loved the world, that he gave his one and only Son."
    }
   },
   {
-   "v": "cHFDEcsKUzg",
-   "t": "Zacchaeus by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Luke 19:5",
-    "text": "When Jesus came to the place, he looked up and saw him, and said to him, “Zacchaeus, hurry and come down, for today I must stay at your house.”"
-   }
-  },
-  {
-   "v": "OnYp4dVCQv8",
-   "t": "Who Did Swallow Jonah",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Jonah 1:17",
-    "text": "Yahweh prepared a huge fish to swallow up Jonah, and Jonah was in the belly of the fish three days and three nights."
-   }
-  },
-  {
-   "v": "dsDt6S8s7nk",
-   "t": "Joshua Fought the Battle of Jericho by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Joshua 6:20",
-    "text": "So the people shouted and the priests blew the trumpets. When the people heard the sound of the trumpet, the people shouted with a great shout, and the wall fell down flat, so that the people went up into the city, every man straight in front of him, and they took the city."
-   }
-  },
-  {
-   "v": "5AzQhsbkc78",
-   "t": "The Wise Man Built His House Upon the Rock by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Matthew 7:24",
-    "text": "“Everyone therefore who hears these words of mine and does them, I will liken him to a wise man who built his house on the rock."
-   }
-  },
-  {
-   "v": "GrvTLASGkNM",
-   "t": "The B-I-B-L-E by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
+   "v": "LCNAhGEmjOE",
+   "t": "Church at Home | Elementary | Be a Light Week 4 - Nov. 21/22",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 780,
    "verse": {
     "ref": "Psalm 119:105",
     "text": "Your word is a lamp to my feet, and a light for my path."
    }
   },
   {
-   "v": "9VUFJ7FQAhw",
-   "t": "This Little Light of Mine by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
+   "v": "wWmOBIf3nP8",
+   "t": "Church at Home | Elementary | Be a Light Week 3 - Nov. 14/15",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 785,
    "verse": {
-    "ref": "Matthew 5:16",
-    "text": "Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven."
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
    }
   },
   {
-   "v": "bN8stV18TD8",
-   "t": "He's Got the Whole World in His Hands by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Psalm 95:4",
-    "text": "In his hand are the deep places of the earth. The heights of the mountains are also his."
-   }
-  },
-  {
-   "v": "cHuN7YG5n8s",
-   "t": "I've Got the Joy, Joy, Joy by Listener Kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Nehemiah 8:10",
-    "text": "Then he said to them, “Go your way. Eat the fat, drink the sweet, and send portions to him for whom nothing is prepared, for today is holy to our Lord. Don’t be grieved, for the joy of Yahweh is your strength.”"
-   }
-  },
-  {
-   "v": "VP0f_Q1DZc0",
-   "t": "Away In A Manger - Claymation Style - Christmas songs for kids",
-   "a": "Listener Kids",
-   "theme": "worship",
-   "g": "lk",
-   "verse": {
-    "ref": "Luke 2:12",
-    "text": "This is the sign to you: you will find a baby wrapped in strips of cloth, lying in a feeding trough.”"
-   }
-  },
-  {
-   "v": "1qDTclspjd4",
-   "t": "Trust in the Lord - Slugs & Bugs",
-   "a": "Slugs & Bugs",
-   "theme": "worship",
-   "g": "sl",
+   "v": "n7aMT49QcU8",
+   "t": "Church at Home | Early Childhood | Fruit of the Spirit Week 3 - Nov. 14/15",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 919,
    "verse": {
     "ref": "Proverbs 3:5",
-    "text": "Trust in Yahweh with all your heart, and don’t lean on your own understanding."
+    "text": "Trust in Yahweh with all your heart."
    }
   },
   {
-   "v": "nOvMiekbAW4",
-   "t": "Love One Another!",
-   "a": "Slugs & Bugs",
-   "theme": "worship",
-   "g": "sl",
-   "verse": {
-    "ref": "John 13:34",
-    "text": "A new commandment I give to you, that you love one another. Just as I have loved you, you also love one another."
-   }
-  },
-  {
-   "v": "KrX20Hj8r2I",
-   "t": "Jesus Heals 10 Lepers | Bible Story | a Lesson in Thankfulness | GizmoGO! S02 E03",
-   "a": "GizmoGO!",
+   "v": "RdlxlNcmMf0",
+   "t": "Church at Home | Elementary | Be a Light Week 2 - Nov. 7/8",
+   "a": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
    "theme": "stories",
-   "g": "gz",
+   "dur": 833,
    "verse": {
-    "ref": "Luke 17:15-16",
-    "text": "One of them, when he saw that he was healed, turned back, glorifying God with a loud voice. He fell on his face at Jesus’ feet, giving him thanks; and he was a Samaritan."
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "2Y7HqKORaEY",
+   "t": "In the PROMISED LAND, it's gonna be so GRAND! 🎂 #veggietales",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 46,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "sKzU-j3LlYo",
+   "t": "I think you look like Captain Crunch! 🏴‍☠️ #veggietales",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 45,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "p24cyBj1YIw",
+   "t": "The Stuff Mart Rap 📦 #veggietales",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 59,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "_j0CF6LR_t0",
+   "t": "Sharing Always Gets You More! 🙌 VeggieTales: Lyle, The Kindly Viking ⚓️",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 980,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "KTpOa_kEZ34",
+   "t": "Every Song from Madame Blueberry 🫐 VeggieTales 🎁 I'm So Blue, Stuff-Mart, Cheeseburger, Thankfulness",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "songs",
+   "dur": 714,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "UUn9bsu6E14",
+   "t": "You're in CAHOOTS?! 🪩🕺 #veggietales",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 75,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "QyKlG_Gz_SI",
+   "t": "Who Was the REAL Santa Claus? 🎁 VeggieTales Christmas 🎄 Saint Nicholas: A Story Of Joyful Giving",
+   "a": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 2793,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "0SHRgEhB5gw",
+   "t": "✨ Jesus' Miracles and Joseph's Brothers 🤝 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 2956,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "RHeYwjtsE5o",
+   "t": "🦁 Daniel's Lions' Den and Jonah's Whale 🐋 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3037,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "veQOcXQjhuI",
+   "t": "🏠 The Prodigal Son and David vs Goliath 💪 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3034,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "4MfPXP8BdL4",
+   "t": "💪 David and Goliath, Daniel's Lions' Den 🦁 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3069,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "ggWt6rtf4Zk",
+   "t": "🏰 Joshua at Jericho and Moses' Journey 🌊 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3008,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "PqKJdw5bKxk",
+   "t": "🐋 Jonah's Big Fish and the Prodigal Son 🏠 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3029,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "PvZhIFQhbJI",
+   "t": "🤝 The Good Samaritan and Joshua at Jericho 🏰 | The Beginners Bible",
+   "a": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 3005,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "R64_L6WVCvc",
+   "t": "Christmas Surprise | Mr. Music's Christmas Sing-Along | LifeKids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "songs",
+   "dur": 111,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "LKYgLSmk7yA",
+   "t": "It’s Christmas | Mr. Music's Christmas Sing-Along | LifeKids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "songs",
+   "dur": 148,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "3OCBicJAjHQ",
+   "t": "Let's Play | Coming Home Full Story | Bible App for Kids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 363,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "dFKRgZQ6f_M",
+   "t": "1 Peter 1:3 NIRV | Bible Adventure Memory Verse | LifeKids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 47,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "tziqry0Vn9U",
+   "t": "Hebrews 13:16 NLT | Bible Adventure Memory Verse | LifeKids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 39,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "d1ZNC2AhQg0",
+   "t": "Let's Play | Coming Home Story Memory Match Activity | Bible App for Kids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 309,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "vnNyePjflEg",
+   "t": "1 Timothy 3:15 NIRV | Bible Adventure Memory Verse | LifeKids",
+   "a": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 39,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "3WkCdlnH12U",
+   "t": "Kids' Club 4th & 5th Grade | Jesus is Born | Jesus is God With Us",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 727,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "bdFaJLPr3nU",
+   "t": "Kids' Club 4th & 5th Grade | Magi | Jesus Is The Light Of The World",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 641,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "Pb9be14-sk8",
+   "t": "Kids' Club Toddler | Christmas",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 410,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "zySwlzbF7Ag",
+   "t": "Kids' Club K-5th Grade | Shadow World! | God can help me learn from my feelings",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 760,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "DAKCDAelPtM",
+   "t": "Kids' Club K-5th Grade | Lava World! | God can help me learn from my feelings",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 926,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "nDcPURV3YHY",
+   "t": "Kids' Club Toddler | Thankfulness",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 372,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "sZevV1e1-Ys",
+   "t": "Kid's Club 4th/5th Grade | Jesus Feeds 5000 | Jesus Can Do A Lot With a Little!",
+   "a": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 1051,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "oXFdHrgMEac",
+   "t": "This one is for you, mom and dad. #TheChosenAdventures",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 120,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "qNlkDMLo-10",
+   "t": "Jesus knows how to listen. #TheChosenAdventures",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 105,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "2ZlW8zZ1lHM",
+   "t": "Sheep meets the GOAT. #TheChosenAdventures",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 112,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "wHWw-_e0e3A",
+   "t": "Sometimes Abby can be a danger to herself… and Joshua.",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 119,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "PEgLW8kpddk",
+   "t": "Pigeon knows things. #TheChosenAdventures",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 105,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "RCSPKmgkrMI",
+   "t": "Key takeaways: Abba can fish. Torches are lit. What’s up with wasps?",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 104,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "oLp_5YgxtC8",
+   "t": "Spilled flour, a smashed pie, and big questions about faith…",
+   "a": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 66,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "jDRGU-q7DoQ",
+   "t": "“It Came Upon a Midnight Clear” Explained",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 765,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "eMb26e-j8Nk",
+   "t": "Christmas Colors - What Green and Red Really Represent",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 35,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "9uF5xexnbo0",
+   "t": "#15 Christmas White  What It Reveals About Jesus’ Purity",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 49,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "8YdiQS2m-5E",
+   "t": "Frankincense in the Bible - The Meaning Behind the Incense",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 54,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "OzeKBHAlFes",
+   "t": "How Many Wise Men Were There - The Bible’s Surprising Answer",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 52,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "8AsJT7QUydU",
+   "t": "Christmas Colors Explained - Red, Green, and Eternal Life",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 43,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "6H39m6TXA_Y",
+   "t": "Were the Three Wise Men Really Kings - Biblical Truth",
+   "a": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "theme": "stories",
+   "dur": 35,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "vq714FFhF34",
+   "t": "RECAP in 5 Minutes or Less - For the Return of the Chairman!",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 292,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "7vJWaC6Xcec",
+   "t": "The Look and Character Design",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 239,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "E9-D0PaALj4",
+   "t": "A Visual Odyssey",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 186,
+   "verse": {
+    "ref": "Joshua 1:9",
+    "text": "Be strong and courageous. Don't be afraid, for Yahweh your God is with you wherever you go."
+   }
+  },
+  {
+   "v": "Vmmad156I9E",
+   "t": "Animation Legend meets Odyssey!",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 36,
+   "verse": {
+    "ref": "Proverbs 3:5",
+    "text": "Trust in Yahweh with all your heart."
+   }
+  },
+  {
+   "v": "YEyt2qS4e78",
+   "t": "Eugene Meltsner - Adventures in Odyssey Jumpstart - Episode 5",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 406,
+   "verse": {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+   }
+  },
+  {
+   "v": "Ksh8lVtl_io",
+   "t": "Connie Kendall - Adventures in Odyssey Jumpstart - Episode 4",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 421,
+   "verse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son."
+   }
+  },
+  {
+   "v": "mistBKJMNpc",
+   "t": "Mr. Whittaker - Adventures in Odyssey Jumpstart - Episode 3",
+   "a": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "theme": "stories",
+   "dur": 422,
+   "verse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   }
+  },
+  {
+   "v": "EFFktZXlknQ",
+   "t": "❄️ Christmas Learning for Toddlers: Genesis to Jesus!✝️  #preschool #toddlers #preschoollearning",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 55,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "3Zgoiw7Ah6k",
+   "t": "Come learn and play with Ms. HJ on Little Lights!",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 37,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "mE3jpKthkno",
+   "t": "Christmas Songs & Nativity Story for Kids! \"Joy!\" & \"Go Tell It!\"",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 604,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "DS38caM-3rU",
+   "t": "Meet Sunni the Moon! | A Little Lights' Story",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 165,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "JWCmDlFnIyo",
+   "t": "Jump Like a Dolphin! Toddler Movement Break 🌊  #preschoollearning #preschool",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 72,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "Kchu1OJU2As",
+   "t": "New episode LOADING ⏰ We’ll learn about God as Provider and how to be THANKFUL 🍁🍁💙",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 40,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "xV0m04DV1s4",
+   "t": "Playing \"Same Different\" On my new episode all about ANIMALS for preschoolers! #toddlerlearning",
+   "a": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 68,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "7n6bh3ASwO4",
+   "t": "Twinkle Twinkle Little Star",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 97,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "Ys7NIWp5pxM",
+   "t": "I’m a Little Fish and God Made Me",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 154,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "04StJVDkYu4",
+   "t": "The ABC song, sing the Alphabet, learn the alphabet song!",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 80,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "ZWPo4IcZJdY",
+   "t": "So Much Color! With Ms. Debbie -Learn colors for babies and toddlers! Preschool learning!",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 91,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "qjjvsvwfHeY",
+   "t": "Five Little Monkeys - Nursery rhyme sing along for kids",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 169,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "KRRTJJFTNHs",
+   "t": "Stream all your Holy Sprouts favorites!",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 68,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "O6pk38RbrjM",
+   "t": "10 Minute Freeze Dance for kids!",
+   "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 630,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "xMGNEgL0LVk",
+   "t": "Christmas Advent for Children and Toddlers Day One! Creation and Jesus!",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 37,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "CD6NDmJ8zUs",
+   "t": "Learn the Old Testament and New Testament for kids!",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 52,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "VLg32XTw6q8",
+   "t": "Full nativity story with Christian Ms Rachel!",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 35,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "M8L0Y8KUKEg",
+   "t": "Ten Commandments toddler learning song with ASL!",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 35,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "5zZLdBysU9U",
+   "t": "Family Words Song for Kids + ASL | Learn Mom, Dad, Grandma & Grandpa | Christian Toddler Music",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 191,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "VUbrzJdo_-k",
+   "t": "God Makes Me NEW! 🌈 | Christian Kids Worship Song + Bible Verse Memory | You Renew Me",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 137,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "xwPdku4w15w",
+   "t": "A-Z Bible Song for Kids 🎵 ABCs, Phonics & ASL Signs!",
+   "a": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 265,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "pOvJZM7fIjQ",
+   "t": "Hymns For Littles | Upbeat, Fun, Sing, and Dance",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 561,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "g5xKU8ItGYY",
+   "t": "The Greatest Gift! | Christian Christmas Music Video for Children!",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 118,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "xOFC7VvHJSI",
+   "t": "Let's Celebrate Jesus! | Christian Christmas Music Video for Kids!",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 118,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "cxzCcmcDIOM",
+   "t": "Finding The Lost Sheep at The Farm | Bible Stories For Kids",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 654,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "sXuUUxNAVHA",
+   "t": "The Good Morning Song by Chosen Kids | Christian Songs For Children",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 98,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "wZ48Sxj29wM",
+   "t": "Playing and Learning at the St. Louis Children's Museum | Christian videos for littles",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1031,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "GqbF_qqS3tw",
+   "t": "LEARNING ABOUT ANIMALS AT THE FARM | Bible Bus Adventures | Christian Learning",
+   "a": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1020,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "Ij0H2t8qrCw",
+   "t": "Can You Rock With Us? (The Songs of David!) | Kids Christian Songs & Bible Stories",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 305,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "EqsexjyPodc",
+   "t": "What Happened to Joseph and His Colorful Coat? | Learn Kids Christian Songs & Bible Stories for Kids",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 301,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "Dq7JniOliC4",
+   "t": "This Little Light of Mine! | Toddler Faith Song #shorts #christiankids",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 60,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "SJvby1UHDcc",
+   "t": "Jesus Took a Little and Made It Enough for Everyone #miracle #jesus #children",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 37,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "FBc5PhbGCoA",
+   "t": "Days of the Week with Jesus 🙏 | Toddler Christian Music Video #christianmusic #kidsongs #toddlers",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 39,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "P3h3ixoW1HU",
+   "t": "Jesus is STRONGER than ANYTHING! 💪  #kidsbible",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 52,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "fgS29B4q94I",
+   "t": "Nothing feels better than PEACE 🕊️",
+   "a": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 36,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "cciBXemjJOU",
+   "t": "🎄 JOY TO THE WORLD! The Lord has come!",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 37,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "Yu3h56omdjI",
+   "t": "Let’s Build a Snowman!! ☃️",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 41,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "qFlz7ruBEYI",
+   "t": "The Father Abraham Song! | Good News Guys",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 61,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "NOmKBoit3FY",
+   "t": "Read Your Bible, Pray Every Day",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 46,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "-joL4e2fxSg",
+   "t": "🎁 Let's share the Good News of Jesus this Christmas!",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 38,
+   "verse": {
+    "ref": "Psalm 150:6",
+    "text": "Let everything that has breath praise Yah! Praise Yah!"
+   }
+  },
+  {
+   "v": "-2SVX8M6o68",
+   "t": "Kumbaya, My Lord! | Come Near to Me, Lord 🙏",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 36,
+   "verse": {
+    "ref": "Psalm 100:1-2",
+    "text": "Shout for joy to Yahweh, all you lands! Come before his presence with singing."
+   }
+  },
+  {
+   "v": "trqb40VKGzc",
+   "t": "Fishers of Men | Jesus Calls Us to Follow Him!",
+   "a": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "songs",
+   "dur": 59,
+   "verse": {
+    "ref": "Psalm 95:1",
+    "text": "Oh come, let's sing to Yahweh. Let's shout aloud to the rock of our salvation!"
+   }
+  },
+  {
+   "v": "s-P1GSHq-9E",
+   "t": "Trust in The Lord | Bible Song for Kids | Ms. Lettie",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 170,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "3K2ehzpTD4g",
+   "t": "David and Goliath Song! | Bible Songs for Kids by Ms. Lettie | Christian Kid’s Songs",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 228,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "ZdBlN_zsKEA",
+   "t": "Jesus-focused screen time for littles! Teach your child opposites in my upcoming episode!",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 35,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "pFVkphq609k",
+   "t": "Christian Toddler Learning with Ms. Lettie!",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 954,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "rZJR1UGnmvs",
+   "t": "Every Day is a Gift Song! Days of the Week! By Ms. Lettie | Little Acorns Toddler Learning",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 129,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "R-8-mfK_hgA",
+   "t": "Bedtime Routine for Littles with Ms. Lettie! Brush Teeth, Read a Book, Pray, and More!",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 691,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "ehTpELFuOzg",
+   "t": "Hello, Jesus! Song about friendship with Jesus by Ms. Lettie! Christian songs for kids",
+   "a": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 163,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "wxhFR0TCUvI",
+   "t": "Christian Toddler Learning | Ms. Faith Kids Website Tour for Parents",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 54,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "xeFhK9xl94I",
+   "t": "Count 1-7 Blessings! 🎁 Christmas Song for Kids #shorts #christmassongsforkids",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 47,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "NMIvHRSm27s",
+   "t": "What Animal Makes That Sound? 🐒 Monkey Sounds for Kids!",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 37,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "Nr-3ag79BbU",
+   "t": "This Big Hat Is a Sombrero! 👒 Spanish for Kids with Ms. Faith #spanishforkids #shorts",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 45,
+   "verse": {
+    "ref": "Matthew 19:14",
+    "text": "Jesus said, Let the little children come to me, for the Kingdom of Heaven belongs to ones like these."
+   }
+  },
+  {
+   "v": "k0pLUBDeUp4",
+   "t": "What Is a Manger? ⭐ Christmas Bible Story for Toddlers #Shorts",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 38,
+   "verse": {
+    "ref": "Psalm 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+   }
+  },
+  {
+   "v": "aB4b_PJi3sQ",
+   "t": "How to Write the Letter D | Fun Handwriting Song | Preschool & Kindergarten Learning #Shorts",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 71,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "9xBbzPmxigk",
+   "t": "Letter D Is for Donkey! Jesus Rode a Donkey | Christian Preschool Learning #Shorts",
+   "a": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 49,
+   "verse": {
+    "ref": "Psalm 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made."
+   }
+  },
+  {
+   "v": "uS88qlA8Ai4",
+   "t": "Play the Blocks Universe Advent Calendar Game | Numberblocks World App | Christmas Counting for Kids",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 61,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "2XwZPoBNkyI",
+   "t": "High Five!  | Numberblocks #shorts",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 38,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "iNNdgnAAePQ",
+   "t": "Ten's Top Ten! | Numberblocks COURSE - Level 2, Orange (S5 E3)",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 81,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "HOdhSmbn0o0",
+   "t": "Are You Making Christmas Magical? | Numberblocks #shorts",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 51,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "4LZol-EMywE",
+   "t": "Now You See Us | Numberblocks COURSE - Level 2, Orange (S5 E2)",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 83,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "6Ri91CJZqqI",
+   "t": "On the Twelfth Day of Christmas the Numberblocks Gave to Me... | Numberblocks #shorts",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 43,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "6uPC1AxLh7Y",
+   "t": "Your Turn (aka 'Differences') | Numberblocks COURSE - Level 2, Orange (S5 E1)",
+   "a": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 96,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "HyusEfLCbyc",
+   "t": "How To Draw A Baby Reindeer Learning To Fly",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 546,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "0ulNTBP-56U",
+   "t": "How To Draw A Puppy Stealing A Snowman's Arm",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 817,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "263_-l4E4bs",
+   "t": "How To Draw A Gingerbread Man Taking A Hot Chocolate Bath",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 514,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "TAqTGzvQ59s",
+   "t": "Draw Santa’s Sleigh of the Future! | Sketchbook Challenge",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 44,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "ZVuVahZcB1E",
+   "t": "How To Draw A Funny Snowman With Penguins | Folding Surprise",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 977,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "8JbtJbAW5To",
+   "t": "How To Draw Flurry The Winter Bunny Making A Snow Angel",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 465,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "VBpTerm0YpY",
+   "t": "How To Draw A Funny Christmas Cactus",
+   "a": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 598,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "CTgJJqGCG8Q",
+   "t": "Deep Sea Scientists Discover Bizarre Ocean Floor Void #campsongs #jellyfishes #jellyfish",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 44,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "FHTgOFIh8l8",
+   "t": "Your Brain on Art Songs: The Power of Visual Form #3dart #elementsofart #form #artsongs",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 47,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "6lYiZaOUHmc",
+   "t": "Let's Try and Stop Being Afraid of Math Questions & Mistakes! #mathforbeginners #mistakesarelessons",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 39,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "zf3fBnFCPgk",
+   "t": "Special Report: Someone is Talking Too Loud! #scratchgardenspecialreport #bequiet",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 52,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "Yq9gRurLFNI",
+   "t": "OK Kids, it's Time to Learn about Data! #dataisbeautiful #mathforkids #mathisfun",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 40,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "LGyc2HLNkTk",
+   "t": "Quiet Time Song That Makes Kids Laugh #quiettimeforkids #quiettime #relaxtime",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 49,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "_p-dcmGWk08",
+   "t": "Money Math Made Easy: Puppy Quarter Counter #skipcounting #mathisfun #mathsongs",
+   "a": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 31,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "a8dzOBZ6sas",
+   "t": "Christmas Island Crabs are going home for the holidays! | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 37,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "pdvrTWP2jxM",
+   "t": "These jokes are naturally funny 🤣 | Just Joking—Laugh Out Loud | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 49,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "KDVZLj_O_uM",
+   "t": "Coach Crab trains this Sea Turtle for the big race to the ocean! | Animal LOL | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 56,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "bVmR992NFSM",
+   "t": "The Most Epic Bloopers from Weird But True! | Weirdest, Bestest, Truest | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 112,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "Bh9CiVuFFmA",
+   "t": "Wildest Animals of America's National Parks! 🦬🐊 Animal Facts for Kids | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 178,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "6O0gqbStyvk",
+   "t": "These monkeys are chilling 🥶🐒  | Animal LOL | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 65,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "ZRofsrDHObY",
+   "t": "AD |  Calling All Treasure Hunters! 📢 | Nat Geo Kids",
+   "a": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 40,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "psQhnDWmiyE",
+   "t": "When Will Winter Begin?",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 177,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "jgf_vCeeb8Y",
+   "t": "My Favorite Thanksgiving Side Dish Is…",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 156,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "lDvnid95zLU",
+   "t": "Inches, Feet, and Yards for Kids | Standard Measurements Lesson",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 612,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "vERaeO11ioE",
+   "t": "My Favorite...Gas Station?!",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 193,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "OCLto5d9DLw",
+   "t": "Why We Thank Our Veterans!",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 154,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "ujFVBY41_nE",
+   "t": "I Did Early Voting This Week!",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 154,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "YPdfBOMP5Ng",
+   "t": "A Tasty Snack That Hides Inside Pumpkins!",
+   "a": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 178,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "0jKoOUZ1GBM",
+   "t": "Every Kind of Volcano | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 504,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "8qdYCpSW2eY",
+   "t": "The Biggest Volcano Ever is in Space! | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 348,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "YR4wtGWK7eE",
+   "t": "Hawai’i: Land of Volcanoes | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 485,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "kKqd0_cydZM",
+   "t": "Iceland: A Land of Ice AND Fire! | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 407,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "HhXnRfyUbeQ",
+   "t": "The Fiordlands of New Zealand! | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 375,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "0U4lOGo593k",
+   "t": "Yellowstone: The World’s First National Park! | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 435,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "vKxpbmdPSyk",
+   "t": "Senses You Didn’t Know You Have | SciShow Kids",
+   "a": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 467,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "KVjfiTMeXYU",
+   "t": "Why Do You Feel Sleepy After a Big Meal? | K–5 Human Body Science Lesson",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 373,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "6u7mF8HGASI",
+   "t": "Have Scientists Found Life in Outer Space? | K–5 Space Science Lesson",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 452,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "D8aLGMdwwDs",
+   "t": "What’s the Slimiest Animal? | K–5 Animal Adaptations Science Lesson",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 413,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "08-yucOHkZc",
+   "t": "What was the biggest dinosaur?",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 406,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "UneFsgh7x7o",
+   "t": "Why do thunder and lightning go together?",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 377,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "SYap_6dLaFI",
+   "t": "How many questions have kids sent to Mystery Science?",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 470,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "7nTCmXGxeEg",
+   "t": "Could you walk around the world?",
+   "a": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 518,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "PkWU-lMdnJg",
+   "t": "How to compare and contrast (Little Red Riding Hood): Crash Course Kids Literature #6",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 342,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "klu7TNy-7qw",
+   "t": "Poetry explained (Inside Out & Back Again by Thanhhà Lại): Crash Course Kids Literature #5",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 396,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "ML2oX207Mwc",
+   "t": "Understanding nonfiction: Crash Course Kids Literature #4",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 360,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "QVw521JjRjA",
+   "t": "How to find themes (A Wrinkle in Time): Crash Course Kids Literature #3",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 329,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "WrUX6j9MwUY",
+   "t": "Character Traits Explained (King and the Dragonflies): Crash Course Kids Literature #2",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 345,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "XjR2B3YJH9U",
+   "t": "What is an inference? (Charlotte’s Web): Crash Course Kids Literature #1",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 313,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "ui86G8Q5GhQ",
+   "t": "Crash Course Kids Literature Preview",
+   "a": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "theme": "learning",
+   "dur": 107,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "1ml47lVv5Vo",
+   "t": "Into the Night | Bat Week Read-Aloud for Kids | Khan Academy Kids",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 259,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "OqeFavYwwJs",
+   "t": "Story Time: The Painting | Read Aloud for Kids | Khan Academy Kids",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 208,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "M2ukml0_Vlk",
+   "t": "Tamika and the Dragon | A Story for International Day of Peace | Khan Academy Kids",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 102,
+   "verse": {
+    "ref": "Psalm 104:24",
+    "text": "Yahweh, how many are your works! In wisdom have you made them all."
+   }
+  },
+  {
+   "v": "_ocf_kpZ83Q",
+   "t": "Camp Khan Kids 2026 | Week 4 | From Seed to Table",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 101,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "q9JEpdt8Bho",
+   "t": "Camp Khan Kids 2026 | Week 3 | A World of Color",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 92,
+   "verse": {
+    "ref": "Psalm 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+   }
+  },
+  {
+   "v": "hGwBCGCF2dY",
+   "t": "Camp Khan Kids 2026  | Week 2 | Let's Build It!",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 85,
+   "verse": {
+    "ref": "Proverbs 1:5",
+    "text": "A wise man will hear, and will increase in learning."
+   }
+  },
+  {
+   "v": "DPo8hbLmIZA",
+   "t": "Camp Khan Kids 2026  | Week 1 | Backyard Safari",
+   "a": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "theme": "learning",
+   "dur": 115,
+   "verse": {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+   }
+  },
+  {
+   "v": "RiVpnrzcUpQ",
+   "t": "A Baby Is Coming! | John the Baptist Prepares the Way for Jesus | Sunday School for Kids",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1386,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "eazoAiC3En0",
+   "t": "Mary Praises God | What Does It Mean to Magnify the Lord? | Christmas Bible Lesson for Kids",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1469,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "8-MSEPYIzdQ",
+   "t": "An Angel’s Visit | God Promises a Savior | Christmas Bible Lesson for Kids | Luke 1:26–38",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1330,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "f-ZJu25NIRw",
+   "t": "🌟 THE BEGINNING AND THE END | Revelation 22:12–21 | Bible lesson for Kids",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1765,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "l8W4AS7LCrs",
+   "t": "What Is the River of Life in Heaven? 🌳💧 | Revelation 22 Bible Story for Kids",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1451,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "leYjY4ubZbE",
+   "t": "✨A BEAUTIFUL NEW PLACE! | The New Jerusalem | Revelation 21:9–14, 22–27 - KIDS BIBLE LESSON",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1526,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "ntgn3m80IXw",
+   "t": "💜 WHAT'S NEW? 🌎✨ | God Makes All Things New! | Revelation 21:1–8 | Sunday School for Kids",
+   "a": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "theme": "early",
+   "dur": 1521,
+   "verse": {
+    "ref": "1 John 4:8",
+    "text": "God is love."
+   }
+  },
+  {
+   "v": "42tjLk6QN5A",
+   "t": "Why Does Your Tongue Stick to a Frozen Pole? 🥶 | How to Unstick Safely? | Dr. Binocs Show",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 318,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "Q-cngszNqKk",
+   "t": "What If Earth Had Two Moons? 🌕| What Would Happen to Earth? | Science Explained | Dr. Binocs Show",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 386,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "voPoWkJ2y3k",
+   "t": "Shooting Stars Explained | What Causes Leonid's Meteor Shower? | Comet 55P/Tempel-Tuttle | Dr Binocs",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 383,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "6s99xHikMPo",
+   "t": "Is Puddle Water Safe to Drink? | What Happens if You Drink Water From a Puddle? | Dr. Binocs Show",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 356,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "2c-c9GA_LzY",
+   "t": "What If Your Brain Shrinks? | Brain Science For Kids | Brain Facts | Dr. Binocs Show",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 365,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "gLOMV4Pcu3Q",
+   "t": "How Does Daylight Saving Time Work? ⏰ | Why Do We Change Clocks? | Dr. Binocs Show",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 367,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
+   }
+  },
+  {
+   "v": "i-C8P9H86Ps",
+   "t": "Stinkiest Animal Facts | What if a Skunk Sprays On You? | Skunk Defense Mechanisms | Dr. Binocs",
+   "a": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "theme": "learning",
+   "dur": 358,
+   "verse": {
+    "ref": "Proverbs 2:6",
+    "text": "For Yahweh gives wisdom. Out of his mouth comes knowledge and understanding."
    }
   }
  ],
  "series": [
   {
-   "id": "kids-saddleback",
-   "title": "Saddleback Kids: Stories of the Bible",
-   "channel": "Saddleback Kids",
-   "row": "stories",
-   "count": 12,
-   "poster": "https://i.ytimg.com/vi/0IgtVIwagIM/hqdefault.jpg",
-   "audience": "kids",
-   "local": true,
-   "episodes": [
-    {
-     "v": "0IgtVIwagIM",
-     "t": "Jesus is Born | Stories of the Bible",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 2:11"
-    },
-    {
-     "v": "MONsib5qQbw",
-     "t": "Baby Moses | Stories of the Bible",
-     "start": 0,
-     "end": 0,
-     "verse": "Exodus 2:10"
-    },
-    {
-     "v": "c7AqFc02NNM",
-     "t": "David and Jonathan | Stories of the Bible",
-     "start": 0,
-     "end": 0,
-     "verse": "1 Samuel 18:3"
-    },
-    {
-     "v": "eoZl7EqQ5NY",
-     "t": "The Triumphal Entry of Jesus",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 21:9"
-    },
-    {
-     "v": "S6rj9cAJrWE",
-     "t": "Jesus Feeds the 5,000",
-     "start": 0,
-     "end": 0,
-     "verse": "John 6:35"
-    },
-    {
-     "v": "uYLHqdSO9OY",
-     "t": "Jesus Calms the Storm",
-     "start": 0,
-     "end": 0,
-     "verse": "Mark 4:39-40"
-    },
-    {
-     "v": "U69Ag6wEyB0",
-     "t": "Jesus Walks on Water | Stories of the Bible",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 14:27"
-    },
-    {
-     "v": "osfQg4yKtq8",
-     "t": "The Good Samaritan (Luke 10:25-37)",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 10:36-37"
-    },
-    {
-     "v": "DJgROx4wFKM",
-     "t": "The Prodigal Son",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 15:20"
-    },
-    {
-     "v": "5BjtbJFz2ug",
-     "t": "Zacchaeus",
-     "start": 0,
-     "end": 0,
-     "verse": "Luke 19:10"
-    },
-    {
-     "v": "qzYjy6lhRag",
-     "t": "Noah's Ark",
-     "start": 0,
-     "end": 0,
-     "verse": "Genesis 9:13"
-    },
-    {
-     "v": "WOSadLyqshg",
-     "t": "Jonah and the Fish",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 2:9"
-    }
-   ]
-  },
-  {
    "id": "kids-superbook",
-   "title": "Superbook Clips",
+   "title": "Superbook",
    "channel": "Superbook",
-   "row": "animated",
-   "count": 4,
-   "poster": "https://i.ytimg.com/vi/B0KOZyd1QT8/hqdefault.jpg",
+   "cid": "UCmkgg5el8Fg3IX_baZyfSaQ",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/-o4NffPO7O0/hqdefault.jpg",
    "audience": "kids",
    "local": true,
    "episodes": [
+    {
+     "v": "-o4NffPO7O0",
+     "t": "Jesus Taught His Disciples About Humility | Superbook - The Last Supper English Clip",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Superbook"
+    },
+    {
+     "v": "CCEu6NPRsQ8",
+     "t": "Jesus Heals a Blind Man | Superbook - Jesus Heals the Blind English Clip",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Superbook"
+    },
+    {
+     "v": "GdZYx3YgGJ0",
+     "t": "Why did John Baptize Jesus? | Superbook - John the Baptist English Clip",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Superbook"
+    },
+    {
+     "v": "RU7yEXFsyTk",
+     "t": "Worship God Even in Hard Times | Superbook - Paul and Silas English Clip",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "Superbook"
+    },
+    {
+     "v": "cUt2e_8jmec",
+     "t": "How did a simple cartoon lead to deeper faith and peace at home? #superbook #christianparenting",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Superbook"
+    },
+    {
+     "v": "bLZkmz2IjFw",
+     "t": "Share God’s Word No Matter What! | Superbook - Paul and Barnabas English Clip",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Superbook"
+    },
     {
      "v": "B0KOZyd1QT8",
      "t": "How did Barnabas meet Paul? 😊 #SuperbookClips",
      "start": 0,
      "end": 0,
-     "verse": "Acts 4:36"
-    },
-    {
-     "v": "3MiYyZ65i9s",
-     "t": "Thomas doubted that Jesus had risen from the dead. 😮 #SuperbookClips",
-     "start": 0,
-     "end": 0,
-     "verse": "John 20:29"
-    },
-    {
-     "v": "2oZjS3moewI",
-     "t": "Worship God No Matter What | Superbook - Job English Clip",
-     "start": 0,
-     "end": 0,
-     "verse": "Job 1:21"
-    },
-    {
-     "v": "P5ZFn5HegP0",
-     "t": "Chris receives Jesus as his Lord and Savior! ❤️🥹✝️ #SuperbookClips",
-     "start": 0,
-     "end": 0,
-     "verse": "Romans 10:9"
+     "verse": "Acts 4:36",
+     "a": "Superbook"
     }
    ]
   },
   {
-   "id": "kids-veggietales",
-   "title": "VeggieTales Bible Stories & Songs",
-   "channel": "VeggieTales Official",
-   "row": "animated",
-   "count": 8,
-   "poster": "https://i.ytimg.com/vi/6Ed7KczAHEY/hqdefault.jpg",
-   "audience": "kids",
-   "local": true,
-   "episodes": [
-    {
-     "v": "6Ed7KczAHEY",
-     "t": "Daniel is thrown in the LION'S DEN 🦁😱 #veggietales #shorts",
-     "start": 0,
-     "end": 0,
-     "verse": "Daniel 6:22"
-    },
-    {
-     "v": "Ht_meX1Zrok",
-     "t": "A Mess Down In EGYPT! 🐪 #veggietales #shorts",
-     "start": 0,
-     "end": 0,
-     "verse": "Exodus 8:1"
-    },
-    {
-     "v": "_eSQNs3E5Ks",
-     "t": "Keep Walking! You Won't Knock Down Our Wall! 🏰 #shorts #veggietales",
-     "start": 0,
-     "end": 0,
-     "verse": "Joshua 6:20"
-    },
-    {
-     "v": "O-S4i44jFaQ",
-     "t": "God Gives Second Chances! 🙏 #veggietales #shorts",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 3:1"
-    },
-    {
-     "v": "m1Yv1aSsJZU",
-     "t": "Calling people names because they're different is wrong! 🤝 #veggietales",
-     "start": 0,
-     "end": 0,
-     "verse": "Ephesians 4:32"
-    },
-    {
-     "v": "3mYYwdJ3Gy8",
-     "t": "Rejoice! Rejoice! Emmanuel 🙏🎄 #shorts #veggietales",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 1:23"
-    },
-    {
-     "v": "28uF3_iS44I",
-     "t": "As Long As We're Together, Everything Is Better! 💛 #veggietales #shorts",
-     "start": 0,
-     "end": 0,
-     "verse": "Ecclesiastes 4:9"
-    },
-    {
-     "v": "bDEbFXv6y04",
-     "t": "VeggieTales | Daniel and the Lions' Den",
-     "start": 0,
-     "end": 0,
-     "verse": "Daniel 6:22"
-    }
-   ]
-  },
-  {
-   "id": "kids-minno",
-   "title": "Minno: Bible Stories for Kids",
-   "channel": "Minno - Bible Stories for Kids",
-   "row": "stories",
-   "count": 12,
-   "poster": "https://i.ytimg.com/vi/iAnwJGvOhRU/hqdefault.jpg",
-   "audience": "kids",
-   "local": true,
-   "episodes": [
-    {
-     "v": "iAnwJGvOhRU",
-     "t": "What is a Parable? Jesus' Stories Explained 📖 #bible #kids #jesus",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 13:34"
-    },
-    {
-     "v": "Je9MOZvSb9A",
-     "t": "God helps conquer your giants!",
-     "start": 0,
-     "end": 0,
-     "verse": "1 Samuel 17:47"
-    },
-    {
-     "v": "5IGnfGTFrcE",
-     "t": "What did GOD see in David? 💪 👑",
-     "start": 0,
-     "end": 0,
-     "verse": "1 Samuel 16:7"
-    },
-    {
-     "v": "1QwgFdejtzw",
-     "t": "Where are you going, Jonah?! 🐳",
-     "start": 0,
-     "end": 0,
-     "verse": "Jonah 1:3"
-    },
-    {
-     "v": "vh9V-YieB9g",
-     "t": "That's no ordinary burning bush... 🔥 🙏  #biblestories #kidsvideo",
-     "start": 0,
-     "end": 0,
-     "verse": "Exodus 3:4"
-    },
-    {
-     "v": "0K1HiQB5VAw",
-     "t": "Do you know about Solomon's Temple? #bibleforkids",
-     "start": 0,
-     "end": 0,
-     "verse": "1 Kings 6:1"
-    },
-    {
-     "v": "t5MKsae0tIU",
-     "t": "Would you make the same choice as Solomon? #bible #wisdom #faith",
-     "start": 0,
-     "end": 0,
-     "verse": "1 Kings 3:9"
-    },
-    {
-     "v": "kkdLUfb25BE",
-     "t": "How the Holy Spirit came down on Jesus 🕊",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 3:16"
-    },
-    {
-     "v": "BEoG-fiG_pk",
-     "t": "The day that 3,000 people started following JESUS! 🤩  #biblestories #kidsvideo #christian",
-     "start": 0,
-     "end": 0,
-     "verse": "Acts 2:41"
-    },
-    {
-     "v": "xeY70KTvN6U",
-     "t": "Remember every FRUIT OF THE SPIRIT with this catchy song!",
-     "start": 0,
-     "end": 0,
-     "verse": "Galatians 5:22-23"
-    },
-    {
-     "v": "ciJS4qbn0GU",
-     "t": "Did you know God loves when you sing? 🎵💖 #christiankids #faith #jesus",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 98:4"
-    },
-    {
-     "v": "DfEY8Yz5a-Q",
-     "t": "Why did God flood the Earth? Sing along and find out! 🎵",
-     "start": 0,
-     "end": 0,
-     "verse": "Genesis 6:22"
-    }
-   ]
-  },
-  {
-   "id": "kids-listener",
-   "title": "Listener Kids Worship Songs",
+   "id": "kids-listener-kids",
+   "title": "Listener Kids",
    "channel": "Listener Kids",
-   "row": "worship",
-   "count": 10,
-   "poster": "https://i.ytimg.com/vi/h5RlOoXSQyg/hqdefault.jpg",
+   "cid": "UCewxcWJd20P0dzo-Fk0xWdg",
+   "row": "songs",
+   "kind": "faith",
+   "subkind": "songs",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/6YdEq7WvzMY/hqdefault.jpg",
    "audience": "kids",
    "local": true,
    "episodes": [
     {
-     "v": "h5RlOoXSQyg",
-     "t": "Jesus Loves Me by Listener Kids",
+     "v": "6YdEq7WvzMY",
+     "t": "Jingle Bells Claymation Style / Christmas songs for KIDS",
      "start": 0,
      "end": 0,
-     "verse": "John 3:16"
+     "verse": "Psalm 95:1",
+     "a": "Listener Kids"
     },
     {
-     "v": "cHFDEcsKUzg",
-     "t": "Zacchaeus by Listener Kids",
+     "v": "Ye3p5Hd7NG4",
+     "t": "Jingle Bells / Claymation style / Christmas songs and videos for kids",
      "start": 0,
      "end": 0,
-     "verse": "Luke 19:5"
+     "verse": "Psalm 150:6",
+     "a": "Listener Kids"
     },
     {
-     "v": "OnYp4dVCQv8",
-     "t": "Who Did Swallow Jonah",
+     "v": "9BvuBSQf2xg",
+     "t": "A Claymation Christmas by Listener Kids - Away In A Manger",
      "start": 0,
      "end": 0,
-     "verse": "Jonah 1:17"
-    },
-    {
-     "v": "dsDt6S8s7nk",
-     "t": "Joshua Fought the Battle of Jericho by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Joshua 6:20"
-    },
-    {
-     "v": "5AzQhsbkc78",
-     "t": "The Wise Man Built His House Upon the Rock by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 7:24"
-    },
-    {
-     "v": "GrvTLASGkNM",
-     "t": "The B-I-B-L-E by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 119:105"
-    },
-    {
-     "v": "9VUFJ7FQAhw",
-     "t": "This Little Light of Mine by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Matthew 5:16"
-    },
-    {
-     "v": "bN8stV18TD8",
-     "t": "He's Got the Whole World in His Hands by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 95:4"
-    },
-    {
-     "v": "cHuN7YG5n8s",
-     "t": "I've Got the Joy, Joy, Joy by Listener Kids",
-     "start": 0,
-     "end": 0,
-     "verse": "Nehemiah 8:10"
+     "verse": "Psalm 100:1-2",
+     "a": "Listener Kids"
     },
     {
      "v": "VP0f_Q1DZc0",
      "t": "Away In A Manger - Claymation Style - Christmas songs for kids",
      "start": 0,
      "end": 0,
-     "verse": "Luke 2:12"
+     "verse": "Luke 2:12",
+     "a": "Listener Kids"
+    },
+    {
+     "v": "tBZkjjWdrsM",
+     "t": "Jesus Loves Me ASL by Listener Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "Listener Kids"
+    },
+    {
+     "v": "2wYE34Cvt_4",
+     "t": "1 Little, 2 Little, 3 Little Angels | Christian Counting Song for Pre-schoolers",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "Listener Kids"
+    },
+    {
+     "v": "n4d0f3zOkaI",
+     "t": "Patriotic Songs For Kids. Celebrate America's 250th Birthday. God Bless America, Yankee Doodle +more",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "Listener Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-minno-bible-stories-for-kids",
+   "title": "Minno - Bible Stories for Kids",
+   "channel": "Minno - Bible Stories for Kids",
+   "cid": "UC_oVYDT613F6viE3JENV-Yg",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/S3ZhcauYsBg/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "S3ZhcauYsBg",
+     "t": "What Kind of Heart Do You Have? ❤️ The Parable of the Good Soil | Bible Stories for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "41Xxjjfqcdo",
+     "t": "Before the First Christmas, This Baby Was Born to Make a Way for Jesus... | Bible Stories for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "000JAjYNRCw",
+     "t": "Why Did the Foolish Builder's House Fall? | Bible Stories for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "bAkdhAgbC5c",
+     "t": "How the Paralyzed Man Got Up and Ran Home! | Bible Stories for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "iAnwJGvOhRU",
+     "t": "What is a Parable? Jesus' Stories Explained 📖 #bible #kids #jesus",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 13:34",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "Je9MOZvSb9A",
+     "t": "God helps conquer your giants!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 Samuel 17:47",
+     "a": "Minno - Bible Stories for Kids"
+    },
+    {
+     "v": "U4NpJf-vI4g",
+     "t": "70 Years Later, God's People Came Home... #kidsbiblestories #inspiration",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Minno - Bible Stories for Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-saddleback-kids",
+   "title": "Saddleback Kids",
+   "channel": "Saddleback Kids",
+   "cid": "UCEbM1vIWVubIANRR54YuS0g",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/YL7U9d505So/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "YL7U9d505So",
+     "t": "Church at Home | Elementary | Christmas Week 2 - Dec. 12/13",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "uZBfOUurBtc",
+     "t": "Church at Home | Early Childhood | Fruit of the Spirit Week 5 - Nov. 28/29",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "kQ2OxbxHeJE",
+     "t": "Church at Home | Elementary | Be a Light Week 5 - Nov. 28/29",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "LCNAhGEmjOE",
+     "t": "Church at Home | Elementary | Be a Light Week 4 - Nov. 21/22",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "wWmOBIf3nP8",
+     "t": "Church at Home | Elementary | Be a Light Week 3 - Nov. 14/15",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "n7aMT49QcU8",
+     "t": "Church at Home | Early Childhood | Fruit of the Spirit Week 3 - Nov. 14/15",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Saddleback Kids"
+    },
+    {
+     "v": "RdlxlNcmMf0",
+     "t": "Church at Home | Elementary | Be a Light Week 2 - Nov. 7/8",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Saddleback Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-veggietales-official",
+   "title": "VeggieTales Official",
+   "channel": "VeggieTales Official",
+   "cid": "UChddokv0fxIN3BS-KZpxFfA",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/2Y7HqKORaEY/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "2Y7HqKORaEY",
+     "t": "In the PROMISED LAND, it's gonna be so GRAND! 🎂 #veggietales",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "sKzU-j3LlYo",
+     "t": "I think you look like Captain Crunch! 🏴‍☠️ #veggietales",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "p24cyBj1YIw",
+     "t": "The Stuff Mart Rap 📦 #veggietales",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "_j0CF6LR_t0",
+     "t": "Sharing Always Gets You More! 🙌 VeggieTales: Lyle, The Kindly Viking ⚓️",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "KTpOa_kEZ34",
+     "t": "Every Song from Madame Blueberry 🫐 VeggieTales 🎁 I'm So Blue, Stuff-Mart, Cheeseburger, Thankfulness",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "UUn9bsu6E14",
+     "t": "You're in CAHOOTS?! 🪩🕺 #veggietales",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "VeggieTales Official"
+    },
+    {
+     "v": "QyKlG_Gz_SI",
+     "t": "Who Was the REAL Santa Claus? 🎁 VeggieTales Christmas 🎄 Saint Nicholas: A Story Of Joyful Giving",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "VeggieTales Official"
+    }
+   ]
+  },
+  {
+   "id": "kids-the-beginners-bible",
+   "title": "The Beginners Bible",
+   "channel": "The Beginners Bible",
+   "cid": "UCiM9mWNxTWpKY-V9Eb9TfkA",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/0SHRgEhB5gw/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "0SHRgEhB5gw",
+     "t": "✨ Jesus' Miracles and Joseph's Brothers 🤝 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "RHeYwjtsE5o",
+     "t": "🦁 Daniel's Lions' Den and Jonah's Whale 🐋 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "veQOcXQjhuI",
+     "t": "🏠 The Prodigal Son and David vs Goliath 💪 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "4MfPXP8BdL4",
+     "t": "💪 David and Goliath, Daniel's Lions' Den 🦁 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "ggWt6rtf4Zk",
+     "t": "🏰 Joshua at Jericho and Moses' Journey 🌊 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "PqKJdw5bKxk",
+     "t": "🐋 Jonah's Big Fish and the Prodigal Son 🏠 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "The Beginners Bible"
+    },
+    {
+     "v": "PvZhIFQhbJI",
+     "t": "🤝 The Good Samaritan and Joshua at Jericho 🏰 | The Beginners Bible",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "The Beginners Bible"
+    }
+   ]
+  },
+  {
+   "id": "kids-lifekids",
+   "title": "LifeKids",
+   "channel": "LifeKids",
+   "cid": "UCcGvV66gr1IItGbbBodqc7A",
+   "row": "songs",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/R64_L6WVCvc/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "R64_L6WVCvc",
+     "t": "Christmas Surprise | Mr. Music's Christmas Sing-Along | LifeKids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "LifeKids"
+    },
+    {
+     "v": "LKYgLSmk7yA",
+     "t": "It’s Christmas | Mr. Music's Christmas Sing-Along | LifeKids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "LifeKids"
+    },
+    {
+     "v": "3OCBicJAjHQ",
+     "t": "Let's Play | Coming Home Full Story | Bible App for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "LifeKids"
+    },
+    {
+     "v": "dFKRgZQ6f_M",
+     "t": "1 Peter 1:3 NIRV | Bible Adventure Memory Verse | LifeKids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "LifeKids"
+    },
+    {
+     "v": "tziqry0Vn9U",
+     "t": "Hebrews 13:16 NLT | Bible Adventure Memory Verse | LifeKids",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "LifeKids"
+    },
+    {
+     "v": "d1ZNC2AhQg0",
+     "t": "Let's Play | Coming Home Story Memory Match Activity | Bible App for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "LifeKids"
+    },
+    {
+     "v": "vnNyePjflEg",
+     "t": "1 Timothy 3:15 NIRV | Bible Adventure Memory Verse | LifeKids",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "LifeKids"
+    }
+   ]
+  },
+  {
+   "id": "kids-crossroads-kids-club",
+   "title": "Crossroads Kids' Club",
+   "channel": "Crossroads Kids' Club",
+   "cid": "UCmMySSzKknjgAVVCOPXu_qg",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/3WkCdlnH12U/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "3WkCdlnH12U",
+     "t": "Kids' Club 4th & 5th Grade | Jesus is Born | Jesus is God With Us",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "bdFaJLPr3nU",
+     "t": "Kids' Club 4th & 5th Grade | Magi | Jesus Is The Light Of The World",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "Pb9be14-sk8",
+     "t": "Kids' Club Toddler | Christmas",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "zySwlzbF7Ag",
+     "t": "Kids' Club K-5th Grade | Shadow World! | God can help me learn from my feelings",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "DAKCDAelPtM",
+     "t": "Kids' Club K-5th Grade | Lava World! | God can help me learn from my feelings",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "nDcPURV3YHY",
+     "t": "Kids' Club Toddler | Thankfulness",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Crossroads Kids' Club"
+    },
+    {
+     "v": "sZevV1e1-Ys",
+     "t": "Kid's Club 4th/5th Grade | Jesus Feeds 5000 | Jesus Can Do A Lot With a Little!",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Crossroads Kids' Club"
+    }
+   ]
+  },
+  {
+   "id": "kids-the-chosen-adventures",
+   "title": "The Chosen Adventures",
+   "channel": "The Chosen Adventures",
+   "cid": "UCWQOeG4L65AjHsSOAs_H3YA",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/oXFdHrgMEac/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "oXFdHrgMEac",
+     "t": "This one is for you, mom and dad. #TheChosenAdventures",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "qNlkDMLo-10",
+     "t": "Jesus knows how to listen. #TheChosenAdventures",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "2ZlW8zZ1lHM",
+     "t": "Sheep meets the GOAT. #TheChosenAdventures",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "wHWw-_e0e3A",
+     "t": "Sometimes Abby can be a danger to herself… and Joshua.",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "PEgLW8kpddk",
+     "t": "Pigeon knows things. #TheChosenAdventures",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "RCSPKmgkrMI",
+     "t": "Key takeaways: Abba can fish. Torches are lit. What’s up with wasps?",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "The Chosen Adventures"
+    },
+    {
+     "v": "oLp_5YgxtC8",
+     "t": "Spilled flour, a smashed pie, and big questions about faith…",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "The Chosen Adventures"
+    }
+   ]
+  },
+  {
+   "id": "kids-douglas-talks",
+   "title": "Douglas Talks",
+   "channel": "Douglas Talks",
+   "cid": "UCFTaZnlUliKe1MT8VRLRfTw",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/jDRGU-q7DoQ/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "jDRGU-q7DoQ",
+     "t": "“It Came Upon a Midnight Clear” Explained",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "eMb26e-j8Nk",
+     "t": "Christmas Colors - What Green and Red Really Represent",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "9uF5xexnbo0",
+     "t": "#15 Christmas White  What It Reveals About Jesus’ Purity",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "8YdiQS2m-5E",
+     "t": "Frankincense in the Bible - The Meaning Behind the Incense",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "OzeKBHAlFes",
+     "t": "How Many Wise Men Were There - The Bible’s Surprising Answer",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "8AsJT7QUydU",
+     "t": "Christmas Colors Explained - Red, Green, and Eternal Life",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Douglas Talks"
+    },
+    {
+     "v": "6H39m6TXA_Y",
+     "t": "Were the Three Wise Men Really Kings - Biblical Truth",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Douglas Talks"
+    }
+   ]
+  },
+  {
+   "id": "kids-adventures-in-odyssey",
+   "title": "Adventures In Odyssey",
+   "channel": "Adventures In Odyssey",
+   "cid": "UCQmzYMUoxUsBqgHY4tPtxjw",
+   "row": "stories",
+   "kind": "faith",
+   "subkind": "stories",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/vq714FFhF34/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "vq714FFhF34",
+     "t": "RECAP in 5 Minutes or Less - For the Return of the Chairman!",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "7vJWaC6Xcec",
+     "t": "The Look and Character Design",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "E9-D0PaALj4",
+     "t": "A Visual Odyssey",
+     "start": 0,
+     "end": 0,
+     "verse": "Joshua 1:9",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "Vmmad156I9E",
+     "t": "Animation Legend meets Odyssey!",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 3:5",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "YEyt2qS4e78",
+     "t": "Eugene Meltsner - Adventures in Odyssey Jumpstart - Episode 5",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:19",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "Ksh8lVtl_io",
+     "t": "Connie Kendall - Adventures in Odyssey Jumpstart - Episode 4",
+     "start": 0,
+     "end": 0,
+     "verse": "John 3:16",
+     "a": "Adventures In Odyssey"
+    },
+    {
+     "v": "mistBKJMNpc",
+     "t": "Mr. Whittaker - Adventures in Odyssey Jumpstart - Episode 3",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 119:105",
+     "a": "Adventures In Odyssey"
+    }
+   ]
+  },
+  {
+   "id": "kids-little-lights-christian-todd",
+   "title": "Little Lights — Christian Toddler Learning",
+   "channel": "Little Lights — Christian Toddler Learning",
+   "cid": "UCbUvDWwtWgSSKwcyIfAn7EQ",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/EFFktZXlknQ/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "EFFktZXlknQ",
+     "t": "❄️ Christmas Learning for Toddlers: Genesis to Jesus!✝️  #preschool #toddlers #preschoollearning",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "3Zgoiw7Ah6k",
+     "t": "Come learn and play with Ms. HJ on Little Lights!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "mE3jpKthkno",
+     "t": "Christmas Songs & Nativity Story for Kids! \"Joy!\" & \"Go Tell It!\"",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "DS38caM-3rU",
+     "t": "Meet Sunni the Moon! | A Little Lights' Story",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "JWCmDlFnIyo",
+     "t": "Jump Like a Dolphin! Toddler Movement Break 🌊  #preschoollearning #preschool",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "Kchu1OJU2As",
+     "t": "New episode LOADING ⏰ We’ll learn about God as Provider and how to be THANKFUL 🍁🍁💙",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Little Lights — Christian Toddler Learning"
+    },
+    {
+     "v": "xV0m04DV1s4",
+     "t": "Playing \"Same Different\" On my new episode all about ANIMALS for preschoolers! #toddlerlearning",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Little Lights — Christian Toddler Learning"
+    }
+   ]
+  },
+  {
+   "id": "kids-holy-sprouts-ms-amy-christia",
+   "title": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "channel": "Holy Sprouts, Ms. Amy: Christian Toddler Learning",
+   "cid": "UClBtBR6O7Gsmpja7Sj97xKg",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/7n6bh3ASwO4/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "7n6bh3ASwO4",
+     "t": "Twinkle Twinkle Little Star",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "Ys7NIWp5pxM",
+     "t": "I’m a Little Fish and God Made Me",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "04StJVDkYu4",
+     "t": "The ABC song, sing the Alphabet, learn the alphabet song!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "ZWPo4IcZJdY",
+     "t": "So Much Color! With Ms. Debbie -Learn colors for babies and toddlers! Preschool learning!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "qjjvsvwfHeY",
+     "t": "Five Little Monkeys - Nursery rhyme sing along for kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "KRRTJJFTNHs",
+     "t": "Stream all your Holy Sprouts favorites!",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    },
+    {
+     "v": "O6pk38RbrjM",
+     "t": "10 Minute Freeze Dance for kids!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Holy Sprouts, Ms. Amy: Christian Toddler Learning"
+    }
+   ]
+  },
+  {
+   "id": "kids-jingle-jacqui-christian-lear",
+   "title": "Jingle Jacqui - Christian Learning for Kids",
+   "channel": "Jingle Jacqui - Christian Learning for Kids",
+   "cid": "UCSyd4i9tyddBEd1TWPJjcjQ",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/xMGNEgL0LVk/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "xMGNEgL0LVk",
+     "t": "Christmas Advent for Children and Toddlers Day One! Creation and Jesus!",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "CD6NDmJ8zUs",
+     "t": "Learn the Old Testament and New Testament for kids!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "VLg32XTw6q8",
+     "t": "Full nativity story with Christian Ms Rachel!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "M8L0Y8KUKEg",
+     "t": "Ten Commandments toddler learning song with ASL!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "5zZLdBysU9U",
+     "t": "Family Words Song for Kids + ASL | Learn Mom, Dad, Grandma & Grandpa | Christian Toddler Music",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "VUbrzJdo_-k",
+     "t": "God Makes Me NEW! 🌈 | Christian Kids Worship Song + Bible Verse Memory | You Renew Me",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    },
+    {
+     "v": "xwPdku4w15w",
+     "t": "A-Z Bible Song for Kids 🎵 ABCs, Phonics & ASL Signs!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Jingle Jacqui - Christian Learning for Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-chosen-kids-christian-educat",
+   "title": "Chosen Kids - Christian Education & Fun",
+   "channel": "Chosen Kids - Christian Education & Fun",
+   "cid": "UClr4rj31fB-O1s3SRGjUCQg",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/pOvJZM7fIjQ/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "pOvJZM7fIjQ",
+     "t": "Hymns For Littles | Upbeat, Fun, Sing, and Dance",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "g5xKU8ItGYY",
+     "t": "The Greatest Gift! | Christian Christmas Music Video for Children!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "xOFC7VvHJSI",
+     "t": "Let's Celebrate Jesus! | Christian Christmas Music Video for Kids!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "cxzCcmcDIOM",
+     "t": "Finding The Lost Sheep at The Farm | Bible Stories For Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "sXuUUxNAVHA",
+     "t": "The Good Morning Song by Chosen Kids | Christian Songs For Children",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "wZ48Sxj29wM",
+     "t": "Playing and Learning at the St. Louis Children's Museum | Christian videos for littles",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Chosen Kids - Christian Education & Fun"
+    },
+    {
+     "v": "GqbF_qqS3tw",
+     "t": "LEARNING ABOUT ANIMALS AT THE FARM | Bible Bus Adventures | Christian Learning",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Chosen Kids - Christian Education & Fun"
+    }
+   ]
+  },
+  {
+   "id": "kids-god-s-greenhouse-bible-songs",
+   "title": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "channel": "God's Greenhouse | Bible Songs for Kids (by Minno)",
+   "cid": "UCgAzAcruf90Es8lhnj4-3_Q",
+   "row": "songs",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/Ij0H2t8qrCw/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "Ij0H2t8qrCw",
+     "t": "Can You Rock With Us? (The Songs of David!) | Kids Christian Songs & Bible Stories",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "EqsexjyPodc",
+     "t": "What Happened to Joseph and His Colorful Coat? | Learn Kids Christian Songs & Bible Stories for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "Dq7JniOliC4",
+     "t": "This Little Light of Mine! | Toddler Faith Song #shorts #christiankids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "SJvby1UHDcc",
+     "t": "Jesus Took a Little and Made It Enough for Everyone #miracle #jesus #children",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "FBc5PhbGCoA",
+     "t": "Days of the Week with Jesus 🙏 | Toddler Christian Music Video #christianmusic #kidsongs #toddlers",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "P3h3ixoW1HU",
+     "t": "Jesus is STRONGER than ANYTHING! 💪  #kidsbible",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    },
+    {
+     "v": "fgS29B4q94I",
+     "t": "Nothing feels better than PEACE 🕊️",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "God's Greenhouse | Bible Songs for Kids (by Minno)"
+    }
+   ]
+  },
+  {
+   "id": "kids-good-news-guys",
+   "title": "Good News Guys",
+   "channel": "Good News Guys",
+   "cid": "UCtmFp04dn440gFbhCxYtJlQ",
+   "row": "songs",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/cciBXemjJOU/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "cciBXemjJOU",
+     "t": "🎄 JOY TO THE WORLD! The Lord has come!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "Yu3h56omdjI",
+     "t": "Let’s Build a Snowman!! ☃️",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "qFlz7ruBEYI",
+     "t": "The Father Abraham Song! | Good News Guys",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "NOmKBoit3FY",
+     "t": "Read Your Bible, Pray Every Day",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "-joL4e2fxSg",
+     "t": "🎁 Let's share the Good News of Jesus this Christmas!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 150:6",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "-2SVX8M6o68",
+     "t": "Kumbaya, My Lord! | Come Near to Me, Lord 🙏",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 100:1-2",
+     "a": "Good News Guys"
+    },
+    {
+     "v": "trqb40VKGzc",
+     "t": "Fishers of Men | Jesus Calls Us to Follow Him!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 95:1",
+     "a": "Good News Guys"
+    }
+   ]
+  },
+  {
+   "id": "kids-little-acorns-christian-todd",
+   "title": "Little Acorns Christian Toddler Learning",
+   "channel": "Little Acorns Christian Toddler Learning",
+   "cid": "UCKNROndjqnd-l_sERcg39bw",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/s-P1GSHq-9E/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "s-P1GSHq-9E",
+     "t": "Trust in The Lord | Bible Song for Kids | Ms. Lettie",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "3K2ehzpTD4g",
+     "t": "David and Goliath Song! | Bible Songs for Kids by Ms. Lettie | Christian Kid’s Songs",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "ZdBlN_zsKEA",
+     "t": "Jesus-focused screen time for littles! Teach your child opposites in my upcoming episode!",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "pFVkphq609k",
+     "t": "Christian Toddler Learning with Ms. Lettie!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "rZJR1UGnmvs",
+     "t": "Every Day is a Gift Song! Days of the Week! By Ms. Lettie | Little Acorns Toddler Learning",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "R-8-mfK_hgA",
+     "t": "Bedtime Routine for Littles with Ms. Lettie! Brush Teeth, Read a Book, Pray, and More!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Little Acorns Christian Toddler Learning"
+    },
+    {
+     "v": "ehTpELFuOzg",
+     "t": "Hello, Jesus! Song about friendship with Jesus by Ms. Lettie! Christian songs for kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Little Acorns Christian Toddler Learning"
+    }
+   ]
+  },
+  {
+   "id": "kids-ms-faith-christian-toddler-l",
+   "title": "Ms. Faith - Christian Toddler Learning",
+   "channel": "Ms. Faith - Christian Toddler Learning",
+   "cid": "UC-hPHnipKionfhccX7AewCw",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/wxhFR0TCUvI/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "wxhFR0TCUvI",
+     "t": "Christian Toddler Learning | Ms. Faith Kids Website Tour for Parents",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "xeFhK9xl94I",
+     "t": "Count 1-7 Blessings! 🎁 Christmas Song for Kids #shorts #christmassongsforkids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "NMIvHRSm27s",
+     "t": "What Animal Makes That Sound? 🐒 Monkey Sounds for Kids!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "Nr-3ag79BbU",
+     "t": "This Big Hat Is a Sombrero! 👒 Spanish for Kids with Ms. Faith #spanishforkids #shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Matthew 19:14",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "k0pLUBDeUp4",
+     "t": "What Is a Manger? ⭐ Christmas Bible Story for Toddlers #Shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 118:24",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "aB4b_PJi3sQ",
+     "t": "How to Write the Letter D | Fun Handwriting Song | Preschool & Kindergarten Learning #Shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    },
+    {
+     "v": "9xBbzPmxigk",
+     "t": "Letter D Is for Donkey! Jesus Rode a Donkey | Christian Preschool Learning #Shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 139:14",
+     "a": "Ms. Faith - Christian Toddler Learning"
+    }
+   ]
+  },
+  {
+   "id": "kids-numberblocks",
+   "title": "Numberblocks",
+   "channel": "Numberblocks",
+   "cid": "UCPlwvN0w4qFSP1FllALB92w",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/uS88qlA8Ai4/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "uS88qlA8Ai4",
+     "t": "Play the Blocks Universe Advent Calendar Game | Numberblocks World App | Christmas Counting for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "2XwZPoBNkyI",
+     "t": "High Five!  | Numberblocks #shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "iNNdgnAAePQ",
+     "t": "Ten's Top Ten! | Numberblocks COURSE - Level 2, Orange (S5 E3)",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "HOdhSmbn0o0",
+     "t": "Are You Making Christmas Magical? | Numberblocks #shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "4LZol-EMywE",
+     "t": "Now You See Us | Numberblocks COURSE - Level 2, Orange (S5 E2)",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "6Ri91CJZqqI",
+     "t": "On the Twelfth Day of Christmas the Numberblocks Gave to Me... | Numberblocks #shorts",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Numberblocks"
+    },
+    {
+     "v": "6uPC1AxLh7Y",
+     "t": "Your Turn (aka 'Differences') | Numberblocks COURSE - Level 2, Orange (S5 E1)",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Numberblocks"
+    }
+   ]
+  },
+  {
+   "id": "kids-art-for-kids-hub",
+   "title": "Art for Kids Hub",
+   "channel": "Art for Kids Hub",
+   "cid": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/HyusEfLCbyc/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "HyusEfLCbyc",
+     "t": "How To Draw A Baby Reindeer Learning To Fly",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "0ulNTBP-56U",
+     "t": "How To Draw A Puppy Stealing A Snowman's Arm",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "263_-l4E4bs",
+     "t": "How To Draw A Gingerbread Man Taking A Hot Chocolate Bath",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "TAqTGzvQ59s",
+     "t": "Draw Santa’s Sleigh of the Future! | Sketchbook Challenge",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "ZVuVahZcB1E",
+     "t": "How To Draw A Funny Snowman With Penguins | Folding Surprise",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "8JbtJbAW5To",
+     "t": "How To Draw Flurry The Winter Bunny Making A Snow Angel",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Art for Kids Hub"
+    },
+    {
+     "v": "VBpTerm0YpY",
+     "t": "How To Draw A Funny Christmas Cactus",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Art for Kids Hub"
+    }
+   ]
+  },
+  {
+   "id": "kids-scratch-garden",
+   "title": "Scratch Garden",
+   "channel": "Scratch Garden",
+   "cid": "UC8NFs-VWUsyuq4zaYVVMgCQ",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/CTgJJqGCG8Q/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "CTgJJqGCG8Q",
+     "t": "Deep Sea Scientists Discover Bizarre Ocean Floor Void #campsongs #jellyfishes #jellyfish",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "FHTgOFIh8l8",
+     "t": "Your Brain on Art Songs: The Power of Visual Form #3dart #elementsofart #form #artsongs",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "6lYiZaOUHmc",
+     "t": "Let's Try and Stop Being Afraid of Math Questions & Mistakes! #mathforbeginners #mistakesarelessons",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "zf3fBnFCPgk",
+     "t": "Special Report: Someone is Talking Too Loud! #scratchgardenspecialreport #bequiet",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "Yq9gRurLFNI",
+     "t": "OK Kids, it's Time to Learn about Data! #dataisbeautiful #mathforkids #mathisfun",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "LGyc2HLNkTk",
+     "t": "Quiet Time Song That Makes Kids Laugh #quiettimeforkids #quiettime #relaxtime",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Scratch Garden"
+    },
+    {
+     "v": "_p-dcmGWk08",
+     "t": "Money Math Made Easy: Puppy Quarter Counter #skipcounting #mathisfun #mathsongs",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Scratch Garden"
+    }
+   ]
+  },
+  {
+   "id": "kids-nat-geo-kids",
+   "title": "Nat Geo Kids",
+   "channel": "Nat Geo Kids",
+   "cid": "UCXVCgDuD_QCkI7gTKU7-tpg",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/a8dzOBZ6sas/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "a8dzOBZ6sas",
+     "t": "Christmas Island Crabs are going home for the holidays! | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "pdvrTWP2jxM",
+     "t": "These jokes are naturally funny 🤣 | Just Joking—Laugh Out Loud | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "KDVZLj_O_uM",
+     "t": "Coach Crab trains this Sea Turtle for the big race to the ocean! | Animal LOL | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "bVmR992NFSM",
+     "t": "The Most Epic Bloopers from Weird But True! | Weirdest, Bestest, Truest | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "Bh9CiVuFFmA",
+     "t": "Wildest Animals of America's National Parks! 🦬🐊 Animal Facts for Kids | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "6O0gqbStyvk",
+     "t": "These monkeys are chilling 🥶🐒  | Animal LOL | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Nat Geo Kids"
+    },
+    {
+     "v": "ZRofsrDHObY",
+     "t": "AD |  Calling All Treasure Hunters! 📢 | Nat Geo Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Nat Geo Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-homeschool-pop",
+   "title": "Homeschool Pop",
+   "channel": "Homeschool Pop",
+   "cid": "UCfPyVJEBD7Di1YYjTdS2v8g",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/psQhnDWmiyE/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "psQhnDWmiyE",
+     "t": "When Will Winter Begin?",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "jgf_vCeeb8Y",
+     "t": "My Favorite Thanksgiving Side Dish Is…",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "lDvnid95zLU",
+     "t": "Inches, Feet, and Yards for Kids | Standard Measurements Lesson",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "vERaeO11ioE",
+     "t": "My Favorite...Gas Station?!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "OCLto5d9DLw",
+     "t": "Why We Thank Our Veterans!",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "ujFVBY41_nE",
+     "t": "I Did Early Voting This Week!",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Homeschool Pop"
+    },
+    {
+     "v": "YPdfBOMP5Ng",
+     "t": "A Tasty Snack That Hides Inside Pumpkins!",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Homeschool Pop"
+    }
+   ]
+  },
+  {
+   "id": "kids-scishow-kids",
+   "title": "SciShow Kids",
+   "channel": "SciShow Kids",
+   "cid": "UCRFIPG2u1DxKLNuE3y2SjHA",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/0jKoOUZ1GBM/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "0jKoOUZ1GBM",
+     "t": "Every Kind of Volcano | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "8qdYCpSW2eY",
+     "t": "The Biggest Volcano Ever is in Space! | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "YR4wtGWK7eE",
+     "t": "Hawai’i: Land of Volcanoes | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "kKqd0_cydZM",
+     "t": "Iceland: A Land of Ice AND Fire! | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "HhXnRfyUbeQ",
+     "t": "The Fiordlands of New Zealand! | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "0U4lOGo593k",
+     "t": "Yellowstone: The World’s First National Park! | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "SciShow Kids"
+    },
+    {
+     "v": "vKxpbmdPSyk",
+     "t": "Senses You Didn’t Know You Have | SciShow Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "SciShow Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-mystery-science",
+   "title": "Mystery Science",
+   "channel": "Mystery Science",
+   "cid": "UCPRCRM3JKm3sw55lB_427qg",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/KVjfiTMeXYU/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "KVjfiTMeXYU",
+     "t": "Why Do You Feel Sleepy After a Big Meal? | K–5 Human Body Science Lesson",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "6u7mF8HGASI",
+     "t": "Have Scientists Found Life in Outer Space? | K–5 Space Science Lesson",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "D8aLGMdwwDs",
+     "t": "What’s the Slimiest Animal? | K–5 Animal Adaptations Science Lesson",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "08-yucOHkZc",
+     "t": "What was the biggest dinosaur?",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "UneFsgh7x7o",
+     "t": "Why do thunder and lightning go together?",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "SYap_6dLaFI",
+     "t": "How many questions have kids sent to Mystery Science?",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Mystery Science"
+    },
+    {
+     "v": "7nTCmXGxeEg",
+     "t": "Could you walk around the world?",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Mystery Science"
+    }
+   ]
+  },
+  {
+   "id": "kids-crash-course-kids",
+   "title": "Crash Course Kids",
+   "channel": "Crash Course Kids",
+   "cid": "UCONtPx56PSebXJOxbFv-2jQ",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "older",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/PkWU-lMdnJg/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "PkWU-lMdnJg",
+     "t": "How to compare and contrast (Little Red Riding Hood): Crash Course Kids Literature #6",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "klu7TNy-7qw",
+     "t": "Poetry explained (Inside Out & Back Again by Thanhhà Lại): Crash Course Kids Literature #5",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "ML2oX207Mwc",
+     "t": "Understanding nonfiction: Crash Course Kids Literature #4",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "QVw521JjRjA",
+     "t": "How to find themes (A Wrinkle in Time): Crash Course Kids Literature #3",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "WrUX6j9MwUY",
+     "t": "Character Traits Explained (King and the Dragonflies): Crash Course Kids Literature #2",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "XjR2B3YJH9U",
+     "t": "What is an inference? (Charlotte’s Web): Crash Course Kids Literature #1",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Crash Course Kids"
+    },
+    {
+     "v": "ui86G8Q5GhQ",
+     "t": "Crash Course Kids Literature Preview",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Crash Course Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-khan-academy-kids",
+   "title": "Khan Academy Kids",
+   "channel": "Khan Academy Kids",
+   "cid": "UC2ri4rEb8abnNwXvTjg5ARw",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/1ml47lVv5Vo/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "1ml47lVv5Vo",
+     "t": "Into the Night | Bat Week Read-Aloud for Kids | Khan Academy Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "OqeFavYwwJs",
+     "t": "Story Time: The Painting | Read Aloud for Kids | Khan Academy Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "M2ukml0_Vlk",
+     "t": "Tamika and the Dragon | A Story for International Day of Peace | Khan Academy Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 104:24",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "_ocf_kpZ83Q",
+     "t": "Camp Khan Kids 2026 | Week 4 | From Seed to Table",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "q9JEpdt8Bho",
+     "t": "Camp Khan Kids 2026 | Week 3 | A World of Color",
+     "start": 0,
+     "end": 0,
+     "verse": "Psalm 19:1",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "hGwBCGCF2dY",
+     "t": "Camp Khan Kids 2026  | Week 2 | Let's Build It!",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 1:5",
+     "a": "Khan Academy Kids"
+    },
+    {
+     "v": "DPo8hbLmIZA",
+     "t": "Camp Khan Kids 2026  | Week 1 | Backyard Safari",
+     "start": 0,
+     "end": 0,
+     "verse": "Genesis 1:1",
+     "a": "Khan Academy Kids"
+    }
+   ]
+  },
+  {
+   "id": "kids-sunday-school-with-ms-janika",
+   "title": "Sunday School with Ms Janika",
+   "channel": "Sunday School with Ms Janika",
+   "cid": "UCHUC02312XEUHc9sZ5ZfFHw",
+   "row": "early",
+   "kind": "faith",
+   "subkind": "early",
+   "ageBand": "little",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/RiVpnrzcUpQ/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "RiVpnrzcUpQ",
+     "t": "A Baby Is Coming! | John the Baptist Prepares the Way for Jesus | Sunday School for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "eazoAiC3En0",
+     "t": "Mary Praises God | What Does It Mean to Magnify the Lord? | Christmas Bible Lesson for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "8-MSEPYIzdQ",
+     "t": "An Angel’s Visit | God Promises a Savior | Christmas Bible Lesson for Kids | Luke 1:26–38",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "f-ZJu25NIRw",
+     "t": "🌟 THE BEGINNING AND THE END | Revelation 22:12–21 | Bible lesson for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "l8W4AS7LCrs",
+     "t": "What Is the River of Life in Heaven? 🌳💧 | Revelation 22 Bible Story for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "leYjY4ubZbE",
+     "t": "✨A BEAUTIFUL NEW PLACE! | The New Jerusalem | Revelation 21:9–14, 22–27 - KIDS BIBLE LESSON",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    },
+    {
+     "v": "ntgn3m80IXw",
+     "t": "💜 WHAT'S NEW? 🌎✨ | God Makes All Things New! | Revelation 21:1–8 | Sunday School for Kids",
+     "start": 0,
+     "end": 0,
+     "verse": "1 John 4:8",
+     "a": "Sunday School with Ms Janika"
+    }
+   ]
+  },
+  {
+   "id": "kids-peekaboo-kidz",
+   "title": "Peekaboo Kidz",
+   "channel": "Peekaboo Kidz",
+   "cid": "UCxlJ45KjG4XVcQ_hd8j227A",
+   "row": "learning",
+   "kind": "learning",
+   "subkind": "learning",
+   "ageBand": "all",
+   "count": 7,
+   "poster": "https://i.ytimg.com/vi/42tjLk6QN5A/hqdefault.jpg",
+   "audience": "kids",
+   "local": true,
+   "episodes": [
+    {
+     "v": "42tjLk6QN5A",
+     "t": "Why Does Your Tongue Stick to a Frozen Pole? 🥶 | How to Unstick Safely? | Dr. Binocs Show",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "Q-cngszNqKk",
+     "t": "What If Earth Had Two Moons? 🌕| What Would Happen to Earth? | Science Explained | Dr. Binocs Show",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "voPoWkJ2y3k",
+     "t": "Shooting Stars Explained | What Causes Leonid's Meteor Shower? | Comet 55P/Tempel-Tuttle | Dr Binocs",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "6s99xHikMPo",
+     "t": "Is Puddle Water Safe to Drink? | What Happens if You Drink Water From a Puddle? | Dr. Binocs Show",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "2c-c9GA_LzY",
+     "t": "What If Your Brain Shrinks? | Brain Science For Kids | Brain Facts | Dr. Binocs Show",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "gLOMV4Pcu3Q",
+     "t": "How Does Daylight Saving Time Work? ⏰ | Why Do We Change Clocks? | Dr. Binocs Show",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
+    },
+    {
+     "v": "i-C8P9H86Ps",
+     "t": "Stinkiest Animal Facts | What if a Skunk Sprays On You? | Skunk Defense Mechanisms | Dr. Binocs",
+     "start": 0,
+     "end": 0,
+     "verse": "Proverbs 2:6",
+     "a": "Peekaboo Kidz"
     }
    ]
   }

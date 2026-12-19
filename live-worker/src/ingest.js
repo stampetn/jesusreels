@@ -14,7 +14,11 @@ export const BIBLE_STORY_CHANNELS = [
   { id: "UCVfwlh9XpX2Y_tQfjeln9QA", name: "BibleProject", handle: "@bibleproject", kids: false },
   { id: "UCBXOFnNTULFaAnj24PAeblg", name: "The Chosen", handle: "@TheChosenSeries", kids: false },
   { id: "UC9myjR0mb_wMEgOfdZHh__A", name: "LUMO Project", handle: "@LUMOProject", kids: false },
-  { id: "UCEbM1vIWVubIANRR54YuS0g", name: "Saddleback Kids", handle: "@SaddlebackKids", kids: true }
+  { id: "UCmkgg5el8Fg3IX_baZyfSaQ", name: "Superbook", handle: "@superbooktv", kids: true },
+  { id: "UCEbM1vIWVubIANRR54YuS0g", name: "Saddleback Kids", handle: "@SaddlebackKids", kids: true },
+  { id: "UC_oVYDT613F6viE3JENV-Yg", name: "Minno - Bible Stories for Kids", handle: "@minnokids", kids: true },
+  { id: "UChddokv0fxIN3BS-KZpxFfA", name: "VeggieTales Official", handle: "@veggietales", kids: true },
+  { id: "UCiM9mWNxTWpKY-V9Eb9TfkA", name: "The Beginners Bible", handle: "@thebeginnersbible", kids: true }
 ];
 export const BLOCKED_VOL_RE = /rhymesandpraisekids|echoes\s+of\s+his\s+word\s+bible/i;
 
@@ -167,7 +171,42 @@ export function edit1(a, b) {
 }
 
 /* ---------- orchestration (Worker side; cron + admin "run now") ---------- */
-export const KIDS_CHANNELS = ["Superbook", "Saddleback Kids", "Minno Kids"];
+export const KIDS_LEARNING_CHANNELS = [
+  "Numberblocks", "Art for Kids Hub", "Peekaboo Kidz", "Scratch Garden",
+  "Nat Geo Kids", "Homeschool Pop", "SciShow Kids", "Mystery Science",
+  "Crash Course Kids", "Khan Academy Kids"
+];
+export const KIDS_CHANNELS = [
+  "Superbook", "Listener Kids", "Minno - Bible Stories for Kids", "Minno Kids",
+  "Saddleback Kids", "VeggieTales Official", "The Beginners Bible", "LifeKids",
+  "Crossroads Kids' Club", "The Chosen Adventures", "Douglas Talks", "Adventures In Odyssey",
+  "Little Lights", "Holy Sprouts", "Jingle Jacqui", "Chosen Kids", "God's Greenhouse",
+  "Good News Guys", "Little Acorns", "Ms. Faith", "Sunday School with Ms Janika",
+  ...KIDS_LEARNING_CHANNELS
+];
+export const KIDS_CRON_CHANNELS = [{"id": "UCmkgg5el8Fg3IX_baZyfSaQ", "name": "Superbook", "handle": "@superbooktv", "kids": true, "kidsKind": "faith"}, {"id": "UCewxcWJd20P0dzo-Fk0xWdg", "name": "Listener Kids", "handle": "@listenerkids", "kids": true, "kidsKind": "faith"}, {"id": "UC_oVYDT613F6viE3JENV-Yg", "name": "Minno - Bible Stories for Kids", "handle": "@minnokids", "kids": true, "kidsKind": "faith"}, {"id": "UCEbM1vIWVubIANRR54YuS0g", "name": "Saddleback Kids", "handle": "@saddlebackkids", "kids": true, "kidsKind": "faith"}, {"id": "UChddokv0fxIN3BS-KZpxFfA", "name": "VeggieTales Official", "handle": "@veggietales", "kids": true, "kidsKind": "faith"}, {"id": "UCiM9mWNxTWpKY-V9Eb9TfkA", "name": "The Beginners Bible", "handle": "@thebeginnersbible", "kids": true, "kidsKind": "faith"}, {"id": "UCcGvV66gr1IItGbbBodqc7A", "name": "LifeKids", "handle": "@lclifekids", "kids": true, "kidsKind": "faith"}, {"id": "UCmMySSzKknjgAVVCOPXu_qg", "name": "Crossroads Kids' Club", "handle": "@crdschurchkc", "kids": true, "kidsKind": "faith"}, {"id": "UCWQOeG4L65AjHsSOAs_H3YA", "name": "The Chosen Adventures", "handle": "@thechosenadventures", "kids": true, "kidsKind": "faith"}, {"id": "UCFTaZnlUliKe1MT8VRLRfTw", "name": "Douglas Talks", "handle": "@douglastalks", "kids": true, "kidsKind": "faith"}, {"id": "UCQmzYMUoxUsBqgHY4tPtxjw", "name": "Adventures In Odyssey", "handle": "@adventuresinodysseyofficial", "kids": true, "kidsKind": "faith"}, {"id": "UCbUvDWwtWgSSKwcyIfAn7EQ", "name": "Little Lights — Christian Toddler Learning", "handle": "@watchlittlelights", "kids": true, "kidsKind": "faith"}, {"id": "UClBtBR6O7Gsmpja7Sj97xKg", "name": "Holy Sprouts, Ms. Amy: Christian Toddler Learning", "handle": "@holysprouts", "kids": true, "kidsKind": "faith"}, {"id": "UCSyd4i9tyddBEd1TWPJjcjQ", "name": "Jingle Jacqui - Christian Learning for Kids", "handle": "@jinglejacquikids", "kids": true, "kidsKind": "faith"}, {"id": "UClr4rj31fB-O1s3SRGjUCQg", "name": "Chosen Kids - Christian Education & Fun ", "handle": "@chosenkids", "kids": true, "kidsKind": "faith"}, {"id": "UCgAzAcruf90Es8lhnj4-3_Q", "name": "God's Greenhouse | Bible Songs for Kids (by Minno)", "handle": "@godsgreenhousebiblesongs", "kids": true, "kidsKind": "faith"}, {"id": "UCtmFp04dn440gFbhCxYtJlQ", "name": "Good News Guys", "handle": "@thegoodnewsguys", "kids": true, "kidsKind": "faith"}, {"id": "UCKNROndjqnd-l_sERcg39bw", "name": "Little Acorns Christian Toddler Learning", "handle": "@littleacorns_mslettie", "kids": true, "kidsKind": "faith"}, {"id": "UC-hPHnipKionfhccX7AewCw", "name": "Ms. Faith - Christian Toddler Learning", "handle": "@msfaithkids", "kids": true, "kidsKind": "faith"}, {"id": "UCHUC02312XEUHc9sZ5ZfFHw", "name": "Sunday School with Ms Janika ", "handle": "@msjanika", "kids": true, "kidsKind": "faith"}, {"id": "UCPlwvN0w4qFSP1FllALB92w", "name": "Numberblocks", "handle": "@numberblocks", "kids": true, "kidsKind": "learning"}, {"id": "UC5XMF3Inoi8R9nSI8ChOsdQ", "name": "Art for Kids Hub", "handle": "@artforkidshub", "kids": true, "kidsKind": "learning"}, {"id": "UCxlJ45KjG4XVcQ_hd8j227A", "name": "Peekaboo Kidz", "handle": "@peekaboo_kidz", "kids": true, "kidsKind": "learning"}, {"id": "UC8NFs-VWUsyuq4zaYVVMgCQ", "name": "Scratch Garden", "handle": "@scratchgarden", "kids": true, "kidsKind": "learning"}, {"id": "UCXVCgDuD_QCkI7gTKU7-tpg", "name": "Nat Geo Kids", "handle": "@natgeokids", "kids": true, "kidsKind": "learning"}, {"id": "UCfPyVJEBD7Di1YYjTdS2v8g", "name": "Homeschool Pop", "handle": "@homeschoolpop", "kids": true, "kidsKind": "learning"}, {"id": "UCRFIPG2u1DxKLNuE3y2SjHA", "name": "SciShow Kids", "handle": "@scishowkids", "kids": true, "kidsKind": "learning"}, {"id": "UCPRCRM3JKm3sw55lB_427qg", "name": "Mystery Science", "handle": "@mysterysci", "kids": true, "kidsKind": "learning"}, {"id": "UCONtPx56PSebXJOxbFv-2jQ", "name": "Crash Course Kids", "handle": "@crashcoursekids", "kids": true, "kidsKind": "learning"}, {"id": "UC2ri4rEb8abnNwXvTjg5ARw", "name": "Khan Academy Kids", "handle": "@khanacademykids", "kids": true, "kidsKind": "learning"}];
+export const TEEN_CHANNELS = [
+  { id: "UCRijo3ddMTht_IHyNSNXpNQ", name: "Dude Perfect", handle: "@dudeperfect" },
+  { id: "UCVfwlh9XpX2Y_tQfjeln9QA", name: "BibleProject", handle: "@bibleproject" },
+  { id: "UCBXOFnNTULFaAnj24PAeblg", name: "The Chosen", handle: "@thechosenseries" },
+  { id: "UCLtNLP4wxWCVUv8bSgIfNvw", name: "Forrest Frank", handle: "@hiforrest", music: true },
+  { id: "UCeqMRt_qlZOAfQ_fDxc0D4g", name: "for KING + COUNTRY", handle: "@forkingandcountry", music: true },
+  { id: "UCxuwb_eErNh6okiCGhIf7ww", name: "Lecrae", handle: "@lecraeofficial", music: true },
+  { id: "UCl_X3EjSITWnwFVsq0hUvew", name: "TobyMac", handle: "@tobymacmusic", music: true },
+  { id: "UCUvrv1Ox5rRwzG-SHCN7zrg", name: "Brandon Lake", handle: "@brandonlakeofficial", music: true },
+  { id: "UCTsRTfwxwj4_ep_MNM17lqg", name: "Impact Video Ministries", handle: "@impactvideoministries" },
+  { id: "UCsh-HOmo0Fk_5uq1kut8dWw", name: "Passion Music", handle: "@passionmusic", music: true },
+  { id: "UCl298kDkGWHc4MTjmSu4BAQ", name: "Tauren Wells", handle: "@taurenwellsmusic", music: true },
+  { id: "UCwqcxRCuUxVMQ3Cxn3P2T3Q", name: "Bryce Crawford", handle: "@thebrycecrawford" },
+  { id: "UCKr-liguaGWMf3f94eQXsug", name: "Give Me An Answer with Stuart & Cliffe Knechtle", handle: "@givemeananswer" },
+  { id: "UCKPq4gV4VztdRwGOBRYkP6A", name: "Josiah Queen", handle: "@josiahqueenmusic", music: true },
+  { id: "UCl2vodgsQPqVhbZNGNyjUiQ", name: "Sadie Robertson Huff", handle: "@sadierobertson" },
+  { id: "UCQkkUENA70kTn495yEj6TwQ", name: "ELEVATION RHYTHM", handle: "@elevationrhythm", music: true },
+  { id: "UCSElgBsypNDYOTRWBo1sNRA", name: "Hulvey", handle: "@hulvey", music: true },
+  { id: "UCLmpl4oo00sMvNv9N3H7Vew", name: "KB", handle: "@kb_hga", music: true },
+  { id: "UC5ft8HAMIhEb6CJzNq2XY-Q", name: "Switch Youth", handle: "@switchyouth" },
+  { id: "UCFOwIsXQ-MN3MkYIagbfPNw", name: "Spoken Gospel", handle: "@spokengospel" }
+];
 export const OFFICIAL_MUSIC_CH_RE = /\b(skillet|tobymac|forrest frank|brandon lake|elevation worship|lecrae|reach records|phil wickham|lauren daigle|crowder|thousand foot krutch|disciple|demon hunter|capital kings|hulvey|kb|red|p\.o\.d\.|family force 5|lz7|matthew parker|neon feather|rave jesus|vevo|capitol cmg|provident|gotee|tooth & nail|solid state)\b/i;
 const PER_CREATOR_DAY = 4;
 const MAX_AI_PER_RUN = 8;
@@ -192,7 +231,11 @@ function isOfficialMusicChannel(ch) {
  * - Also advances the Live Event -> Finished Replay -> Auto-Sliced Series pipeline (up to 5 tracked live streams per run). */
 export async function runIngest(env, opts = {}) {
   const cfg = await doCall(env, "/ingest/plan", { channels: opts.channels || CHANNELS_PER_RUN, reset: !!opts.reset });
-  const chans = cfg.channels || [];
+  const slot6 = Math.floor(Date.now() / (6 * 3600000));
+  const rotKids = [KIDS_CRON_CHANNELS[(slot6 * 2) % KIDS_CRON_CHANNELS.length], KIDS_CRON_CHANNELS[(slot6 * 2 + 1) % KIDS_CRON_CHANNELS.length]];
+  const rotTeen = [TEEN_CHANNELS[(slot6 * 2) % TEEN_CHANNELS.length], TEEN_CHANNELS[(slot6 * 2 + 1) % TEEN_CHANNELS.length]];
+  const seenCh = new Set((cfg.channels || []).map((c) => c.id));
+  const chans = (cfg.channels || []).concat(rotKids.concat(rotTeen).filter((c) => c && c.id && !seenCh.has(c.id)));
   if (!chans.length) return { ok: false, error: "no_trusted_channels", hint: "load via admin POST /admin/api/watch/trusted" };
   const fetched = await Promise.all(chans.map(async (c) => Object.assign({ ch: c }, await fetchChannelRss(c))));
 
@@ -230,7 +273,8 @@ export async function runIngest(env, opts = {}) {
     if (k.pass === false) g = { pass: false, topics: [], reason: k.reason, by: "keywords" };
     else if (it.music && !AI_MUSIC_RE.test(it.title + " " + it.creator)) g = { pass: true, topics: ["worship", "music"], reason: "official_music", by: "music_trusted" };
     else g = await aiGate(env, it);
-    decisions.push({ vidId: it.vidId, title: it.title, creator: it.creator, kids: it.kids, music: !!it.music, published: it.published, pass: !!g.pass, topics: g.topics, reason: g.reason, by: g.by, verse: pickVerse(g.topics) });
+    const kidsKind = it.kids ? (KIDS_LEARNING_CHANNELS.some((n) => String(it.creator || "").toLowerCase().includes(n.toLowerCase())) ? "learning" : "faith") : undefined;
+    decisions.push({ vidId: it.vidId, title: it.title, creator: it.creator, kids: it.kids, kidsKind, music: !!it.music, published: it.published, pass: !!g.pass, topics: g.topics, reason: g.reason, by: g.by, verse: pickVerse(g.topics) });
   }
   const saved = await doCall(env, "/ingest/commit", { decisions, dryRun: !!opts.dryRun, perCreatorDay: PER_CREATOR_DAY });
 
