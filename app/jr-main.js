@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1218r", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1218s", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -952,38 +952,64 @@
   window.addEventListener("resize", placeHostSoon);
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
-    PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false;
+    PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
     host.classList.remove("on"); placeHost(); showCtl(); setPlayIcon(); syncSoundPill();
     lpStart();
     intelSend("play", v.v || v.id);
     if (!PL.yt) createPlayer(); else if (PL.ready) loadInto(v);
   }
+  function prepIframe(ifr) {
+    if (!ifr) return;
+    try {
+      ifr.setAttribute("playsinline", "1");
+      ifr.setAttribute("webkit-playsinline", "1");
+      ifr.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+    } catch (er) {}
+  }
+  function recreatePlayer() {
+    PL.rebuilds = (PL.rebuilds || 0) + 1;
+    try { if (PL.yt && PL.yt.destroy) PL.yt.destroy(); } catch (er) {}
+    PL.yt = null; PL.ready = false; PL.iframe = null;
+    if (!$("#ytOne")) {
+      var d = document.createElement("div"); d.id = "ytOne"; host.innerHTML = ""; host.appendChild(d);
+    }
+    if (PL.on >= 0 && PL.cur) createPlayer();
+  }
+  var prevYTReady = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = function () {
+    if (typeof prevYTReady === "function") try { prevYTReady(); } catch (e) {}
+    if (PL.on >= 0 && PL.cur && !PL.yt) createPlayer();
+  };
   function createPlayer() {
-    if (!(window.YT && YT.Player)) { if (!PL.wait) PL.wait = setTimeout(function () { PL.wait = 0; if (PL.on >= 0 && !PL.yt) createPlayer(); }, 200); return; }
-    var v = PL.cur; PL.loadAt = Date.now(); PL.loads = 1;
-    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: PL.sound ? 0 : 1, start: v.start || 0, origin: location.origin };
+    if (!(window.YT && YT.Player)) { if (!PL.wait) PL.wait = setTimeout(function () { PL.wait = 0; if (PL.on >= 0 && !PL.yt) createPlayer(); }, 180); return; }
+    var v = PL.cur; if (!v) return;
+    PL.ready = false; PL.readyWaitAt = Date.now(); PL.loadAt = Date.now(); PL.loads = 1; PL.kick = 0; PL.iosKick = 0;
+    /* TA-62 (?v=1218s): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
+    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: 1, start: v.start || 0, origin: location.origin };
     if (v.end) pv.end = v.end;
     if (lightStart()) pv.suggestedQuality = "small";
     PL.yt = new YT.Player("ytOne", {
       videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com", playerVars: pv,
       events: {
         onReady: function (e) {
-          PL.ready = true; PL.iframe = e.target.getIframe && e.target.getIframe();
-          if (IS_IOS && PL.iframe) { try { PL.iframe.setAttribute("playsinline", "1"); PL.iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"); } catch (er) {} }
+          PL.ready = true; PL.loadAt = Date.now(); PL.kick = 0; PL.iosKick = 0;
+          PL.iframe = e.target.getIframe && e.target.getIframe();
+          prepIframe(PL.iframe);
           if (PL.on < 0 || !PL.cur) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} return; }   /* TA-54 */
           if (PL.cur.v !== v.v || (PL.cur.start | 0) !== (v.start | 0)) loadInto(PL.cur);
-          else { try { e.target.mute(); e.target.playVideo(); } catch (er) {} }   /* TA-54: start muted; onState PLAYING unmutes */
+          else { try { var rSt = e.target.getPlayerState ? e.target.getPlayerState() : -1; e.target.mute(); if (rSt !== 1 && rSt !== 3) e.target.playVideo(); } catch (er) {} }   /* TA-54: start muted; onState PLAYING unmutes */
         },
         onStateChange: onState,
         onError: onErr
       }
     });
+    prepIframe(host.querySelector("iframe"));
   }
-  /* TA-62 (?v=1218r): on slow connections / Data Saver ask YouTube to start at a lighter quality so the first frames arrive sooner (hint only; YouTube still adapts) */
+  /* TA-62 (?v=1218s): on slow connections / Data Saver ask YouTube to start at a lighter quality so the first frames arrive sooner (hint only; YouTube still adapts) */
   function lightStart() { try { return isDataSaver() || !!lowDataReason(); } catch (e) { return false; } }
   function loadInto(v) {
     var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; if (lightStart()) o.suggestedQuality = "small";
-    PL.loadAt = Date.now(); PL.loads++; PL.kick = 0; PL.iosKick = 0;
+    PL.loadAt = Date.now(); PL.loads++; PL.kick = 0; PL.iosKick = 0; PL.iosUnmuteAt = 0; PL.userPaused = false; PL.startFb = false;
     /* TA-54: load the next Reel MUTED so the switch between Reels is silent (no leftover audio / unmute pop from the previous Reel). Sound comes back in onState when the new Reel really starts playing. */
     PL.sndTok = (PL.sndTok || 0) + 1;
     try { PL.yt.mute(); PL.yt.loadVideoById(o); } catch (e) {}
@@ -997,15 +1023,28 @@
     if (d === 1) {
       host.classList.add("on"); if (box) box.classList.add("playing");
       var first = !PL.playing || PL.paused;
-      if (!PL.playing) { PL.startMs = Date.now() - PL.loadAt; if (PL.sound) ytSound(PL.yt, true); }
-      PL.playing = true; PL.paused = false; setPlayIcon(); if (first) showCtl();
-    } else if (d === 2) { PL.paused = true; setPlayIcon(); showCtl(true); }
-    else if (d === 0) { if (Date.now() - PL.loadAt > 800) onEnded(PL.on); }
+      if (!PL.playing) {
+        PL.startMs = Date.now() - PL.loadAt;
+        if (PL.sound) {
+          if (IS_IOS) { PL.iosUnmuteAt = Date.now(); try { PL.yt.unMute(); PL.yt.setVolume(100); } catch (er) {} }
+          else ytSound(PL.yt, true);
+        }
+      }
+      PL.playing = true; PL.paused = false; PL.userPaused = false; setPlayIcon(); if (first) showCtl();
+    } else if (d === 2) {
+      /* iOS Safari guard: if unMute() outside a gesture caused Safari to auto-pause, fall back to muted autoplay so playback never freezes */
+      if (IS_IOS && PL.iosUnmuteAt && Date.now() - PL.iosUnmuteAt < 900 && !PL.userPaused) {
+        PL.iosUnmuteAt = 0; setSound(false, true);
+        try { PL.yt.mute(); PL.yt.playVideo(); } catch (er) {}
+        return;
+      }
+      PL.paused = true; setPlayIcon(); showCtl(true);
+    } else if (d === 0) { if (Date.now() - PL.loadAt > 800) onEnded(PL.on); }
   }
   function onErr(e) {
-    if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i);
-    /* TA-62: a slow/failed start shows "Tap to Retry" instead of silently skipping (keep auto-skip for embed-blocked 101/150) */
-    if (!(e && (e.data === 101 || e.data === 150))) { lpError(); return; }
+    if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i), code = e && e.data;
+    /* TA-62 (?v=1218s): auto-skip dead/unavailable/invalid/embed-blocked videos (2, 100, 101, 150, 153); show Tap to Retry only for transient/HTML5 errors (e.g. 5). */
+    if (!(code === 2 || code === 100 || code === 101 || code === 150 || code === 153)) { lpError(); return; }
     if (b) b.classList.add("dead"); markDeadId(PL.cur.v);
     setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700);
   }
@@ -1026,22 +1065,39 @@
   }
   PL.webUnlocked = false;
   function unlockSound() {   /* the first real tap/swipe anywhere unlocks sound for the whole session (same player = stays unlocked) */
+    if (IS_IOS) {
+      /* On iOS Safari, tapping the profile picker before YT.Player is ready cannot unlock iframe audio; wait until the player is mounted & ready, or user taps Tap for Sound / video. */
+      if (!PL.ready || PL.on < 0) return;
+      if (!PL.playing) { try { if (!PL.sound) PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }
+      return;
+    }
     if (PL.webUnlocked) return; PL.webUnlocked = true;
     if (LS.get("jrm_sound", "on") === "off") return;
     if (!PL.sound) { setSound(true, true); if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
-    else if (IS_IOS && PL.ready && PL.on >= 0 && !PL.playing) { try { PL.yt.playVideo(); } catch (e) {} }
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
-  /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback */
+  /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback, and safe stall recovery */
   setInterval(function () {
-    if (!PL.ready || PL.on < 0 || !PL.cur) return; var v = PL.cur, t = 0;
-    try { t = PL.yt.getCurrentTime() || 0; } catch (e) { return; }
-    if (IS_IOS && !PL.playing && !PL.paused && Date.now() - PL.loadAt > 1500 && !PL.iosKick) { PL.iosKick = 1; try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }   /* iOS: unstarted/cued -> start muted */
-    if (!PL.playing && PL.sound && !PL.webUnlocked && Date.now() - PL.loadAt > 2200) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap */
-    if (!PL.playing && !PL.paused && PL.kick < 2 && Date.now() - PL.loadAt > (PL.kick ? 5000 : 2000)) {   /* stall watchdog: a part that stays "unstarted" gets a nudge, then one clean re-load */
-      PL.kick++; try { if (PL.kick === 1) PL.yt.playVideo(); else { var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; PL.yt.loadVideoById(o); } } catch (e) {}
+    if (!PL.ready && PL.yt && PL.on >= 0 && PL.cur && (PL.rebuilds || 0) < 2 && Date.now() - (PL.readyWaitAt || 0) > 8500) { recreatePlayer(); return; }
+    if (!PL.ready || PL.on < 0 || !PL.cur) return; var v = PL.cur, t = 0, st = -1;
+    try { t = PL.yt.getCurrentTime() || 0; st = PL.yt.getPlayerState(); } catch (e) { return; }
+    var buffering = st === 3;
+    if (IS_IOS && !PL.playing && !PL.paused && !buffering && Date.now() - PL.loadAt > 1500 && !PL.iosKick) { PL.iosKick = 1; try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }   /* iOS: unstarted/cued -> start muted */
+    if (!PL.playing && PL.sound && !PL.webUnlocked && !buffering && Date.now() - PL.loadAt > 2200) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }   /* sound refused BEFORE any tap: muted until the first tap */
+    /* TA-62 (?v=1218s): YouTube's embed player can deadlock permanently at st === -1 when cold-seeking start > 0 on long videos.
+     * Give start > 0 a clean window (4.5s normal / 9s slow), then fall back ONCE to startSeconds: 0 (muted) so playback always starts instead of hanging forever. */
+    if (!PL.playing && !PL.paused && (v.start | 0) > 0 && !PL.startFb && Date.now() - PL.loadAt > (lightStart() ? 9000 : 4500)) {
+      PL.startFb = true; PL.loadAt = Date.now(); PL.kick = 1;
+      try {
+        var fb = { videoId: v.v, startSeconds: 0 };
+        if (lightStart()) fb.suggestedQuality = "small";
+        PL.yt.mute(); PL.yt.loadVideoById(fb);
+      } catch (e) {}
+    } else if (!PL.playing && !PL.paused && !buffering && PL.kick < 1 && Date.now() - PL.loadAt > 2500) {
+      PL.kick = 1;
+      try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {}
     }
-    if (v.end && !PL.ended && PL.playing && t >= v.end - 0.3) onEnded(PL.on);
+    if (!PL.startFb && v.end && !PL.ended && PL.playing && t >= v.end - 0.3) onEnded(PL.on);
     ctlTick(t);
   }, 250);
   function onEnded(i) {
@@ -1113,7 +1169,7 @@
   /* ---------- gold control bar: ↺10 · play/pause · ↻10 · scrub · time · full screen · PiP (auto-hides after 3 s while playing) ---------- */
   var scrubbing = false;
   function fmtT(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-  function seg() { var v = PL.cur || {}, d = 0; try { d = PL.yt.getDuration() || 0; } catch (e) {} var a = v.start || 0, b = v.end && v.end > a ? v.end : d; return { a: a, b: Math.max(a + 1, b) }; }
+  function seg() { var v = PL.cur || {}, d = 0; try { d = PL.yt.getDuration() || 0; } catch (e) {} var a = PL.startFb ? 0 : (v.start || 0), b = (!PL.startFb && v.end && v.end > a) ? v.end : d; return { a: a, b: Math.max(a + 1, b) }; }
   function ctlTick(t) {
     var s = seg(), p = clamp((t - s.a) / (s.b - s.a), 0, 1);
     if (!scrubbing) { rng.value = Math.round(p * 1000); rng.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); }
@@ -1130,7 +1186,7 @@
   ctl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-c]"); if (!b) return; var c = b.dataset.c;
     if (c === "back") seekBy(-10); else if (c === "fwd") seekBy(10);
-    else if (c === "play") { try { if (PL.paused) { PL.yt.playVideo(); PL.paused = false; } else { PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); setTimeout(nativeReport, 0); }
+    else if (c === "play") { try { if (PL.paused) { PL.userPaused = false; PL.yt.playVideo(); PL.paused = false; } else { PL.userPaused = true; PL.yt.pauseVideo(); PL.paused = true; } } catch (er) {} setPlayIcon(); setTimeout(nativeReport, 0); }
     else if (c === "fs") { if (PL.fs) fsExit(false); else fsEnter(); }
     else if (c === "pip") {
       /* TA-34 (?v=1217s, APK 1.0.15): inside the Android app, pop straight out into the floating OS PiP window over Home / other apps. */
@@ -1298,15 +1354,29 @@
   }
   /* mock-v2: Share ALWAYS sends a JesusReels link (never youtube.com) */
   var JR_BASE = "https://jesusreels.com/app/";
+  function cleanVidId(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    var m = s.match(/^(?:replay|live|yt|ms|vid|clip):([A-Za-z0-9_-]{11})$/i);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    var m2 = s.match(/:([A-Za-z0-9_-]{11})$/);
+    if (m2) return m2[1];
+    return s;
+  }
   function shareUrl(v) {
     if (v && v.sid && /^[a-z0-9-]{2,48}$/.test(v.sid)) return JR_BASE + "?series=" + encodeURIComponent(v.sid) + "&part=" + Math.max(1, v.n | 0 || 1);
-    return JR_BASE + "?v=" + encodeURIComponent((v && (v.id || v.v)) || "");
+    var vid = cleanVidId(v && (v.v || v.id));
+    return JR_BASE + "?v=" + encodeURIComponent(vid);
   }
   function shareText(v) {
     var url = shareUrl(v), vx = verseOf(v);
-    if (vx && vx.ref && vx.text) return "\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusReels: " + url;
-    if (vx && vx.ref) return vx.ref + " — " + (v.t || "Watch on JesusReels") + "\nWatch on JesusReels: " + url;
-    return "Watch \u201c" + (v.t || "this") + "\u201d on JesusReels ✝\n" + url;
+    var title = (v && v.t ? String(v.t).trim() : "");
+    var who = (v && v.a ? String(v.a).trim() : "");
+    var head = title ? (who && title.toLowerCase().indexOf(who.toLowerCase()) < 0 ? title + " · " + who : title) : (who || "Watch on JesusReels");
+    if (vx && vx.ref && vx.text) return head + "\n\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusReels: " + url;
+    if (vx && vx.ref) return head + " (" + vx.ref + ")\nWatch on JesusReels: " + url;
+    return "Watch \u201c" + head + "\u201d on JesusReels ✝\n" + url;
   }
   function share(v) {
     var url = shareUrl(v), txt = shareText(v);
@@ -1342,7 +1412,7 @@
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
-    if (!b) { if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = bring the control bar back */
+    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);
@@ -2430,25 +2500,34 @@
     try {
       var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v"), party = q.get("party");
       if (!v) { var m = location.pathname.match(/\/v\/([\w:.-]{4,60})/); if (m) v = m[1]; }
+      if (v) v = cleanVidId(v);
       if (v && !/^[\w:.-]{4,60}$/.test(v)) v = null;
       if (party && !/^[A-Za-z0-9]{4,12}$/.test(party)) party = null;
       return party || sid || v ? { party: party ? party.toUpperCase() : null, sid: sid, part: Math.max(1, parseInt(q.get("part") || "1", 10) || 1), v: v } : null;
     } catch (e) { return null; }
   })();
+  function defaultAdultProfile() {
+    var lastId = LS.get("jrm_last", "");
+    var last = profiles.find(function (p) { return p.id === lastId && !p.kids && tierOfProfile(p) === "adult"; });
+    return last || profiles.find(function (p) { return p.id === "dad"; }) || profiles.find(function (p) { return !p.kids; }) || profiles[0];
+  }
   function consumeDeepLink() {
     var d = DL; DL = null; if (!d || !P) return false;
     if (d.party && !P.kids) { openWatchParty(d.party); return true; }
     if (d.sid && /^[a-z0-9-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
     if (!d.v) return false;
-    var hit = D.reels.concat(D.clips).filter(function (x) { return x.id === d.v || x.v === d.v; })[0];
-    if (!hit && /^[\w-]{11}$/.test(d.v)) hit = { type: "reel", id: "yt:" + d.v, v: d.v, t: "Shared on JesusReels", a: "", tier: 2 };
-    if (!hit || !okForProfile(hit)) return false;
+    var vid = cleanVidId(d.v);
+    var hit = D.reels.concat(D.clips).filter(function (x) { return x.v === vid || x.id === vid || x.id === d.v; })[0];
+    if (!hit && /^[A-Za-z0-9_-]{11}$/.test(vid)) hit = { type: "reel", id: "yt:" + vid, v: vid, t: "Shared on JesusReels", a: "", tier: 1 };
+    if (!hit) return false;
     hit = Object.assign({}, hit); hit.lanes = lanesOf(hit); hit.tier = hit.tier || tierOf(hit);
     var items = buildFeed().filter(function (x) { return x.v !== hit.v; }); items.unshift(hit);
     render(items, 0); return true;
   }
   window.JRDeepLink = { open: function (id) {
-    DL = /^[\w:.-]{4,60}$/.test(String(id || "")) ? { v: String(id) } : null;
+    var vid = cleanVidId(id);
+    DL = /^[\w:.-]{4,60}$/.test(vid) ? { v: vid } : null;
+    if (!P && DL) { choose(defaultAdultProfile()); return; }
     if (P && D.ready) { if (PL.ctx) closeSeries(true); switchTab("reels", true); consumeDeepLink(); }
   } };
 
@@ -3432,24 +3511,28 @@
     LP.state = "starting"; LP.err = false; LP.t0 = Date.now() - (retry ? 0 : 2500); lpRender();
     PL.webUnlocked = true;
     try {
-      if (!PL.yt || !PL.ready) { if (!PL.yt) createPlayer(); return; }
+      if (!PL.yt) { createPlayer(); return; }
+      if (!PL.ready) { recreatePlayer(); return; }
       /* Never restart a download that is still buffering on a slow link: reload only after an error, or if the player is still unstarted/cued. */
       var ps = -1; try { ps = PL.yt.getPlayerState(); } catch (er) {}
       if (LP.lastErr || (retry && (ps === -1 || ps === 5))) {
         var o = { videoId: v.v, startSeconds: v.start || 0 }; if (v.end) o.endSeconds = v.end; o.suggestedQuality = "small";
         PL.loadAt = Date.now(); PL.kick = 0; LP.lastErr = false; PL.yt.mute(); PL.yt.loadVideoById(o);
       }
-      PL.yt.playVideo();
-      if (PL.sound) setTimeout(function () { if (PL.playing && PL.sound) ytSound(PL.yt, true); }, 600);
+      if (IS_IOS) {
+        if (LS.get("jrm_sound", "on") !== "off") { setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); }
+        else PL.yt.mute();
+        PL.yt.playVideo();
+      } else {
+        if (!PL.sound) PL.yt.mute();
+        PL.yt.playVideo();
+        if (PL.sound) setTimeout(function () { if (PL.playing && PL.sound) ytSound(PL.yt, true); }, 600);
+      }
     } catch (e) {}
   }
-  /* tapping the poster/video area before playback starts = same as Tap to Play (only while the pill is a button, so normal taps are untouched) */
-  feedEl.addEventListener("click", function (e) {
-    if (LP.state === "off" || !LP.btn || PL.playing) return;
-    if (!e.target.closest(".vbox") || e.target.closest("button,a,input")) return;
-    lpTap();
-  });
 
-  showPicker(false);
+  /* TA-62 (?v=1218s): if opened via a shared link (?v=, ?series=, ?party=), skip "Who's watching?" and open directly in the last-used adult (or default Dad) profile */
+  if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
+  else showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 })();

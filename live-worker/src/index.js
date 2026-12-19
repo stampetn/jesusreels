@@ -700,6 +700,56 @@ export default {
       if (!type || r.status >= 300 && r.status < 400) return req.method === "HEAD" ? new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       const h = new Headers(r.headers); h.set("Content-Type", type);
       for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
+      /* TA-62 (?v=1218s): Dynamic Open Graph preview tags for shared /app/?v=<id> links (Messenger, WhatsApp, iMessage, SMS, X) */
+      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v")) {
+        const rawV = String(url.searchParams.get("v") || "").trim();
+        const vm = rawV.match(/^(?:(?:replay|live|yt|ms|vid|clip):)?([A-Za-z0-9_-]{11})$/i) || rawV.match(/:([A-Za-z0-9_-]{11})$/);
+        const vid = vm ? vm[1] : null;
+        if (vid) {
+          let ogTitle = "Watch on JesusReels";
+          let ogDesc = "Free, ad-free Christian videos, worship & Sunday services on JesusReels.";
+          try {
+            const wr = await call(watchStub(env), "/video", { id: vid });
+            const v = wr && wr.j && wr.j.ok ? wr.j.video : null;
+            if (v && v.title) {
+              ogTitle = v.author ? v.title + " · " + v.author : v.title;
+              if (v.reaction && v.reaction.ref) ogDesc = v.reaction.ref + (v.reaction.quote && v.reaction.quote.en ? ' "' + v.reaction.quote.en + '"' : "");
+              else if (v.author) ogDesc = "Watch " + v.author + " on JesusReels — free, ad-free Christian videos.";
+            } else {
+              const ac = new AbortController();
+              const tm = setTimeout(() => ac.abort(), 1800);
+              try {
+                const oe = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid) + "&format=json", { signal: ac.signal });
+                if (oe.ok) {
+                  const oj = await oe.json();
+                  if (oj && oj.title) {
+                    ogTitle = oj.author_name ? oj.title + " · " + oj.author_name : oj.title;
+                    ogDesc = oj.author_name ? "Watch " + oj.author_name + " on JesusReels — free, ad-free Christian videos." : ogDesc;
+                  }
+                }
+              } finally { clearTimeout(tm); }
+            }
+          } catch {}
+          const escOg = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+          const ogImg = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
+          const ogUrl = url.origin + "/app/?v=" + encodeURIComponent(vid);
+          const ogTags =
+            '<meta property="og:site_name" content="JesusReels">' +
+            '<meta property="og:type" content="video.other">' +
+            '<meta property="og:title" content="' + escOg(ogTitle) + '">' +
+            '<meta property="og:description" content="' + escOg(ogDesc) + '">' +
+            '<meta property="og:image" content="' + escOg(ogImg) + '">' +
+            '<meta property="og:url" content="' + escOg(ogUrl) + '">' +
+            '<meta name="twitter:card" content="summary_large_image">' +
+            '<meta name="twitter:title" content="' + escOg(ogTitle) + '">' +
+            '<meta name="twitter:description" content="' + escOg(ogDesc) + '">' +
+            '<meta name="twitter:image" content="' + escOg(ogImg) + '">';
+          const bodyHtml = (await r.text()).replace("</head>", ogTags + "</head>");
+          h.delete("Content-Length");
+          h.set("Cache-Control", "public, max-age=120");
+          return new Response(req.method === "HEAD" ? null : bodyHtml, { status: r.status, statusText: r.statusText, headers: h });
+        }
+      }
       return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, statusText: r.statusText, headers: h });
     }
     return new Response("Not found", { status: 404 });

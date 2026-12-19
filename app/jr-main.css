@@ -1,7 +1,7 @@
 /* JesusReels mock-v1 (TA-25): unified player + family profiles. Dark Android style. */
 :root{--bg:#07080c;--panel:#11131a;--panel2:#181b24;--line:#232734;--txt:#f3f4f7;--mute:#9aa0ae;--gold:#f5c542;--amber:#ffb020;--rose:#f0628c;--violet:#9b6bff;--sky:#4cc3ff;--top:52px;--nav:62px;--rail:62px;--cap:112px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--txt);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hidden{display:none!important}
 #app{position:fixed;inset:0;max-width:520px;margin:0 auto}
@@ -51,13 +51,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 body.series-mode #views{top:calc(var(--top) + 78px)}
 
 /* ---------- views ---------- */
-#views{position:absolute;top:var(--top);bottom:var(--nav);left:0;right:0}
+#views{position:absolute;top:var(--top);bottom:calc(var(--nav) + env(safe-area-inset-bottom));left:0;right:0}
 .view{position:absolute;inset:0;display:none}
 .view.active{display:block}
 .scroll{position:absolute;inset:0;overflow-y:auto;padding:12px 0 28px;-webkit-overflow-scrolling:touch}
 
 /* ---------- unified player feed ---------- */
-.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}   /* TA-49: a right swipe must never become Chrome/Android edge "back" history navigation (it closed Series/Live) */
+.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}   /* TA-49: a right swipe must never become Chrome/Android edge "back" history navigation (it closed Series/Live) */
 .feed::-webkit-scrollbar{display:none}
 .slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:1fr var(--rail);grid-template-rows:1fr var(--cap)}
 .vbox{position:relative;grid-column:1;grid-row:1;background:#000;overflow:hidden;margin:6px 0 0 6px;border-radius:14px}
@@ -147,7 +147,7 @@ body.series-mode #views{top:calc(var(--top) + 78px)}
 .about b{color:var(--gold)}
 
 /* nav */
-#tabs{position:absolute;left:0;right:0;bottom:0;height:var(--nav);display:grid;grid-template-columns:repeat(5,1fr);background:#0a0b10;border-top:1px solid #161922;padding-bottom:env(safe-area-inset-bottom);z-index:12}
+#tabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);background:#0a0b10;border-top:1px solid #161922;padding-bottom:env(safe-area-inset-bottom);z-index:12}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7d8394;font-size:11px;font-weight:600}
 #tabs button i{font-style:normal;font-size:19px}
 #tabs button.on{color:var(--gold)}
@@ -862,7 +862,7 @@ body.kids-mode #tabs [data-tab="live"]{display:none!important}
 .slide:not(.vibe) .cap{margin-bottom:46px;padding-bottom:4px}
 
 /* Unobtrusive iOS Safari Tap-for-Sound pill (top-left clear of YouTube player controls & logo) */
-.tap-sound-pill{position:fixed;top:calc(var(--top) + 46px);left:14px;z-index:26;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(12,14,22,.86);backdrop-filter:blur(10px);border:1px solid rgba(245,197,66,.55);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:opacity .18s,transform .18s}
+.tap-sound-pill{position:absolute;top:calc(var(--top) + 46px);left:14px;z-index:26;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(12,14,22,.86);backdrop-filter:blur(10px);border:1px solid rgba(245,197,66,.55);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:opacity .18s,transform .18s}
 .tap-sound-pill:active{transform:scale(.95)}
 .tap-sound-pill.hidden{display:none!important}
 

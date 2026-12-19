@@ -897,7 +897,7 @@ export class WatchHub {
       return j({ ok: true, suggestions: out.slice(0, 8).map((x) => ({ term: x.term, kind: x.kind })), titles: titles.slice(0, 3).map((v) => ({ id: v.id, title: v.title })) });
     }
     if (op === "search/mark") { await st.put("sq:" + str(b.q, 60), { t: now(), found: b.found | 0, added: b.added | 0 }); return j({ ok: true }); }
-    if (op === "video") { const v = await st.get("v:" + str(b.id, 40)); if (!v || v.status !== "approved" || isAttackVideoObj(v)) return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
+    if (op === "video") { const rawId = str(b.id, 40); let v = await st.get("v:" + rawId); if (!v && /^[A-Za-z0-9_-]{11}$/.test(rawId)) { const mapped = await st.get("k:youtube:" + rawId); if (mapped) v = await st.get("v:" + mapped); } if (!v || v.status !== "approved" || isAttackVideoObj(v)) return j({ ok: false }, 404); const cm = await this.counts(); return j({ ok: true, video: this.pub(v, cm[v.id]) }); }
     /* Dec 17: every approved video by one creator across the WHOLE catalog (not just the 300-video feed). Match by channelId or normalized author/handle. */
     if (op === "creator") {
       const norm = (x) => String(x || "").toLowerCase().replace(/^@/, "").replace(/[^\p{L}\p{N}]/gu, "");
