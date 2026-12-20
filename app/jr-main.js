@@ -1259,7 +1259,8 @@
       if (!PL.playing) {
         PL.startMs = Date.now() - PL.loadAt;
         if (PL.sound) {
-          if (IS_IOS) { PL.iosUnmuteAt = Date.now(); try { PL.yt.unMute(); PL.yt.setVolume(100); } catch (er) {} }
+          PL.iosUnmuteAt = Date.now();   /* TA-79 (?b=1220d): mark unmute time on ALL platforms (direct links have no tap yet) */
+          if (IS_IOS) { try { PL.yt.unMute(); PL.yt.setVolume(100); } catch (er) {} }
           else ytSound(PL.yt, true);
         }
       }
@@ -1267,9 +1268,11 @@
       syncSoundPill(); setTimeout(syncSoundPill, 700);   /* TA-74b: show Tap for Sound if the player is still muted */
     } else if (d === 2) {
       /* iOS Safari guard: if unMute() outside a gesture caused Safari to auto-pause, fall back to muted autoplay so playback never freezes */
-      if (IS_IOS && PL.iosUnmuteAt && Date.now() - PL.iosUnmuteAt < 900 && !PL.userPaused) {
+      /* TA-79 (?b=1220d): same guard on Android/desktop - direct ?v=/?series= links skip the profile tap, so unMute() can auto-pause */
+      if (PL.iosUnmuteAt && Date.now() - PL.iosUnmuteAt < (IS_IOS ? 900 : 1600) && !PL.userPaused) {
         PL.iosUnmuteAt = 0; setSound(false, true);
         try { PL.yt.mute(); PL.yt.playVideo(); } catch (er) {}
+        syncSoundPill();
         return;
       }
       PL.paused = true; setPlayIcon(); showCtl(true);
