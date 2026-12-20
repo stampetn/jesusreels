@@ -1128,6 +1128,7 @@
         }
       }
       PL.playing = true; PL.paused = false; PL.userPaused = false; setPlayIcon(); if (first) showCtl();
+      syncSoundPill(); setTimeout(syncSoundPill, 700);   /* TA-74b: show Tap for Sound if the player is still muted */
     } else if (d === 2) {
       /* iOS Safari guard: if unMute() outside a gesture caused Safari to auto-pause, fall back to muted autoplay so playback never freezes */
       if (IS_IOS && PL.iosUnmuteAt && Date.now() - PL.iosUnmuteAt < 900 && !PL.userPaused) {
@@ -1169,7 +1170,7 @@
       return;
     }
     if (PL.webUnlocked) return; PL.webUnlocked = true;
-    if (LS.get("jrm_sound", "on") === "off") return;
+    if (PL.userMuted) return;   /* TA-74b: only a mute tapped in THIS session keeps sound off */
     if (!PL.sound) { setSound(true, true); if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
@@ -1235,7 +1236,7 @@
     try {
       var st = PL.yt.getPlayerState();
       if (!PL.playing || st === -1 || st === 5 || st === 2) { if (!PL.sound) PL.yt.mute(); PL.yt.playVideo(); }
-      if (!PL.sound && LS.get("jrm_sound", "on") !== "off") { PL.webUnlocked = true; setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); }
+      if (!PL.sound && !PL.userMuted) { PL.webUnlocked = true; setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); }
     } catch (er) {}
   }
   function syncSoundPill() {
@@ -1246,10 +1247,10 @@
       pill.className = "tap-sound-pill hidden";
       pill.type = "button";
       pill.setAttribute("aria-label", "Tap for sound");
-      pill.innerHTML = '<span>🔇</span> Tap for sound';
+      pill.innerHTML = '<span>🔇</span> Tap for Sound';
       pill.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        PL.webUnlocked = true;
+        PL.webUnlocked = true; PL.userMuted = false;
         LS.set("jrm_sound", "on");
         setSound(true, true);
         if (PL.ready && PL.yt) {
@@ -1258,7 +1259,8 @@
       });
       ($("#main") || document.body).appendChild(pill);
     }
-    var show = !PL.sound && curTab === "reels" && PL.on >= 0 && LS.get("jrm_sound", "on") !== "off" && (IS_IOS || !PL.webUnlocked);
+    var ytM = false; try { ytM = !!(PL.ready && PL.yt.isMuted && PL.yt.isMuted()); } catch (er) {}
+    var show = (!PL.sound || (ytM && !PL.userMuted && PL.playing)) && curTab === "reels" && PL.on >= 0;   /* TA-74b: always offer the big Tap for Sound pill while muted */
     pill.classList.toggle("hidden", !show);
   }
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
@@ -1534,7 +1536,7 @@
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
-    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); LS.set("jrm_sound", PL.sound ? "on" : "off"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
+    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); PL.userMuted = !PL.sound; LS.set("jrm_sound", "on"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
     else if (a === "dmfull") { if (v.sid && D.dramaLocal[v.sid] && !(P && P.kids) && !isTeen()) openSeries(v.sid, (D.dramaLocal[v.sid].episodes.length - 1), false); }
     else if (a === "dmfullpart") { var dmx = PL.ctx && PL.ctx.sid && D.dramaLocal[PL.ctx.sid]; if (dmx) goTo(dmx.episodes.length - 1); }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
@@ -3158,7 +3160,9 @@
   function choose(p) {
     P = p; S = loadState(p.id); LS.set("jrm_last", p.id);
     PL.webUnlocked = PL.webUnlocked || !!(navigator.userActivation ? navigator.userActivation.hasBeenActive : true);   /* picking a profile IS a tap */
-    PL.sound = PL.webUnlocked && LS.get("jrm_sound", "on") !== "off";
+    /* TA-74b (?b=1220b): Sound ALWAYS starts ON for a fresh open / profile tap. An old saved mute (jrm_sound=off) never traps the user in silence again; muting lasts only for this session. */
+    PL.userMuted = false; LS.set("jrm_sound", "on");
+    PL.sound = true;
     if (IS_IOS) PL.sound = false;   /* iOS blocks unmuted autoplay: start muted so the video plays inline right away; the next tap turns sound on */
     PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); document.body.classList.remove("wp-mode"); document.body.classList.toggle("kids-mode", !!(P && P.kids)); $("#seriesLane").classList.add("hidden");
     var lanes = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).map(function (l) { return l[0]; }); if (lanes.indexOf(S.lane) < 0) S.lane = "foryou";
@@ -3344,6 +3348,9 @@
     try {
       var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v"), party = q.get("party");
       if (!v) { var m = location.pathname.match(/\/v\/([\w:.-]{4,60})/); if (m) v = m[1]; }
+      /* TA-74 (?v=1220a): ?v=<build> cache-busters (e.g. ?v=1219b, ?v=1220a) are NOT shared-video links. Only a real YouTube id
+         (11 chars, optionally prefixed replay:/live:/yt:/ms:/vid:/clip: or x:<11>) opens as a deep link; otherwise show Who's watching? so the profile tap unlocks sound. */
+      if (v && !/^(?:(?:replay|live|yt|ms|vid|clip):)?[A-Za-z0-9_-]{11}$/i.test(String(v).trim()) && !/:[A-Za-z0-9_-]{11}$/.test(String(v).trim())) v = null;
       if (v) v = cleanVidId(v);
       if (v && !/^[\w:.-]{4,60}$/.test(v)) v = null;
       if (party && !/^[A-Za-z0-9]{4,12}$/.test(party)) party = null;

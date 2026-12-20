@@ -1273,3 +1273,16 @@ body.on-reels .lanes-bar .lane-browse{border-color:rgba(143,196,255,.55);color:#
 #liveHome .lv-hero .pv-dot{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.4);cursor:pointer}
 #liveHome .lv-hero .pv-dot.on{background:#fff;width:20px;border-radius:4px}
 @media (max-width:640px){#liveHome .pv-hero .pv-hn{display:none!important}}
+
+
+/* TA-74b (?b=1220b): impossible-to-miss Tap for Sound pill, top-center of the player, gold on dark */
+.tap-sound-pill{top:calc(var(--top) + 54px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:40!important;min-height:44px;padding:10px 20px!important;font-size:15px!important;font-weight:900!important;background:#f5c542!important;color:#14100a!important;border:2px solid #fff1b8!important;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 4px rgba(245,197,66,.28)!important;white-space:nowrap;animation:jrSndPulse 1.6s ease-in-out infinite}
+.tap-sound-pill:active{transform:translateX(-50%) scale(.95)!important}
+@keyframes jrSndPulse{0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 4px rgba(245,197,66,.28)}50%{box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 9px rgba(245,197,66,.12)}}
+
+/* TA-74b (?b=1220b): keep the right rail (incl. Sound) pinned on-screen on every Reel. Series bars with long nowrap buttons
+   ("Watch Full Movie") were widening the slide's 1fr column, pushing the rail off the right edge on some Reels ("it moved"). */
+.slide{grid-template-columns:minmax(0,1fr) var(--rail)}
+.slide>*{min-width:0;max-width:100%}
+.slide .rail{max-width:none}
+#feed{overflow-x:hidden}
