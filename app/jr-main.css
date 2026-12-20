@@ -1286,3 +1286,11 @@ body.on-reels .lanes-bar .lane-browse{border-color:rgba(143,196,255,.55);color:#
 .slide>*{min-width:0;max-width:100%}
 .slide .rail{max-width:none}
 #feed{overflow-x:hidden}
+
+/* TA-76 (?b=1220c): expanded Featured sliders (up to 10 slides) - dots stay compact, single row, never overflow on 390px */
+.pv-dots,#musicHome .pv-dots,#liveHome .lv-hero .pv-dots{flex-wrap:nowrap;max-width:calc(100% - 28px);white-space:nowrap}
+@media (max-width:480px){
+  .pv-dots,#musicHome .pv-dots,#liveHome .lv-hero .pv-dots{gap:4px;right:10px}
+  .pv-dot,#musicHome .pv-dot,#liveHome .lv-hero .pv-dot{width:6px;height:6px;min-width:6px}
+  .pv-dot.on,#musicHome .pv-dot.on,#liveHome .lv-hero .pv-dot.on{width:16px}
+}

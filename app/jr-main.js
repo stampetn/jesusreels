@@ -243,8 +243,8 @@
   }
 
   /* ---------- lanes ---------- */
-  var LANES_ADULT = [["foryou", "For You"], ["trending", "Trending"], ["sermons", "Sermons"], ["testimonies", "Testimonies"], ["peace", "Peace"], ["bible", "Bible"], ["worship", "Worship"], ["music", "🎵 Music"]];
-  var LANES_TEEN = [["foryou", "For You"], ["trending", "Trending"], ["bible", "Bible"], ["questions", "Big Questions"], ["faith", "Faith"], ["life", "Teen Life"], ["worship", "Worship"], ["music", "🎵 Music"]];
+  var LANES_ADULT = [["foryou", "For You"], ["dramas", "Dramas"], ["bible", "Bible Stories"], ["teaching", "Sermons & Teaching"], ["music", "🎵 Worship & Music"]];   /* TA-76 (?b=1220c): broader, strict-match pills */
+  var LANES_TEEN = [["foryou", "For You"], ["bible", "Bible Stories"], ["teaching", "Teaching"], ["questions", "Big Questions"], ["music", "🎵 Worship & Music"]];   /* TA-76 (?b=1220c) */
   function kidsLanes() {
     var out = [["foryou", "For You"], ["stories", "Bible Stories"], ["early", "Early Learning"]];
     if (kidsMix() !== "100") out.push(["learning", "Science & Art"]);
@@ -274,7 +274,7 @@
         out.push("learning");
       } else {
         if (v.subkind === "early" || v.theme === "early") out.push("early");
-        if (v.theme === "songs" || v.subkind === "songs" || /song|sing|worship|hymn|praise|lullab|listener kids|good news guys|god'?s greenhouse/i.test(tx)) out.push("songs");
+        if (v.theme === "songs" || v.subkind === "songs" || /\bsongs?\b|\bsing\b|\bsing-along\b|music video|\bhymns?\b|lullab/i.test(v.t || "")) out.push("songs");   /* TA-76: title-based; the old regex had broken \\b (backspace chars) and matched whole channels */
         if (v.theme === "stories" || v.subkind === "stories" || RX.stories.test(tx) || !out.length) out.push("stories");
       }
     } else {
@@ -745,8 +745,148 @@
     }
   }
 
+  /* ---------- TA-76 (?b=1220c): strict Reels pill matching. A category pill shows ONLY Reels that genuinely belong to it (no padding with the full feed). ---------- */
+  var PILL_NONLATIN_RE = /[\u0370-\u03FF\u0400-\u04FF\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0900-\u0DFF\u0E00-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u4E00-\u9FFF\uAC00-\uD7AF]/;
+  var PILL_TL_RE = /\b(kapag|ang|mga|diyos|natin|tauhan|kumapit|bumangon|lakas|pagod|nanghihina|kilalanin|bibliya|isaias|ating|kayo|tayo|ninyo|huwag|sapagkat|dahil|para sa|ako|ikaw|siya|tulungan|bumalik)\b/i;
+  var PILL_FOREIGN_RE = /louange|chante et danse|les p.?tits|\btelugu\b|\bhindi\b|\bspanish\b|espa[nñ]ol|\bkutti\b/i;
+  function pillNonEn(v) {
+    if (!v) return false;
+    if (reelIsNonEn(v)) return true;
+    var tx = (v.t || "") + " " + (v.a || "") + " " + (v.series || "");
+    return PILL_NONLATIN_RE.test(tx) || PILL_TL_RE.test(tx) || PILL_FOREIGN_RE.test(tx);
+  }
+  var PILL_KIDS_A_RE = /superbook|veggie ?tales|good news guys|bless buddies|little lights|douglas talks|biblekidz|little gospel rhymes|listener kids|god'?s greenhouse|little acorns|ms\.? ?lettie|jingle jacqui|holy sprouts|ms\.? ?faith|chosen kids|saddleback kids|minno|life ?kids|crossroads kids|beginners bible|adventures in odyssey|chosen adventures|devon, daisy|kidz\b|\bkids?\b|\btoddlers?\b|preschool|nursery/i;
+  var PILL_KIDS_T_RE = /\bkids?\b|\btoddlers?\b|preschool|nursery rhyme|for children|#christiankids|#kidsbible/i;
+  function pillKidsContent(v) { return PILL_KIDS_A_RE.test((v.a || "") + " " + (v.series || "")) || PILL_KIDS_T_RE.test(v.t || ""); }
+  var PILL_MUSIC_A_RE = /josiah queen|forrest frank|tobymac|for king|tauren wells|brandon lake|elevation rhythm|passion music|\bkB\b|lecrae|hulvey|elevation worship|hillsong|crowder|phil wickham|lauren daigle|switchfoot|skillet|casting crowns|maverick city|bethel music|anne wilson|cody carnes|kari jobe|chris tomlin|cece winans|newsboys|sidewalk prophets|rend collective|zach williams|cain\b/i;
+  function pillIsMusic(v) { return !!(v && (v.music || /^ms:|^music:|^mt:/.test(v.id || "") || (/^teen:/.test(v.id || "") && PILL_MUSIC_A_RE.test(v.a || "") && !/\?|\bwhy\b|\bhow to\b/i.test(v.t || "")))); }
+  function pillDramaCat(v) { var s = v && v.sid && D.dramaLocal[v.sid]; return (v && v.category) || (s && s.category) || ""; }
+  function pillIsBibleMovie(v) { return reelIsDrama(v) && /cinematic ai bible/i.test(pillDramaCat(v)); }
+  var PILL_BIBLE_T_RE = /bible stor|bible reading|\bgenesis\b|\bexodus\b|\bpilate\b|\bsamson\b|\bnoah'?s? ark\b|david (and|&|vs\.?) goliath|\bjonah\b|daniel (in|and) the lions|\belijah\b|\belisha\b|\bmoses\b|the apostles|christmas story|birth of jesus|nativity|prodigal son|good samaritan|woman at the well|feeding the 5,?000|walks on water/i;
+  function pillIsBible(v) {
+    if (!v) return false;
+    var id = v.id || "", sid = v.sid || "";
+    if (/^bs:/.test(id) || /^bs-/.test(sid)) return true;
+    if (pillIsBibleMovie(v)) return true;
+    if (reelIsDrama(v) || pillIsMusic(v)) return false;
+    if (/^clip-tgwlxdnewnm$/.test(sid) || /life of jesus/i.test(v.series || "")) return true;   /* Jesus Film: Life of Jesus */
+    return PILL_BIBLE_T_RE.test((v.t || "") + " " + (v.series || ""));
+  }
+  function pillIsTestimony(v) {
+    if (!v || pillIsMusic(v) || reelIsDrama(v)) return false;
+    var id = v.id || "", sid = v.sid || "";
+    if (/^cs:uv-/.test(id) || /^uv-/.test(sid)) return true;   /* Unexpected Voices: real people sharing their faith */
+    if ((v.tags || []).some(function (t) { return /testimon/i.test(t); })) return true;
+    return /testimon|god saved my life|delivered me from|jail cell gave him peace|my story of faith/i.test((v.t || "") + " " + (v.series || ""));
+  }
+  var PILL_TEACH_A_RE = /church|ministr|pastor|fellowship|baptist|ascension|gotquestions|bibleproject|bryce ?crawford|todd white|veritas|in touch|charles stanley|rick warren|pastor rick|billy graham|through the bible|ligonier|give me an answer|knechtle|impact video|switch youth|spoken gospel|elevation|bethel|life\.?church|new life|totality|jesse speaks|digital theologian|gospel of truth|bible backroom|christ revealed|bible traveler|quick word|livity|i am second|iam2nd|rroc|passion for prison|yeshuathelight|scripture library|words of jesus|jesusvia|right to life|struggle victory|walkingconviction|i-clip|christian movies?$/i;
+  var PILL_TEACH_T_RE = /\?|\bwhy\b|\bhow\b|\bwhat\b|\bcan (a|we|you|christians?)\b|\bdoes god\b|\bis god\b|sermon|pastor|message|bible|jesus|god|faith|gospel|pray|christ|lord|holy spirit|scripture|\bverse/i;
+  function pillIsTeaching(v) {
+    if (!v || pillIsMusic(v)) return false;
+    if (reelIsDrama(v)) return pillIsBibleMovie(v);   /* Bible films retell Scripture; modern dramas are not teaching */
+    if (pillIsTestimony(v) || pillIsBible(v)) return true;
+    var id = v.id || "", sid = v.sid || "";
+    if (/^(clip|auto)-/.test(sid) || /^cs:/.test(id) || /^(fight|qa)-/.test(sid)) return true;   /* sliced sermons / church series / What Are You Fighting? / Street & Campus Q&A */
+    if (v.type === "clip") return true;
+    if (/dude ?perfect|behind[- ]the[- ]scenes/i.test((v.a || "") + " " + (v.t || ""))) return false;
+    return PILL_TEACH_A_RE.test(v.a || "") || PILL_TEACH_T_RE.test(v.t || "");
+  }
+  var PILL_TEEN_Q_T_RE = /\?|\bwhy\b|\bhow\b|question|doubt|\bproof\b|answer/i;
+  var PILL_TEEN_Q_A_RE = /bryce ?crawford|knechtle|give me an answer|impact video/i;
+  function pillIsTeenQuestion(v) {
+    if (!v || pillIsMusic(v) || reelIsDrama(v)) return false;
+    var sid = v.sid || "";
+    if (/^(qa|fight)-/.test(sid) || /^cs:/.test(v.id || "")) return true;
+    if (/dude ?perfect/i.test(v.a || "")) return false;
+    if (PILL_TEEN_Q_A_RE.test(v.a || "")) return true;
+    return PILL_TEEN_Q_T_RE.test(v.t || "") && /god|jesus|bible|faith|christ|christian|church|pray|lord|heaven|death|devil|sin\b|gospel|spirit/i.test((v.t || "") + " " + (v.a || ""));
+  }
+  function pillKidLearning(v) { return isKidLearning(v) || v.kind === "learning" || KID_LEARNING_CH.test((v.a || "") + " " + (v.series || "")); }
+  var PILL_KID_SONG_RE = /\bsongs?\b|\bsing(-| )?along\b|\bsing\b|\bsings\b|music video|worship song|\bhymns?\b|lullab|nursery rhyme|christmas carols?\b|\brhyme\b|\brap\b/i;
+  var PILL_KID_SONG_NOT_RE = /website tour|meet sunni|story time|read aloud/i;
+  var PILL_KID_SONGCH_RE = /good news guys|god'?s greenhouse|listener kids/i;
+  var PILL_KID_SONGWORD_RE = /\bsongs?\b|\bsing|music|worship|praise|hymn|kumbaya|lullab|\brap\b|dance|carol|jingle|hallelujah|🎵|🎶|🎤/i;
+  var PILL_KID_CLASSIC_RE = /kumbaya|joy to the world|father abraham|this little light|away in a manger|jingle bells|jesus loves me|go tell it|twinkle|abc song|alphabet song/i;
+  function pillKidSong(v) {
+    if (!v || pillKidLearning(v)) return false;
+    var t = v.t || "", ch = (v.a || "") + " " + (v.series || "");
+    if (PILL_KID_SONG_NOT_RE.test(t)) return false;
+    if (/^kids-listener-kids$/.test(v.sid || "")) return true;
+    var t0 = t.split("|")[0];   /* text after "|" is usually the channel tagline ("... Christian Songs & Bible Stories for Kids") */
+    if (PILL_KID_SONG_RE.test(t0) || PILL_KID_CLASSIC_RE.test(t)) return true;
+    if (v.subkind === "songs") return true;
+    /* theme "songs" was set per channel (Good News Guys / God's Greenhouse), so it only counts when the title or channel says music */
+    if (v.theme === "songs" && (/listener kids/i.test(ch) || (/good news guys|god'?s greenhouse/i.test(ch) && /\bsongs?\b|\bsing|music|praise|kumbaya|hymn|🎵|🎶/i.test(t.split("|")[0])))) return true;
+    if (/sing(-| )?along|music video/i.test(t)) return true;   /* e.g. "Christmas Surprise | Mr. Music's Christmas Sing-Along" */
+    if (PILL_KID_SONGCH_RE.test(ch) && PILL_KID_SONGWORD_RE.test(t0)) return true;
+    return false;
+  }
+  function pillKidEarly(v) { return !!v && !pillKidLearning(v) && (v.subkind === "early" || v.theme === "early" || v.ageBand === "little"); }
+  var PILL_KID_STORY_RE = /bible stor|story|stories|\bnoah\b|david|goliath|daniel|jonah|\bjesus\b|moses|joseph|samson|esther|prodigal|samaritan|easter|christmas|nativity|parable|lions|lost sheep|bethlehem|wise men|magi|jericho|elijah|paul|peter|miracle|odyssey|veggietales|superbook|disciples|jonah/i;
+  var PILL_KID_NOTSTORY_RE = /behind the scenes|animation legend|character design|visual odyssey|recap in 5|jumpstart|memory match|activity|explained|meaning behind|how many wise men|were the three wise men|website tour|tour for parents/i;
+  var PILL_KID_LESSON_RE = /church at home|memory verse|screen time|meet sunni|letter d is for|christmas colors|christmas learning for toddlers|christmas white|what it reveals/i;
+  function pillKidStory(v) {
+    if (!v || pillKidLearning(v) || pillKidSong(v)) return false;
+    if (PILL_KID_LESSON_RE.test(v.t || "")) return false;
+    var tx = (v.t || "") + " " + (v.series || "");
+    if (PILL_KID_NOTSTORY_RE.test(tx)) return false;
+    if (/^bs-kids/.test(v.sid || "") || v.subkind === "stories" || v.theme === "stories") return true;
+    if (v.type === "clip" && /^kids-/.test(v.sid || "")) return !/sing-along|song/i.test(tx);
+    return PILL_KID_STORY_RE.test(tx);
+  }
+  function pillMatch(v, lane) {
+    if (!v || v.type === "vibe") return false;
+    if (P && P.kids) {
+      if (lane === "stories") return pillKidStory(v);
+      if (lane === "songs") return pillKidSong(v);
+      if (lane === "early") return pillKidEarly(v);
+      if (lane === "learning") return pillKidLearning(v);
+      return true;
+    }
+    if (pillNonEn(v)) return false;
+    if (!isTeen() && pillKidsContent(v) && !pillIsMusic(v)) return false;
+    if (lane === "dramas") return !isTeen() && reelIsDrama(v);
+    if (lane === "bible") return pillIsBible(v);
+    if (lane === "teaching") return pillIsTeaching(v);
+    if (lane === "questions") return pillIsTeenQuestion(v);
+    if (lane === "music") return pillIsMusic(v);
+    return true;
+  }
+  function pillPool(ex) {
+    ex = ex || {};
+    var out = [], seen = {};
+    var add = function (list) { (list || []).forEach(function (v) {
+      if (!v || !v.v || ex[v.id] || DEAD.has(v.v) || blocked(v) || !okForProfile(v)) return;
+      var k = v.v + ":" + (v.start | 0); if (seen[k]) return; seen[k] = 1; out.push(v);
+    }); };
+    if (P && P.kids) { add(D.kidReels); add(D.kidsBibleClips); add(D.kidParts); return out; }
+    if (!isTeen()) add(D.dramaClips);
+    add(D.bibleClips);
+    add(D.communityClips.filter(function (c) { return !(isTeen() && c.audience === "adult"); }));
+    add(D.clips);
+    add(D.musicShorts);
+    add(isTeen() ? D.teenReels : D.reels);
+    if (isTeen() && !D.teenReels.length) add(D.reels);
+    return out;
+  }
+  function buildPillFeed(lane, exclude) {
+    var pool = pillPool(exclude).filter(function (v) { return pillMatch(v, lane); });
+    pool.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.tier || tierOf(v); v.score = scoreOf(v); });
+    pool.sort(function (a, b) { return b.score - a.score; });
+    var out = prioritizeUnseen(rotateBy(pool, function (v) { return (v.sid || v.a || "").toLowerCase(); }), getSeenReels(), 18);
+    var fin = [];
+    out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
+    return fin;
+  }
+  function pillLaneActive() {
+    var lane = S.lane;
+    if (!lane || lane === "foryou") return false;
+    var lanes = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).map(function (l) { return l[0]; });
+    return lanes.indexOf(lane) >= 0;
+  }
   function buildFeed(exclude) {
     var lane = S.lane, ex = exclude || {};
+    if (pillLaneActive()) return buildPillFeed(lane, exclude);   /* TA-76: strict pill feeds */
     /* TA-59 (?v=1218p): Kid Mode — strictly kid-safe, respects Kids Faith & Learning Mix (default 50/50) + Kids Age Focus */
     if (P.kids) {
       var mix = kidsMix(), age = kidsAge(), kSeen = getSeenReels();
@@ -785,11 +925,7 @@
         var matched = kall.filter(function (v) { return inLane(v, lane); });
         matched.sort(function (a, b) { return b.score - a.score; });
         kout = prioritizeUnseen(rotateBy(matched, function (v) { return (v.a || v.sid || "").toLowerCase(); }), kSeen, 20);
-        if (kout.length < 6) {
-          var rest = kall.filter(function (v) { return !inLane(v, lane); });
-          rest.sort(function (a, b) { return b.score - a.score; });
-          kout = kout.concat(rotateBy(rest, function (v) { return (v.a || "").toLowerCase(); }).slice(0, 20));
-        }
+        /* TA-76: no padding with non-matching Kids Reels */
       }
       var kv = {}; kout = kout.filter(function (v) { if (!v.v) return true; var k = v.v + ":" + (v.start | 0); if (kv[k]) return false; kv[k] = 1; return true; });
       kout = ensureFreshOpener(kout);
@@ -841,7 +977,7 @@
     var otherQ = prioritizeUnseen(om.concat(orst).concat(olow), seenMap, 16);
 
     if (lane === "dramas" && !isTeen()) { seriesQ = seriesQ.filter(reelIsDrama); musicQ = []; otherQ = otherQ.filter(reelIsDrama); }
-    if (!isTeen()) { seriesQ = seriesQ.filter(function (c) { return !reelIsNonEn(c); }); otherQ = otherQ.filter(function (c) { return !reelIsNonEn(c); }); musicQ = musicQ.filter(function (c) { return !reelIsNonEn(c); }); }
+    seriesQ = seriesQ.filter(function (c) { return !reelNonEnDeep(c); }); otherQ = otherQ.filter(function (c) { return !reelNonEnDeep(c); }); musicQ = musicQ.filter(function (c) { return !reelNonEnDeep(c); });   /* TA-76: Adult + Teen default English */
     /* Interleave pattern (5-slot cycle = 60% Series Shorts + 20% Music Chorus-Drop Shorts + 20% Other/Fresh = 80% original Shorts) */
     var pattern = ["s", "s", "m", "s", "o"];
     var out = [], seenKey = {}, lastSid = "", lastArtist = "", safety = 0;
@@ -1845,7 +1981,13 @@
       var rot = function (list, seed) { return list.slice().sort(function (a, b) { return fzHash(seed + "|" + a.id) - fzHash(seed + "|" + b.id); }); };
       var byShelf = function (names) { return pls.filter(function (pl) { return names.indexOf(pl.shelf) >= 0; }); };
       var heroPool = rot(pls.filter(function (pl) { return mood.pick(pl) || pl.shelf === "worship"; }), "mhero|" + wk + "|" + new Date().getDay());
-      var hero = take(heroPool, 3).map(function (pl, i) { return { pl: pl, tag: i === 0 ? mood.label : "♫ Featured · Real Official Artists" }; });
+      var hero = take(heroPool, 4).map(function (pl, i) { return { pl: pl, tag: i === 0 ? mood.label : "♫ Featured · Real Official Artists" }; });
+      /* TA-76 (?b=1220c): Music slider expanded to up to 10 distinct official-artist playlists: worship/mood, live concerts & sessions, rock, EDM/dance, albums, hip-hop */
+      [["worship", "🙌 Worship"], ["concerts", "🎤 Live Concerts & Sessions"], ["rock", "🎸 Christian Rock"], ["dance", "⚡ Dance / EDM"], ["albums", "💿 Full Albums"], ["party", "🎉 Praise Party"], ["hiphop", "🎧 Christian Hip-Hop"], ["rave", "⚡ Christian EDM"], ["workout", "🔥 Workout"]].forEach(function (sh) {
+        var cand = rot(pls.filter(function (pl) { return pl.shelf === sh[0] || (pl.chips || []).indexOf(sh[0]) >= 0; }), "mhero76|" + sh[0] + "|" + wk + "|" + new Date().getDay());
+        for (var ci = 0; ci < cand.length && hero.length < 10; ci++) { if (!seen[cand[ci].id]) { seen[cand[ci].id] = 1; hero.push({ pl: cand[ci], tag: sh[1] + " · Real Official Artists" }); break; } }
+      });
+      rot(pls, "mhero76|rest|" + wk).forEach(function (pl) { if (hero.length < 10 && !seen[pl.id]) { seen[pl.id] = 1; hero.push({ pl: pl, tag: "♫ Featured · Real Official Artists" }); } });
       hero.forEach(function (h, i) { h.tag = i === 0 ? mood.label : "♫ Featured · Real Official Artists"; });
       var moodItems = take(rot(pls.filter(mood.pick), "mood|" + wk + "|" + new Date().getDay()), 8);
       var fresh = take(rot(pls, "mnew|" + wk), 8);
@@ -1892,6 +2034,10 @@
   /* ---------- TA-73 (?v=1219a): Reels Prime styling, Dramas pill, Browse sheet, freshness & taste tuning ---------- */
   var REEL_NONEN_RE = /\b(asia|tagalog|filipino|pinoy|pilipinas|bisaya|cebuano|ilocano|kapampangan|waray|hiligaynon|ilonggo|bicolano|dios|panginoon|salamat|opo)\b/i;
   function reelIsNonEn(v) { return !!(v && (v.lang || v.dialect || v.ph || REEL_NONEN_RE.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "")))); }
+  /* TA-76 (?b=1220c): also catch non-Latin scripts, common Tagalog words and other-language kids songs in default English Reels */
+  var REEL_NONLATIN_RE = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u0DFF\u0E00-\u0EFF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+  var REEL_NONEN2_RE = /\b(kapag|mga|diyos|natin|kilalanin|bibliya|isaias|kumapit|bumangon|nanghihina)\b|louange|\btelugu\b|\bkutti\b/i;
+  function reelNonEnDeep(v) { if (!v) return false; if (reelIsNonEn(v)) return true; var tx = (v.t || "") + " " + (v.a || "") + " " + (v.series || ""); return REEL_NONLATIN_RE.test(tx) || REEL_NONEN2_RE.test(tx); }
   function reelIsDrama(v) { return !!(v && (v.dramaSlice || /^dm:/.test(v.id || "") || /^dm-/.test(v.sid || ""))); }
   function reelDayBoost(v) {
     var d = new Date().getDay(), tx = ((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.lanes || []).join(" ")).toLowerCase();
@@ -1929,7 +2075,7 @@
   function openReelBrowse() {
     var sh = $("#reelBrowse"); if (!sh || !D.ready) return;
     var pool = [], seen = {};
-    var add = function (list) { (list || []).forEach(function (v) { var id = v && (v.id || v.v); if (!id || seen[id] || !v.v || DEAD.has(v.v) || blocked(v) || !okForProfile(v) || reelIsNonEn(v)) return; seen[id] = 1; pool.push(v); }); };
+    var add = function (list) { (list || []).forEach(function (v) { var id = v && (v.id || v.v); if (!id || seen[id] || !v.v || DEAD.has(v.v) || blocked(v) || !okForProfile(v) || reelNonEnDeep(v) || (!(P && P.kids) && !isTeen() && pillKidsContent(v) && !pillIsMusic(v))) return; seen[id] = 1; pool.push(v); }); };
     if (P && P.kids) add(D.kidReels);
     else {
       if (!isTeen()) add(D.dramaClips);
@@ -1942,10 +2088,10 @@
     var seenMap = getSeenReels();
     var fresh = take(rot(pool.filter(function (v) { return !isReelSeen(v, seenMap); }), wk + "|new" + day), 10);
     var drama = take(rot(pool.filter(reelIsDrama), wk + "|dr"), 10);
-    var worship = take(rot(pool.filter(function (v) { return v.music || (v.lanes || []).indexOf("worship") >= 0 || /worship|praise/i.test((v.t || "") + " " + (v.a || "")); }), wk + "|wo"), 10);
-    var trend = take(pool.filter(isTrending).concat(reelTune(pool)), 10);
+    var worship = take(rot(pool.filter(function (v) { return pillIsMusic(v); }), wk + "|wo"), 10);   /* TA-76: official music only */
+    var trend = take(rot(pool.filter(function (v) { return isTeen() ? (pillIsTeaching(v) && !pillIsBible(v)) || pillIsBible(v) : pillIsBible(v); }), wk + "|tb"), 10);   /* TA-76: matches the Bible Stories / Teaching pills */
     sh.innerHTML = '<div class="rb-sheet" role="dialog" aria-modal="true" aria-label="Browse Reels"><div class="rb-top"><b>Browse Reels</b><button type="button" class="rb-x" data-rbx="1" aria-label="Close browse">✕</button></div><div class="rb-body pv-on">' +
-      rbShelf("✨ New Drops", fresh, "rb-new") + rbShelf("🎬 Drama Cliffhangers", drama, "rb-drama") + rbShelf("🙌 Worship Drops", worship, "rb-worship") + rbShelf("🔥 Trending", trend, "rb-trend") +
+      rbShelf("✨ New Drops", fresh, "rb-new") + rbShelf("🎬 Drama Cliffhangers", drama, "rb-drama") + rbShelf("🙌 Worship Drops", worship, "rb-worship") + rbShelf(isTeen() ? "⛪ Teaching & Bible" : "📖 Bible Stories", trend, "rb-trend") +
       '</div></div>';
     sh.classList.remove("hidden");
     document.body.classList.add("rb-open");
@@ -1966,7 +2112,6 @@
   function renderLanes() {
     var L = P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT;
     var LL = L.slice();
-    if (!P.kids && !isTeen()) LL = [["foryou", "For You"], ["dramas", "Dramas"]].concat(LL.filter(function (l) { return l[0] !== "foryou"; }));
     $("#lanes").innerHTML = LL.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("") +
       '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>';
   }
@@ -2198,7 +2343,7 @@
       if (hero) {
         heroList.push(hero);
         feat.concat(enRep).forEach(function (x) {   /* TA-73b: swipeable Live hero (live streams first, then latest Sunday services) */
-          if (heroList.length >= 4) return;
+          if (heroList.length >= 8) return;   /* TA-76 (?b=1220c): Live slider up to 8 verified slides */
           var id = x.v || x.id; if (heroList.some(function (h) { return (h[0].v || h[0].id) === id; })) return;
           heroList.push([x, feat.indexOf(x) < 0]);
         });
@@ -2474,6 +2619,35 @@
       if (moodPool.length < 5) moodPool = pool;
     }
     var spot = fzRotate(moodPool, "mood|" + wk + "|" + mood.key, 5);
+    /* TA-76 (?b=1220c): Featured slider expanded to up to 10 distinct English slides: mood spotlight first, then a round-robin mix of
+       top dramas/movies, flagship Bible series, fresh picks and sermons/teachings (Kids/Teen: their own rows). */
+    (function () {
+      var groups = [], seenS = {};
+      spot.forEach(function (x) { if (x && x.id) seenS[x.id] = 1; });
+      if (tier === "adult") {
+        var dmH = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return x && !x.lang; });
+        groups = [
+          fzRotate(dmH.filter(function (x) { return /Marriage|Betrayed|Money|Family/.test(x.category || ""); }), "h76d|" + wk),
+          fzRotate(dmH.filter(function (x) { return /Wholesome|Cinematic AI Bible/.test(x.category || ""); }), "h76m|" + wk),
+          pool.filter(function (x) { return /^bs-/.test(x.id); }),
+          pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8))),
+          pool.filter(function (x) { return !x.dramaMovie && !/^bs-/.test(x.id); })
+        ];
+      } else groups = C.rows.filter(function (r) { return r.cat !== "tagalog"; }).map(function (r) { return pvEn(r.items || []); });
+      var idx = groups.map(function () { return 0; }), more = true;
+      while (spot.length < 10 && more) {
+        more = false;
+        for (var g = 0; g < groups.length && spot.length < 10; g++) {
+          var arr = groups[g] || [];
+          while (idx[g] < arr.length) {
+            var c = arr[idx[g]++];
+            if (!c || !c.id || seenS[c.id] || c.lang || c.dialect || c.musicTab || /^mt-/.test(c.id) || pvIsNonEn(c)) continue;
+            seenS[c.id] = 1; spot.push(c); more = true; break;
+          }
+          if (idx[g] < arr.length) more = true;
+        }
+      }
+    })();
     var fresh = pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8))).slice(0, 8);
     var last = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0; }), "last|" + wk, 6);
     var coming = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0 && last.indexOf(x) < 0; }), "new|" + nwk, 4);
