@@ -1722,6 +1722,9 @@
 
   function m_skip(s) { return !!(s && s.musicTab) || !!(PL.ctx && (PL.ctx.live || PL.ctx.music)); }
   /* ---------- Series mode (same player) + peeled Series Lane ---------- */
+  /* TA-80: size the gap under #seriesLane to its real height */
+  function syncSeriesLaneTop() { var lane = $("#seriesLane"); if (!lane || lane.classList.contains("hidden")) return; var h = Math.ceil(lane.getBoundingClientRect().height); if (h > 0) document.body.style.setProperty("--sl-h", h + "px"); }
+  window.addEventListener("resize", function () { requestAnimationFrame(syncSeriesLaneTop); });
   function openSeries(sid, part, kids) {
     if (!sid) return;
     if (/^mt-/.test(sid) && P && P.kids && sid !== "mt-kids-listener") { toast("That playlist isn't in Kid Mode"); return; }
@@ -1764,6 +1767,8 @@
     var nIt = items.filter(function (x) { return x.type !== "end"; }).length, unit = mLoc ? (mLoc.kind === "concert" || mLoc.kind === "sets" ? "videos" : mLoc.kind === "kids" ? "songs" : "tracks") : "parts";
     $("#slSub").textContent = mode === "live" ? "Swipe up/down or tap a church" : sid ? nIt + " " + unit + " · swipe sideways" : "Swipe up for more";
     $("#slClose").setAttribute("aria-label", mode === "live" ? "Exit Live" : fromTab === "music" ? "Back to Music" : "Back from series");
+    /* TA-80 (?b=1220e): the series header now wraps to show the full title - keep #views directly below the lane so the top of the video is never covered */
+    requestAnimationFrame(syncSeriesLaneTop);
     $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part' + (sid && v.fullMovie && D.dramaLocal[sid] ? " sl-full" : "") + '" type="button" data-p="' + i + '" aria-label="' + esc(mode === "live" ? (v.a || v.t || "Church") : (sid ? pillWord() + " " + (i + 1) : (v.a || "Video " + (i + 1)))) + '">' + (mode === "live" ? (v.replay ? "▶ " : "🔴 ") + esc((v.a || v.t || "Church").slice(0, 18)) : sid ? (v.fullMovie && D.dramaLocal[sid] ? "▶ " + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) : pillWord() + " " + (i + 1)) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("") + (sid && D.dramaLocal[sid] && !(P && P.kids) && !isTeen() && !items.some(function (x) { return x.fullMovie; }) ? '<button class="sl-part sl-full" type="button" data-full="1">▶ ' + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) + "</button>" : "");   /* TA-70 */
     setStripFold(false);
     switchTab("reels", true);
@@ -1808,7 +1813,7 @@
   }
   $("#slClose").addEventListener("click", function () { closeSeries(false); });
   /* TA-31: ▲/▼ collapses only the Part thumbnail strip; the Series keeps playing on the same part */
-  function setStripFold(off) { document.body.classList.toggle("series-strip-off", !!off); var f = $("#slFold"); f.textContent = off ? "▼" : "▲"; f.setAttribute("aria-expanded", off ? "false" : "true"); placeHostSoon(); }
+  function setStripFold(off) { document.body.classList.toggle("series-strip-off", !!off); var f = $("#slFold"); f.textContent = off ? "▼" : "▲"; f.setAttribute("aria-expanded", off ? "false" : "true"); placeHostSoon(); requestAnimationFrame(syncSeriesLaneTop); }
   $("#slFold").addEventListener("click", function (e) { e.stopPropagation(); setStripFold(!document.body.classList.contains("series-strip-off")); });
   window.addEventListener("popstate", function () {
     if (popSkip) { popSkip--; return; }
