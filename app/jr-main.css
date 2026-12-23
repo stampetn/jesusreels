@@ -1328,3 +1328,38 @@ body.series-mode #views{top:calc(var(--top) + var(--sl-h, 64px))!important}
 .slide:not(.vibe) .cap>.cap-foot{order:4}
 /* TA-80: while the player controls are auto-hidden, give their reserved 50px strip to the caption so full titles show; it returns when controls appear (caption scrolls) */
 body:has(.ctl.hide) .slide:not(.vibe) .cap,body:has(.ctl.gone) .slide:not(.vibe) .cap{margin-bottom:6px!important}
+
+/* ---------- TA-83 (?b=1223a): Fullscreen Episode Navigation Bar & Strip ---------- */
+#fsNav,#fsEpStrip{display:none}
+body.fs-mode #fsNav{
+  display:flex;align-items:center;gap:6px;position:fixed;
+  top:calc(10px + env(safe-area-inset-top));left:92px;right:10px;z-index:43;
+  justify-content:flex-end;pointer-events:auto;transition:opacity .2s ease;
+}
+body.fs-mode #fsNav.hide{opacity:0;pointer-events:none}
+body.fs-mode #fsNav button{
+  background:rgba(12,14,20,.78);border:1px solid rgba(255,215,102,.35);color:#fff;
+  border-radius:999px;padding:7px 12px;font:600 13px/1.15 system-ui,-apple-system,sans-serif;
+  min-height:36px;white-space:nowrap;backdrop-filter:blur(8px);cursor:pointer;
+}
+body.fs-mode #fsNav button:disabled{opacity:.38;cursor:default}
+body.fs-mode #fsNav .fs-ep-label{
+  border-color:rgba(245,197,66,.6);color:#ffe49c;max-width:48vw;overflow-x:auto;
+  scrollbar-width:none;
+}
+body.fs-mode #fsEpStrip{
+  display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  position:fixed;top:calc(54px + env(safe-area-inset-top));left:10px;right:10px;z-index:43;
+  padding:8px 10px;border-radius:14px;background:rgba(10,12,18,.88);
+  border:1px solid rgba(255,215,102,.28);backdrop-filter:blur(10px);
+}
+body.fs-mode #fsEpStrip.hidden{display:none}
+body.fs-mode #fsEpStrip button{
+  flex:0 0 auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  color:#f2f4f8;border-radius:10px;padding:7px 11px;font:600 12px/1.2 system-ui,-apple-system,sans-serif;
+  white-space:nowrap;cursor:pointer;
+}
+body.fs-mode #fsEpStrip button.on{
+  background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe49c;
+}
+body.screen-lock #fsNav,body.screen-lock #fsEpStrip{display:none!important}

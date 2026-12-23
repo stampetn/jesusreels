@@ -1124,7 +1124,7 @@ export class WatchHub {
       const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
       if (op === "intel/event") {
         const ev = str(b.ev, 20);
-        const VALID_EVS = new Set(["visit", "play", "complete", "skip", "search", "share", "helped", "party_join"]);
+        const VALID_EVS = new Set(["visit", "play", "complete", "skip", "search", "share", "helped", "party_join", "first_play", "play_err", "js_err"]);
         if (!VALID_EVS.has(ev)) return j({ ok: false, error: "bad_event" }, 400);
         const sid = str(b.sid || ("anon-" + Math.random().toString(36).slice(2, 10)), 40);
         const country = /^[A-Z]{2,4}$/.test(String(b.country || "")) ? String(b.country) : "XX";
@@ -1162,6 +1162,29 @@ export class WatchHub {
               sk.sort((a, c) => d.searches[c] - d.searches[a]).slice(80).forEach((k) => delete d.searches[k]);
             }
           }
+        }
+        if (ev === "first_play" || ev === "play_err" || ev === "js_err") {
+          const perf = d.perf || { fp: [], slow8s: 0, pe: 0, je: 0, codes: {}, msgs: {}, byCountry: {}, byPlatform: {} };
+          const cRow = perf.byCountry[country] || (perf.byCountry[country] = { fp: [], slow: 0, pe: 0, je: 0 });
+          const pRow = perf.byPlatform[platform] || (perf.byPlatform[platform] = { fp: [], slow: 0, pe: 0, je: 0 });
+          if (ev === "first_play" && typeof b.ms === "number" && b.ms > 0) {
+            const ms = Math.min(120000, Math.round(b.ms));
+            if (perf.fp.length < 250) perf.fp.push(ms);
+            if (cRow.fp.length < 100) cRow.fp.push(ms);
+            if (pRow.fp.length < 120) pRow.fp.push(ms);
+            if (ms > 8000) { perf.slow8s = (perf.slow8s | 0) + 1; cRow.slow = (cRow.slow | 0) + 1; pRow.slow = (pRow.slow | 0) + 1; }
+          } else if (ev === "play_err") {
+            perf.pe = (perf.pe | 0) + 1; cRow.pe = (cRow.pe | 0) + 1; pRow.pe = (pRow.pe | 0) + 1;
+            const cd = str(b.code || "unknown", 24) || "unknown";
+            perf.codes[cd] = (perf.codes[cd] | 0) + 1;
+          } else if (ev === "js_err") {
+            perf.je = (perf.je | 0) + 1; cRow.je = (cRow.je | 0) + 1; pRow.je = (pRow.je | 0) + 1;
+            const em = str(b.msg || "error", 96) || "error";
+            perf.msgs[em] = (perf.msgs[em] | 0) + 1;
+            const mk = Object.keys(perf.msgs);
+            if (mk.length > 20) mk.sort((a, c) => perf.msgs[c] - perf.msgs[a]).slice(15).forEach((k) => delete perf.msgs[k]);
+          }
+          d.perf = perf;
         }
         await st.put("intel:day:" + dk, d);
         // Keep 14-day index & prune older
@@ -1208,20 +1231,68 @@ export class WatchHub {
         let activeNow = 0;
         for (const k of Object.keys(act)) if (now - act[k].ts <= ACTIVE_MS) activeNow++;
         const dk = dayKey(now);
-        const days = ((await st.get("intel:days")) || []).slice(-7);
+        const allDays = (await st.get("intel:days")) || [];
+        const days = allDays.slice(-7);
         const today = (await st.get("intel:day:" + dk)) || { visits: 0, sids: [], byCountry: {}, byPlatform: {}, byMode: {}, events: {}, searches: {} };
+        const dailyVisits = [];
         let visits7d = 0;
         const byCountry = {}, byPlatform = {}, byMode = {}, searches = {};
+        const fpAll = [], telC = {}, telP = {}, playErrCodes = {}, jsErrMsgs = {};
+        let slow8sCount = 0, playErrsTotal = 0, jsErrsTotal = 0;
         const addMap = (dst, src) => { for (const [k, v] of Object.entries(src || {})) dst[k] = (dst[k] | 0) + (v | 0); };
-        for (const d of (days.length ? days : [dk])) {
+        const mergeTel = (dst, src) => {
+          for (const [k, v] of Object.entries(src || {})) {
+            const cur = dst[k] || (dst[k] = { fp: [], slow: 0, pe: 0, je: 0 });
+            if (Array.isArray(v.fp)) for (const x of v.fp) if (cur.fp.length < 300) cur.fp.push(x);
+            cur.slow += (v.slow | 0); cur.pe += (v.pe | 0); cur.je += (v.je | 0);
+          }
+        };
+        const pct = (arr, p) => {
+          if (!arr.length) return 0;
+          const s = arr.slice().sort((a, c) => a - c);
+          return s[Math.min(s.length - 1, Math.floor((s.length - 1) * p))];
+        };
+        const daySet7 = new Set(days.length ? days : [dk]);
+        for (const d of (allDays.length ? allDays : [dk])) {
           const row = d === dk ? today : (await st.get("intel:day:" + d));
           if (!row) continue;
+          dailyVisits.push({ day: d, visits: row.visits | 0, unique: (row.sids || []).length });
+          if (!daySet7.has(d)) continue;
           visits7d += (row.visits | 0);
           addMap(byCountry, row.byCountry);
           addMap(byPlatform, row.byPlatform);
           addMap(byMode, row.byMode);
           addMap(searches, row.searches);
+          if (row.perf) {
+            if (Array.isArray(row.perf.fp)) for (const x of row.perf.fp) if (fpAll.length < 600) fpAll.push(x);
+            slow8sCount += (row.perf.slow8s | 0);
+            playErrsTotal += (row.perf.pe | 0);
+            jsErrsTotal += (row.perf.je | 0);
+            addMap(playErrCodes, row.perf.codes);
+            addMap(jsErrMsgs, row.perf.msgs);
+            mergeTel(telC, row.perf.byCountry);
+            mergeTel(telP, row.perf.byPlatform);
+          }
         }
+        const finTel = (m) => {
+          const out = {};
+          for (const [k, v] of Object.entries(m)) {
+            out[k] = { n: v.fp.length, medianMs: pct(v.fp, 0.5), slow8s: v.slow, playErrs: v.pe, jsErrs: v.je };
+          }
+          return out;
+        };
+        const telemetry7d = {
+          firstPlayCount: fpAll.length,
+          medianMs: pct(fpAll, 0.5),
+          p90Ms: pct(fpAll, 0.9),
+          slow8sCount,
+          playErrsTotal,
+          playErrCodes,
+          jsErrsTotal,
+          topJsErrors: Object.entries(jsErrMsgs).sort((a, c) => c[1] - a[1]).slice(0, 10).map(([msg, count]) => ({ msg, count })),
+          byCountry: finTel(telC),
+          byPlatform: finTel(telP),
+        };
         const topSearches = Object.entries(searches).sort((a, c) => c[1] - a[1]).slice(0, 15).map(([q, count]) => ({ q, count }));
         const vm = (await st.get("intel:vids")) || {};
         const scored = Object.entries(vm).map(([id, c]) => ({
@@ -1236,6 +1307,8 @@ export class WatchHub {
           visitsToday: today.visits | 0,
           uniqueToday: (today.sids || []).length,
           visits7d,
+          dailyVisits,
+          telemetry7d,
           byCountry,
           byPlatform,
           byMode,

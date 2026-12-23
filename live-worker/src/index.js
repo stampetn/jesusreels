@@ -113,7 +113,23 @@ export default {
       const m = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
       return new Response(null, { status: m, headers: { Location: loc, "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" } });
     }
+    if (url.hostname === "www.jesusreels.com" && req.headers.get("X-JR-Internal") !== "1") {
+      const loc = "https://jesusreels.com" + url.pathname + url.search;
+      const st = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
+      return new Response(null, { status: st, headers: { Location: loc, "Cache-Control": "public, max-age=3600" } });
+    }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req, env) });
+    if (path === "/sitemap.xml") {
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://jesusreels.com/</loc></url>\n  <url><loc>https://jesusreels.com/app/</loc></url>\n</urlset>\n';
+      return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    }
+    if (path === "/robots.txt") {
+      const txt = "User-agent: *\nAllow: /\n\nSitemap: https://jesusreels.com/sitemap.xml\n";
+      return new Response(txt, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    }
+    if (path === "/jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c.txt") {
+      return new Response("jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
+    }
     if (path === "/") return html(LANDING_HTML);
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
     if (path === "/privacy") return html(PRIVACY_HTML);
@@ -389,7 +405,20 @@ export default {
         const r = await call(watchStub(env), "/learn/put", { events: evs });
         return json({ ok: !!(r.j && r.j.ok) }, 200, h);
       }
-      if (op === "feed" && req.method === "GET") { const r = await call(watchStub(env), "/feed"); if (r.j && Array.isArray(r.j.videos)) r.j.videos = dropAttacks(r.j.videos);   /* TA-55 */ return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" })); }
+      if (op === "feed" && req.method === "GET") {
+        const r = await call(watchStub(env), "/feed");
+        if (r.j && Array.isArray(r.j.videos)) {
+          r.j.videos = dropAttacks(r.j.videos);   /* TA-55 */
+          const lim = parseInt(url.searchParams.get("limit") || "0", 10);
+          if (lim > 0 && lim < r.j.videos.length) {
+            const vids = r.j.videos.slice(0, lim);
+            const ids = new Set(vids.map((x) => x.id));
+            const trimMap = (m) => { if (!m || typeof m !== "object") return m; const o = {}; for (const k of ids) if (k in m) o[k] = m[k]; return o; };
+            r.j = Object.assign({}, r.j, { videos: vids, popular: trimMap(r.j.popular), lq: trimMap(r.j.lq), partial: true });
+          }
+        }
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" }));
+      }
       if (op === "mine" && req.method === "GET") {
         const did = url.searchParams.get("did") || ""; if (!DID_RE.test(did)) return json({ error: "bad_device" }, 400, h);
         const r = await call(watchStub(env), "/mine", { uid: await uidOf(did) }); return json(r.j, r.status, h);
@@ -579,6 +608,10 @@ export default {
           ev: String(ib.ev || "").toLowerCase().slice(0, 20),
           vid: String(ib.vid || "").trim().slice(0, 60),
           q: String(ib.q || "").trim().slice(0, 80),
+          ms: typeof ib.ms === "number" && isFinite(ib.ms) ? Math.max(0, Math.min(120000, Math.round(ib.ms))) : undefined,
+          code: ib.code != null ? String(ib.code).trim().slice(0, 24) : "",
+          msg: ib.msg != null ? String(ib.msg).trim().slice(0, 100) : "",
+          ds: ib.ds ? 1 : 0,
           country
         });
         return json(r.j, r.status, h);

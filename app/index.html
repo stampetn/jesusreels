@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07080c">
 <title>JesusReels</title>
 <meta name="description" content="Free, ad-free short Christian videos and church series for the whole family.">
+<link rel="canonical" href="https://jesusreels.com/app/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -15,11 +16,13 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="dns-prefetch" href="https://googlevideo.com">
-<link rel="stylesheet" href="jr-main.css?v=1220e">
-<script src="config.js?v=1220e"></script>
+<link rel="stylesheet" href="jr-main.css?v=1223a">
+<script src="config.js?v=1223a"></script>
+<script>(function(){try{var api=(/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname)?"":((window.APP&&APP.BASE)||"https://jesusreels.com"))+"/watch/api/";window.__JR_FEED_P=fetch(api+"feed?limit=30").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}catch(e){}})();</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
 </head>
 <body>
-<div id="app" data-version="main-v4" data-build="1220e">
+<div id="app" data-version="main-v4" data-build="1223a">
   <!-- Who's Watching? -->
   <section id="picker" class="screen">
     <div class="pk-brand"><span class="pk-cross">✝</span> JesusReels</div>
@@ -91,6 +94,7 @@
       <button data-c="fwd" type="button" aria-label="Forward 10 seconds">↻10</button>
       <input id="ctlR" type="range" min="0" max="1000" value="0" aria-label="Seek">
       <span id="ctlT">0:00 / 0:00</span>
+      <button data-c="prev" class="ic fs-only" type="button" aria-label="Previous episode" title="Previous">⏮</button>
       <button data-c="next" class="ic fs-only" type="button" aria-label="Next episode" title="Next">⏭</button>
       <button data-c="lock" id="fsLockBtn" class="ic fs-only" type="button" aria-label="Screen Lock" title="Screen Lock">🔒</button>
       <button data-c="fs" class="ic fs-btn" type="button" aria-label="Full screen" title="Full screen">⛶</button>
@@ -98,6 +102,12 @@
     </div>
     <div id="fsTap" aria-hidden="true"></div>
     <button id="fsExit" type="button" aria-label="Exit full screen">✕ Exit</button>
+    <div id="fsNav" class="fs-nav hide" role="navigation" aria-label="Episode navigation">
+      <button data-fs="prev" type="button" aria-label="Previous episode">‹ Prev</button>
+      <button data-fs="list" id="fsEpLabel" class="fs-ep-label" type="button" aria-label="Episodes">Episodes</button>
+      <button data-fs="next" type="button" aria-label="Next episode">Next ›</button>
+    </div>
+    <div id="fsEpStrip" class="fs-ep-strip hidden" role="listbox" aria-label="Jump to episode"></div>
   </section>
 
   <!-- clean Bible chapter reader (opened from the verse on every Reel / Series part) -->
@@ -113,10 +123,9 @@
   <div id="reelBrowse" class="reel-browse hidden"></div>
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="https://www.youtube.com/iframe_api" async></script>
-<script src="verses.js?v=1220e"></script>
-<script src="jr-main.js?v=1220e"></script>
-<script src="growth.js?v=1220e"></script>
-<script src="live-update.js?v=1220e"></script>
+<script src="verses.js?v=1223a"></script>
+<script src="jr-main.js?v=1223a"></script>
+<script src="growth.js?v=1223a" defer></script>
+<script src="live-update.js?v=1223a" defer></script>
 </body>
 </html>
