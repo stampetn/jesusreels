@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1224f", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1224g", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1430,7 +1430,7 @@
   window.addEventListener("resize", placeHostSoon);
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
-    clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = (PL.firstPlayed && !PL.fs && !PL.pip) ? 1 : 0; host.classList.remove("jr-mask-pause"); document.body.classList.remove("jr-hold-reveal");
+    clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = (PL.firstPlayed && !PL.fs && !PL.pip) ? 1 : 0; document.body.classList.remove("jr-hold-reveal");
     PL.on = i; PL.cur = v; PL.ended = false; watchBox(i); PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
     host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape();
     /* TA-86 item 12: a new Reel starts clean (no control bar after a swipe); controls appear only on tap */
@@ -1511,15 +1511,15 @@
     try { PL.yt.mute(); PL.yt.loadVideoById(o); } catch (e) {}
   }
   /* Build 1224c: after a swipe, YouTube's mobile player shows its own grey center pause button for a few seconds.
-     The player is shown as soon as it plays (the next Reel is visible and moving right away). Only the small center spot where that button sits
-     is masked out of the player, so the Reel's own poster shows through there until the button has faded. A tap removes the mask at once. */
+     Build 1224g: the 1224c center-spot mask cut a circle out of the player and showed the Reel's poster through it, which looked like a weird
+     mismatched circle on many Reels. The mask is gone. After a swipe the player stays hidden behind the Reel's own poster until that button has
+     faded (as before 1224c), then the next Reel is shown in full, so no circle of either kind appears. A tap reveals it at once. */
   var MASK_AFTER_PLAY_MS = 5000;
-  function revealHostNow() { clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = 0; host.classList.remove("jr-mask-pause"); document.body.classList.remove("jr-hold-reveal"); if (PL.on >= 0) host.classList.add("on"); }
+  function revealHostNow() { clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = 0; document.body.classList.remove("jr-hold-reveal"); if (PL.on >= 0) host.classList.add("on"); }
   function revealHostSoon() {
     if (host.classList.contains("on")) return;
-    host.classList.add("on");
     if (!PL.maskPause || PL.userPaused) { revealHostNow(); return; }
-    host.classList.add("jr-mask-pause"); document.body.classList.add("jr-hold-reveal");
+    document.body.classList.add("jr-hold-reveal");   /* Build 1224g: hold the player back (poster stays) instead of masking a center circle */
     var on = PL.on;
     PL.revealT = setTimeout(function () { PL.revealT = 0; if (PL.on === on) revealHostNow(); }, MASK_AFTER_PLAY_MS);
   }
