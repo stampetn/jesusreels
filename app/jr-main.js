@@ -1418,10 +1418,15 @@
     var sbEl = vb.parentNode.querySelector(".series-bar, .music-bar"); var sbH = sbEl ? Math.ceil(sbEl.getBoundingClientRect().height) : 0; if (sbH) vb.parentNode.style.setProperty("--sbar-h", sbH + "px"); ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48 - sbH) + "px";
   }
   function placeHostSoon() { if (!PL.raf) PL.raf = requestAnimationFrame(placeHost); }
+  /* Build 1224c: the video box can change size after the player was placed (Series caption/verse grows, dock strip opens or closes, topic pills fold). Re-fit the player layer so it never spills over the Series pill, title or verse. */
+  if (window.ResizeObserver) { try { var hostRO = new ResizeObserver(function () { placeHostSoon(); }); hostRO.observe(feedEl); } catch (e) {} }
+  if (window.ResizeObserver) { try { PL.vbRO = new ResizeObserver(function () { placeHostSoon(); }); } catch (e) {} }
+  function watchBox(i) { if (!PL.vbRO) return; try { PL.vbRO.disconnect(); var vb = boxOf(i); if (vb) { PL.vbRO.observe(vb); if (vb.parentNode) { PL.vbRO.observe(vb.parentNode); var cp = vb.parentNode.querySelector(".cap"); if (cp) PL.vbRO.observe(cp); } } } catch (e) {} }
   window.addEventListener("resize", placeHostSoon);
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
-    PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
+    clearTimeout(PL.revealT); PL.revealT = 0; PL.holdReveal = (PL.firstPlayed && !PL.fs && !PL.pip) ? 1 : 0; document.body.classList.toggle("jr-hold-reveal", !!PL.holdReveal);
+    PL.on = i; PL.cur = v; PL.ended = false; watchBox(i); PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
     host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape();
     /* TA-86 item 12: a new Reel starts clean (no control bar after a swipe); controls appear only on tap */
     clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
@@ -1500,6 +1505,17 @@
     PL.sndTok = (PL.sndTok || 0) + 1;
     try { PL.yt.mute(); PL.yt.loadVideoById(o); } catch (e) {}
   }
+  /* Build 1224c: after a swipe, YouTube's mobile player shows its own big grey pause button in the middle for about 4 s while the next Reel starts.
+     Keep the player layer hidden (the Reel's poster stays visible) until that button has faded, so the next Reel starts clean. A tap reveals it at once. */
+  var REVEAL_AFTER_PLAY_MS = 4600;
+  function revealHostNow() { clearTimeout(PL.revealT); PL.revealT = 0; PL.holdReveal = 0; document.body.classList.remove("jr-hold-reveal"); if (PL.on >= 0) host.classList.add("on"); }
+  function revealHostSoon() {
+    if (host.classList.contains("on")) return;
+    if (!PL.holdReveal || PL.userPaused) { revealHostNow(); return; }
+    if (PL.revealT) return;
+    var on = PL.on;
+    PL.revealT = setTimeout(function () { PL.revealT = 0; if (PL.on === on && PL.on >= 0) revealHostNow(); }, REVEAL_AFTER_PLAY_MS);
+  }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
   function onState(e) {
     var d = e.data; setTimeout(nativeReport, 0); if (PL.on < 0 || !PL.cur) return;
@@ -1507,7 +1523,8 @@
     var box = boxOf(PL.on);
     lpState(d);
     if (d === 1) {
-      host.classList.add("on"); if (box) box.classList.add("playing");
+      if (box) box.classList.add("playing");
+      revealHostSoon();
       var first = !PL.playing || PL.paused;
       if (!PL.playing) {
         PL.startMs = Date.now() - PL.loadAt;
@@ -2030,7 +2047,7 @@
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
-    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
+    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { if (PL.holdReveal && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);

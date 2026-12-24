@@ -548,7 +548,7 @@
     [d, h, hp].forEach(function (el) { if (el && el.parentNode !== dock) dock.appendChild(el); });
     var on = !!(dock.children.length) && document.body.classList.contains("on-reels");
     var lb = $("#lanesBar"); var lh = lb && lb.offsetParent !== null ? lb.offsetHeight : 0;
-    document.body.style.setProperty("--lanes-h", lh + "px");
+    if (lh > 0) document.body.style.setProperty("--lanes-h", lh + "px"); else document.body.style.removeProperty("--lanes-h");   /* Build 1224c: Series/Live hide the topic pills; keep the last real height so the Tap for Sound pill stays below the Series title */
     var feed0 = $("#feed"); var hBefore = feed0 ? feed0.clientHeight : 0;
     document.body.classList.toggle("jr-docked", on);
     var dh = on ? dock.offsetHeight : 0;
