@@ -6,7 +6,7 @@
 
 export const BLOCKED_ATTACK_CHANNEL_IDS = new Set(["UCQpxD8vZ9HK-fyphmrxDzSw"]);
 export const BLOCKED_ATTACK_CHANNEL_RE = /real\s*talk\s*with\s*jordan\s*riley/i;
-export const BLOCKED_ATTACK_VIDS = new Set(["7dDpDjqMOf0"]);
+export const BLOCKED_ATTACK_VIDS = new Set(["7dDpDjqMOf0", "DHfri-WMnzc", "Hg-FL5-7y08"]);   /* Build 1224d: scandal news about a youth pastor being fired (search "tim somers" showed DHfri-WMnzc) */
 
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'").replace(/\s+/g, " ").trim();
 
@@ -56,6 +56,13 @@ const RULES = [
   [R("\\bchurch drama\\b|\\bchurch gossip gone wrong\\b|\\b(?:pastor|church|bishop)\\b.{0,30}\\b(?:scandal|controversy)\\b|\\b(?:scandal|controversy)\\b.{0,40}\\b(?:church|pastor|NAMES)\\b")],
 ];
 
+/* Build 1224d: scandal / news stories about a pastor or church leader being fired, accused or investigated */
+const SCANDAL = [
+  /\b(?:fired|fires|ousted|ousts|removed|resigns?|resigned|steps? down|stepped down)\b.{0,60}\b(?:allegations?|accused|accusations?|abuse|investigation|investigated|misconduct|affair|scandal|moral failure)\b/,
+  /\b(?:allegations?|accused|accusations?|abuse|investigation|investigated|misconduct|affair|scandal|moral failure)\b.{0,60}\b(?:fired|fires|ousted|ousts|removed|resigns?|resigned|steps? down|stepped down)\b/,
+  /\babuse investigation\b/,
+];
+
 export function isAttackOrDramaVideo(title, channelName, channelId, vidId) {
   const ch = norm(channelName);
   const cid = String(channelId || "").trim();
@@ -65,6 +72,7 @@ export function isAttackOrDramaVideo(title, channelName, channelId, vidId) {
   if (ch && BLOCKED_ATTACK_CHANNEL_RE.test(ch)) return true;
   const t = norm(title);
   if (!t) return false;
+  if (SCANDAL.some((re) => re.test(t))) return true;
   /* Official artist / church channels posting their own music or sermons are allowed unless their own title is an attack */
   for (const [re, allow] of RULES) {
     if (re.test(t) && !(allow && allow.test(t))) return true;
