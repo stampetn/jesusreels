@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1224a", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1224b", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1111,24 +1111,46 @@
   var PL = { items: [], active: -1, on: -1, cur: null, yt: null, ready: false, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, tick: 0, loads: 0, kick: 0, loadAt: 0, startMs: 0, playing: false, paused: false, pip: false, fs: false, dx: 0, dy: 0 };
   var popSkip = 0;
   /* TA-86 item 3: community Amen total (+ this viewer's own taps not yet counted) */
-  function amenCount(v) { var c = (D.amens && (D.amens[v.id] || D.amens[v.v])) | 0; return Math.max(c, S.am[v.id] || 0); }
+  /* TA-94: the same YouTube video can be saved under different ids: catalog hash (feed / Search), "yt:<vid>" (shared ?v= link
+   * for a video not in the loaded catalog), "yt_<vid>" (live YouTube Search results), "seed_<vid>" (cartoons). Community
+   * totals are summed over every alias of a whole-video Reel, so other people's counts show whichever way the Reel was opened.
+   * Series clips / parts keep their own exact id (each part is its own clip). Nothing is invented: only stored totals are added. */
+  var CATID = {}, CATPEND = {};
+  function aliasIds(v) {
+    var ids = [v.id];
+    if (!v || v.type === "clip" || v.isMusicShort || !/^[\w-]{11}$/.test(v.v || "")) return ids;
+    var vid = v.v;
+    [vid, "yt:" + vid, "yt_" + vid, "seed_" + vid, "kid:" + vid, "teen:" + vid, "music:" + vid, "mt:" + vid].forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+    (D.reels || []).forEach(function (x) { if (x && x.v === vid && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
+    if (CATID[vid] && ids.indexOf(CATID[vid]) < 0) ids.push(CATID[vid]);
+    if (/^(yt:|yt_)/.test(v.id) && CATID[vid] === undefined && !CATPEND[vid]) {   /* shared / live-search Reel: learn its catalog id */
+      CATPEND[vid] = 1;
+      getJSON("video?id=" + encodeURIComponent(vid)).then(function (d) { CATID[vid] = (d && d.ok && d.video && d.video.id) || ""; delete CATPEND[vid]; if (CATID[vid]) { try { refreshRails(); } catch (e) {} } });
+    }
+    return ids;
+  }
+  function sumOver(map, v, field) { if (!map) return 0; var n = 0; aliasIds(v).forEach(function (k) { var x = map[k]; if (x) n += field ? (x[field] | 0) : (x | 0); }); return n; }
+  function scoreOf(v) { return { up: sumOver(D.votes && D.votes.scores, v, "up"), down: sumOver(D.votes && D.votes.scores, v, "down") }; }
+  function amenCount(v) { var c = sumOver(D.amens, v); return Math.max(c, S.am[v.id] || 0); }
   function amenLabel(v) { var n = amenCount(v); return n ? fmtCount(n) : "Amen"; }
   function fmtCount(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
   function refreshRails() {
     feedEl.querySelectorAll(".slide").forEach(function (sl) {
       var v = PL.items[slideIndex(sl)]; if (!v || !sl.querySelector(".rail")) return;
-      var s = D.votes.scores[v.id] || { up: 0, down: 0 }, up = S.up[v.id];
+      var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id];
       var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
+      var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Down"; }
       var a = sl.querySelector('.rb[data-a="amen"] span'); if (a) a.textContent = amenLabel(v);
-      var h = sl.querySelector('.helped-btn'); if (h) { var hOn = !!(S.helped && S.helped[v.id]), hc = (D.helped[v.id] | 0) + (hOn && !(D.helped[v.id] | 0) ? 1 : 0); h.textContent = "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
+      var h = sl.querySelector('.helped-btn'); if (h) { var hOn = !!(S.helped && S.helped[v.id]), hn = sumOver(D.helped, v), hc = hn + (hOn && !hn ? 1 : 0); h.textContent = "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
     });
   }
   function railHTML(v) {
-    var s = D.votes.scores[v.id] || { up: 0, down: 0 }, up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
+    var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
+    var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0);
     return '<div class="rail">' +
       '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + amenLabel(v) + "</span></button>" +
       '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
-      '<button class="rb down' + (dn ? " on" : "") + '" data-a="down" type="button"><i>👎</i><span>Down</span></button>' +
+      '<button class="rb down' + (dn ? " on" : "") + '" data-a="down" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Down") + "</span></button>" +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i>🔖</i><span>Save</span></button>' +
       '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
       '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button>" +
@@ -1238,7 +1260,7 @@
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
-    var hOn = !!(S.helped && S.helped[v.id]), hCnt = (D.helped[v.id] | 0) + (hOn && !(D.helped[v.id] | 0) ? 1 : 0);
+    var hOn = !!(S.helped && S.helped[v.id]), hBase = sumOver(D.helped, v), hCnt = hBase + (hOn && !hBase ? 1 : 0);
     var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">🙏 This helped me' + (hCnt ? " · " + hCnt : "") + "</button>" : "";
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
@@ -1909,7 +1931,7 @@
   function amen(sl, n) {
     var v = PL.items[slideIndex(sl)]; if (!v) return;
     S.am[v.id] = (S.am[v.id] || 0) + n; var before = S.amen; S.amen += n; save();
-    var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) { if (D.amens) D.amens[v.id] = (D.amens[v.id] | 0) + 1; b.textContent = amenLabel(v); }
+    var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) { if (!D.amens) D.amens = {}; D.amens[v.id] = (D.amens[v.id] | 0) + 1; b.textContent = amenLabel(v); }
     spawnReactionBurst(sl, "🙏", Math.min(4, Math.max(2, n)));
     [10, 33, 77, 100, 250, 500, 1000].forEach(function (m) { if (before < m && S.amen >= m) toast("🏅 " + m + " Amens! " + (m >= 100 ? "Prayer Warrior" : "Faith Builder")); });
     if (v.type === "reel") { amenQ[v.id] = (amenQ[v.id] || 0) + n; clearTimeout(amenT); amenT = setTimeout(flushAmen, 900); }
@@ -1925,7 +1947,7 @@
     save();
     sl.querySelector(".rb.up").classList.toggle("on", nd === 1); sl.querySelector(".rb.down").classList.toggle("on", nd === -1);
     postJSON("vote", { did: DID + ":" + P.id, id: v.id, dir: nd }).then(function (r) {
-      if (r && r.ok) { D.votes.scores[v.id] = { up: r.up, down: r.down }; var s = sl.querySelector(".rb.up span"); if (s) s.textContent = r.up || "Up"; }
+      if (r && r.ok) { D.votes.scores[v.id] = { up: r.up, down: r.down }; var s = sl.querySelector(".rb.up span"); var sc2 = scoreOf(v); if (s) s.textContent = sc2.up ? fmtCount(sc2.up) : "Up"; var sd = sl.querySelector(".rb.down span"); if (sd) sd.textContent = sc2.down ? fmtCount(sc2.down) : "Down"; }
     });
     if (nd === 1) { toast("👍 Upvoted · more like this"); if (!PL.ctx && S.lane === "foryou") refreshTail(); }
     if (nd === -1) { toast("👎 Hidden for " + P.name); setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 350); }
@@ -1980,14 +2002,14 @@
     if (btn) {
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.textContent = "🙏 This helped me" + (D.helped[v.id] ? " · " + D.helped[v.id] : "");
+      var hT = sumOver(D.helped, v); btn.textContent = "🙏 This helped me" + (hT ? " · " + fmtCount(hT) : "");
     }
     postJSON("helped", { did: DID + ":" + P.id, id: v.id, toggle: true }).then(function (r) {
       if (r && r.ok) {
         D.helped[v.id] = r.count | 0;
         if (r.helped) S.helped[v.id] = 1; else delete S.helped[v.id];
         save();
-        if (btn) { btn.classList.toggle("on", !!r.helped); btn.textContent = "🙏 This helped me" + (r.count ? " · " + r.count : ""); }
+        if (btn) { btn.classList.toggle("on", !!r.helped); var hT2 = sumOver(D.helped, v); btn.textContent = "🙏 This helped me" + (hT2 ? " · " + fmtCount(hT2) : ""); }
       }
     });
     if (on) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
