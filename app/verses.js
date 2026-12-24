@@ -21,5 +21,6 @@ function hash(s){ var h=7; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>
 function txt(v){ return ((v.t||v.title||"")+" "+(v.a||v.channel||"")+" "+(v.theme||"")+" "+(v.series||"")+" "+(v.tags||[]).join(" ")).toLowerCase(); }
 var RXS=STOPS.map(function(s){ return new RegExp(s[0],"i"); });
 function verseFor(v){ var t=txt(v); for(var i=0;i<STOPS.length;i++) if(RXS[i].test(t)) return { ref:STOPS[i][1], text:STOPS[i][2] }; var s=STOPS[hash(String(v.sid||v.id||v.v))%STOPS.length]; return { ref:s[1], text:s[2] }; }
-window.JRVerses={ parse:parse, load:load, idx:idx, books:BOOKS, bookName:function(c){ var i=idx(c); return i<0?c:BOOKS[i][1]; }, verseFor:verseFor };
+function keywordHit(v){ var t=txt(v); for(var i=0;i<RXS.length;i++) if(RXS[i].test(t)) return true; return false; }
+window.JRVerses={ keywordHit:keywordHit,  parse:parse, load:load, idx:idx, books:BOOKS, bookName:function(c){ var i=idx(c); return i<0?c:BOOKS[i][1]; }, verseFor:verseFor };
 })();

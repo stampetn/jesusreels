@@ -206,7 +206,7 @@ export function rankClips(all, lq, sb, tr) {
   for (const c of out) { per[c.sid] = (per[c.sid] || 0) + 1; if (per[c.sid] <= R.perSeries) res.push(c); if (res.length >= R.max) break; }
   return res;
 }
-async function promotedClips(env, audience) {
+export async function promotedClips(env, audience) {
   if (audience === "kids") return { ok: true, clips: [] };
   let lq = {};
   let sb = {}, tr = {};

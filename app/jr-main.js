@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1223a", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1223b", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -463,6 +463,8 @@
       D.trends = { daily: T.daily || [], weekly: T.weekly || [] };
       D.trends.daily.concat(D.trends.weekly).forEach(function (x) { if (x.k === "reel") D.hot.add(x.id); });
       if (V && V.scores) D.votes = { scores: V.scores, hidden: V.hidden || [] };
+      if (V && V.amens) D.amens = V.amens;   /* TA-86 item 3 */
+      try { refreshRails(); } catch (e) {}
       var CS = r[10] || null;
       if (CS && Array.isArray(CS.series)) {
         D.community = CS;
@@ -476,7 +478,7 @@
         });
       }
       var HL = r[11] || null;
-      if (HL && HL.counts) D.helped = HL.counts;
+      if (HL && HL.counts) { D.helped = HL.counts; try { refreshRails(); } catch (e) {} }
       var BS = r[12] || null;
       if (BS && Array.isArray(BS.series)) {
         D.bibleStories = BS;
@@ -496,7 +498,11 @@
         var bm = {}, dm = {};
         (IB.boost || []).forEach(function (id, idx) { bm[id] = Math.max(1, 60 - idx); });
         (IB.demote || []).forEach(function (id) { dm[id] = 1; });
-        D.intelBoosts = { boost: bm, demote: dm };
+        var LW = IB.learned || {};
+        D.intelBoosts = { boost: bm, demote: dm, qualityW: (LW.qualityW >= 0.75 && LW.qualityW <= 1.25) ? LW.qualityW : 1, seriesW: (LW.seriesW >= 0.5 && LW.seriesW <= 1.5) ? LW.seriesW : 1 };   /* TA-85 */
+        var rt = {}; (Array.isArray(LW.retire) ? LW.retire : (IB.retire || [])).forEach(function (id) { if (typeof id === "string") rt[id] = 1; }); D.intelBoosts.retire = rt;   /* TA-86 items 1 + 8 */
+        var rs = {}; if (IB.resp && typeof IB.resp === "object") for (var rk in IB.resp) { var rv = +IB.resp[rk]; if (isFinite(rv)) rs[rk] = Math.max(-4, Math.min(4, rv)); }
+        D.intelBoosts.resp = rs;   /* TA-86 items 5 + 10 */
       }
       var DM = r[14] || null;
       if (DM && Array.isArray(DM.items)) {
@@ -663,7 +669,7 @@
   function scoreOf(v) {
     var w = 0; (v.lanes || []).forEach(function (l) { w += S.w[l] || 0; });
     var q = (D.lq[v.id] || [0])[0] || 0, p = D.pop[v.id] || {};
-    return (4 - v.tier) * 10 + w * 1.6 + q * 8 + (D.hot.has(v.id) ? 6 : 0) + netOf(v.id) * 2 + Math.min(4, (p.completes || 0)) - (S.seen[v.id] ? 14 : 0) + Math.random() * 6;
+    return (4 - v.tier) * 10 + w * 1.6 + respOf(v) * 2 + q * 8 * ((P && P.kids) ? 1 : ((D.intelBoosts && D.intelBoosts.qualityW) || 1)) + (D.hot.has(v.id) ? 6 : 0)   /* TA-85: cron-learned quality weight (bounded 0.75..1.25, not Kids) */ + netOf(v.id) * 2 + Math.min(4, (p.completes || 0)) - (S.seen[v.id] ? 14 : 0) + Math.random() * 6;
   }
   function isTrending(v) { var p = D.pop[v.id] || {}; return D.hot.has(v.id) || v.hot || (p.views || 0) >= 3 || netOf(v.id) >= 1; }
   function inLane(v, lane) { return lane === "foryou" || (lane === "trending" ? isTrending(v) : (v.lanes || []).indexOf(lane) >= 0); }
@@ -997,8 +1003,14 @@
       sPool = mixed;
     }
     var ibBoost = (D.intelBoosts && D.intelBoosts.boost) || {}, ibDemote = (D.intelBoosts && D.intelBoosts.demote) || {};
-    var intelRank = function (x) { var k = (x && (x.v || x.id)) || ""; if (ibBoost[k] || ibBoost[x && x.id]) return 100 + (ibBoost[k] || ibBoost[x && x.id] || 0); if (ibDemote[k] || ibDemote[x && x.id]) return -100; return 0; };
-    sPool.sort(function (a, b) { return intelRank(b) - intelRank(a); });
+    var ibSW = (D.intelBoosts && D.intelBoosts.seriesW) || 1;   /* TA-85: cron-learned Series Intel strength (0.5..1.5) */
+    var intelRank = function (x) { if (!x) return 0; var ks = [x.v, x.id, x.sid], bv = 0, dm = false; for (var q = 0; q < 3; q++) { var kk = ks[q]; if (!kk) continue; if (ibBoost[kk]) bv = Math.max(bv, ibBoost[kk]); if (ibDemote[kk]) dm = true; } if (bv) return (100 + bv) * ibSW; if (dm) return -100 * ibSW; return 0; };   /* TA-85: also match sid (drama/movie slices are keyed dm-<yt> in sid) */
+    /* TA-85: Intel pre-sort of sPool may only pull BOOSTED Series Shorts forward. Demoted clips keep their normal place here:
+     * rotateBy() takes bucket order from first appearance, so the old full sort (demoted to the end) pushed demoted clips and their
+     * whole series late and they fell outside the capped feed, i.e. demoted = silently removed. Demotion is applied only after
+     * selection by the stable grouping below, so it moves clips later but never drops them. */
+    var boostOnly = function (x) { var r = intelRank(x); return r > 0 ? r : 0; };
+    sPool = sPool.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (boostOnly(b[0]) - boostOnly(a[0])) || (a[1] - b[1]); }).map(function (p) { return p[0]; });
     if (isTeen() && sPool.length < 12) {
       /* Include local Teen Series parts so Teen also leads with original Series Shorts */
       Object.keys(D.teenLocal).forEach(function (sid) {
@@ -1014,6 +1026,9 @@
       if (sFiltered.length >= 4) sPool = sFiltered;
     }
     if (lane === "trending") sPool.sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0); });
+    /* TA-85: the Intel sort above was undone by rotateBy/prioritizeUnseen/reelTuneFeed; carry the Intel class on each Series Short and re-apply it
+     * as a stable grouping after those steps (boosted first, demoted last, relative order kept inside each group). Adult/Teen only (Kids returned earlier). */
+    sPool.forEach(function (c) { var ir = intelRank(c); c._ir = ir > 0 ? 1 : ir < 0 ? -1 : 0; });
     var seenMap = getSeenReels();
     var seriesQ = prioritizeUnseen(rotateBy(sPool, function (c) { return c.sid || c.a; }), seenMap, 18);
 
@@ -1028,7 +1043,8 @@
     var otherQ = prioritizeUnseen(om.concat(orst).concat(olow), seenMap, 16);
 
     if (lane === "dramas" && !isTeen()) { seriesQ = seriesQ.filter(reelIsDrama); musicQ = []; otherQ = otherQ.filter(reelIsDrama); }
-    seriesQ = seriesQ.filter(function (c) { return !reelNonEnDeep(c); }); otherQ = otherQ.filter(function (c) { return !reelNonEnDeep(c); }); musicQ = musicQ.filter(function (c) { return !reelNonEnDeep(c); });   /* TA-76: Adult + Teen default English */
+    seriesQ = seriesQ.filter(function (c) { return !reelNonEnDeep(c); });
+    otherQ = otherQ.filter(function (c) { return !reelNonEnDeep(c); }); musicQ = musicQ.filter(function (c) { return !reelNonEnDeep(c); });   /* TA-76: Adult + Teen default English */
     /* Interleave pattern (5-slot cycle = 60% Series Shorts + 20% Music Chorus-Drop Shorts + 20% Other/Fresh = 80% original Shorts) */
     var pattern = ["s", "s", "m", "s", "o"];
     var out = [], seenKey = {}, lastSid = "", lastArtist = "", safety = 0;
@@ -1053,6 +1069,31 @@
       if (pick.a) lastArtist = String(pick.a).toLowerCase();
     }
     out = reelTuneFeed(out);   /* TA-73: day-of-week mood + Amen/taste weighting inside each kind, unseen first */
+    /* TA-86 items 1 + 8: clips still weak after repeated demotions are retired from Reels (never from their Series), and the freed slots go to
+     * boosted clips people finish, share, Pray or mark helped. Adult/Teen only. Never removes more than 1 in 5 items, so Reels never run short. */
+    (function () {
+      var rt = (D.intelBoosts && D.intelBoosts.retire) || {}; if (P && P.kids) return;
+      var keys = Object.keys(rt); if (!keys.length) return;
+      var isRet = function (v) { return !!(v && (rt[v.id] || rt[v.v] || (v.cid && rt[v.cid]))); };
+      var keep = out.filter(function (v) { return !isRet(v); }), gone = out.filter(isRet);
+      if (!gone.length || keep.length < out.length * 0.8 || keep.length < 12) return;
+      var inOut = {}; out.forEach(function (v) { if (v) inOut[v.id] = 1; });
+      var pool = seriesQ.concat(musicQ, otherQ).filter(function (c) { return c && !inOut[c.id] && !isRet(c) && c._ir > 0; });
+      var rep = pool.slice(0, gone.length);
+      /* put replacements where the retired clips were, so the mix of Series / Music / other stays the same */
+      var ri = 0; out = out.map(function (v) { if (!isRet(v)) return v; return ri < rep.length ? rep[ri++] : null; }).filter(Boolean);
+    })();
+    /* TA-85: re-apply Intel class to the Series-Short slots after rotateBy/prioritizeUnseen/reelTuneFeed (stable: order kept inside each group).
+     * Learned seriesW scales it: < 0.75 = leave order unchanged (weak), >= 1.25 = group boosted Series Shorts into the earlier Series slots. */
+    (function () {
+      var sw = (D.intelBoosts && D.intelBoosts.seriesW) || 1;
+      if (sw < 0.75 || (P && P.kids)) return;
+      var pos = [], items = [];
+      out.forEach(function (v, i) { if (v && v.type !== "vibe" && typeof v._ir === "number" && (reelIsDrama(v) || v.sid)) { pos.push(i); items.push(v); } });
+      if (!items.some(function (c) { return c._ir; })) return;
+      var g = items.filter(function (c) { return c._ir > 0; }).concat(items.filter(function (c) { return !c._ir; }), items.filter(function (c) { return c._ir < 0; }));
+      pos.forEach(function (p, k) { out[p] = g[k]; });
+    })();
     out = ensureFreshOpener(out);
     /* Pick Your Next Vibe shelf every ~11 Reels */
     var fin = [];
@@ -1069,10 +1110,23 @@
   var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   /* TA-32: iPhone/iPad Safari playback */
   var PL = { items: [], active: -1, on: -1, cur: null, yt: null, ready: false, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, tick: 0, loads: 0, kick: 0, loadAt: 0, startMs: 0, playing: false, paused: false, pip: false, fs: false, dx: 0, dy: 0 };
   var popSkip = 0;
+  /* TA-86 item 3: community Amen total (+ this viewer's own taps not yet counted) */
+  function amenCount(v) { var c = (D.amens && (D.amens[v.id] || D.amens[v.v])) | 0; return Math.max(c, S.am[v.id] || 0); }
+  function amenLabel(v) { var n = amenCount(v); return n ? fmtCount(n) : "Amen"; }
+  function fmtCount(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
+  function refreshRails() {
+    feedEl.querySelectorAll(".slide").forEach(function (sl) {
+      var v = PL.items[slideIndex(sl)]; if (!v || !sl.querySelector(".rail")) return;
+      var s = D.votes.scores[v.id] || { up: 0, down: 0 }, up = S.up[v.id];
+      var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
+      var a = sl.querySelector('.rb[data-a="amen"] span'); if (a) a.textContent = amenLabel(v);
+      var h = sl.querySelector('.helped-btn'); if (h) { var hOn = !!(S.helped && S.helped[v.id]), hc = (D.helped[v.id] | 0) + (hOn && !(D.helped[v.id] | 0) ? 1 : 0); h.textContent = "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
+    });
+  }
   function railHTML(v) {
     var s = D.votes.scores[v.id] || { up: 0, down: 0 }, up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
     return '<div class="rail">' +
-      '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + ((S.am[v.id] || 0) ? S.am[v.id] : "Amen") + "</span></button>" +
+      '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + amenLabel(v) + "</span></button>" +
       '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
       '<button class="rb down' + (dn ? " on" : "") + '" data-a="down" type="button"><i>👎</i><span>Down</span></button>' +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i>🔖</i><span>Save</span></button>' +
@@ -1085,7 +1139,7 @@
   /* TA-31: full verse text scrolls as a horizontal ticker; a small X collapses the bar into a compact chip (preference kept in localStorage jr_verse_off) */
   function verseOff() { return LS.get("jr_verse_off", false) === true; }
   function vtxtHTML(t) { var q = "“" + esc(t) + "”"; return '<span class="vrun"><span class="vseg">' + q + '</span><span class="vseg vdup" aria-hidden="true">' + q + "</span></span>"; }
-  function verseHTML(v) { var x = verseOf(v); if (!x) return "";
+  function verseHTML(v) { if (v && v.noVerse) return "";   /* TA-89: shared link whose own verse could not be recovered: show no verse rather than an unrelated one */ var x = verseOf(v); if (!x) return "";
     var inner = !x.text ? '<button class="vline" data-a="verse" data-fill="1" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt"><span class="vrun"><span class="vseg">Tap to read</span></span></span></button>'
       : '<button class="vline" data-a="verse" data-ref="' + esc(x.ref) + '" type="button"><span class="vref">📖 ' + esc(x.ref) + '</span><span class="vtxt">' + vtxtHTML(x.text) + "</span></button>";
     return '<div class="vbar' + (verseOff() ? " off" : "") + '">' + inner + '<button class="vspd" data-a="vspd" type="button" aria-label="Verse scroll speed" hidden>1\u00d7</button><button class="vx" data-a="vx" type="button" aria-label="Hide Bible verse bar">✕</button><button class="vchip" data-a="von" type="button" aria-label="Show Bible verse bar">📖 ' + esc(x.ref) + "</button></div>"; }
@@ -1097,7 +1151,7 @@
   function tuneVerses() { feedEl.querySelectorAll(".vbar").forEach(tuneBar); }
   function tuneBar(bar) {
     var t = bar.querySelector(".vtxt"), g = bar.querySelector(".vseg"), run = bar.querySelector(".vrun"); if (!t || !g || !run) return;
-    var tick = g.scrollWidth > t.clientWidth + 2; bar.classList.toggle("ticker", tick);
+    var tick = false; bar.classList.remove("ticker");   /* TA-89: verse wraps in full instead of scrolling (start was scrolled out of view) */
     var sb = bar.querySelector(".vspd"); if (sb) { sb.hidden = !tick; sb.textContent = spdLabel(verseSpeed()); sb.classList.toggle("paused", verseSpeed() === 0); }
     if (!tick) { if (run._va) { run._va.cancel(); run._va = null; } return; }
     var em = parseFloat(getComputedStyle(run).fontSize) || 12.5, dist = g.scrollWidth + 2.5 * em;   /* one loop = one copy + the 2.5em gap (matches the old keyframes) */
@@ -1123,11 +1177,41 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(tuneVerses, 0); });
   function setVerseOff(off) { LS.set("jr_verse_off", !!off); document.querySelectorAll(".vbar").forEach(function (b) { b.classList.toggle("off", !!off); }); if (!off) tuneVerses(); if (curTab === "profile") renderProfile(); }
   /* TA-36: the last Series part used to be the last slide, so swiping up did nothing ("cannot swipe out"). A Series-complete card now follows it. */
+  /* TA-86 item 6: smooth continuation. After a Series or playlist ends, offer the next one (same kind, English by default). */
+  function ecNextPick() {
+    if (!PL.ctx || !PL.ctx.sid || PL.ctx.live) return null;
+    var sid = PL.ctx.sid, mus = !!(PL.ctx.music || PL.ctx.from === "music"), cur = null, pool = [];
+    try {
+      if (mus) {
+        var pls = (D.mt && D.mt.playlists) || [];
+        cur = pls.filter(function (x) { return x.id === sid; })[0] || null;
+        if (P && P.kids) return null;
+        pool = pls.filter(function (x) { return x.id !== sid && (x.tracks || []).length; }).map(function (x) { return { id: x.id, title: x.title, lang: x.lang, shelf: x.shelf, chips: x.chips }; });
+        if (cur) pool.sort(function (a, b) { return ((b.shelf && b.shelf === cur.shelf) ? 1 : 0) - ((a.shelf && a.shelf === cur.shelf) ? 1 : 0); });
+      } else {
+        cur = pvFind(sid);
+        pool = (seriesList() || []).filter(function (x) { return x && x.id !== sid && !x.musicTab && !x.musicSeries; });
+        if (cur && cur.row) pool = pool.slice().sort(function (a, b) { return (b.row === cur.row ? 1 : 0) - (a.row === cur.row ? 1 : 0); });
+      }
+    } catch (e) { return null; }
+    var tl = false; try { tl = tlOptIn(); } catch (e) {}
+    pool = pool.filter(function (x) {
+      if (!x || !x.id || x.kids) return false;
+      if (!tl && ((x.lang && x.lang !== "en") || x.dialect)) return false;
+      if (!tl && /\b(tagalog|filipino|pilipino|bisaya|ilocano)\b/i.test(x.title || "")) return false;
+      if (/\b(dios|jes[uú]s|iglesia|oraci[oó]n|pel[ií]cula|espa[nñ]ol)\b/i.test(x.title || "")) return false;
+      try { if (blocked(x)) return false; } catch (e) {}
+      return true;
+    });
+    if (!pool.length) return null;
+    return pool[fzHash("ecn|" + sid + "|" + fzWeek()) % Math.min(pool.length, 6)];
+  }
   function endHTML(v, i) {
     var mus = !!(PL.ctx && PL.ctx.music), backM = !!(PL.ctx && PL.ctx.from === "music"), w = mus ? pillWord() : "Part";
-    return '<div class="slide endcard" data-i="' + i + '"><div class="ec-in"><div class="ec-ico">\u271d</div><h2>' + (mus ? "Playlist complete" : "Series complete") + ' \ud83d\ude4f</h2><p>' + esc(v.title || "") + ' \u00b7 ' + v.m + (mus ? " " + w.toLowerCase() + "s" : " parts") + '</p>' +
+    return '<div class="slide endcard" data-i="' + i + '"><div class="ec-in"><div class="ec-ico">\u271d</div><h2>' + (mus ? "Playlist complete" : "Series complete") + ' \ud83d\ude4f</h2><p>' + esc(v.title || "") + ' \u00b7 ' + (PL.ctx && PL.ctx.sid && dmSeriesOf(PL.ctx.sid) ? dmCountLabel(Object.assign({}, dmSeriesOf(PL.ctx.sid), { episodes: PL.items.filter(function (x) { return x.type !== "end"; }) })) : v.m + (mus ? " " + w.toLowerCase() + "s" : " parts")) + '</p>' +
       '<button class="ec-btn gold" data-a="ecback" type="button">\u2190 ' + (backM ? "Back to Music" : "Back to Reels") + '</button><button class="ec-btn" data-a="ecreplay" type="button">\u21ba Watch ' + w + ' 1 again</button>' +
-      '<p class="hint">\u2193 Swipe down to rewatch ' + w + ' ' + v.m + '</p></div></div>';
+      (function () { var nx = ecNextPick(); return nx ? '<button class="ec-btn ec-next" data-a="ecnext" data-sid="' + esc(nx.id) + '" type="button">\u25b6 ' + (mus ? "Next playlist: " : "Next series: ") + esc(nx.title || "") + '</button>' : ""; })() +
+      '<p class="hint">↓ Swipe down to rewatch ' + w + ' ' + v.m + '</p></div></div>';
   }
   function slideHTML(v, i) {
     if (v.type === "vibe") return vibeHTML(v, i);
@@ -1150,7 +1234,7 @@
             '<span class="sb-name">' + esc(v.a ? v.a + " — " + v.t : v.t) + '</span></span>' +
             '<span class="sb-cta">Full song →</span></button>'
         : "");
-    var pill = v.liveLabel && PL.ctx && PL.ctx.live ? '<span class="live-feed-pill' + (v.replay ? " replay" : "") + '">' + esc(v.liveLabel) + "</span>" : v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + pillWord() + " " + v.n + " of " + v.m + " · " + esc(v.series) + "</button>" + (v.dramaSlice && PL.ctx && D.dramaLocal[PL.ctx.sid] ? '<button class="part-pill dm-full-pill" data-a="dmfullpart" type="button">▶ ' + esc(D.dramaLocal[PL.ctx.sid].fullLabel || "Watch Full Movie") + "</button>" : "") : "";
+    var pill = v.liveLabel && PL.ctx && PL.ctx.live ? '<span class="live-feed-pill' + (v.replay ? " replay" : "") + '">' + esc(v.liveLabel) + "</span>" : v.type === "clip" && inSeries ? '<button class="part-pill" data-a="peel" type="button">' + (v.fullMovie && dmSeriesOf(v.sid) ? dmFullWord(v.sid) : pillWord() + " " + v.n + " of " + (dmHasFullInPlayer(v.sid) || (dmSeriesOf(v.sid) && v.m > 1) ? (dmHasFullInPlayer(v.sid) ? dmClipCount(PL.items) : v.m - 1) : v.m)) + " · " + esc(v.series) + "</button>" + (v.dramaSlice && PL.ctx && D.dramaLocal[PL.ctx.sid] ? '<button class="part-pill dm-full-pill" data-a="dmfullpart" type="button">▶ ' + esc(D.dramaLocal[PL.ctx.sid].fullLabel || "Watch Full Movie") + "</button>" : "") : "";
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
@@ -1302,13 +1386,16 @@
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
     PL.on = i; PL.cur = v; PL.ended = false; PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
-    host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape(); showCtl(); setPlayIcon(); syncSoundPill();
+    host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape();
+    /* TA-86 item 12: a new Reel starts clean (no control bar after a swipe); controls appear only on tap */
+    clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
+    setPlayIcon(); syncSoundPill();
     lpStart();
     intelSend("play", v.v || v.id);
     if (!JR_FIRST_MOUNT_AT) {
       JR_FIRST_MOUNT_AT = Date.now();
       JR_FP_TIMEOUT = setTimeout(function () {
-        if (!JR_FP_SENT && !document.hidden && JR_PE_SENT < 2) {
+        if (!JR_FP_SENT && !document.hidden && JR_PE_SENT < 2 && !(PL.cur && (PL.cur.notStarted || PL.cur.unavailable))) {   /* TA-89: a scheduled live that has not started is not a playback failure */
           JR_PE_SENT++;
           intelSend("play_err", PL.cur ? (PL.cur.v || PL.cur.id) : "", "", { code: "timeout15s", ms: Date.now() - JR_BOOT_T0, ds: isDataSaver() });
         }
@@ -1394,7 +1481,9 @@
           else ytSound(PL.yt, true);
         }
       }
-      PL.playing = true; PL.paused = false; PL.userPaused = false; setPlayIcon(); if (first) showCtl();
+      PL.playing = true; PL.paused = false; PL.userPaused = false; setPlayIcon();
+      /* TA-86 item 12: playback (re)started -> a bar that was shown only because the video was paused/stalled hides about 2 s later */
+      if (!ctl.classList.contains("hide") && !scrubbing) { clearTimeout(PL.ctlT); PL.ctlT = setTimeout(hideCtl, 2000); }
       if (lightStart() && PL.yt && PL.yt.setPlaybackQuality) { try { PL.yt.setPlaybackQuality("small"); } catch (er) {} }
       if (PL.resumedFrom) { var rf = PL.resumedFrom; PL.resumedFrom = 0; toast("Resumed at " + fmtT(rf - (PL.cur.start || 0)), 1800); }
       if (!PL.firstPlayed) {
@@ -1417,13 +1506,20 @@
         syncSoundPill();
         return;
       }
-      PL.paused = true; setPlayIcon(); showCtl(true);
+      PL.paused = true; setPlayIcon();
+      /* TA-86 item 12: only a pause the viewer chose keeps the play button up; an auto-pause (autoplay/unmute block right after a swipe) leaves the Reel clean, and the "Tap to Play" pill offers play */
+      if (PL.userPaused) showCtl(true); else if (!ctl.classList.contains("hide") && !scrubbing) { clearTimeout(PL.ctlT); PL.ctlT = setTimeout(hideCtl, 2000); }
     } else if (d === 0) { if (Date.now() - PL.loadAt > 800) onEnded(PL.on); }
   }
   function onErr(e) {
     if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i), code = e && e.data;
-    if (JR_PE_SENT < 2) { JR_PE_SENT++; intelSend("play_err", PL.cur.v || PL.cur.id, "", { code: "yt_" + String(code == null ? "err" : code), ds: isDataSaver() }); }
+    if (JR_PE_SENT < 2 && !(PL.cur.notStarted && Date.now() < Date.parse(PL.cur.startAt || "") + 36e5)) { JR_PE_SENT++; intelSend("play_err", PL.cur.v || PL.cur.id, "", { code: "yt_" + String(code == null ? "err" : code), ds: isDataSaver() }); }
     /* TA-62 (?v=1218t): auto-skip dead/unavailable/invalid/embed-blocked videos (2, 100, 101, 150, 153); show Tap to Retry only for transient/HTML5 errors (e.g. 5). */
+    if (PL.cur.notStarted || PL.cur.unavailable || PL.cur.missedStart) { lpRender(); return; }   /* TA-89: keep the honest state on a shared upcoming/unavailable video; never auto-skip away from the shared link */
+    if (PL.cur.sharedLink && PL.cur.sharedWasUpcoming && (code === 2 || code === 100 || code === 101 || code === 150 || code === 153)) {
+      /* TA-89: a shared scheduled live that ended without a kept recording: say unavailable, stay on this link */
+      var su = PL.cur; su.unavailable = true; su.notStarted = false; su.missedStart = false; sharedRepaint(su); return;
+    }   /* TA-89: keep the honest state on a shared upcoming/unavailable video; never auto-skip away from the shared link */
     if (!(code === 2 || code === 100 || code === 101 || code === 150 || code === 153)) { lpError(); return; }
     if (b) b.classList.add("dead"); markDeadId(PL.cur.v);
     setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 700);
@@ -1511,7 +1607,7 @@
     else { hideUpNext(); var v = PL.items[PL.active]; PL.ended = false; try { PL.yt.seekTo(v.start || 0, true); PL.yt.playVideo(); } catch (er) {} }
   });
   function refreshTail() {   /* For You adapts in real time: re-rank everything after the next 2 slides */
-    var keep = PL.active + 3; if (keep >= PL.items.length) return;
+    var keep = PL.active + 3; if (keep > PL.items.length) keep = PL.items.length;   /* TA-85: viewer already at the end of the fast first feed -> append the full feed after it instead of never extending */
     var ex = {}; PL.items.slice(0, keep).forEach(function (v) { ex[v.id] = 1; });
     var tail = buildFeed(ex); while (feedEl.children.length > keep) feedEl.lastChild.remove();
     PL.items = PL.items.slice(0, keep).concat(tail);
@@ -1570,10 +1666,10 @@
     ctl.classList.remove("hide"); $("#fsExit").classList.remove("hide");
     var fn = $("#fsNav"); if (fn) fn.classList.remove("hide");
     clearTimeout(PL.ctlT);
-    if (!stay) PL.ctlT = setTimeout(hideCtl, 3000);
+    if (!stay) PL.ctlT = setTimeout(hideCtl, 2000);   /* TA-86 item 12: hide about 2 s after a tap */
   }
   function hideCtl() {
-    if (PL.paused || scrubbing || !PL.playing) { PL.ctlT = setTimeout(hideCtl, 3000); return; }
+    if ((PL.paused && PL.userPaused) || scrubbing) return;   /* TA-86 item 12: paused = play button stays visible; never keep the bar up just because playback hasn't started */
     ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
     var fn = $("#fsNav"), fs = $("#fsEpStrip");
     if (fn) fn.classList.add("hide");
@@ -1605,7 +1701,7 @@
   hair.addEventListener("click", function () { showCtl(); });
   $("#fsTap").addEventListener("click", function () { if (ctl.classList.contains("hide")) showCtl(); else hideCtlNow(); });
   function hideCtlNow() {
-    if (PL.paused) return; clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
+    if (PL.paused && PL.userPaused) return; clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
     var fn = $("#fsNav"), fs = $("#fsEpStrip"); if (fn) fn.classList.add("hide"); if (fs) fs.classList.add("hidden");
   }
   function syncFsNav() {
@@ -1623,7 +1719,7 @@
     if (cPrev) cPrev.disabled = !hasPrev;
     if (cNext) cNext.disabled = !hasNext;
     if (v.type === "clip" && v.n && v.m) {
-      lb.textContent = (PL.ctx && PL.ctx.music ? "Track " : "Ep ") + v.n + " / " + v.m + (v.series ? " · " + v.series : "") + " ▾";
+      lb.textContent = (PL.ctx && dmSeriesOf(PL.ctx.sid) ? (v.fullMovie ? dmFullWord(PL.ctx.sid) : "Part " + v.n + " / " + dmClipCount(PL.items)) : (PL.ctx && PL.ctx.music ? "Track " : "Ep ") + v.n + " / " + v.m) + (v.series ? " · " + v.series : "") + " ▾";
     } else {
       lb.textContent = "Reel " + (i + 1) + " / " + PL.items.length + " ▾";
     }
@@ -1634,7 +1730,7 @@
     var html = [];
     PL.items.forEach(function (it, idx) {
       if (!it || it.type === "vibe" || it.type === "end") return;
-      var num = (it.type === "clip" && it.n) ? ((PL.ctx && PL.ctx.music ? "Track " : "Ep ") + it.n) : ("#" + (idx + 1));
+      var num = (it.type === "clip" && it.n) ? (it.fullMovie && PL.ctx && dmSeriesOf(PL.ctx.sid) ? dmFullWord(PL.ctx.sid) : (PL.ctx && PL.ctx.music ? "Track " : "Ep ") + it.n) : ("#" + (idx + 1));
       var title = it.t ? (" · " + String(it.t).slice(0, 28)) : "";
       html.push('<button type="button" data-fsidx="' + idx + '" class="' + (idx === PL.active ? "on" : "") + '">' + esc(num + title) + "</button>");
     });
@@ -1644,8 +1740,7 @@
   }
   function fsJump(idx) {
     if (!PL.fs || idx < 0 || idx >= PL.items.length) return;
-    hideUpNext(); PL.fsT = Date.now(); feedEl.scrollTop = idx * feedEl.clientHeight; activate(idx); fsLandscape(); placeHostSoon(); syncFsNav(); showCtl();
-    var st = $("#fsEpStrip"); if (st) st.classList.add("hidden");
+    hideUpNext(); PL.fsT = Date.now(); feedEl.scrollTop = idx * feedEl.clientHeight; activate(idx); fsLandscape(); placeHostSoon(); syncFsNav(); if (PL.paused && PL.userPaused) showCtl(true);   /* TA-86 item 12 */ if (st) st.classList.add("hidden");
   }
   var fsNavEl = $("#fsNav");
   if (fsNavEl) fsNavEl.addEventListener("click", function (e) {
@@ -1705,8 +1800,8 @@
     var n = PL.active + dir;
     while (n >= 0 && n < PL.items.length && PL.items[n].type === "vibe") n += dir;
     if (n < 0 || n >= PL.items.length || (PL.items[n] && PL.items[n].type === "end")) { toast(dir > 0 ? (PL.ctx ? "Series complete 🙏" : "That's all for now 🙏") : "You're at the first one", 1200); return false; }
-    hideUpNext(); PL.fsT = Date.now(); feedEl.scrollTop = n * feedEl.clientHeight; activate(n); fsLandscape(); placeHostSoon(); syncFsNav(); showCtl();
-    var v = PL.items[n]; if (v && v.type === "clip") toast("Part " + v.n + " of " + v.m, 1200);
+    hideUpNext(); PL.fsT = Date.now(); feedEl.scrollTop = n * feedEl.clientHeight; activate(n); fsLandscape(); placeHostSoon(); syncFsNav(); if (PL.paused && PL.userPaused) showCtl(true);   /* TA-86 item 12: fullscreen swipe starts clean */
+    var v = PL.items[n]; if (v && v.type === "clip") toast(PL.ctx && dmSeriesOf(PL.ctx.sid) ? (v.fullMovie ? dmFullWord(PL.ctx.sid) : dmItemLabel(n)) : "Part " + v.n + " of " + v.m, 1200);
     return true;
   }
   document.addEventListener("keydown", function (e) {
@@ -1715,6 +1810,28 @@
     if (PL.fs) { e.preventDefault(); fsSwipe(dir); }
     else if (curTab === "reels" && !readerOpen() && $("#modal").classList.contains("hidden") && !$("#main").classList.contains("hidden")) { e.preventDefault(); goTo(PL.active + dir); }
   });
+
+  /* TA-86 item 7: in full screen (esp. landscape) the YouTube iframe swallows touches, so swipes on the video did nothing.
+     A transparent pad over the video catches vertical swipes anywhere (left/right sides too) and turns them into next/prev.
+     A plain tap passes through as a tap on the video (controls show/hide, same as before). */
+  (function () {
+    var pad = document.createElement("div"); pad.id = "fsSwipePad"; pad.setAttribute("aria-hidden", "true"); document.body.appendChild(pad);
+    var sx = 0, sy = 0, st = 0, moved = false, tracking = false;
+    pad.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { tracking = false; return; } tracking = true; moved = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
+    pad.addEventListener("touchmove", function (e) { if (!tracking) return; var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (Math.abs(dy) > 10 || Math.abs(dx) > 10) moved = true; }, { passive: true });
+    pad.addEventListener("touchend", function (e) {
+      if (!tracking) return; tracking = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!PL.fs) return;
+      if (Math.abs(dy) >= 45 && Math.abs(dy) > Math.abs(dx) * 1.2) { fsSwipe(dy < 0 ? 1 : -1); return; }
+      if (!moved && Date.now() - st < 400) { try { var sl = feedEl.children[PL.active]; if (sl && sl.querySelector(".vbox,.cap")) showCtl(); } catch (er) {} }
+    }, { passive: true });
+    var wy = 0, wt = 0;
+    pad.addEventListener("wheel", function (e) { if (!PL.fs) return; var now = Date.now(); if (now - wt < 500) return; if (Math.abs(e.deltaY) < 20) return; wt = now; fsSwipe(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+    var my = 0, md = false;
+    pad.addEventListener("mousedown", function (e) { md = true; my = e.clientY; });
+    pad.addEventListener("mouseup", function (e) { if (!md) return; md = false; if (!PL.fs) return; var dy = e.clientY - my; if (Math.abs(dy) >= 45) fsSwipe(dy < 0 ? 1 : -1); else { try { showCtl(); } catch (er) {} } });
+  })();
 
   /* ---------- PiP: floating, draggable mini player that keeps playing while you browse Series / Search / Profile ---------- */
   function pipStart() {
@@ -1792,7 +1909,7 @@
   function amen(sl, n) {
     var v = PL.items[slideIndex(sl)]; if (!v) return;
     S.am[v.id] = (S.am[v.id] || 0) + n; var before = S.amen; S.amen += n; save();
-    var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) b.textContent = S.am[v.id];
+    var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) { if (D.amens) D.amens[v.id] = (D.amens[v.id] | 0) + 1; b.textContent = amenLabel(v); }
     spawnReactionBurst(sl, "🙏", Math.min(4, Math.max(2, n)));
     [10, 33, 77, 100, 250, 500, 1000].forEach(function (m) { if (before < m && S.amen >= m) toast("🏅 " + m + " Amens! " + (m >= 100 ? "Prayer Warrior" : "Faith Builder")); });
     if (v.type === "reel") { amenQ[v.id] = (amenQ[v.id] || 0) + n; clearTimeout(amenT); amenT = setTimeout(flushAmen, 900); }
@@ -1835,6 +1952,10 @@
     var title = (v && v.t ? String(v.t).trim() : "");
     var who = (v && v.a ? String(v.a).trim() : "");
     var head = title ? (who && title.toLowerCase().indexOf(who.toLowerCase()) < 0 ? title + " · " + who : title) : (who || "Watch on JesusReels");
+    if (v && v.fullMovie && dmSeriesOf(v.sid)) {   /* TA-86 item 9: the full item is "Full Movie"/"Full Episode", never a part number */
+      var fw = dmFullWord(v.sid), ft = String(v.series || title.replace(/^Watch Full (Movie|Episode):\s*/i, "")).trim();
+      head = fw + ": " + ft + (who && ft.toLowerCase().indexOf(who.toLowerCase()) < 0 ? " · " + who : "");
+    }
     if (vx && vx.ref && vx.text) return head + "\n\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusReels: " + url;
     if (vx && vx.ref) return head + " (" + vx.ref + ")\nWatch on JesusReels: " + url;
     return "Watch \u201c" + head + "\u201d on JesusReels ✝\n" + url;
@@ -1878,6 +1999,7 @@
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);
     if (b.dataset.a === "ecreplay") return goTo(0);
+    if (b.dataset.a === "ecnext" && b.dataset.sid) { var nsid = b.dataset.sid; PL.ctx = null; document.body.classList.remove("series-mode"); openSeries(nsid, 0); return; }   /* TA-86 item 6 */
     if (b.dataset.vp) { sl.querySelectorAll(".vibe-pills button").forEach(function (x) { x.classList.toggle("on", x === b); }); sl.querySelector(".vibe-row").innerHTML = vibeCards(b.dataset.vp); return; }
     var a = b.dataset.a;
     if (a === "amen") { if (holdFired) { holdFired = false; return; } amen(sl, 1); recordTaste(v, 3); }
@@ -1919,10 +2041,29 @@
     var pick = all.filter(function (s) { return rows.indexOf(s.row) >= 0; }).sort(function () { return Math.random() - 0.5; });
     return pick.concat(all).filter(function (s) { if (seen[s.id]) return false; seen[s.id] = 1; return true; }).slice(0, 6);
   }
+  /* TA-86 item 9: drama/movie series = short clips + the full movie/episode. Only the short clips count as parts. */
+  function dmSeriesOf(sid) { var s = sid && /^dm-/.test(sid) ? D.dramaLocal[sid] : null; return s || null; }
+  function dmFullWord(sid) { var s = dmSeriesOf(sid); return s && s.kind === "series_ep" ? "Full Episode" : "Full Movie"; }
+  function dmClipCount(list) { return (list || []).filter(function (x) { return x && x.type !== "end" && !x.fullMovie; }).length; }
+  function dmCountLabel(s) {
+    if (!s || !s.dramaMovie) return "";
+    var eps = s.episodes || [], n = eps.length ? dmClipCount(eps) : Math.max(0, (s.count | 0) - 1), hasFull = !eps.length || eps.some(function (e) { return e && e.fullMovie; });
+    var w = s.kind === "series_ep" ? "Full Episode" : "Full Movie";
+    return (n ? n + (n === 1 ? " clip" : " clips") : "") + (hasFull ? (n ? " + " : "") + w : "");
+  }
+  function dmHasFullInPlayer(sid) { return !!dmSeriesOf(sid) && PL.items.some(function (x) { return x && x.fullMovie; }); }
+  /* label for item index k (0-based) inside the open drama series player */
+  function dmItemLabel(k) {
+    var it = PL.items[k], sid = PL.ctx && PL.ctx.sid; if (!it || !dmSeriesOf(sid)) return "";
+    if (it.fullMovie) return dmFullWord(sid);
+    var n = dmClipCount(PL.items);
+    return "Part " + (it.n || (k + 1)) + " of " + n;
+  }
   function cardHTML(s, part) {
     var pic = s.poster || s.thumb || (s.episodes && s.episodes[0] && s.episodes[0].v) || s.v || "";
     var cnt = s.count || s.m || "";
-    return '<button class="vcard" type="button" data-sid="' + esc(s.id) + '" data-part="' + (part || 0) + '" data-row="' + esc(s.row || "") + '"><div class="th' + (P.kids ? " k" : "") + '">' + thumbImgHTML(pic, "th-img", false) + (cnt ? "<b>" + cnt + " parts</b>" : "") + '</div><div class="t">' + esc(s.title || s.t) + '</div><div class="c">' + esc(s.channel || s.by || "") + "</div></button>";
+    var badge = s.dramaMovie || dmSeriesOf(s.id) ? dmCountLabel(dmSeriesOf(s.id) || s) : (cnt ? cnt + " parts" : "");
+    return '<button class="vcard" type="button" data-sid="' + esc(s.id) + '" data-part="' + (part || 0) + '" data-row="' + esc(s.row || "") + '"><div class="th' + (P.kids ? " k" : "") + '">' + thumbImgHTML(pic, "th-img", false) + (badge ? "<b>" + esc(badge) + "</b>" : "") + '</div><div class="t">' + esc(s.title || s.t) + '</div><div class="c">' + esc(s.channel || s.by || "") + "</div></button>";
   }
   function vibeCards(kind) { var l = vibeSeries(kind); return l.length ? l.map(function (s) { return cardHTML(s); }).join("") : '<div class="empty">Loading series…</div>'; }
   function vibeHTML(v, i) {
@@ -1987,11 +2128,12 @@
     else $("#slTitle").textContent = title;
     $("#slClose").classList.toggle("sl-back-series", !!(PL.ctx && PL.ctx.ret === "series" && sid && !mLoc && mode !== "live"));
     var nIt = items.filter(function (x) { return x.type !== "end"; }).length, unit = mLoc ? (mLoc.kind === "concert" || mLoc.kind === "sets" ? "videos" : mLoc.kind === "kids" ? "songs" : "tracks") : "parts";
-    $("#slSub").textContent = mode === "live" ? "Swipe up/down or tap a church" : sid ? nIt + " " + unit + " · swipe sideways" : "Swipe up for more";
+    var dmHead = sid && !mLoc && dmSeriesOf(sid) ? dmCountLabel(Object.assign({}, dmSeriesOf(sid), { episodes: items.filter(function (x) { return x.type !== "end"; }) })) : "";
+    $("#slSub").textContent = mode === "live" ? "Swipe up/down or tap a church" : sid ? (dmHead || nIt + " " + unit) + " · swipe sideways" : "Swipe up for more";
     $("#slClose").setAttribute("aria-label", mode === "live" ? "Exit Live" : fromTab === "music" ? "Back to Music" : "Back from series");
     /* TA-80 (?b=1220e): the series header now wraps to show the full title - keep #views directly below the lane so the top of the video is never covered */
     requestAnimationFrame(syncSeriesLaneTop);
-    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part' + (sid && v.fullMovie && D.dramaLocal[sid] ? " sl-full" : "") + '" type="button" data-p="' + i + '" aria-label="' + esc(mode === "live" ? (v.a || v.t || "Church") : (sid ? pillWord() + " " + (i + 1) : (v.a || "Video " + (i + 1)))) + '">' + (mode === "live" ? (v.replay ? "▶ " : "🔴 ") + esc((v.a || v.t || "Church").slice(0, 18)) : sid ? (v.fullMovie && D.dramaLocal[sid] ? "▶ " + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) : pillWord() + " " + (i + 1)) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("") + (sid && D.dramaLocal[sid] && !(P && P.kids) && !isTeen() && !items.some(function (x) { return x.fullMovie; }) ? '<button class="sl-part sl-full" type="button" data-full="1">▶ ' + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) + "</button>" : "");   /* TA-70 */
+    $("#slStrip").innerHTML = items.map(function (v, i) { return v.type === "end" ? "" : '<button class="sl-part' + (sid && v.fullMovie && D.dramaLocal[sid] ? " sl-full" : "") + '" type="button" data-p="' + i + '" aria-label="' + esc(mode === "live" ? (v.a || v.t || "Church") : (sid ? (v.fullMovie && dmSeriesOf(sid) ? dmFullWord(sid) : pillWord() + " " + (i + 1)) : (v.a || "Video " + (i + 1)))) + '">' + (mode === "live" ? (v.replay ? "▶ " : "🔴 ") + esc((v.a || v.t || "Church").slice(0, 18)) : sid ? (v.fullMovie && D.dramaLocal[sid] ? "▶ " + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) : pillWord() + " " + (i + 1)) : esc((v.a || "").slice(0, 12) || "Video " + (i + 1))) + "</button>"; }).join("") + (sid && D.dramaLocal[sid] && !(P && P.kids) && !isTeen() && !items.some(function (x) { return x.fullMovie; }) ? '<button class="sl-part sl-full" type="button" data-full="1">▶ ' + esc((D.dramaLocal[sid].fullLabel || "Watch Full Movie").replace("Watch ", "")) + "</button>" : "");   /* TA-70 */
     setStripFold(false);
     switchTab("reels", true);
     var keepFs = !!PL.fs;
@@ -2038,6 +2180,7 @@
   function setStripFold(off) { document.body.classList.toggle("series-strip-off", !!off); var f = $("#slFold"); f.textContent = off ? "▼" : "▲"; f.setAttribute("aria-expanded", off ? "false" : "true"); placeHostSoon(); requestAnimationFrame(syncSeriesLaneTop); }
   $("#slFold").addEventListener("click", function (e) { e.stopPropagation(); setStripFold(!document.body.classList.contains("series-strip-off")); });
   window.addEventListener("popstate", function () {
+    if (document.body.classList.contains("kids-lock")) { try { history.pushState({ jrkl: 1 }, ""); } catch (e) {} return; }   /* TA-86 item 7: Kids lock blocks leaving the app */
     if (popSkip) { popSkip--; return; }
     if (readerOpen()) return closeReader(true);
     if (PL.fs) return fsExit(true);
@@ -2131,7 +2274,7 @@
   /* ---------- TA-73 (?v=1219a): Prime-style Music tab (Adult) ---------- */
   var MT_PRIME = [["all", "All"], ["worship", "Worship"], ["workout", "Workout & EDM"], ["rock", "Rock & Hard Rock"], ["concerts", "Concerts & Live"], ["albums", "Albums"], ["ph", "🌏 World"]];
   var MT_WORK = { workout: 1, party: 1, dance: 1, rave: 1, hiphop: 1 };
-  function mtEnPl(pl) { return !!pl && !/tagalog|bisaya|ilocano|kapampangan|dialect/i.test(pl.id) && !PV_NONEN_RE.test((pl.title || "") + " " + (pl.sub || "")); }
+  function mtEnPl(pl) { return !!pl && !/tagalog|bisaya|ilocano|kapampangan|dialect/i.test(pl.id) && !PV_NONEN_RE.test((pl.title || "") + " " + (pl.sub || "")) && !langNonEnText({ title: pl.title, channel: pl.sub }); }   /* TA-86: Spanish etc. off default Music */
   function mtKey() { return "jr_music_played_" + ((P && P.id) || "x"); }
   function mtRemember(id) { try { var a = LS.get(mtKey(), []); if (!Array.isArray(a)) a = []; a = [id].concat(a.filter(function (x) { return x !== id; })).slice(0, 12); LS.set(mtKey(), a); } catch (e) {} }
   function mtPlayed() { var a = []; try { a = LS.get(mtKey(), []); } catch (e) {} return Array.isArray(a) ? a : []; }
@@ -2267,7 +2410,7 @@
   /* TA-76 (?b=1220c): also catch non-Latin scripts, common Tagalog words and other-language kids songs in default English Reels */
   var REEL_NONLATIN_RE = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u0DFF\u0E00-\u0EFF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
   var REEL_NONEN2_RE = /\b(kapag|mga|diyos|natin|kilalanin|bibliya|isaias|kumapit|bumangon|nanghihina)\b|louange|\btelugu\b|\bkutti\b/i;
-  function reelNonEnDeep(v) { if (!v) return false; if (reelIsNonEn(v)) return true; var tx = (v.t || "") + " " + (v.a || "") + " " + (v.series || ""); return REEL_NONLATIN_RE.test(tx) || REEL_NONEN2_RE.test(tx); }
+  function reelNonEnDeep(v) { if (!v) return false; if (tlOptIn() && isTlItem(v)) return false; if (langNonEnText(v)) return true; if (reelIsNonEn(v)) return true; var tx = (v.t || "") + " " + (v.a || "") + " " + (v.series || ""); return REEL_NONLATIN_RE.test(tx) || REEL_NONEN2_RE.test(tx); }
   function reelIsDrama(v) { return !!(v && (v.dramaSlice || /^dm:/.test(v.id || "") || /^dm-/.test(v.sid || ""))); }
   function reelDayBoost(v) {
     var d = new Date().getDay(), tx = ((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.lanes || []).join(" ")).toLowerCase();
@@ -2276,10 +2419,16 @@
     if (d === 3) return /bible|jesus|gospel|parable/.test(tx) ? 2 : 0;
     return /testimon|story|stories/.test(tx) ? 1.5 : 0;
   }
+  /* TA-86 items 5 + 10: viewer-response score for a clip (finish, share, helped, minus skips); 0 when unknown */
+  function respOf(v) {
+    var rs = D.intelBoosts && D.intelBoosts.resp; if (!rs || !v) return 0;
+    var x = rs[v.id]; if (x == null) x = rs[v.v]; if (x == null && v.cid) x = rs[v.cid];
+    return x == null ? 0 : x;
+  }
   function reelTune(list) {
     if (!list || !list.length || (P && P.kids)) return list;
     var day = new Date().getDay();
-    return list.map(function (v, i) { var am = (S.am && S.am[v.id]) || 0; return { v: v, i: i, k: reelDayBoost(v) + Math.min(4, am * 1.5) + tasteScoreOf(v) * 0.5 + ((fzHash("d" + day + "|" + (v.id || v.v)) % 100) / 100) }; })
+    return list.map(function (v, i) { var am = (S.am && S.am[v.id]) || 0; return { v: v, i: i, k: reelDayBoost(v) * 0.4 + respOf(v) * 1.6 + Math.min(4, am * 1.5)   /* TA-86 5+10: response first, day/topic only a light hint */ + tasteScoreOf(v) * 0.5 + ((fzHash("d" + day + "|" + (v.id || v.v)) % 100) / 100) }; })
       .sort(function (a, b) { return (b.k - a.k) || (a.i - b.i); }).map(function (x) { return x.v; });
   }
   function reelTuneFeed(out) {
@@ -2343,10 +2492,16 @@
     var L = P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT;
     var LL = L.slice();
     $("#lanes").innerHTML = LL.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("") +
-      '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>';
+      '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>' +
+      (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap for English">🇵🇭 Tagalog ✓</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
   }
   $("#lanes").addEventListener("click", function (e) {
     if (e.target.closest("[data-rbbrowse]")) { openReelBrowse(); return; }
+    if (e.target.closest("[data-tlchip]")) {   /* TA-86 item 2 */
+      var on = langPref() !== "tl"; setLangPref(on ? "tl" : "en"); LS.set(langKey() + "_asked", true);
+      renderLanes(); if (!PL.ctx) refreshTail();
+      toast(on ? "🇵🇭 Tagalog & Filipino added for " + P.name : "🌐 Back to English for " + P.name); return;
+    }
     var b = e.target.closest(".lane"); if (!b) return;
     var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou") trainLanes([lane], 2); save();
     renderLanes(); b = $('.lane[data-lane="' + lane + '"]'); if (b) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -2444,6 +2599,7 @@
       liveP = null;
       var feat = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
       var reps = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
+      if (d) D.sharedLiveRaw = [].concat(d.featured || d.live || [], d.moreLive || [], d.replays || []);   /* TA-89 */
       D.liveChurches = feat;
       D.moreLiveChurches = [];
       D.verifiedReplays = reps;
@@ -2705,6 +2861,7 @@
   function pvMins(sec) { sec = sec | 0; if (!sec) return ""; var m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60 ? (m % 60) + "m" : "") : m + "m"; }
   function pvBadge(s) {
     if (s.dramaMovie) {
+      if (s.episodes && s.episodes.some(function (e) { return e && e.fullMovie; })) return dmCountLabel(s);   /* TA-86 item 9 */
       if (s.kind === "series_ep") return "Full Episode";
       if (s.kind === "short_film") return "Short Film" + (s.durationSec ? " · " + pvMins(s.durationSec) : "");
       return "Full Movie" + (s.durationSec && s.durationSec >= 3600 ? " · " + pvMins(s.durationSec) : "");
@@ -2724,7 +2881,7 @@
     var dia = o.dialect || s.dialectLabel || "";
     return '<button class="vcard pv-card' + (o.rank ? " pv-ranked" : "") + '" type="button" data-sid="' + esc(s.id) + '" data-part="' + (o.cw ? (o.part | 0) : (s.part || 0)) + '" data-row="' + esc(s.row || "") + '">' +
       '<div class="th' + (P && P.kids ? " k" : "") + '">' + thumbImgHTML(pvPic(s), "th-img", !!o.eager) + (badge ? "<b>" + esc(badge) + "</b>" : "") + (dia ? '<span class="pv-dia">' + esc(dia) + "</span>" : "") + '<span class="pv-play" aria-hidden="true">▶</span>' + prog + "</div>" +
-      '<div class="t">' + esc(s.title || s.t || "") + '</div><div class="c">' + esc(o.cw ? "Part " + ((o.part | 0) + 1) + (o.total ? " of " + o.total : "") + (pvSub(s) ? " · " + pvSub(s) : "") : pvSub(s)) + "</div></button>";
+      '<div class="t">' + esc(s.title || s.t || "") + '</div><div class="c">' + esc(o.cw ? (s.dramaMovie && s.episodes && s.episodes[o.part | 0] && s.episodes[o.part | 0].fullMovie ? dmFullWord(s.id) || (s.kind === "series_ep" ? "Full Episode" : "Full Movie") : "Part " + ((o.part | 0) + 1) + (o.total ? " of " + (s.dramaMovie && s.episodes && s.episodes.some(function (e) { return e.fullMovie; }) ? dmClipCount(s.episodes) : o.total) : "")) + (pvSub(s) ? " · " + pvSub(s) : "") : pvSub(s)) + "</div></button>";
   }
   function pvRow(title, items, o) {
     o = o || {}; items = pvUniq(items); if (!items.length) return "";
@@ -2878,11 +3035,11 @@
         }
       }
     })();
-    var fresh = pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8))).slice(0, 8);
+    var fresh = pvEn(pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8)))).slice(0, 8);   /* TA-86: default Series stays English */
     var last = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0; }), "last|" + wk, 6);
     var coming = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0 && last.indexOf(x) < 0; }), "new|" + nwk, 4);
     /* saved "Coming" titles that unlocked this week pin to the front of New This Week */
-    var saved = fzSaved().map(function (id) { return pvFind(id); }).filter(function (x) { return x && !x.lang; });
+    var saved = fzSaved().map(function (id) { return pvFind(id); }).filter(function (x) { return x && !x.lang && !pvIsNonEn(x); });
     fresh = pvUniq(saved.concat(fresh)).slice(0, 8);
     var hero = spot.map(function (s, i) { return { s: s, tag: (i === 0 ? mood.label.replace(/^\S+\s/, "") + " · " : "") + (s.dramaMovie ? (s.kind === "series_ep" ? "Full Episode" : s.category === "Cinematic AI Bible Movies & Stories" ? "AI Bible Film" : "Featured") : "Featured") }; });
     if (hero.length < 3) hero = C.hero;
@@ -2893,7 +3050,10 @@
 
   /* TA-71: English-default guard. Non-English series that arrive through the worker catalog (e.g. "The 700 Club Asia: Testimonies") never appear on default English rows. */
   var PV_NONEN_RE = /\b(asia|tagalog|filipino|pinoy|pilipinas|bisaya|cebuano|ilocano|kapampangan|waray|hiligaynon|ilonggo|bicolano)\b/i;
-  function pvIsNonEn(x) { return !!(x && (x.lang || x.dialect || PV_NONEN_RE.test((x.title || x.t || "") + " " + (x.channel || x.by || "")))); }
+  /* TA-86 follow-up: Spanish / Portuguese / French channel labels and clearly Spanish titles. English titles that merely mention a language ("Spanish", "in Tagalog") are not matched. */
+  var NONEN_LANG_RE = /espa[nñ]ol|portugu[eê]s|fran[cç]ais|\bdeutsch\b|\b(dios|se[nñ]or|iglesia|oraci[oó]n|pel[ií]cula|testimonio|milagro|porque|cuando|tambi[eé]n|c[oó]mo|qui[eé]n)\b|[¿¡]/i;
+  function langNonEnText(x) { if (!x) return false; var tx = (x.title || x.t || "") + " " + (x.channel || x.by || x.a || "") + " " + (x.series || ""); return NONEN_LANG_RE.test(tx) || REEL_NONLATIN_RE.test(tx); }
+  function pvIsNonEn(x) { return !!(x && (x.lang || x.dialect || PV_NONEN_RE.test((x.title || x.t || "") + " " + (x.channel || x.by || "")) || langNonEnText(x))); }
   function pvEn(list) { return (list || []).filter(function (x) { return !pvIsNonEn(x); }); }
   function pvCatalog() {
     var list = seriesList(), rows = P && P.kids ? D.kidsRows : D.rows, tier = pvTier();
@@ -3051,6 +3211,11 @@
     var n = s.count || (s.episodes && s.episodes.length) || 0;
     return (s.channel || "") + (n ? (s.channel ? " · " : "") + n + " parts" : "");
   }
+  /* TA-86 item 6: easier start. If this profile already started the featured Series, the hero offers Resume at that part. */
+  function pvHeroResume(s) {
+    try { var arr = LS.get(pvCwKey(), []); if (!Array.isArray(arr)) return 0; for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (x && x.sid === s.id && (x.part | 0) > 0 && (!(x.total | 0) || (x.part | 0) < (x.total | 0) - 1)) return x.part | 0; } } catch (e) {}
+    return 0;
+  }
   function pvHeroHTML(hero) {
     if (!hero.length) return "";
     var idx = PV.hero % hero.length;
@@ -3059,7 +3224,7 @@
       return '<div class="pv-slide' + (i === idx ? " on" : "") + '" data-sid="' + esc(s.id) + '" data-part="0" data-row="' + esc(s.row || "") + '" data-hi="' + i + '" role="button" tabindex="0" aria-label="' + esc(s.title) + '">' +
         thumbImgHTML(pvPic(s), "pv-hero-img", i === idx) +
         '<div class="pv-hero-ov"><span class="pv-tag">' + esc(h.tag) + "</span><h3>" + esc(s.title) + '</h3><p class="pv-meta">' + esc(pvHeroMeta(s)) + "</p>" +
-        '<span class="pv-cta" data-sid="' + esc(s.id) + '" data-part="0">▶ Watch Now</span></div></div>';
+        '<span class="pv-cta" data-sid="' + esc(s.id) + '" data-part="' + pvHeroResume(s) + '">&#9654; ' + (pvHeroResume(s) ? 'Resume · Part ' + (pvHeroResume(s) + 1) : 'Watch Now') + '</span></div></div>';
     }).join("") +
       (hero.length > 1 ? '<button class="pv-hn pv-prev" type="button" data-pvnav="-1" aria-label="Previous featured">‹</button><button class="pv-hn pv-next" type="button" data-pvnav="1" aria-label="Next featured">›</button>' +
       '<div class="pv-dots">' + hero.map(function (h, i) { return '<button type="button" class="pv-dot' + (i === idx ? " on" : "") + '" data-pvdot="' + i + '" aria-label="Featured ' + (i + 1) + '"></button>'; }).join("") + "</div>" : "") + "</div>";
@@ -3262,6 +3427,33 @@
     for (var i = 0; i < TOPIC_VERSES.length; i++) if (TOPIC_VERSES[i].re.test(s)) return TOPIC_VERSES[i];
     return null;
   }
+  /* TA-86 item 2: Tagalog / Filipino is OPT-IN only. English stays the default worldwide; never chosen by country or IP.
+   * Stored per profile on this device: "tl" = keep showing Tagalog. */
+  var TL_QUERY_RE = /\b(tagalog|pilipino|filipino|filipina|pinoy|pilat|bisaya|cebuano|ilocano|kapampangan)\b/i;
+  function langKey() { return "jr_lang_" + ((P && P.id) || "dad"); }
+  function tlOptIn() { try { return tlAllowedProfile() && langPref() === "tl"; } catch (e) { return false; } }
+  function langPref() { var v = LS.get(langKey(), "en"); return v === "tl" ? "tl" : "en"; }
+  function setLangPref(v) { LS.set(langKey(), v === "tl" ? "tl" : "en"); }
+  function tlAllowedProfile() { return !(P && P.kids); }
+  function isTlItem(x) { if (!x) return false; if (x.lang === "tl" || x.dialect || x.lang === "bisaya" || x.lang === "ceb") return true; return /\b(tagalog|filipino|pinoy|pilipino|bisaya|ilocano|cbn asia)\b/i.test((x.title || x.t || "") + " " + (x.channel || x.a || "") + " " + (x.category || "")); }
+  function tlSectionHTML(q) {
+    var list = [], seen = {};
+    var add = function (x, kind) { if (!x || seen[x.id]) return; seen[x.id] = 1; list.push({ x: x, kind: kind }); };
+    var ql = q.toLowerCase().trim();
+    Object.keys(D.dramaLocal).forEach(function (k) { var x = D.dramaLocal[k]; if (x && isTlItem(x)) add(x, "series"); });
+    ["kids-superbook-tagalog"].forEach(function (id) { if (D.kidLocal[id] && (P && P.kids)) add(D.kidLocal[id], "series"); });
+    if (D.teenLocal["mt-tagalog-worship"] && !P.kids) add(D.teenLocal["mt-tagalog-worship"], "series");
+    /* titles matching the query first (e.g. "pilat" -> Pilat), then the rest of the Filipino shelf */
+    var words = ql.split(/\s+/).filter(function (w) { return !TL_QUERY_RE.test(w); });
+    var score = function (o) { var t = String(o.x.title || o.x.t || "").toLowerCase(); var sc = 0; if (ql === "pilat" && /^pilat\b/.test(t)) sc += 100; words.forEach(function (w) { if (t.indexOf(w) >= 0) sc += 10; }); return sc; };
+    list = list.map(function (o, i) { return [o, i, score(o)]; }).sort(function (a, b) { return (b[2] - a[2]) || (a[1] - b[1]); }).map(function (p) { return p[0]; });
+    if (!list.length) return "";
+    return '<section class="tl-sec" data-tl-sec="1"><h5>🇵🇭 Tagalog &amp; Filipino</h5><div class="shelf-row" style="padding:0">' + list.slice(0, 16).map(function (o) { return cardHTML(o.x); }).join("") + "</div></section>";
+  }
+  function tlAskHTML() {
+    if (!tlAllowedProfile() || langPref() === "tl" || LS.get(langKey() + "_asked", false)) return "";
+    return '<div class="tl-ask" id="tlAsk" role="status"><span>Keep showing Tagalog?</span><button type="button" data-tl="yes">Yes</button><button type="button" data-tl="no">No</button></div>';
+  }
   function runSearchLocal(q) {
     q = String(q || "").trim(); var el = $("#results"); if (!q) return renderSearchHome();
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -3293,9 +3485,24 @@
     searchHits = reels;
     searchHits = reels;
     var sv = searchTopicVerse(q);
+    var tlSec = "";
+    /* TA-86 follow-up: default Search stays English. Spanish/other-language series and clips stay out unless this person opted into Tagalog and the item is Tagalog/Filipino. */
+    if (!TL_QUERY_RE.test(q)) {
+      var keepEn = function (x) { try { if (tlOptIn() && isTlItem(x)) return true; } catch (e) {} return !pvIsNonEn(x) && !reelNonEnDeep({ t: x.title || x.t, a: x.channel || x.a, series: x.series, lang: x.lang, dialect: x.dialect, ph: x.ph }); };
+      ser = ser.filter(keepEn); reels = reels.filter(keepEn);
+    }
+    if (TL_QUERY_RE.test(q) && tlAllowedProfile()) {
+      tlSec = tlSectionHTML(q);
+      if (tlSec) {
+        /* Filipino titles go in the Tagalog section at the top; Pontius Pilate and other English matches stay below */
+        var tlIds = {}; Object.keys(D.dramaLocal).forEach(function (k) { if (isTlItem(D.dramaLocal[k])) tlIds[k] = 1; });
+        ser = ser.filter(function (x) { return !tlIds[x.id]; });
+        tlSec += tlAskHTML();
+      }
+    }
     var vCard = sv ? '<button class="sr-verse" type="button" data-sr-ref="' + esc(sv.ref) + '"><div class="srv-k">📖 Scripture for ' + esc(sv.label) + '</div><div class="srv-t">“' + esc(sv.text) + '”</div><div class="srv-r">' + esc(sv.ref) + ' · Read chapter ›</div></button>' : "";
-    el.innerHTML = vCard + (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
-      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + v.m : "") + "</span></div></button>"; }).join("") : "") ||
+    el.innerHTML = tlSec + vCard + (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
+      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + (dmSeriesOf(v.sid) && v.m > 1 ? v.m - 1 : v.m) : "") + "</span></div></button>"; }).join("") : "") ||
       "";
   }
   var searchHits = [];
@@ -3376,12 +3583,21 @@
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (isTeen() ? "" : '<div class="psec">' + (P.kids ? "Kids Feed Balance" : "Kids &amp; Parental Settings") + "</div>" + kidsControlsCardHTML()) +
       (P.kids ? "" : '<div class="prow pin-row"><button class="pin-main" data-p="pin" type="button">Parent PIN <small>' + (pinEnabled() ? "On · tap to change PIN" : "Off · switching profiles is one tap") + "</small></button><button class=\"pin-toggle" + (pinEnabled() ? " on" : "") + '" data-p="pintoggle" type="button">' + (pinEnabled() ? "Turn Off" : "Turn On") + "</button></div>") +
+      (P.kids ? "" : '<button class="prow" data-p="lang" type="button">🌐 Language <small>' + (langPref() === "tl" ? "Tagalog &amp; Filipino" : "English (default)") + " ›</small></button>") +
       '<button class="prow" data-p="datasaver" type="button">📶 Data Saver <small>' + esc(dataSaverLabel()) + " ›</small></button>" +
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
       '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-tl]"); if (!b) return;
+    var yes = b.dataset.tl === "yes"; LS.set(langKey() + "_asked", true);
+    if (yes) setLangPref("tl");
+    var box = $("#tlAsk"); if (box) box.remove();
+    toast(yes ? "🇵🇭 Tagalog will keep showing for " + ((P && P.name) || "you") : "OK, English stays the default");
+    if (yes) { renderLanes(); if (curTab === "reels" && !PL.ctx) refreshTail(); }
+  });
   $("#profileView").addEventListener("click", function (e) {
     var km = e.target.closest("[data-kmix]");
     if (km) {
@@ -3406,6 +3622,7 @@
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "bug") { openBugModal(); }
     else     if (a === "datasaver") { cycleDataSaver(); }
+    else if (a === "lang") { var nl = langPref() === "tl" ? "en" : "tl"; setLangPref(nl); LS.set(langKey() + "_asked", true); renderProfile(); renderLanes(); toast(nl === "tl" ? "🇵🇭 Tagalog & Filipino on for " + P.name : "🌐 English (default) for " + P.name); }   /* TA-86 item 2 */
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "pif") openPayItForwardModal();
@@ -3778,11 +3995,148 @@
     if (!d.v) return false;
     var vid = cleanVidId(d.v);
     var hit = D.reels.concat(D.clips).filter(function (x) { return x.v === vid || x.id === vid || x.id === d.v; })[0];
-    if (!hit && /^[A-Za-z0-9_-]{11}$/.test(vid)) hit = { type: "reel", id: "yt:" + vid, v: vid, t: "Shared on JesusReels", a: "", tier: 1 };
+    var missing = !hit;
+    if (!hit && /^[A-Za-z0-9_-]{11}$/.test(vid)) hit = { type: "reel", id: "yt:" + vid, v: vid, t: "Shared on JesusReels", a: "", tier: 1, sharedMissing: true, noVerse: true };
     if (!hit) return false;
     hit = Object.assign({}, hit); hit.lanes = lanesOf(hit); hit.tier = hit.tier || tierOf(hit);
+    if (/^[A-Za-z0-9_-]{11}$/.test(vid)) hit.sharedLink = true;
     var items = buildFeed().filter(function (x) { return x.v !== hit.v; }); items.unshift(hit);
-    render(items, 0); return true;
+    render(items, 0);
+    if (/^[A-Za-z0-9_-]{11}$/.test(vid)) resolveShared(hit, vid, missing);
+    return true;
+  }
+
+  /* ---------- TA-89: shared ?v= links ----------
+   * A shared video that is not in the loaded Reels/Series catalog used to show the placeholder "Shared on JesusReels" and a
+   * hash-picked verse (unrelated to the verse in the share text). Now:
+   *  - look the id up in every catalog the app has (Reels, Series clips, Music, Music tracks, Live churches + Sunday replays)
+   *  - otherwise ask /watch/api/share-meta for the real YouTube title/channel (never invented)
+   *  - verse: use the catalog item's own verse when found (same verse the sharer saw); otherwise, if the real title/channel
+   *    matches a verse keyword, use that; otherwise show no verse instead of an unrelated one.
+   *  - upcoming scheduled live: honest "hasn't started yet" state with the scheduled start, instead of Tap to Retry. */
+  var SHARED_META = {};
+  function sharedFetchJSON(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function sharedLocalFind(vid) {
+    var pools = [D.reels, D.clips, D.kidReels, D.teenReels, D.music, D.mtSearch, D.musicShorts, D.kidParts, D.bibleClips, D.kidsBibleClips, D.communityClips, D.dramaClips];
+    for (var p = 0; p < pools.length; p++) { var arr = pools[p] || []; for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (x && x.v === vid && x.t) return x; } }
+    var lists = [];
+    [D.series, D.teenSeries, D.kidsSeries].forEach(function (L) { (L || []).forEach(function (sr) { if (sr && Array.isArray(sr.episodes)) lists.push(sr); }); });
+    Object.keys(D.teenLocal || {}).concat(Object.keys(D.dramaLocal || {})).forEach(function (k) { var sr = (D.teenLocal || {})[k] || (D.dramaLocal || {})[k]; if (sr && Array.isArray(sr.episodes)) lists.push(sr); });
+    if (D.mt && D.mt.tracks && D.mt.tracks[vid]) { var t = D.mt.tracks[vid]; return { type: "reel", id: "mt:" + vid, v: vid, t: t.t || "", a: t.a || "", theme: "music christian music " + (t.g || ""), verse: t.verse || null, music: true, tier: 1 }; }
+    for (var q = 0; q < lists.length; q++) { var sr2 = lists[q]; for (var j = 0; j < sr2.episodes.length; j++) { var e = sr2.episodes[j]; if (e && e.v === vid) return partItem(sr2, e, j, false); } }
+    return null;
+  }
+  function sharedLiveFind(vid) {
+    var live = (D.liveChurches || []).filter(function (x) { return x && x.id === vid; })[0];
+    if (live) return { type: "reel", id: "live:" + vid, v: vid, t: live.title || "Live Church Service", a: live.author || "Church", theme: "church worship live", tier: 1 };
+    var rep = (D.verifiedReplays || []).concat(D.moreLiveChurches || [], D.dialectLive || []).filter(function (x) { return x && (x.id || x.v) === vid; })[0];
+    if (rep) return { type: "reel", id: "replay:" + vid, v: vid, t: rep.title || rep.t || "Sunday Service", a: rep.author || rep.a || "Church", theme: "church worship sermon", tier: 1 };
+    /* TA-89: a shared church stream the player already marked dead on this device is still the same church item (same verse as shared) */
+    var raw = (D.sharedLiveRaw || []).filter(function (x) { return x && x.id === vid; })[0];
+    if (raw) return { type: "reel", id: "replay:" + vid, v: vid, t: raw.title || "Sunday Service", a: raw.author || "Church", theme: raw.replay ? "church worship sermon" : "church worship live", tier: 1 };
+    return null;
+  }
+  function verseKeywordHit(v) { try { return !!(window.JRVerses && JRVerses.keywordHit && JRVerses.keywordHit(v)); } catch (e) { return false; } }
+  function sharedFmtStart(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return "";
+    try { return d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return d.toLocaleString(); }
+  }
+  function sharedSlide(v) { var i = PL.items.indexOf(v); if (i < 0) i = 0; var el = feedEl.children[i]; return el && el.classList.contains("slide") ? el : null; }
+  function sharedRepaint(v) {
+    var el = sharedSlide(v); if (!el) return;
+    var cap = el.querySelector(".cap"); if (!cap) return;
+    var ttl = cap.querySelector(".ttl"); if (ttl) ttl.textContent = v.t || "";
+    var who = cap.querySelector(".who");
+    if (v.a && who && who.tagName !== "BUTTON") {
+      var tier = v.tier === 1 ? '<span class="tier t1">TOP</span>' : "";
+      who.outerHTML = '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>';
+    } else if (v.a && who && who.childNodes[0] && who.childNodes[0].nodeType === 3) { who.childNodes[0].nodeValue = v.a; who.setAttribute("aria-label", "More from " + v.a); }
+    var oldBar = cap.querySelector(".vbar"); var vh = verseHTML(v);
+    if (oldBar) { if (vh) oldBar.outerHTML = vh; else oldBar.remove(); } else if (vh) cap.insertAdjacentHTML("afterbegin", vh);
+    var note = cap.querySelector(".shared-state");
+    if (v.notStarted || v.unavailable || v.missedStart) {
+      var txt = v.unavailable ? "This video isn't available on JesusReels right now." : v.missedStart ? "This live didn't start." + (v.startAt && sharedFmtStart(v.startAt) ? " It was scheduled for " + sharedFmtStart(v.startAt) + "." : "") : "This live hasn't started yet." + (v.startAt && sharedFmtStart(v.startAt) ? " It starts " + sharedFmtStart(v.startAt) + "." : " Check back at the scheduled time.");
+      if (!note) { note = document.createElement("div"); note.className = "shared-state"; note.setAttribute("role", "status"); cap.insertBefore(note, cap.querySelector(".ttl")); }
+      note.textContent = txt;
+    } else if (note) note.remove();
+    fillVerses(el); setTimeout(tuneVerses, 60);
+    if (PL.cur === v || PL.items[PL.active] === v) lpRenderSafe();
+  }
+  function lpRenderSafe() { try { var it = PL.cur || PL.items[PL.active]; if (LP.state !== "off" || (it && (it.notStarted || it.unavailable) && PL.on >= 0)) lpRender(); } catch (e) {} }
+  /* TA-89 later live cases (YouTube approach), always staying on the same shared video:
+   *  - scheduled live not started yet -> "hasn't started yet" + start time
+   *  - still not started 1 hour after its scheduled start -> "This live didn't start."
+   *  - live started / ended with the recording kept (same id plays) -> normal playback
+   *  - removed / private / recording not kept -> "unavailable" */
+  var SHARED_MISSED_MS = 60 * 60 * 1000, SHARED_POLL = {};
+  function sharedApplyState(hit, vid, meta, missing) {
+    var st = meta.state, start = meta.startAt ? Date.parse(meta.startAt) : NaN;
+    if (st === "upcoming") {
+      hit.startAt = meta.startAt || hit.startAt || null;
+      if (isFinite(start) && Date.now() > start + SHARED_MISSED_MS) { hit.missedStart = true; hit.notStarted = false; }
+      else if (!hit.notStarted) { hit.notStarted = true; hit.missedStart = false; intelSend("play_err", vid, "", { code: "upcoming" }); }
+      sharedPoll(hit, vid);
+    } else if (st === "unavailable" && !hit.unavailable) {   /* shared link only: resolveShared runs only for ?v= links */
+      hit.unavailable = true; hit.notStarted = false; hit.missedStart = false;
+      intelSend("play_err", vid, "", { code: "unavailable" });
+    } else if ((st === "ok" || st === "live") && (hit.notStarted || hit.missedStart)) {
+      hit.notStarted = false; hit.missedStart = false; hit.unavailable = false;
+      try { if (PL.cur === hit && PL.yt && PL.yt.loadVideoById) PL.yt.loadVideoById(vid); } catch (e) {}
+    }
+    if (st === "upcoming") hit.sharedWasUpcoming = true;
+  }
+  function sharedPoll(hit, vid) {
+    if (SHARED_POLL[vid]) return;
+    SHARED_POLL[vid] = setInterval(function () {
+      if (PL.items.indexOf(hit) < 0 || hit.unavailable) { clearInterval(SHARED_POLL[vid]); delete SHARED_POLL[vid]; return; }
+      getJSON("share-meta?id=" + encodeURIComponent(vid) + "&fresh=" + Math.floor(Date.now() / 60000)).then(function (m) {
+        if (!m || !m.ok) return;
+        var before = [hit.notStarted, hit.missedStart, hit.unavailable].join();
+        sharedApplyState(hit, vid, m, !!hit.sharedMissing);
+        if (before !== [hit.notStarted, hit.missedStart, hit.unavailable].join()) sharedRepaint(hit);
+        if (m.state !== "upcoming") { clearInterval(SHARED_POLL[vid]); delete SHARED_POLL[vid]; }
+      });
+    }, 60000);
+  }
+  function resolveShared(hit, vid, missing) {
+    var meta = null, metaDone = false, catDone = !missing;
+    var apply = function () {
+      if (missing) {
+        var found = catDone ? (sharedLocalFind(vid) || sharedLiveFind(vid)) : null;
+        if (found) {
+          hit.t = found.t || hit.t; hit.a = found.a || hit.a;
+          if (found.theme) hit.theme = found.theme;
+          if (found.verse && found.verse.ref) hit.verse = found.verse;
+          if (found.tags) hit.tags = found.tags;
+          hit.sharedMissing = false; hit.noVerse = false;
+        } else if (meta && meta.title && hit.sharedMissing !== false) {
+          hit.t = meta.title; hit.a = meta.author || hit.a || "";
+        }
+        if (found || metaDone) {
+          if (hit.sharedMissing) { var known = !!(hit.verse && hit.verse.ref) || verseKeywordHit(hit); hit.noVerse = !known; }
+          else hit.noVerse = false;
+        }
+        if (hit.t === "Shared on JesusReels" && meta && meta.state === "unavailable") hit.t = "Video unavailable";
+      }
+      if (metaDone && meta) sharedApplyState(hit, vid, meta, missing);
+      if (metaDone) SHARED_META[vid] = meta;
+      sharedRepaint(hit);
+    };
+    /* TA-89: the real title + upcoming state come from share-meta alone; do not wait for the slower catalog / Live requests */
+    getJSON("share-meta?id=" + encodeURIComponent(vid)).then(function (m) { meta = m && m.ok ? m : null; metaDone = true; apply(); });
+    if (missing) {
+      var secP = ensureSecondaryData().catch(function () {});
+      var liveP2 = getJSON("live-churches").then(function (d) {
+        if (!d) return;
+        D.sharedLiveRaw = [].concat(d.featured || d.live || [], d.moreLive || [], d.replays || []);
+        if (D.liveFetchedAt) return;
+        D.liveChurches = (Array.isArray(d.featured) ? d.featured : (Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
+        D.verifiedReplays = (Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
+      }).catch(function () {});
+      /* verse: church/music catalog match can arrive before the full catalog; repaint as each lands */
+      liveP2.then(function () { if (!catDone) apply(); });
+      Promise.all([secP, liveP2]).then(function () { catDone = true; apply(); });
+    }
   }
   window.JRDeepLink = { open: function (id) {
     var vid = cleanVidId(id);
@@ -4342,7 +4696,8 @@
     var total = Math.max(1, v.m | 0), cur = Math.max(0, (v.n | 0) - 1);
     var target = dir > 0 ? (cur + 1 < total ? cur + 1 : 0) : (cur > 0 ? cur - 1 : 0);
     openSeries(v.sid, target, !!(P && P.kids));
-    toast((dir > 0 ? "▶ " : "◀ ") + (v.series || "Series") + " · Part " + (target + 1) + " of " + total, 1300);
+    var dms = dmSeriesOf(v.sid), dmFull = !!(dms && dms.episodes && dms.episodes[target] && dms.episodes[target].fullMovie);
+    toast((dir > 0 ? "▶ " : "◀ ") + (v.series || "Series") + " · " + (dmFull ? (dms.kind === "series_ep" ? "Full Episode" : "Full Movie") : "Part " + (target + 1) + " of " + (dms && dms.episodes ? dmClipCount(dms.episodes) : total)), 1300);
   }
   function stepInPlayer(dir) {
     var parts = PL.items.map(function (x, k) { return x && x.type !== "end" ? k : -1; }).filter(function (k) { return k >= 0; });
@@ -4354,7 +4709,7 @@
     if (np > last) { if (liveM) { np = 0; } else { toast("You're on the last " + pillWord().toLowerCase() + " 🙏", 1300); return; } }
     if (np < 0) { if (liveM) { np = last; } else { toast("You're at the first " + pillWord().toLowerCase(), 1300); return; } }
     goTo(parts[np]);
-    if (liveM) liveStepToast(dir, np); else toast((dir > 0 ? "▶ " : "◀ ") + pillWord() + " " + (np + 1) + " of " + parts.length, 1300);
+    if (liveM) liveStepToast(dir, np); else { var dmp = PL.ctx && dmSeriesOf(PL.ctx.sid); toast((dir > 0 ? "▶ " : "◀ ") + (dmp ? dmItemLabel(parts[np]) : pillWord() + " " + (np + 1) + " of " + parts.length), 1300); }
   }
   function feedIsMultiPart(v) {
     if (!v) return false;
@@ -4726,6 +5081,9 @@
   function slkSet(on) {
     SLK.on = !!on; SLK.armedAt = 0; clearTimeout(SLK.t);
     document.body.classList.toggle("screen-lock", SLK.on);
+    var klNow = SLK.on && !!(P && P.kids);
+    document.body.classList.toggle("kids-lock", klNow);   /* TA-86 item 7 */
+    try { if (klNow && !(history.state && history.state.jrkl)) history.pushState({ jrkl: 1 }, ""); } catch (e) {}   /* Back button stays in the app while Kids locked */
     var b = $("#lockBtn"); if (b) { b.setAttribute("aria-pressed", SLK.on ? "true" : "false"); b.classList.toggle("on", SLK.on); }
     var p = slkPill(); p.classList.remove("armed", "pulse");
     if (SLK.on) { p.textContent = "🔒 Locked · Tap twice to unlock"; p.classList.add("show"); }
@@ -4747,6 +5105,7 @@
       if (!SLK.on) return;
       if (e.target && e.target.closest && (e.target.closest("#slkPill") || e.target.closest("#lockBtn") || e.target.closest("#fsLockBtn"))) return;
       if (e.target && e.target.closest && e.target.closest(".vbox")) return;   /* let the video player itself work */
+      if (document.body.classList.contains("kids-lock") && /^(touchstart|touchmove|touchend|wheel)$/.test(e.type) && e.target && e.target.closest && e.target.closest("#feed") && !(e.target.closest("a[href]"))) return;   /* TA-86 item 7: Kids lock keeps swipe between Reels */
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
     };
@@ -4784,13 +5143,26 @@
     var r = host.getBoundingClientRect(), m = mainEl.getBoundingClientRect();
     if (!r.height) return;
     el.style.left = (r.left - m.left + r.width / 2) + "px";
-    el.style.top = (r.top - m.top + r.height * 0.72) + "px";
+    var top = r.top - m.top + r.height * 0.72;
+    /* TA-89: the wrapped verse makes the caption taller; keep the loading / Tap to Play / Tap to Retry pill above the caption so it never covers the title or verse */
+    try { var slp = feedEl.children[PL.active], capP = slp && slp.querySelector ? slp.querySelector(".cap") : null;
+      if (capP) { var kids = [].slice.call(capP.children).filter(function (k) { var kr = k.getBoundingClientRect(); return kr.height > 0 && kr.width > 0; });
+        if (kids.length) { var ct = Math.min.apply(null, kids.map(function (k) { return k.getBoundingClientRect().top; })); var ph = el.offsetHeight || 40; var limit = ct - m.top - ph / 2 - 10; if (top > limit) top = Math.max(r.top - m.top + ph / 2 + 8, limit); } } } catch (e) {}
+    el.style.top = top + "px";
   }
   function lpRender() {
     var el = lpEl(), waited = Date.now() - LP.t0;
     var light = false; try { light = lightStart(); } catch (e) {}
     var label, btn = false;
-    if (LP.state === "starting" && waited < 6000 && !LP.err) label = "Starting…";
+    var lpItem = PL.cur || PL.items[PL.active];
+    /* TA-89: trust the visible slide too (its honest-state note), so a swapped item object can never bring back Tap to Retry */
+    var lpNote = null; try { var lpSl = feedEl.children[PL.active]; lpNote = lpSl && lpSl.querySelector ? lpSl.querySelector(".cap .shared-state") : null; } catch (e) {}
+    if (lpNote && !(lpItem && (lpItem.notStarted || lpItem.unavailable || lpItem.missedStart))) lpItem = { notStarted: !/available/.test(lpNote.textContent), unavailable: /available/.test(lpNote.textContent) };
+    var lpSharedNote = !!(lpNote && lpItem && (lpItem.notStarted || lpItem.unavailable || lpItem.missedStart));   /* TA-89: the caption note already says it; the center pill sat on top of that note on iPhone */
+    if (lpSharedNote && !(PL.playing && !PL.paused)) label = "";
+    else if (lpItem && lpItem.notStarted && !(PL.playing && !PL.paused)) label = "Live hasn't started yet";   /* TA-89: scheduled live, not a failure */
+    else if (lpItem && lpItem.unavailable && !(PL.playing && !PL.paused)) label = "Video unavailable";
+    else if (LP.state === "starting" && waited < 6000 && !LP.err) label = "Starting…";
     else if (LP.err || waited >= 6000) { label = "↻ Tap to Retry"; btn = true; }
     else if (waited >= 2500) { label = "▶ Tap to Play"; btn = true; }
     else label = '<i class="lp-spin" aria-hidden="true"></i>' + (light ? "Loading (Light Data)…" : "Loading video…");
@@ -4800,7 +5172,7 @@
     el.classList.toggle("spin", !btn && LP.state !== "starting");
     el.setAttribute("aria-label", btn ? label.replace(/^[▶↻]\s*/, "") : "Loading video");
     lpPlace();
-    el.classList.add("show");
+    if (label === "") el.classList.remove("show"); else el.classList.add("show");   /* TA-89 */
   }
   function lpStart() {
     LP.t0 = Date.now(); LP.err = false; LP.state = "loading"; LP.lastPos = -1;
@@ -4808,8 +5180,8 @@
     clearInterval(LP.iv);
     LP.iv = setInterval(function () {
       if (LP.state === "off" || PL.on < 0 || !PL.cur) return lpHide();
-      if (PL.playing && !PL.paused) return lpHide();
-      if (PL.paused && !LP.err && LP.state !== "starting") return lpHide();   /* user paused on purpose: the normal play button handles it */
+      if (PL.playing && !PL.paused) { if (PL.cur && PL.cur.notStarted) { PL.cur.notStarted = false; sharedRepaint(PL.cur); } return lpHide(); }
+      if (PL.paused && PL.userPaused && !LP.err && LP.state !== "starting") return lpHide();   /* TA-86 item 12: an auto-pause still gets "Tap to Play" */   /* user paused on purpose: the normal play button handles it */
       lpRender();
     }, 250);
   }
@@ -4971,7 +5343,10 @@
   })();
 
   /* TA-62 (?v=1218t): if opened via a shared link (?v=, ?series=, ?party=), skip "Who's watching?" and open directly in the last-used adult (or default Dad) profile */
+  var LAND = false; try { LAND = new URLSearchParams(location.search).get("land") === "1"; } catch (e) {}
+  /* TA-86 item 11: visitors from jesusreels.com/ land straight in a playing Reel (last adult profile, or Dad); never auto-opens Kid Mode */
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
+  else if (LAND) choose(defaultAdultProfile());
   else showPicker(false);
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 
@@ -5014,4 +5389,10 @@
     document.addEventListener("pointercancel", function (e) { if (e.pointerId === HS.id) HS.el = null; }, { passive: true, capture: true });
     document.addEventListener("dragstart", function (e) { if (heroOf(e.target)) e.preventDefault(); }, true);
   })();
+})();
+
+/* TA-89: keep the Reels area below the (possibly wrapped) category chip row */
+(function () { var lb = document.getElementById("lanesBar"); if (!lb) return;
+  var set = function () { var h = lb.offsetHeight; if (h > 0) document.documentElement.style.setProperty("--lanes-h", h + "px"); };
+  if (window.ResizeObserver) new ResizeObserver(set).observe(lb); window.addEventListener("resize", set); setInterval(set, 1000); set();
 })();

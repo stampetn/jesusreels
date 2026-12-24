@@ -1363,3 +1363,59 @@ body.fs-mode #fsEpStrip button.on{
   background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe49c;
 }
 body.screen-lock #fsNav,body.screen-lock #fsEpStrip{display:none!important}
+
+/* TA-86 item 11 add-on: small non-blocking Home Screen prompt, top of the Reel area, never over the caption or side buttons */
+.gr-home{position:fixed;left:50%;top:calc(var(--feed-top, 104px) + 56px);transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:4px;max-width:min(calc(100vw - 110px), 360px);padding:4px 4px 4px 6px;border-radius:999px;background:rgba(16,14,8,.9);border:1px solid rgba(245,197,66,.55);box-shadow:0 6px 18px #0009}
+.gr-home-main{background:none;border:0;color:#ffe494;font-weight:800;font-size:13px;line-height:1.25;padding:6px 8px;white-space:normal;text-align:center}
+.gr-home-x{background:none;border:0;color:#f6e7b8;font-size:15px;min-width:32px;min-height:32px;border-radius:999px}
+body.kids-mode .gr-home,body.fs-mode .gr-home,body.pip-mode .gr-home{display:none}
+
+/* TA-86 item 6: Series + Music first impression. Lighter hero shading so the artwork shows; brighter start button; next-up button on the end card. */
+#seriesHome .pv-slide::after,#musicHome .pv-slide::after{background:linear-gradient(180deg,rgba(11,15,23,0) 22%,rgba(11,15,23,.3) 48%,rgba(11,15,23,.82) 74%,rgba(11,15,23,.96) 100%),linear-gradient(90deg,rgba(11,15,23,.62) 0%,rgba(11,15,23,.3) 45%,rgba(11,15,23,.02) 85%)}
+#seriesHome .pv-hero,#musicHome .pv-hero{border-color:rgba(255,200,90,.28);box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,200,90,.08)}
+#seriesHome .pv-cta,#musicHome .pv-cta{background:linear-gradient(135deg,#ffe08a,#ffc23d);color:#1a1200;box-shadow:0 6px 20px rgba(255,190,60,.35)}
+.endcard .ec-next{display:block;max-width:min(92vw,420px);margin:10px auto 0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;text-align:center;background:rgba(255,194,61,.16);border:1px solid rgba(255,200,90,.6);color:#ffe08a}
+
+/* TA-86 item 7: Regular size. On Reels the video fills the whole slide (between the slim top bar/lanes and the bottom tabs); rail + caption float over it like Shorts. */
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .vbox{margin:0!important;border-radius:0!important;grid-column:1;grid-row:1}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail{position:absolute;right:4px;bottom:10px;z-index:6;width:var(--rail);padding-bottom:6px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{background:rgba(10,12,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb span{text-shadow:0 1px 3px #000}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{position:absolute;left:0;right:calc(var(--rail) + 2px);bottom:0;z-index:5;grid-column:1;grid-row:1;padding:48px 8px 12px 12px;overflow:visible;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62) 55%,rgba(0,0,0,.78));pointer-events:none}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap a,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap button{pointer-events:auto}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap .t,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap h2{text-shadow:0 1px 3px #000}
+/* TA-86 item 7: Kids lock keeps swiping between Reels */
+body.screen-lock.kids-lock #feed{overflow-y:auto!important;touch-action:pan-y!important}
+#fsSwipePad{display:none}
+body.fs-mode #fsSwipePad{display:block;position:fixed;inset:0;z-index:41;background:transparent;touch-action:none}
+/* TA-86: hero titles measured 2px short (scrollHeight > clientHeight) and were flagged as clipped; give them room. */
+.pv-hero-ov h3,#musicHome .pv-hero-ov h3,#liveHome .pv-hero-ov h3{padding-bottom:3px!important}
+
+/* TA-89: honest state for a shared scheduled live that has not started (or an unavailable shared video) */
+.cap .shared-state { display: block; max-width: 100%; margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: rgba(10, 12, 24, .72); border: 1px solid rgba(245, 197, 66, .55); color: #ffe9a8; font-size: 13px; line-height: 1.35; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+/* TA-89: on Regular-size Reels the caption floats over the video; the player layer (.yt-host, z-index 5, later in the DOM) covered it once the video started playing, hiding title, verse and channel. Keep the caption above the player, like the side rail (z-index 6). Caption itself stays click-through except its buttons. */
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{z-index:6}
+
+/* TA-89: Bible verse shown in full from its first word. The horizontal ticker scrolled the start of the verse out of view on phones
+   (e.g. Psalm 23:1 showed only "erd; I shall lack nothing"). Wrap the whole verse instead; no ticker, no speed pill. */
+.cap .vbar{align-items:flex-start}
+.cap .vbar .vline{align-items:flex-start!important;border-radius:14px!important;flex-wrap:wrap}
+.cap .vbar .vline .vref{flex:none}
+.cap .vbar .vline .vtxt{display:block;white-space:normal!important;overflow:visible!important;text-overflow:clip;overflow-wrap:anywhere}
+.cap .vbar .vrun{display:inline!important;white-space:normal!important;transform:none!important}
+.cap .vbar .vseg{white-space:normal!important}
+.cap .vbar .vdup{display:none!important}
+.cap .vbar .vspd{display:none!important}
+.cap .vbar .vx{margin-top:1px}
+
+/* TA-89: category chips must never show cut letters ("Sermons & T", "Wors"). The chip row wraps onto more lines instead of scrolling sideways. */
+body.on-reels .lanes-bar{height:auto!important;min-height:38px;padding-top:3px;padding-bottom:3px}
+body.on-reels .lanes-bar .lanes{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #views{top:calc(var(--top) + var(--lanes-h, 42px))}
+/* TA-89: the chip row now wraps onto 2-3 lines; keep the Tap for Sound pill below it so it never covers chip labels. */
+body.on-reels .tap-sound-pill{top:calc(var(--top) + var(--lanes-h, 42px) + 10px)!important}
+/* TA-89: Home Screen prompt stays on one line on phones. */
+.gr-home{max-width:calc(100vw - 76px);margin-left:-8px}
+.gr-home-main{white-space:nowrap}
+@media (max-width:420px){.gr-home-main{font-size:11.5px;padding:6px 3px}}

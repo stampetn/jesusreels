@@ -27,3 +27,18 @@ self.addEventListener("fetch", function(e){
     return fetch(req);
   }).catch(function(){ return fetch(req); }));
 });
+
+/* TA-86 item 11 add-on: gentle web push. Shows only what the server sends; taps open the JesusReels app link. */
+self.addEventListener("push", function(e){
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
+  var url = typeof d.url === "string" && /^https:\/\/jesusreels\.com\//.test(d.url) ? d.url : "/app/";
+  e.waitUntil(self.registration.showNotification(d.title || "JesusReels", { body: d.body || "", icon: "/app/icons/icon-192.png", badge: "/app/icons/icon-192.png", tag: d.tag || "jr-gentle", data: { url: url } }));
+});
+self.addEventListener("notificationclick", function(e){
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || "/app/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(ws){
+    for (var i = 0; i < ws.length; i++) if ("focus" in ws[i]) return ws[i].focus();
+    return self.clients.openWindow(url);
+  }));
+});

@@ -1,3 +1,4 @@
+import { publicLearned } from "./intellearn.js";   /* TA-85 */
 import { AI_MUSIC_RE } from "./ingest.js";
 /**
  * WatchHub - one Durable Object (name "global") holding the curated Watch feed.
@@ -266,6 +267,26 @@ export class WatchHub {
     await this.seed();
     const chan = (b, m) => { const c = b.channel === "cartoons" ? "cartoons" : "main"; if (c === "cartoons" && !CARTOON_OFFICIAL.includes(String(m.authorUrl || "").replace(/\/$/, ""))) return null; return c; };
 
+    /* TA-86 item 11 add-on: web push subscriptions (anonymous; endpoint + keys only). Sending stays off until VAPID secrets exist. */
+    if (op === "push/sub" && req.method === "POST") {
+      const sub = b && b.sub, ep = sub && typeof sub.endpoint === "string" ? sub.endpoint : "";
+      if (!/^https:\/\//.test(ep) || ep.length > 1024 || !sub.keys || typeof sub.keys.p256dh !== "string" || typeof sub.keys.auth !== "string") return j({ ok: false, error: "bad_sub" }, 400);
+      const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ep)))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    /* TA-86 follow-up: push sender storage helpers (called only by the worker cron sender) */
+    if (op === "push/list") {
+      const subs = []; for (const [k, v] of await st.list({ prefix: "push:", limit: 2000 })) { if (v && v.endpoint) subs.push(Object.assign({ h: k.slice(5) }, v)); }
+      return j({ ok: true, subs });
+    }
+    if (op === "push/mark") { const h = str(b.h, 40); const cur = h ? await st.get("push:" + h) : null; if (cur) { cur.lastSentAt = Number(b.at) || Date.now(); await st.put("push:" + h, cur); } return j({ ok: true }); }
+    if (op === "push/remove") { const h = str(b.h, 40); if (h) await st.delete("push:" + h); return j({ ok: true }); }
+    if (op === "push/state") {
+      if (b && b.set && typeof b.set === "object") { const cur = (await st.get("pushstate")) || {}; await st.put("pushstate", Object.assign(cur, b.set)); }
+      return j({ ok: true, state: (await st.get("pushstate")) || {} });
+    }
+      if (b.remove) { await st.delete("push:" + h); return j({ ok: true, removed: true }); }
+      await st.put("push:" + h, { endpoint: ep, keys: { p256dh: sub.keys.p256dh.slice(0, 200), auth: sub.keys.auth.slice(0, 100) }, standalone: !!b.standalone, kids: !!b.kids, tz: (typeof b.tz === "string" && /^[A-Za-z0-9_+\-\/]{1,64}$/.test(b.tz)) ? b.tz : "", at: Date.now() });
+      return j({ ok: true });
+    }
     /* 1.0.11 diagnostics: keep the last ~500 anonymous player events for ~2 days, in chunks of 50 (few writes). */
     if (op === "diag/put") {
       const evs = Array.isArray(b.events) ? b.events.slice(0, 60) : [];
@@ -494,7 +515,10 @@ export class WatchHub {
         if (!t || (!t.up && !t.down)) continue; const id = k.slice(3); scores[id] = { up: t.up | 0, down: t.down | 0 };
         if (t.down >= 3 || (t.down >= 2 && t.up - t.down < 0)) hidden.push(id);
       }
-      return j({ ok: true, scores, hidden });
+      /* TA-86 item 3: community Amen totals per clip (raw joyful taps), so rails can show them */
+      const amens = {};
+      try { for (const [k, c] of await st.list({ prefix: "bst:", limit: 3000 })) { const n = Math.max((c && c.t) || 0, (c && c.n) || 0); if (n > 0) amens[k.slice(4)] = n; } } catch {}
+      return j({ ok: true, scores, hidden, amens });
     }
     /* TA-42 (?v=1218c): "This helped me" counter (idempotent per voter+clip; persisted in WatchHub DO) */
     if (op === "helped") {
@@ -1119,6 +1143,34 @@ export class WatchHub {
       await st.put("intel:bugs", list);
       return j({ ok: true, stored: list.length });
     }
+    /* TA-85: self-learning loop storage (aggregate only; never bug notes) */
+    if (op === "intel/learn-input") {
+      const dk = new Date().toISOString().slice(0, 10);
+      const today = (await st.get("intel:day:" + dk)) || { day: dk, events: {}, byCountry: {}, byPlatform: {}, byMode: {}, searches: {} };
+      const vm = (await st.get("intel:vids")) || {};
+      const perr = (await st.get("intel:perr")) || {};
+      let telemetry7d = {};
+      try { const sr = await this.fetch(new Request("https://do/intel/summary", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })); const sj = await sr.json(); telemetry7d = (sj && sj.telemetry7d) || {}; } catch {}
+      /* Owner direction (Dec 23): rank by viewer response that shows being moved. Add aggregate Amen / Pray taps (bst:<id>.k)
+       * and Pray/Amen reactions (rx:<id>), mapped from internal reel ids to the YouTube ids the Intel counters use. No topic labels. */
+      const moved = {}, served = {};
+      try {
+        const yt = {}; for (const v of await this.all()) { if (v && v.id && v.vidId) yt[v.id] = v.vidId; if (v && v.status === "approved" && !v.hidden) { if (v.vidId) served[v.vidId] = String(v.title || "").slice(0, 90); if (v.id) served[v.id] = String(v.title || "").slice(0, 90); } }
+        const add = (id, k, val) => { if (!(val > 0)) return; const key = yt[id] || id; const m = moved[key] || (moved[key] = { amen: 0, pray: 0 }); m[k] += val; };
+        for (const [key, c] of await st.list({ prefix: "bst:" })) { const kk = (c && c.k) || {}; const id = key.slice(4); add(id, "amen", (+kk.amen || 0) + (+kk.fire || 0) * 0 + (+c.n || 0) * (kk.amen == null ? 1 : 0)); add(id, "pray", +kk.pray || 0); }
+        for (const [key, c] of await st.list({ prefix: "rx:" })) { const id = key.slice(3); add(id, "amen", +((c && c.amen) || 0)); add(id, "pray", +((c && c.pray) || 0)); }
+      } catch {}
+      const { sids, ...rest } = today;
+      return j({ ok: true, today: Object.assign({ day: dk }, rest), vids: vm, moved, served, telemetry7d, perr });
+    }
+    if (op === "intel/learn-state") { return j({ ok: true, state: (await st.get("intel:learn")) || null }); }
+    if (op === "intel/learn-log") { return j({ ok: true, log: (await st.get("intel:learnlog")) || [] }); }   /* TA-85: read only through the admin-locked route */
+    if (op === "intel/learn-log-add") {
+      if (!b.entry || typeof b.entry !== "object") return j({ ok: false }, 400);
+      const log = (await st.get("intel:learnlog")) || []; log.unshift(b.entry); while (log.length > 40) log.pop();
+      await st.put("intel:learnlog", log); return j({ ok: true, n: log.length });
+    }
+    if (op === "intel/learn-save") { if (!b.state || typeof b.state !== "object") return j({ ok: false }, 400); await st.put("intel:learn", b.state); return j({ ok: true }); }
     if (op === "intel/event" || op === "intel/boosts" || op === "intel/summary") {
       const now = Date.now(), ACTIVE_MS = 5 * 60000;
       const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
@@ -1195,6 +1247,23 @@ export class WatchHub {
           while (days.length > 14) { const old = days.shift(); if (old) await st.delete("intel:day:" + old); }
           await st.put("intel:days", days);
         }
+        /* TA-89: per-video playback failures, so the learning loop can notice broken videos sitewide.
+         * Real failures: YouTube 2/100/101/150/153 (invalid, removed, embed blocked) and shared videos reported unavailable.
+         * upcoming = scheduled live not started (kept separately, never treated as broken); timeout15s / abandoned / yt_5 are
+         * connection or leaving signals, not proof the video is broken, so they are not counted per video. */
+        if (ev === "play_err") {
+          const pv = str(b.vid, 60), pc = str(b.code || "", 24);
+          const broken = /^(yt_2|yt_100|yt_101|yt_150|yt_153|unavailable)$/.test(pc);
+          if (pv && /^[A-Za-z0-9_:.-]{2,60}$/.test(pv) && (broken || pc === "upcoming")) {
+            const pm = (await st.get("intel:perr")) || {};
+            const row = pm[pv] || { errs: 0, upcoming: 0, ts: now };
+            if (broken) row.errs = (row.errs | 0) + 1; else row.upcoming = (row.upcoming | 0) + 1;
+            row.ts = now; pm[pv] = row;
+            const pk = Object.keys(pm);
+            if (pk.length > 500) pk.sort((a, c) => (pm[a].ts || 0) - (pm[c].ts || 0)).slice(0, pk.length - 450).forEach((k) => delete pm[k]);
+            await st.put("intel:perr", pm);
+          }
+        }
         // Per-video engagement counters
         const vid = str(b.vid, 60);
         if (vid && (ev === "play" || ev === "complete" || ev === "skip" || ev === "share" || ev === "helped")) {
@@ -1224,7 +1293,27 @@ export class WatchHub {
         }));
         const boost = scored.filter((x) => x.score >= 2).sort((a, c) => c.score - a.score).slice(0, 60).map((x) => x.id);
         const demote = scored.filter((x) => x.skips >= 2 && x.score <= -2).sort((a, c) => a.score - c.score).slice(0, 60).map((x) => x.id);
-        return j({ ok: true, boost, demote, updatedAt: new Date(now).toISOString() });
+        /* TA-85: merge the cron-learned lists (learned first) and expose bounded learned weights; no notes or AI text here */
+        let lw = null; try { lw = publicLearned((await st.get("intel:learn")) || null); } catch {}
+        let boostOut = boost, demoteOut = demote;
+        if (lw) {
+          const bs = new Set();
+          const ldm = new Set(lw.demote);
+          boostOut = [...lw.boost, ...boost].filter((id) => { if (ldm.has(id) || bs.has(id)) return false; bs.add(id); return true; }).slice(0, 80);
+          const bset = new Set(boostOut);
+          const dset = new Set(); demoteOut = [...lw.demote, ...demote].filter((id) => { if (bset.has(id) || dset.has(id)) return false; dset.add(id); return true; }).slice(0, 80);
+        }
+        /* TA-86 items 5+10: per-clip viewer-response score (finish rate, shares, helped, minus skips), judged by response not topic.
+           Shrunk toward 0 when a clip has few plays, so one lucky play cannot dominate. */
+        const resp = {};
+        for (const [id, c] of Object.entries(vm)) {
+          const vw = c.views | 0; if (vw < 2) continue;
+          const cr = Math.min(1, (c.completes | 0) / vw), sr = Math.min(1, (c.shares | 0) / vw), hr = Math.min(1, (c.helped | 0) / vw), kr = Math.min(1, (c.skips | 0) / vw);
+          const raw = 2.5 * cr + 3 * sr + 3.5 * hr - 2.5 * kr;
+          const val = raw * (vw / (vw + 3));
+          if (Math.abs(val) >= 0.05) resp[id] = Number(val.toFixed(3));
+        }
+        return j({ ok: true, boost: boostOut, demote: demoteOut, resp, learned: lw ? { qualityW: lw.qualityW, seriesW: lw.seriesW, retire: Array.isArray(lw.retire) ? lw.retire : [], updatedAt: lw.updatedAt } : null, updatedAt: new Date(now).toISOString() });
       }
       if (op === "intel/summary") {
         const act = (await st.get("intel:active")) || {};
@@ -1301,8 +1390,18 @@ export class WatchHub {
         }));
         const topClips = scored.filter((x) => x.score > 0).sort((a, c) => c.score - a.score).slice(0, 12);
         const highSkipClips = scored.filter((x) => x.skips >= 2 && x.score < 0).sort((a, c) => a.score - c.score).slice(0, 12);
+        /* TA-86 item 3: community totals (Up votes, Amen taps, Pray / "This helped me") */
+        const community = { up: 0, down: 0, amen: 0, pray: 0, helped: 0 };
+        try {
+          for (const [, t] of await st.list({ prefix: "vt:" })) { if (t) { community.up += t.up | 0; community.down += t.down | 0; } }
+          for (const [, c] of await st.list({ prefix: "bst:" })) { if (c) community.amen += Math.max(c.t || 0, c.n || 0); }
+          for (const [, c] of await st.list({ prefix: "rx:" })) { if (c) { community.amen += c.amen | 0; community.pray += c.pray | 0; } }
+          for (const [, c] of await st.list({ prefix: "hlp:" })) { if (c) community.helped += c.n | 0; }
+        } catch {}
+        community.prayHelped = community.pray + community.helped;
         return j({
           ok: true,
+          community,
           activeNow,
           visitsToday: today.visits | 0,
           uniqueToday: (today.sids || []).length,
@@ -1318,6 +1417,7 @@ export class WatchHub {
           highSkipClips,
           bugReportsCount: ((await st.get("intel:bugs")) || []).length,
           ...(b.admin === true ? { bugReports: ((await st.get("intel:bugs")) || []).slice(0, 20) } : {}),   /* TA-50: details (notes, UA, country) admin-only */
+          ...(b.admin === true ? { learned: await (async () => { const L = (await st.get("intel:learn")) || null; if (!L) return null; const { snap, vids, ...pub } = L; return pub; })() } : {}),   /* TA-85: learned state (notes, AI text) admin-only */
           updatedAt: new Date(now).toISOString()
         });
       }

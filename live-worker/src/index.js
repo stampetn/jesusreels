@@ -32,6 +32,10 @@ import { ingestForSearch, liveChristianSearch, creatorLive, topicOf, ARTIST_QUER
 import { smartSearch, smartMore } from "./searchai.js";   /* TA-32: AI-smart dynamic Search */
 import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSubmit, churchSubmissions, creatorSeries, searchSeries } from "./series.js";
 import { refreshFilipinoPack, getFilipinoPack, refreshDialectPack } from "./filipino.js";   /* TA-69 */
+import { runIntelLearn } from "./intellearn.js";
+import { shareMeta } from "./sharemeta.js";   /* TA-89: real title/channel + upcoming-live state for shared ?v= links */   /* TA-85 */
+import { runPushSend } from "./pushsend.js";   /* TA-86 follow-up: push sender, off until VAPID secrets exist */
+import { INTEL_LEARN_HTML } from "./pages/intel-learn.js";   /* TA-85: owner monitor page (data behind ADMIN_TOKEN) */
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
@@ -98,6 +102,18 @@ async function assetFetch(env, req) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const path = url.pathname.replace(/\/+$/, "") || "/";
+    /* Old workers.dev address: browser visits move to jesusreels.com (same path + query).
+     * Only page navigations are redirected, so app updates and internal file reads keep working. */
+    if (url.hostname === "tampo-live.vumda.workers.dev" && req.headers.get("X-JR-Internal") !== "1" && (req.method === "GET" || req.method === "HEAD") && url.pathname !== "/.well-known/assetlinks.json" && !url.pathname.startsWith("/_dl/")) {
+      const dest = (req.headers.get("Sec-Fetch-Dest") || "").toLowerCase();
+      const mode = (req.headers.get("Sec-Fetch-Mode") || "").toLowerCase();
+      const accept = req.headers.get("Accept") || "";
+      const isPage = dest === "document" || mode === "navigate" || (dest === "" && mode === "" && accept.includes("text/html"));
+      if (isPage) {
+        const loc = "https://jesusreels.com" + url.pathname + url.search;
+        return new Response(null, { status: 301, headers: { Location: loc, "Cache-Control": "no-cache" } });
+      }
+    }
     /* TA-50: HTTP -> HTTPS 301 fallback (Cloudflare "Always Use HTTPS" is also on for jesusreels.com). Internal service-binding reads use https. */
     if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1" && req.headers.get("X-JR-Internal") !== "1") {
       const loc = "https://" + url.host + url.pathname + url.search;
@@ -112,6 +128,18 @@ export default {
       if ((req.headers.get("Upgrade") || "").toLowerCase() === "websocket" && env.JR) return env.JR.fetch(new Request(loc, req));
       const m = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
       return new Response(null, { status: m, headers: { Location: loc, "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" } });
+    }
+    /* Old workers.dev address: browser visits move to jesusreels.com (same path + query).
+     * Only page navigations are redirected, so the Android app can still fetch updates from this host. */
+    if (url.hostname === "jr.vumda.workers.dev" && req.headers.get("X-JR-Internal") !== "1" && (req.method === "GET" || req.method === "HEAD") && url.pathname !== "/.well-known/assetlinks.json") {
+      const dest = (req.headers.get("Sec-Fetch-Dest") || "").toLowerCase();
+      const mode = (req.headers.get("Sec-Fetch-Mode") || "").toLowerCase();
+      const accept = req.headers.get("Accept") || "";
+      const isPage = dest === "document" || mode === "navigate" || (dest === "" && mode === "" && accept.includes("text/html"));
+      if (isPage) {
+        const loc = "https://jesusreels.com" + url.pathname + url.search;
+        return new Response(null, { status: 301, headers: { Location: loc, "Cache-Control": "no-cache" } });
+      }
     }
     if (url.hostname === "www.jesusreels.com" && req.headers.get("X-JR-Internal") !== "1") {
       const loc = "https://jesusreels.com" + url.pathname + url.search;
@@ -130,7 +158,17 @@ export default {
     if (path === "/jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c.txt") {
       return new Response("jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
     }
-    if (path === "/") return html(LANDING_HTML);
+    /* TA-86 item 11: people who open jesusreels.com/ go straight into a playing Reel (/app/?land=1 skips "Who's watching?").
+     * Search engines and link-preview crawlers still get the welcome page at /, so its title, description and canonical stay indexed.
+     * /welcome always serves the welcome page for people too. The welcome page stays in LANDING_HTML unchanged. */
+    if (path === "/welcome") return html(LANDING_HTML);
+    if (path === "/") {
+      const ua = req.headers.get("User-Agent") || "";
+      const bot = /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|facebot|whatsapp|telegram|preview|embed|curl|wget|python-requests|google-inspectiontool|lighthouse|chrome-lighthouse|apis-google|mediapartners|feedfetch|validator/i.test(ua);
+      if (bot || (req.method !== "GET" && req.method !== "HEAD")) return html(LANDING_HTML);
+      const q = new URLSearchParams(url.search); q.set("land", "1");
+      return new Response(null, { status: 302, headers: { Location: "/app/?" + q.toString(), "Cache-Control": "no-store", Vary: "User-Agent" } });
+    }
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
     if (path === "/privacy") return html(PRIVACY_HTML);
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
@@ -237,6 +275,15 @@ export default {
     if (path.startsWith("/watch/api/")) {
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
+      /* TA-86 item 11 add-on: web push. Public VAPID key only; the private key (VAPID_PRIVATE_KEY) is never sent. Not configured -> ok:false, and the app never asks for notification permission. */
+      if (op === "push/key" && req.method === "GET") return json(env.VAPID_PUBLIC_KEY ? { ok: true, key: env.VAPID_PUBLIC_KEY } : { ok: false, error: "push_not_configured" }, 200, h);
+      if (op === "push/subscribe" && req.method === "POST") {
+        if (!env.VAPID_PUBLIC_KEY) return json({ ok: false, error: "push_not_configured" }, 503, h);
+        const ip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("push|" + ip, 10, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const pb = await readJson(req, 4096); if (!pb) return json({ ok: false, error: "bad_json" }, 400, h);
+        const r = await call(watchStub(env), "/push/sub", { sub: pb.sub, standalone: !!pb.standalone, kids: !!pb.kids, tz: typeof pb.tz === "string" ? pb.tz : "", remove: !!pb.remove });
+        return json(r.j, r.status, h);
+      }
       if (op === "church-submit" && req.method === "POST") { const ip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("cs|" + ip, 5, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many submissions. Please try again later." }, 429, h); if (Number(req.headers.get("Content-Length") || 0) > 4096) return json({ ok: false, error: "too_large" }, 413, h); const [jb, st] = await churchSubmit(req, env); return json(jb, st, h); }
       if (op === "creator" && req.method === "GET") {   /* Dec 17: all videos + series by one creator (More from [Creator] sheet) */
         const name = String(url.searchParams.get("name") || "").slice(0, 80), handle = String(url.searchParams.get("handle") || "").slice(0, 80), channelId = String(url.searchParams.get("channelId") || "").slice(0, 30);
@@ -358,6 +405,21 @@ export default {
         const fr = await refreshFilipinoPack(env, {});
         fr.dialects = await refreshDialectPack(env).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
         return json(fr, 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
+      }
+      /* TA-89: shared-link metadata (title, channel, upcoming/live/unavailable). Short edge cache; upcoming re-checked every minute. */
+      if (op === "share-meta" && req.method === "GET") {
+        const sid = String(url.searchParams.get("id") || "").trim();
+        if (!/^[A-Za-z0-9_-]{11}$/.test(sid)) return json({ ok: false, error: "bad_id" }, 400, h);
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("sm|" + ip, 60, 600000)) return json({ ok: false, error: "slow_down" }, 429, h);
+        const cache = caches.default;
+        const cKey = new Request("https://jr-cache.internal/watch/api/share-meta?v=2&id=" + sid);
+        const hit = await cache.match(cKey);
+        if (hit) { const rh = new Headers(hit.headers); for (const [k, v] of Object.entries(h)) rh.set(k, v); return new Response(hit.body, { status: 200, headers: rh }); }
+        const meta = await shareMeta(sid);
+        const resp = json(meta, 200, Object.assign({}, h, { "Cache-Control": meta.state === "upcoming" || meta.state === "live" ? "public, max-age=60" : "public, max-age=600" }));
+        if (meta.state !== "unknown" && (meta.title || meta.state === "unavailable")) ctx.waitUntil(cache.put(cKey, resp.clone()).catch(() => {}));
+        return resp;
       }
       if (op === "live-churches" && req.method === "GET") {
         const cache = caches.default;
@@ -702,6 +764,17 @@ export default {
     /* ---------- Admin API ---------- */
     /* jr has no ADMIN_TOKEN: forward the diagnostics read to tampo-live (which holds the secret) over the internal service binding. */
     if ((path === "/admin/api/diag" || path === "/admin/api/learn" || path === "/admin/api/church-submissions") && req.method === "GET" && !env.ADMIN_TOKEN && env.OLD) return env.OLD.fetch(new Request("https://jr-internal.assets" + path, { method: "GET", headers: { "X-JR-Internal": "1", Authorization: req.headers.get("Authorization") || "" } }));
+    /* TA-85: owner-only monitor of the self-learning loop. Locked (503) while ADMIN_TOKEN is unset; never public. */
+    if (path === "/admin/intel-learn" && req.method === "GET") return new Response(INTEL_LEARN_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
+    if (path === "/admin/api/intel-learn" && req.method === "GET") {
+      if (!env.ADMIN_TOKEN) return json({ error: "admin_disabled" }, 503, { "Cache-Control": "no-store" });
+      if (!isAdminReq(req, env)) return json({ error: "unauthorized" }, 401, { "Cache-Control": "no-store" });
+      const lg = await call(watchStub(env), "/intel/learn-log", {});
+      const stt = await call(watchStub(env), "/intel/learn-state", {});
+      const cur = stt.j && stt.j.state ? { decidedBy: stt.j.state.decidedBy || "rules", updatedAt: stt.j.state.updatedAt, weights: stt.j.state.weights, runs: stt.j.state.runs, aiCalls: stt.j.state.aiCalls } : null;
+      const sm = await call(watchStub(env), "/intel/summary", { admin: true });
+      return json({ ok: true, current: cur, community: (sm.j && sm.j.community) || null, log: (lg.j && lg.j.log) || [] }, 200, { "Cache-Control": "no-store" });   /* TA-86 item 3 */
+    }
     if (path.startsWith("/admin/api/")) {
       if (!env.ADMIN_TOKEN) return json({ error: "admin_disabled" }, 503);
       const auth = req.headers.get("Authorization") || "";
@@ -812,6 +885,8 @@ export default {
   },
   /* Phase 2 cron: trusted-channel Shorts ingest. Rotates through the internal trusted list stored in the WatchHub DO. */
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(runIntelLearn(env).catch(() => {}));   /* TA-85: self-learning Intel loop on both existing 6-hour crons (skips if run < 50 min ago) */
+    if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) ctx.waitUntil(runPushSend(env, { stub: watchStub(env) }).catch(() => {}));   /* TA-86: no-op unless both VAPID secrets exist */
     if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {}))); return; }   /* TA-69: Filipino pack refresh */   /* own cron: own subrequest budget */
     if (!PHASE2_ENABLED) return;
     ctx.waitUntil(runIngest(env, {}).catch(() => {}));

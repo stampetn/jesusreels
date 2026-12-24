@@ -52,6 +52,8 @@ directory = "./assets-dist"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
+# Let the worker redirect browser visits to /app on the old workers.dev address.
+run_worker_first = ["/app", "/app/*"]
 
 # Phase 2: auto-ingest Shorts from trusted channels, 4 times a day (UTC) = 10:00, 16:00, 22:00, 04:00 Manila.
 [triggers]

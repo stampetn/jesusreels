@@ -396,6 +396,101 @@
     }
   }, false);
 
+
+  /* ---------- TA-86 item 11 add-on: small "Add to Home Screen and get notified" prompt after the first Reel starts ----------
+   * Never blocks playback, never in Kid Mode, never in the Android app. Notifications: web push needs VAPID keys on the server
+   * (GET /watch/api/push/key). Until that exists, the prompt only offers the Home Screen / install step and never asks for notifications. */
+  var PUSH = { key: null, checked: false };
+  function pushSupported() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+  function b64ToU8(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var raw = atob(s), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  function pushKeyCheck(cb) {
+    if (PUSH.checked) return cb(PUSH.key);
+    var base = ""; try { base = (/\.workers\.dev$|^(www\.)?jesusreels\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")); } catch (e) {}
+    fetch(base + "/watch/api/push/key", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { PUSH.key = j && j.ok && j.key ? j.key : null; PUSH.checked = true; cb(PUSH.key); }).catch(function () { PUSH.checked = true; cb(null); });
+  }
+  function askNotify() {
+    if (!pushSupported() || kidsNow()) return Promise.resolve("unsupported");
+    if (IS_IOS && !isStandalone()) return Promise.resolve("needs-home-screen");
+    return new Promise(function (res) { pushKeyCheck(res); }).then(function () {
+      if (!PUSH.key) return "not-configured";
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") return perm;
+        return (navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw-live.js"); })).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(PUSH.key) });
+        }).then(function (sub) {
+          return fetch("/watch/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), standalone: isStandalone(), kids: kidsNow(), tz: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })() }) }).then(function () { return "granted"; });
+        });
+      });
+    }).catch(function () { return "error"; });
+  }
+  var hsShown = false;
+  function sharedLinkOpen() { try { var q = new URLSearchParams(location.search), v = q.get("v"); return !!((v && !/^\d{3,5}[a-z]?$/i.test(v)) || q.get("series") || /\/v\/[\w:.-]{4,60}/.test(location.pathname)); } catch (e) { return false; } }
+  function hsAllowed() {
+    if (hsShown || isNative() || kidsNow() || !inApp()) return false;
+    if (location.search.indexOf("intel=1") >= 0) return false;
+    if (sharedLinkOpen()) return false;   /* TA-89: never cover a shared ?v= link with the Home Screen prompt */
+    var until = Number(lsGet("jrg_hs_until") || 0) || 0;
+    if (until && Date.now() < until) return false;
+    if (isStandalone() && (!pushSupported() || (window.Notification && Notification.permission !== "default"))) return false;
+    return true;
+  }
+  function firstReelPlaying() {
+    var s = st(); if (!s || !inApp() || s.tab !== "reels") return false;
+    var sl = document.querySelector("#feed .slide.playing, #feed .slide .playing");
+    if (sl) return true;
+    var h = $("#ytHost"); if (h && h.classList.contains("on")) return true;
+    /* iPhone: autoplay can be blocked or still loading (Tap to Play). Once the first Reel is shown on screen, count it after a short wait. */
+    var sl0 = document.querySelector("#feed .slide");
+    if (!sl0) { hsShownAt = 0; return false; }
+    if (!hsShownAt) { hsShownAt = Date.now(); return false; }
+    return Date.now() - hsShownAt > 4000;
+  }
+  var hsShownAt = 0;
+  function hsRemove() { var c = $("#grHome"); if (c) c.remove(); }
+  function hsShow() {
+    if (!hsAllowed() || !firstReelPlaying()) return;
+    hsShown = true;
+    var c = document.createElement("div"); c.id = "grHome"; c.className = "gr-home"; c.setAttribute("role", "status");
+    var label = isStandalone() ? "🔔 Get gentle notifications" : "📲 Add to Home Screen and get notified";
+    c.innerHTML = '<button type="button" class="gr-home-main" data-gr-hs="go">' + label + '</button><button type="button" class="gr-home-x" data-gr-hs="later" aria-label="Not now">✕</button>';
+    document.body.appendChild(c);
+    try { var lb = $("#lanesBar"), top = 0; if (lb) { var lr = lb.getBoundingClientRect(); if (lr.bottom > 0) top = lr.bottom; }
+      var lane = $("#seriesLane"); if (lane && !lane.classList.contains("hidden")) { var sr = lane.getBoundingClientRect(); if (sr.bottom > top) top = sr.bottom; }   /* series mode: sit below the episode strip */
+      if (top) c.style.top = Math.round(top + 10) + "px"; } catch (e) {}
+    setTimeout(function () { if (c.parentNode && !c.dataset.acted) { c.remove(); lsSet("jrg_hs_until", Date.now() + 3 * DAY); } }, 12000);
+  }
+  function hsSteps(extra) {
+    var old = $("#grA2HS"); if (old) old.remove();
+    showA2HS();
+    if (extra) { var s = $("#grA2HS ol"); if (s) { var li = document.createElement("li"); li.innerHTML = extra; s.appendChild(li); } }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-gr-hs]"); if (!t) return;
+    var c = $("#grHome"); if (c) c.dataset.acted = "1";
+    var k = t.dataset.grHs;
+    if (k === "later") { hsRemove(); lsSet("jrg_hs_until", Date.now() + 14 * DAY); return; }
+    hsRemove(); lsSet("jrg_hs_until", Date.now() + 30 * DAY);
+    if (isStandalone()) { askNotify().then(function (r) { if (r === "granted") toast("🔔 Notifications on"); else if (r === "not-configured") toast("Notifications are coming soon 🙏"); }); return; }
+    if (IS_ANDROID && deferredPrompt) {
+      var p = deferredPrompt; deferredPrompt = null;
+      try { p.prompt(); p.userChoice.then(function (ch) { if (ch && ch.outcome === "accepted") { lsSet("jrg_install_until", Date.now() + 365 * DAY); askNotify(); } }); } catch (er) { hsSteps(""); }
+      return;
+    }
+    if (IS_ANDROID) {   /* no install prompt available (e.g. in-app browser): show steps + APK link, stay on the Reel */
+      hsSteps(""); var card = $("#grA2HS .gr-a2hs-card");
+      if (card) { var a = document.createElement("a"); a.href = GET_URL; a.target = "_blank"; a.rel = "noopener"; a.className = "gr-b-keep gr-a2hs-ok"; a.style.display = "inline-block"; a.style.marginLeft = "6px"; a.textContent = "\u2b07 Get Android App"; card.appendChild(a); }
+      return;
+    }
+    if (IS_IOS) { hsSteps("Open JesusReels from the new Home Screen icon. You can turn on gentle notifications there."); return; }
+    hsSteps("");
+  });
+  /* iPhone: when opened from the Home Screen icon, offer the one notification ask (only if push is configured) */
+  function hsStandaloneAsk() {
+    if (!IS_IOS || !isStandalone() || kidsNow() || !pushSupported() || Notification.permission !== "default") return;
+    if (lsGet("jrg_ios_push_asked")) return;
+    pushKeyCheck(function (key) { if (!key || !hsAllowed()) return; hsShown = false; hsShow(); });
+  }
+  setInterval(function () { try { if (!hsShown && firstReelPlaying()) { if (IS_IOS && isStandalone()) hsStandaloneAsk(); else hsShow(); } if (kidsNow()) hsRemove(); var st0 = st(); if ($("#grHome") && st0 && st0.tab !== "reels") hsRemove(); } catch (e) {} }, 1500);   /* hide off the Reels tab (it covered the Search box) */
   /* ---------- watchers ---------- */
   function tick() {
     syncProfileCard();
