@@ -5212,6 +5212,16 @@
       if (capP) { var kids = [].slice.call(capP.children).filter(function (k) { var kr = k.getBoundingClientRect(); return kr.height > 0 && kr.width > 0; });
         if (kids.length) { var ct = Math.min.apply(null, kids.map(function (k) { return k.getBoundingClientRect().top; })); var ph = el.offsetHeight || 40; var limit = ct - m.top - ph / 2 - 10; if (top > limit) top = Math.max(r.top - m.top + ph / 2 + 8, limit); } } } catch (e) {}
     el.style.top = top + "px";
+    /* Build 1224d: never sit on the Tap for Sound pill (short landscape Series video on iPhone). If they overlap, move this pill beside it, or above it. */
+    try { var sp = document.getElementById("tapSoundPill");
+      if (sp && !sp.classList.contains("hidden") && el.__lbl !== "") { var sr = sp.getBoundingClientRect(), er = el.getBoundingClientRect();
+        if (er.width && sr.width && er.left < sr.right + 6 && er.right > sr.left - 6 && er.top < sr.bottom + 6 && er.bottom > sr.top - 6) {
+          var pw = er.width, ph2 = er.height, hl = r.left - m.left, hr = hl + r.width, cx = null;
+          if (sr.right + 8 + pw <= hr - 4) cx = sr.right - m.left + 8 + pw / 2;
+          else if (sr.left - 8 - pw >= hl + 4) cx = sr.left - m.left - 8 - pw / 2;
+          if (cx !== null) { el.style.left = cx + "px"; el.style.top = (sr.top - m.top + sr.height / 2) + "px"; }
+          else { el.style.top = Math.max(sr.top - m.top - ph2 / 2 - 6, ph2 / 2 + 2) + "px"; }
+        } } } catch (e) {}
   }
   function lpRender() {
     var el = lpEl(), waited = Date.now() - LP.t0;
