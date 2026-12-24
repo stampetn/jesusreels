@@ -1483,6 +1483,8 @@ body.series-mode .slide:not(.vibe):not(.endcard) .rail{display:grid!important;gr
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb{gap:0!important;font-size:9px!important;line-height:1.05!important;min-width:0}
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb i{width:28px!important;height:28px!important;font-size:14px!important}
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{font-size:8px;max-width:48px}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni{grid-column:1 / -1!important;justify-self:center!important}   /* Build 1224c: "Not interested" gets the full rail width so it is not clipped by the rail edge or the Save button */
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.snd span{position:relative;left:5px}   /* Sound moves to the left column; keep its label inside the rail */
 }
 /* Build 1224c: while the dock strip shortens a portrait Reel, fill it with the poster (cover) too, so the poster matches the filled video and has no side bars */
 @media (orientation:portrait){body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .slide:not(.vibe):not(.endcard) .vbox .poster{object-fit:cover}}
