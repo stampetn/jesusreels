@@ -1171,8 +1171,19 @@
     feedEl.insertAdjacentHTML("beforeend", items.slice(idx + 1).map(function (v, k) { return slideHTML(v, idx + 1 + k); }).join(""));
     bindPosters(); setTimeout(tuneVerses, 60);
     var b = sl && sl.querySelector(".aj-cta"); if (b) { b.classList.add("started"); b.innerHTML = '<span class="aj-cta-main">Swipe up to begin</span><span class="aj-cta-sub">Your guide to Jesus starts next</span>'; }
-    toast("Your guide to Jesus starts with the next Reel");
+    /* No toast here: the shared toast sits at top:70px, over the category pills. The gold button itself now reads "Swipe up to begin / Your guide to Jesus starts next". */
     return true;
+  }
+  /* A tap on the video of the top Reel that lands on the "Tap for Sound" pill or the verse line still starts the guide,
+   * but only the first time, and never moves to the next Reel; the pill still turns sound on and the verse still opens the reader. */
+  function ajTapThrough(sl) {
+    if (AJ.on || !ajEligible()) return;
+    var i = PL.active;
+    if (!sl) { if (i < 0) { var ss = feedEl.querySelectorAll('.slide'); for (var q = 0; q < ss.length; q++) { var rr = ss[q].getBoundingClientRect(); if (rr.top < innerHeight / 2 && rr.bottom > innerHeight / 2) { sl = ss[q]; break; } } } else sl = feedEl.children[i]; }
+    if (!sl) return;
+    var k = slideIndex(sl);
+    if (i >= 0 && k !== i) return;
+    if (PL.items[k] && PL.items[k].ajTop) ajStartGuide(sl);
   }
   function ajBarHTML(v) {
     if (v.ajTop) return '<button class="aj-cta" data-a="ajguide" type="button" aria-label="Accept Jesus into your heart: tap to start your guide to Jesus"><span class="aj-cta-main">✝ Accept Jesus into your heart</span><span class="aj-cta-sub">Tap to start your guide to Jesus</span></button>';
@@ -1778,6 +1789,7 @@
         if (PL.ready && PL.yt) {
           try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (e) {}
         }
+        try { ajTapThrough(null); } catch (e2) {}   /* Build 1224h: on iPhone this pill covers the top of the Accept Jesus video */
       });
       ($("#main") || document.body).appendChild(pill);
     }
@@ -2135,7 +2147,7 @@
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
     if (!b) { var ajSl = e.target.closest(".slide.aj-top"); if (ajSl && e.target.closest(".vbox,.cap") && !e.target.closest("button,a") && ajEligible() && PL.items[slideIndex(ajSl)] && PL.items[slideIndex(ajSl)].ajTop) { ajStartGuide(ajSl); } }   /* Build 1224h: tapping the Accept Jesus Reel starts the guide */
-    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { if (PL.maskPause && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
+    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); try { ajTapThrough(e.target.closest(".slide")); } catch (e5) {} return; }   /* Build 1224h: Tap to Play area on the Accept Jesus Reel also starts the guide */ if (e.target.closest(".vbox,.cap")) { if (PL.maskPause && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);
@@ -2152,7 +2164,7 @@
     else if (a === "snext") stepSeriesPart(v, 1);
     else if (a === "sprev") stepSeriesPart(v, -1);
     else if (a === "helped") helpedToggle(sl);
-    else if (a === "verse") openReader(b.dataset.ref);
+    else if (a === "verse") { if (sl && sl.classList.contains("aj-top")) { try { ajTapThrough(sl); } catch (e3) {} } openReader(b.dataset.ref); }   /* Build 1224h: verse tap on the Accept Jesus Reel also starts the guide */
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
@@ -5279,7 +5291,7 @@
     if (!el) {
       el = document.createElement("button"); el.id = "loadPill"; el.type = "button"; el.className = "load-pill"; el.setAttribute("aria-live", "polite");
       mainEl.appendChild(el);
-      el.addEventListener("click", function (e) { e.stopPropagation(); if (LP.btn) lpTap(); });
+      el.addEventListener("click", function (e) { e.stopPropagation(); if (LP.btn) lpTap(); try { ajTapThrough(null); } catch (e4) {} });   /* Build 1224h: on iPhone the "Tap to Play" pill can sit on the Accept Jesus video after swiping back; playing still works, and the tap also starts the guide */
     }
     return el;
   }

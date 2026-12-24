@@ -1521,3 +1521,184 @@ body.on-reels .slide.has-series .series-bar .sb-kicker,body.on-reels .slide.has-
 .aj-step{grid-column:1;grid-row:2;position:relative;z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;margin:4px 6px;padding:5px 10px;min-height:40px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(245,197,66,.45);background:#0c0f18;text-align:center}
 .aj-step .aj-step-n{font-size:11.5px;line-height:1.25;font-weight:800;color:#ffe082;white-space:normal}
 .aj-step .aj-step-t{font-size:13px;line-height:1.25;font-weight:700;color:#fff;white-space:normal;overflow-wrap:anywhere}
+
+/* Build 1224h: landscape phones. The docked top Reel is short, and the Accept Jesus button / guide step as a second row pushed the title and verse reference up under the dock. On landscape phones the bar floats as one compact line at the bottom of the video, left of the rail, and the caption sits just above it, so the title, verse and bar are all fully visible. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels .slide.aj-top .aj-cta,body.on-reels .slide.aj-guide .aj-step{position:absolute;left:6px;right:calc(var(--rail) + 6px);bottom:3px;margin:0;min-height:30px;padding:2px 10px;flex-direction:row;gap:8px;z-index:7}
+body.on-reels .slide.aj-top .aj-cta .aj-cta-main,body.on-reels .slide.aj-guide .aj-step .aj-step-t{font-size:13px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe) .cap,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe) .cap{bottom:30px!important;padding-top:2px!important;padding-bottom:2px!important}
+}
+
+/* Build 1224h: portrait phones. On the docked Accept Jesus top Reel the caption sat high enough that iPhone's "Tap for Sound" pill covered the "Accept Jesus into your heart" title. Trim the gap above the gold button and let the caption sit lower, so the title is fully readable under the pill and the channel row still clears the button. */
+@media (orientation:portrait){
+body.on-reels .slide.aj-top .aj-cta{margin-top:1px;margin-bottom:1px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap{bottom:40px!important}
+}
+
+/* Build 1224h: landscape phones. (1) The docked "Today on JesusReels" card and the Rate card were taller than the space above the tabs, which squeezed the Reel into a ~20px strip and sliced its title and the Accept Jesus button. On landscape phones both cards lay out in rows (text beside the buttons), so the Reel keeps its height. (2) The action rail is taller than a short landscape Reel, so its top buttons ran up over the header and the next Reel's rail piled onto this one ("Not interested" / "Save" hidden). On landscape phones the rail is a compact 2-column grid that fits inside the Reel, in the black side area right of the video. (3) iPhone's "Tap for Sound" pill sat on the verse; it moves to the left side of the video, above the caption. */
+@media (orientation:landscape) and (max-height:520px){
+#main #jrDock .jr-daily{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:0;padding:3px 6px 3px 10px!important;max-width:none!important}
+#main #jrDock .jr-daily .jr-daily-h{grid-column:1;grid-row:1;font-size:12.5px;min-height:0} #main #jrDock .jr-daily .jr-daily-x{min-height:24px;padding:0 6px}
+#main #jrDock .jr-daily .jr-daily-v{grid-column:1 / -1;grid-row:2;margin-top:0;font-size:12px;line-height:1.25}
+#main #jrDock .jr-daily .jr-daily-pick{grid-column:2;grid-row:1;width:auto;max-width:300px;margin-top:0;min-height:34px;padding:4px 8px;font-size:12px}
+#main #jrDock .jr-daily .jr-daily-x{grid-column:2 / 4;grid-row:1;justify-self:end}
+#main #jrDock .gr-happy{display:flex!important;align-items:center;gap:10px;padding:4px 10px!important;max-width:none!important}
+#main #jrDock .gr-happy .gr-happy-txt{margin-bottom:0;font-size:12.5px;flex:0 1 auto}
+#main #jrDock .gr-happy .gr-happy-acts{flex:1 1 auto;flex-wrap:nowrap}
+#main #jrDock .gr-happy .gr-happy-acts button{min-height:32px;padding:4px 8px;font-size:12px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:end;justify-items:center;width:118px!important;right:2px!important;bottom:2px!important;gap:0 2px!important;padding:0 2px 2px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb{gap:0!important;font-size:9.5px!important;line-height:1.1!important;max-width:100%;min-width:0!important;min-height:0!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{width:20px!important;height:20px!important;font-size:11px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb.down.ni{grid-column:1 / -1!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{max-width:none;white-space:nowrap;font-size:9px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail::before{display:none!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{right:124px!important}
+body.on-reels .slide.aj-top .aj-cta,body.on-reels .slide.aj-guide .aj-step{right:124px}
+body.on-reels .tap-sound-pill{left:10px!important;transform:none!important;padding:8px 14px!important;font-size:13px!important;min-height:38px}
+body.on-reels .tap-sound-pill:active{transform:scale(.95)!important}
+}
+/* Build 1224h: landscape phones, topic pills on one row (they wrap to two rows in the 520px-wide app, taking 84px), so the docked "Today on JesusReels" card leaves the top Reel tall enough for its title, verse and Accept Jesus button. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels .lanes-bar .lanes{flex-wrap:nowrap!important;justify-content:center}
+body.on-reels .lanes-bar .lane{padding:4px 9px!important;font-size:12px!important;white-space:nowrap}
+body.jr-docked.on-reels #jrDock{padding-top:3px!important;padding-bottom:3px!important}
+#main #jrDock .jr-daily{padding-top:2px!important;padding-bottom:2px!important}
+}
+/* Build 1224h: iPhone landscape. The "Tap for Sound" pill sat on the top Reel title and the verse reference when the "Today on JesusReels" card was open. In landscape it moves into the black side area left of the app, vertically centered, where it covers no text. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels .tap-sound-pill,body.jr-docked.on-reels:not(.series-mode) .tap-sound-pill{left:calc(6px - max(0px,(100vw - 100%) / 2))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;padding:8px 10px!important;font-size:12.5px!important;max-width:150px}
+body.on-reels .tap-sound-pill:active,body.jr-docked.on-reels:not(.series-mode) .tap-sound-pill:active{transform:translateY(-50%) scale(.95)!important}
+}
+/* Build 1224h: narrower landscape phones (under 820px wide the black side area is too narrow for the "Tap for Sound" pill, and the one-row topic pills ran past the right edge on 667px screens). Shrink the pill so it fits in the side area, and tighten the topic pills so all of them, including Browse, stay on screen. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:819px){
+body.on-reels .tap-sound-pill,body.jr-docked.on-reels:not(.series-mode) .tap-sound-pill{left:calc(2px - max(0px,(100vw - 100%) / 2))!important;padding:6px 5px!important;font-size:10.5px!important;gap:3px!important;width:calc((100vw - 100%) / 2 - 4px);max-width:none;white-space:normal;text-align:center;line-height:1.15;border-radius:16px}
+body.on-reels .lanes-bar .lanes{gap:4px!important}
+body.on-reels .lanes-bar .lane{padding:4px 6px!important;font-size:11.5px!important}
+}
+/* Build 1224h: very short landscape phones (360px tall, e.g. 740x360) with the "Today on JesusReels" card open: the top Reel is only ~130px tall, so the title "Accept Jesus into your heart" was pushed up under the card. Tighten the verse box and the channel row, and keep the gold button on one line, so the title, verse, channel row and button all fit inside the Reel. */
+@media (orientation:landscape) and (max-height:380px){
+body.on-reels .slide.aj-top .aj-cta,body.on-reels .slide.aj-guide .aj-step{min-height:26px;padding-top:1px;padding-bottom:1px}
+body.on-reels .slide.aj-top .aj-cta .aj-cta-main,body.on-reels .slide.aj-top .aj-cta .aj-cta-sub{white-space:nowrap;font-size:12px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe) .cap,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe) .cap{bottom:27px!important}
+body.on-reels .slide.aj-top .vbar .vline,body.on-reels .slide.aj-guide .vbar .vline{padding-top:2px!important;padding-bottom:2px!important}
+body.on-reels .slide.aj-top .vbar,body.on-reels .slide.aj-guide .vbar{margin-top:1px;margin-bottom:1px}
+body.on-reels .slide.aj-top .ttl,body.on-reels .slide.aj-guide .ttl{margin-top:0}
+}
+@media (orientation:landscape) and (max-height:380px){
+body.on-reels .slide.aj-top .cap-foot,body.on-reels .slide.aj-guide .cap-foot{line-height:1.1}
+body.on-reels .slide.aj-top .cap-foot .who,body.on-reels .slide.aj-top .cap-foot .helped-btn,body.on-reels .slide.aj-guide .cap-foot .who,body.on-reels .slide.aj-guide .cap-foot .helped-btn{min-height:0!important;padding-top:1px!important;padding-bottom:1px!important}
+body.on-reels .slide.aj-top .vtxt,body.on-reels .slide.aj-guide .vtxt{line-height:1.2!important}
+}
+/* Build 1224h: short landscape phones. Each Reel clips its own action rail, so on a short Reel the next Reel's rail (which starts above its own top) no longer pokes up over this Reel's Sound / More buttons. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #feed .slide{overflow:hidden}
+}
+
+/* Build 1224h: portrait phones. The Accept Jesus top Reel and the Guide to Jesus Reels carry a bar in the bottom row, so their action rail ends above that bar; on a short docked Reel (iPhone with the Today card or Rate card open) the one-column rail was taller than the space, so Amen and Up were cut off above the Reel. On short portrait phones these Reels use a compact 2-column rail (as landscape phones do) that fits above the bar, and each such Reel clips its own rail so the next Reel's buttons never poke in. */
+@media (orientation:portrait) and (max-width:899px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #feed .slide{overflow:hidden}
+}
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .rail,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe):not(.endcard) .rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:end;justify-items:center;width:112px!important;right:2px!important;gap:2px 2px!important;padding:0 2px 2px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .rail .rb{gap:0!important;font-size:9.5px!important;line-height:1.1!important;max-width:100%;min-width:0!important;min-height:0!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb i,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .rail .rb i{width:26px!important;height:26px!important;font-size:13px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb.down.ni,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .rail .rb.down.ni{grid-column:1 / -1!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb.down.ni span,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .rail .rb.down.ni span{max-width:none;white-space:nowrap;font-size:9px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail::before,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .rail::before{display:none!important}
+}
+/* Build 1224h: taller portrait phones (over 800px, e.g. iPhone 390x844) with the docked "Today on JesusReels" card open: the docked Accept Jesus top Reel is short, so its one-column rail was taller than the space and Amen was cut off above the Reel. While the dock is open the top Reel uses the same compact 2-column rail and caption spacing as on short portrait phones. */
+@media (orientation:portrait) and (max-width:899px) and (min-height:801px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:end;justify-items:center;width:112px!important;right:2px!important;gap:2px 2px!important;padding:0 2px 2px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb{gap:0!important;font-size:9.5px!important;line-height:1.1!important;max-width:100%;min-width:0!important;min-height:0!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb i{width:26px!important;height:26px!important;font-size:13px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb.down.ni{grid-column:1 / -1!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb.down.ni span{max-width:none;white-space:nowrap;font-size:9px}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail::before{display:none!important}
+}
+/* Build 1224h: short portrait phones. The compact 2-column rail on the Accept Jesus top Reel and the Guide to Jesus Reels is 112px wide, but the caption still stopped at the one-column rail, so the verse box and its close button ran under the left column (Save / Sound) and covered them. The verse box on these Reels now ends left of the wider rail, and its close button sits just right of the verse box, still left of the rail. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap .vbar,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe):not(.endcard) .cap .vbar{margin-right:30px!important;position:relative}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap .vbar .vx,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe):not(.endcard) .cap .vbar .vx{position:absolute;right:-26px;top:1px}
+}
+/* Build 1224h: taller portrait phones (over 800px, e.g. iPhone 390x844) with the docked "Today on JesusReels" card open: the docked Accept Jesus top Reel is short, so its one-column rail was taller than the space and Amen was cut off above the Reel. While the dock is open the top Reel uses the same compact 2-column rail and caption spacing as on short portrait phones. */
+@media (orientation:portrait) and (max-width:899px) and (min-height:801px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap .vbar{margin-right:30px!important;position:relative}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap .vbar .vx{position:absolute;right:-26px;top:1px}
+}
+/* Build 1224h: short portrait phones. With the caption kept left of the 2-column rail, the verse wraps onto more lines and the caption grows upward, so on the docked Accept Jesus top Reel the "Tap for Sound" pill covered the title again. Drop the caption's 28px top padding (empty gradient space) on these Reels so the title sits below the pill. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe):not(.endcard) .cap{padding-top:2px!important}
+}
+/* Build 1224h: taller portrait phones (over 800px, e.g. iPhone 390x844) with the docked "Today on JesusReels" card open: the docked Accept Jesus top Reel is short, so its one-column rail was taller than the space and Amen was cut off above the Reel. While the dock is open the top Reel uses the same compact 2-column rail and caption spacing as on short portrait phones. */
+@media (orientation:portrait) and (max-width:899px) and (min-height:801px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap{padding-top:2px!important}
+}
+
+/* Build 1224h: short portrait phones. The caption on the Accept Jesus top Reel and the Guide to Jesus Reels still reached under the compact 2-column rail, so the verse box covered Save / Sound and its close button sat on the rail. The caption on these Reels now ends left of the 2-column rail, the verse box leaves room for its close button, and the close button sits between the verse box and the rail. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap,body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-guide:not(.vibe):not(.endcard) .cap{right:116px!important}
+}
+/* Build 1224h: taller portrait phones (over 800px, e.g. iPhone 390x844) with the docked "Today on JesusReels" card open: the docked Accept Jesus top Reel is short, so its one-column rail was taller than the space and Amen was cut off above the Reel. While the dock is open the top Reel uses the same compact 2-column rail and caption spacing as on short portrait phones. */
+@media (orientation:portrait) and (max-width:899px) and (min-height:801px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series.aj-top:not(.vibe):not(.endcard) .cap{right:116px!important}
+}
+/* Build 1224h: short portrait iPhones with the docked "Today on JesusReels" card open. On the Accept Jesus top Reel the caption now ends left of the 2-column rail, so the verse wraps onto more lines and the title rose under the "Tap for Sound" pill. The pill sits 8px higher and is a little shorter there, so it stays above the title. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .tap-sound-pill{top:calc(var(--top) + var(--lanes-h, 42px) + var(--jr-dock, 0px) + 2px)!important;min-height:30px!important;padding:4px 14px!important;font-size:13.5px!important}
+}
+/* Build 1224h: Guide to Jesus Reels keep the default channel row, where "This helped me" drops to its own line when the channel name is long. Forcing one line there squeezed the channel button and the TOP badge and chevron spilled over "This helped me" (Android 360x640, iPhone). */
+/* Build 1224h: short portrait phones. On the Accept Jesus top Reel and the Guide to Jesus Reels the channel row wrapped "This helped me" onto a second line, which pushed the title up under the docked card (Android 360x640: title hidden) or under the "Tap for Sound" pill (iPhone 375x667). The channel row stays on one line there, so the title sits fully inside the Reel. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .cap .cap-foot{display:flex!important;flex-wrap:nowrap!important;align-items:center}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .cap .cap-foot .who{min-width:0;white-space:nowrap}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .cap .cap-foot .helped-btn{flex:0 0 auto;white-space:nowrap}
+}
+/* Build 1224h: landscape phones. The thin video progress line (#ctlHair, plus its taller invisible tap area) sits along the bottom edge of the video, on top of the lower part of the gold Accept Jesus button and the guide step bar, so a tap on the button could land on the progress line instead (Android 667x375 landscape: the button could not be tapped). The Accept Jesus button and the guide step sit above the progress line, so the whole button answers a tap. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels .slide.aj-top .aj-cta,body.on-reels .slide.aj-guide .aj-step{z-index:8}
+}
+/* Build 1224h: short portrait phones, Guide to Jesus Reels. On one line the channel button was squeezed and the TOP badge spilled over "This helped me" and the rail; left as the default, "This helped me" dropped onto its own line under the channel. The channel row is now two columns: the channel name, TOP badge and chevron on the left (the name may wrap onto a second line inside its own button), and "This helped me" on the right, vertically centered, never under the rail. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .cap .cap-foot{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:6px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .cap .cap-foot .who{min-width:0;flex:0 1 auto;flex-wrap:wrap!important;white-space:normal;row-gap:0}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-guide .cap .cap-foot .helped-btn{flex:0 0 auto;white-space:nowrap;margin-left:auto}
+}
+
+/* Build 1224h: short desktop windows (e.g. 1280x720) with the docked "Today on JesusReels" card open: the docked Reel is short, and the one-column action rail (40px icons on desktop) was taller than the Reel, so #feed clipped its top and Amen and Up were hidden above the Reel. Desktop keeps its normal one-column rail; only the icons, gaps and Amen padding tighten so all seven buttons fit inside the docked Reel. */
+@media (min-width:900px) and (max-height:760px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail{gap:1px!important;padding-bottom:2px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb{min-height:0!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{width:22px!important;height:22px!important;font-size:12px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb.amen{padding:1px 2px 1px!important}
+}
+
+/* Build 1224h: very short landscape phones (360px tall, e.g. 740x360) with the docked "Today on JesusReels" card open: the top Reel is only ~130px tall, shorter than the compact 2-column rail, so the slide clipped the rail's top and the Amen (Android) or Amen and Up (iPhone) icons were cut off. While the dock is open on these screens the rail buttons lose their vertical padding and use 16px icons, so the whole rail fits inside the Reel. */
+@media (orientation:landscape) and (max-height:364px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail{padding-bottom:0!important;bottom:1px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb{padding-top:0!important;padding-bottom:0!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{width:16px!important;height:16px!important;font-size:9px!important}
+}
+
+/* Build 1224h: shorter desktop windows (under 720px tall, e.g. 1024x700) with the docked card open: the docked Reel is shorter still, so the rail icons shrink a little more to keep Amen fully inside the Reel. */
+@media (min-width:900px) and (max-height:719px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{width:18px!important;height:18px!important;font-size:10px!important}
+}
+
+/* Build 1224h: desktop windows 761-860px tall (e.g. 1366x800, 1280x800, 1024x768) with the docked "Today on JesusReels" card open: the docked Reel is shorter, and the one-column rail (34px icons) started above the Reel, so the Amen icon sat under the Today card. Desktop keeps its normal one-column rail; while the dock is open only the icons, gaps and padding tighten so all seven buttons fit inside the Reel. */
+@media (min-width:900px) and (min-height:761px) and (max-height:860px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail{gap:2px!important;padding-bottom:2px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb{min-height:0!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb i{width:26px!important;height:26px!important;font-size:13px!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb.amen{padding:1px 2px 1px!important}
+}
+
+/* Build 1224h: iPhone landscape 375px tall (e.g. 667x375) with the docked "Today on JesusReels" card open: the compact 2-column rail started a few px above the top Reel, so the slide clipped the top of the Amen and Up icons. While the dock is open the rail buttons lose their vertical padding, so the whole rail fits inside the Reel. */
+@media (orientation:landscape) and (min-height:365px) and (max-height:379px){
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb{padding-top:0!important;padding-bottom:0!important}
+body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail .rb.amen{padding-top:0!important}
+}
+
+/* Build 1224h: landscape phones, Series Reels. The compact 2-column rail on landscape phones ends at the bottom of the Reel, where the Series strip ("Swipe · Part n of m", Series, Watch Full Movie) sits, so Save / Share were partly covered and Sound / More were hidden behind the strip. On landscape Series Reels the rail now ends above the Series strip, so all seven buttons are visible. */
+@media (orientation:landscape) and (max-height:520px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.aj-top):not(.aj-guide):not(.vibe):not(.endcard) .rail{bottom:50px!important}
+}
