@@ -1478,6 +1478,7 @@
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
     leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
+    document.body.classList.toggle("aj-top-current", !!(feedEl.children[i] && feedEl.children[i].classList.contains("aj-top")));   /* Build 1224h: desktop top Reel rail sits in the right black side area; hide it once another Reel is current */
     /* Build 1224c: after the first swipe on Reels, fold the topic pills away to clear the screen; the slim "Topics" button brings them back. */
     if (!PL.ctx && i > 0 && curTab === "reels") { document.body.classList.add("lanes-collapsed"); }
     if (PL.ctx) syncLane();
