@@ -9,37 +9,33 @@
 
 **Full description:**
 
-Buddy Watch: watch with a purpose.
+Swipe through Christian videos that can move your heart.
 
-JesusReels is a free, Jesus-centered Christian app for everyone 13+, and families are welcome. Swipe through hand-picked Christian videos with Buddy, read the Bible, learn a little every day, and pray together.
+JesusReels is a free, Jesus-centered app for everyone 13 and up, and families are welcome. Watch short Reels, full Series, worship music, and live church services. No ads.
 
-“Train up a child in the way he should go: and when he is old, he will not depart from it.” (Proverbs 22:6, KJV)
+▶ REELS
+• Swipe through hand-picked Christian videos: sermons, teachings, testimonies, Bible stories, and worship.
+• Each video can show a Bible verse. Tap it to read the passage.
+• Respond with Amen, Up, or This helped me. Say Not interested to see less of that kind of video.
+• Share a JesusReels link so a friend opens the same video in the app.
 
-▶ BUDDY WATCH
-• A swipe feed of curated Christian videos: worship, devotionals, real-life kindness, and Bible stories.
-• Cartoons channel with official Christian cartoons (Superbook, Saddleback Kids, VeggieTales, BibleProject), for everyone and for families.
-• Every video has a verse at the bottom. Tap “Read it” to open that passage in the in-app Bible, or tap the heart to save it to My Verses.
-• Buddy pops in with a reaction and a quick Bible question, then a “Verse of the video” recap.
-• React with Amen, Praying, Blessed and Heart. The counts are real.
-• Share a video that blessed you, even straight from the Facebook, TikTok or YouTube app. Every video is reviewed before anyone sees it.
+📚 SERIES
+• Watch Christian series in parts, including Bible stories and teaching series.
+• Move between parts and keep going from where you left off.
 
-📖 BIBLE AND LESSONS
-• In-app Bible: World English Bible (EN) and Ang Dating Biblia 1905 (TL), both public domain, and they work offline.
-• Walk with Jesus (30 lessons), Feelings God's Way (15) and Learn to Pray (7, including the Our Father).
-• Memory games with spaced review, XP, levels, badges and Buddy skins.
+🎵 MUSIC
+• Worship and Christian music from official artist and label channels.
+• Full songs stay intact.
 
-👨‍👩‍👧 FAMILY CIRCLE
-• A private circle with a code. Check-ins, prayer, encouragement cards, a family lesson of the day and a family streak.
-• Family Safe Mode (PIN): videos limited to your family's list or Cartoons only, no public posting, and shop and links behind the PIN. There is no watch-time limit.
-• “As for me and my house, we will serve the LORD.” (Joshua 24:15)
+⛪ LIVE
+• Watch live church services from verified churches and ministries.
+• When no verified church is live, see clearly labeled recent Sunday services.
 
-🙏 HEALING ROOM
-• A gentle public prayer room (13+) with filters, reports and blocking. The host is Buddy, who always points to Jesus and never speaks as Jesus. Buddy's motto: “He must increase, but I must decrease.” (John 3:30)
+📖 BIBLE
+• Read the Bible in the app, including the World English Bible.
 
 FREE, NO ADS
-Lessons, verses and comfort are free forever. Optional Buddy skins, JesusReels+ and tips support the ministry.
-
-Videos are official embeds from their creators. We never download or re-host them.
+JesusReels is free. Videos are official embeds from their creators. We never download or re-host them.
 
 **Category:** Lifestyle (or Education). **Tags:** Christian, Bible, Family.
 **Target audience (Play Console):** 13–15, 16–17, 18+. Do NOT select under-13 groups and do NOT opt into the Families program. The app is general audience and family friendly.

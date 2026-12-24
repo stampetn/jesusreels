@@ -1494,3 +1494,15 @@ body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb span{white-space:nowr
 }
 /* Build 1224c: while the dock strip shortens a portrait Reel, fill it with the poster (cover) too, so the poster matches the filled video and has no side bars */
 @media (orientation:portrait){body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .slide:not(.vibe):not(.endcard) .vbox .poster{object-fit:cover}}
+
+/* Build 1224e: landscape Series player cut off the bottom line of the verse (caption row was fixed at 112px). Drop the repeated part pill and let the caption size to its text, so the full verse, channel and "This helped me" show. */
+@media (orientation:landscape) and (max-height:700px){
+body.series-mode .slide:not(.vibe):not(.endcard) .cap>.part-pill{display:none!important}
+body.series-mode .slide:not(.vibe):not(.endcard){grid-template-rows:minmax(0,1fr) auto!important}
+body.series-mode .slide:not(.vibe):not(.endcard) .cap{height:auto!important;max-height:none!important;overflow:visible!important;padding-top:4px!important;padding-bottom:4px!important}
+}
+/* Build 1224e: on short landscape phones the Series rail ran under the bottom tabs, cutting the Sound and More labels */
+@media (orientation:landscape) and (max-height:380px){
+body.series-mode .slide:not(.vibe):not(.endcard) .rail{gap:2px 2px!important}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb i{width:24px!important;height:24px!important;font-size:12px!important}
+}
