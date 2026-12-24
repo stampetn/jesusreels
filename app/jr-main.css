@@ -1419,3 +1419,13 @@ body.on-reels .tap-sound-pill{top:calc(var(--top) + var(--lanes-h, 42px) + 10px)
 .gr-home{max-width:calc(100vw - 76px);margin-left:-8px}
 .gr-home-main{white-space:nowrap}
 @media (max-width:420px){.gr-home-main{font-size:11.5px;padding:6px 3px}}
+
+/* Build 1224a: keep Regular-size Series/Music bottom bar completely clear of both caption and right rail (More button), and keep caption titles clear of the right rail */
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{right:calc(var(--rail) + 10px)!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard){grid-template-rows:minmax(0,1fr) auto!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .series-bar,
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .music-bar{grid-column:1;grid-row:2;position:relative;z-index:7;height:auto!important;min-height:48px;padding:5px 8px;gap:5px;background:#0c0f18;border-top:1px solid rgba(245,197,66,.28)}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .series-bar .sb-cta{min-height:32px;padding:5px 8px;font-size:11px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .series-bar .sb-cta.sb-full{min-height:34px;padding:0 9px;font-size:11px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .cap{bottom:var(--sbar-h,58px)!important;padding-top:28px;padding-bottom:8px}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .rail{bottom:calc(var(--sbar-h,58px) + 6px)!important}

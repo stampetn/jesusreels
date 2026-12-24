@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1223b", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1224a", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1251,7 +1251,7 @@
     parkPlayer(!!(keepFs || PL.fs)); hideUpNext();
     PL.items = items; PL.active = -1;
     feedEl.innerHTML = items.length ? items.map(slideHTML).join("") : '<div class="empty" style="padding-top:40%">' + (D.ready ? "Nothing here yet. Try another lane." : "Loading Reels…") + "</div>";
-    bindPosters();
+    bindPosters(); feedEl.querySelectorAll(".slide.has-series").forEach(function (sl) { var b = sl.querySelector(".series-bar, .music-bar"); if (b) { var h = Math.ceil(b.getBoundingClientRect().height); if (h) sl.style.setProperty("--sbar-h", h + "px"); } });
     var i = clamp(start || 0, 0, Math.max(0, items.length - 1));
     feedEl.scrollTop = i * feedEl.clientHeight;
     requestAnimationFrame(function () { activate(i); });
@@ -1379,7 +1379,7 @@
     host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top) + "px,0)";
     host.style.width = r.width + "px"; host.style.height = r.height + "px";
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
-    ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48) + "px";
+    var sbEl = vb.parentNode.querySelector(".series-bar, .music-bar"); var sbH = sbEl ? Math.ceil(sbEl.getBoundingClientRect().height) : 0; if (sbH) vb.parentNode.style.setProperty("--sbar-h", sbH + "px"); ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48 - sbH) + "px";
   }
   function placeHostSoon() { if (!PL.raf) PL.raf = requestAnimationFrame(placeHost); }
   window.addEventListener("resize", placeHostSoon);
@@ -1432,7 +1432,7 @@
     /* TA-62 (?v=1218t): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
     var rStart = resumeStartOf(v);
     PL.resumedFrom = (rStart > (v.start || 0) + 4) ? rStart : 0;
-    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, mute: 1, start: rStart, origin: location.origin };
+    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, mute: 1, start: rStart, origin: location.origin };
     if (v.end) pv.end = v.end;
     if (lightStart()) pv.suggestedQuality = "small";
     PL.yt = new YT.Player("ytOne", {
@@ -1537,7 +1537,7 @@
   /* the proven /app/ audio lifecycle (watch.js ytSound): unMute + full volume, repeated while the video is still loading */
   function ytSound(y, on) {
     var tok = (PL.sndTok = (PL.sndTok || 0) + 1);
-    var send = function () { if (PL.sndTok !== tok || PL.yt !== y || !PL.ready) return; try { if (on) { if (!PL.sound) return; y.unMute(); y.setVolume(100); } else y.mute(); } catch (e) {} };
+    var send = function () { if (PL.sndTok !== tok || PL.yt !== y || !PL.ready) return; try { if (on) { if (!PL.sound) return; if (y.isMuted && !y.isMuted()) return; y.unMute(); y.setVolume(100); } else y.mute(); } catch (e) {} };
     send(); setTimeout(send, 400); setTimeout(send, 1200);
   }
   PL.webUnlocked = false;
