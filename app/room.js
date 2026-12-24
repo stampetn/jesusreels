@@ -79,12 +79,12 @@ function relMin(ms){ var m=Math.max(1,Math.round(ms/60000)); if(m<60) return m+"
 var Room = {
   active: !!LIVE_URL, ws:null, state:"idle", backoff:1000, timer:null, me:{uid:null,nick:null}, did:null,
   feed:[], byId:{}, mine:{}, ownAnon:{}, threads:{}, openThreads:{}, people:[], online:0, typing:{}, cfg:{collapse:{prays:5,ageMs:600000},msgMax:300}, moment:null, video:null,
-  mode:"encourage", anon:false, replyTo:null, unread:0, notifs:[], partners:[], pin:[], blocked:lsGet("tampo_blocked",[]), blockedMids:lsGet("tampo_blocked_mids",[]),
+  mode:"encourage", anon:false, replyTo:null, unread:0, notifs:[], partners:[], pin:[], blocked:lsGet("jr_blocked",[]), blockedMids:lsGet("jr_blocked_mids",[]),
   boostUntil:0, verify:false, ents:{items:[],plus:false}, atBottom:true, pendingNew:0, lastPostKind:null, actions:{}, watching:null, queue:[]
 };
 Room.init = function(){
-  Room.did = lsGet("tampo_did",null); if(!Room.did){ Room.did=hexId(); lsSet("tampo_did",Room.did); }
-  Room.me.nick = lsGet("tampo_nick",null);
+  Room.did = lsGet("jr_did",null); if(!Room.did){ Room.did=hexId(); lsSet("jr_did",Room.did); }
+  Room.me.nick = lsGet("jr_nick",null);
   document.body.classList.toggle("room",Room.active);
   var m=$("#msgs"); m.classList.add("feed");
   m.addEventListener("scroll",function(){ var at=m.scrollHeight-m.scrollTop-m.clientHeight<60; Room.atBottom=at; if(at){ Room.pendingNew=0; $("#newPill").classList.remove("on"); } },{passive:true});
@@ -121,7 +121,7 @@ function t_(k){ return t(k); }
 Room.on = function(d){
   switch(d.t){
   case "welcome":
-    Room.state="open"; Room.everOpen=true; Room.backoff=1000; Room.me.uid=d.you.uid; if(d.you.nick){ Room.me.nick=d.you.nick; lsSet("tampo_nick",d.you.nick); } else if(Room.me.nick){ Room.me.nick=null; }
+    Room.state="open"; Room.everOpen=true; Room.backoff=1000; Room.me.uid=d.you.uid; if(d.you.nick){ Room.me.nick=d.you.nick; lsSet("jr_nick",d.you.nick); } else if(Room.me.nick){ Room.me.nick=null; }
     Room.cfg=d.cfg||Room.cfg; Room.feed=[]; Room.byId={}; Room.mine=d.mine||{}; Room.ownAnon={}; (d.ownAnon||[]).forEach(function(i){Room.ownAnon[i]=1;});
     (d.history||[]).forEach(function(m){ Room.add(m,false); });
     Room.online=d.online; Room.people=d.people||[]; Room.moment=d.moment; Room.video=d.video&&d.video.now; Room.nextVideo=d.video&&d.video.next; Room.boostUntil=d.boostUntil||0; Room.verify=!!d.verify; Room.ai=!!d.ai;
@@ -146,7 +146,7 @@ Room.on = function(d){
   case "private": Room.addLocal({who:"bot",gen:function(){return d.m.text;},priv:true}); break;
   case "posted": if(d.kind==="prayer"){ Room.lastPostKind="prayer"; Room.drawSugg(true); } else Room.lastPostKind=d.kind; if(Room.youInfo){ Room.youInfo.enc=d.enc; } break;
   case "err": Room.err(d); break;
-  case "joinedok": Room.me.nick=d.nick; lsSet("tampo_nick",d.nick); closeSheet(); toast("🤍 "+d.nick); Room.drawSugg(); if(Room.afterJoin){ var f=Room.afterJoin; Room.afterJoin=null; f(); } break;
+  case "joinedok": Room.me.nick=d.nick; lsSet("jr_nick",d.nick); closeSheet(); toast("🤍 "+d.nick); Room.drawSugg(); if(Room.afterJoin){ var f=Room.afterJoin; Room.afterJoin=null; f(); } break;
   case "notif": if(d.n.k==="video_ok"&&window.Watch) Watch.checkMine(); Room.unread++; Room.notifs.unshift(d.n); Room.drawBell(); if(d.n.k!=="prayed"||Math.random()<.5) toast(Room.notifText(d.n)); break;
   case "notifs": Room.notifs=d.list; Room.drawNotifs(); break;
   case "partners": Room.partners=d.list; Room.pin=d.pin||[]; Room.tick(); break;
@@ -364,7 +364,7 @@ Room.composerSend = function(text){
   if(o.kind==="prayer"&&level>=100) Room.highMoment(go); else go();
 };
 Room.postTopic = function(id){ var o={kind:"prayer",topic:id,text:($("#inp").value||"").trim(),anon:Room.anon}; var go=function(){ if(Room.post(o)){ $("#inp").value=""; syncSend(); } }; if(level>=100) Room.highMoment(go); else go(); };
-Room.checkin = function(lv){ var o={t:"checkin",lv:lv,lang:lang,show:!!lsGet("tampo_showlv",false)}; if(!Room.send(o)) Room.queue.push(o); };
+Room.checkin = function(lv){ var o={t:"checkin",lv:lv,lang:lang,show:!!lsGet("jr_showlv",false)}; if(!Room.send(o)) Room.queue.push(o); };
 Room.cheer = function(){ danceAll(); if(!Room.send({t:"cheer",lang:lang})) cheerLocal(); };
 Room.tick = function(){
   var row=$("#chipsRow"); if(!row) return; row.querySelectorAll(".dyn").forEach(function(n){ n.remove(); });
@@ -412,8 +412,8 @@ Room.openActions = function(m){
 };
 Room.reportSheet = function(target){ openSheet(function(b){ b.appendChild(el("h3","",r("r_title"))); sheetList(b,["bullying","hate","sexual","personal","spam","debate","other"].map(function(k){ return [r("r_"+k),function(){ var o={t:"report",reason:k}; if(target.mid) o.mid=target.mid; if(target.uid) o.uid=target.uid; Room.send(o); closeSheet(); }]; }).concat([[r("cancel"),closeSheet]])); }); };
 Room.block = function(m){
-  if(m.uid){ if(Room.blocked.indexOf(m.uid)<0) Room.blocked.push(m.uid); lsSet("tampo_blocked",Room.blocked.slice(-200)); Room.send({t:"block",uid:m.uid}); Room.feed.filter(function(x){return x.uid===m.uid;}).forEach(function(x){ Room.remove(x.id); }); }
-  else { Room.blockedMids.push(m.id); lsSet("tampo_blocked_mids",Room.blockedMids.slice(-300)); Room.send({t:"block",mid:m.id}); Room.remove(m.id); }
+  if(m.uid){ if(Room.blocked.indexOf(m.uid)<0) Room.blocked.push(m.uid); lsSet("jr_blocked",Room.blocked.slice(-200)); Room.send({t:"block",uid:m.uid}); Room.feed.filter(function(x){return x.uid===m.uid;}).forEach(function(x){ Room.remove(x.id); }); }
+  else { Room.blockedMids.push(m.id); lsSet("jr_blocked_mids",Room.blockedMids.slice(-300)); Room.send({t:"block",mid:m.id}); Room.remove(m.id); }
 };
 Room.versePicker = function(cb,list){ openSheet(function(b){ b.appendChild(el("h3","",r("a_verse"))); var w=el("div","vpick"); (list||Object.keys(V).filter(function(k){return k!=="mt69";})).forEach(function(k){ var x=document.createElement("button"); x.appendChild(el("b","",V[k][0]+" ")); x.appendChild(document.createTextNode(V[k][lang==="en"?1:2])); x.addEventListener("click",function(){ closeSheet(); cb(k); }); w.appendChild(x); }); b.appendChild(w); }); };
 Room.openProfile = function(uid){ if(!uid) return; if(!Room.send({t:"profile",uid:uid})) toast(r("offline")); };
@@ -463,13 +463,13 @@ function shareCard(m){
   c.fillStyle="rgba(0,0,0,.28)"; roundRect(c,70,300,W-140,760,48); c.fill();
   var text=m.kind==="verse"?"📖 "+vtext(m.vid,lang):(m.kind==="bot"&&m.key?Room.botText(m):(m.text||(m.sid?STICKER_EMOJI[m.sid]+" "+r("sticker_"+m.sid):"")));
   c.fillStyle="#fff"; c.font="600 46px system-ui,Roboto,sans-serif"; wrapText(c,text,120,390,W-240,62,11);
-  c.font="800 44px system-ui,Roboto,sans-serif"; c.textAlign="center"; c.fillText("TAMPO APP",W/2,1180); c.font="500 32px system-ui,Roboto,sans-serif"; c.fillText(r("shareFoot"),W/2,1235);
+  c.font="800 44px system-ui,Roboto,sans-serif"; c.textAlign="center"; c.fillText("JESUSREELS",W/2,1180); c.font="500 32px system-ui,Roboto,sans-serif"; c.fillText(r("shareFoot"),W/2,1235);
   var img=new Image(); img.onload=function(){ c.fillStyle="#fff"; c.beginPath(); c.arc(W/2,170,110,0,6.283); c.fill(); c.drawImage(img,W/2-90,100,180,146); finish(); }; img.onerror=finish;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="188 44 548 446"><defs>'+document.querySelector("svg defs").innerHTML+'</defs><g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">'+MASCOT_PATHS+'</g></svg>');
   function finish(){ var data=cv.toDataURL("image/png"); var cap=text.slice(0,200)+"\n\n"+fmt(r("inviteText"),{url:SITE_URL});
     var C=window.Capacitor, P=C&&C.Plugins;
-    if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){ P.Filesystem.writeFile({path:"tampo-share.png",data:data.split(",")[1],directory:"CACHE"}).then(function(res){ return P.Share.share({title:APP.NAME,text:cap,files:[res.uri],dialogTitle:t("share")}); }).catch(function(){ copyText(cap).then(function(){ toast(t("copied")); }); }); return; }
-    try{ fetch(data).then(function(x){return x.blob();}).then(function(bl){ var f=new File([bl],"tampo.png",{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[f]})) return navigator.share({files:[f],text:cap}); var a=document.createElement("a"); a.href=data; a.download="tampo.png"; a.click(); }).catch(function(){}); }catch(e){}
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){ P.Filesystem.writeFile({path:"jesusreels-share.png",data:data.split(",")[1],directory:"CACHE"}).then(function(res){ return P.Share.share({title:APP.NAME,text:cap,files:[res.uri],dialogTitle:t("share")}); }).catch(function(){ copyText(cap).then(function(){ toast(t("copied")); }); }); return; }
+    try{ fetch(data).then(function(x){return x.blob();}).then(function(bl){ var f=new File([bl],"jesusreels.png",{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[f]})) return navigator.share({files:[f],text:cap}); var a=document.createElement("a"); a.href=data; a.download="jesusreels.png"; a.click(); }).catch(function(){}); }catch(e){}
   }
 }
 function roundRect(c,x,y,w,h,r_){ c.beginPath(); c.moveTo(x+r_,y); c.arcTo(x+w,y,x+w,y+h,r_); c.arcTo(x+w,y+h,x,y+h,r_); c.arcTo(x,y+h,x,y,r_); c.arcTo(x,y,x+w,y,r_); c.closePath(); }

@@ -11,7 +11,7 @@ Object.assign(S.en,{ cT:"Family Circle", cIntro:"A private circle for your famil
   card_proud:"🌟 I'm proud of you!", card_pray:"🙏 Praying for you", card_love:"❤️ I love you", card_hug:"🤗 Sending a hug", card_verse:"📖 A verse for you", card_thanks:"🙌 Thank you!", card_jesus:"✝️ Jesus is with you", card_sorry:"🕊️ I'm sorry, let's make up",
   pt_family:"family", pt_school:"school", pt_health:"health", pt_friends:"friends", pt_work:"work", pt_thanks:"thanksgiving", pt_peace:"peace" });
 Object.assign(S.tl,{ cT:"Family Circle", cIntro:"Pribadong circle para sa pamilya o malalapit na kaibigan: mag-check in, magdasalan, magpalakas-loob at mag-aral nang sabay. Ang may code lang ang makakasali.",
-  cCreate:"Gumawa ng circle", cJoin:"Sumali gamit ang code", cNick:"Nickname mo", cName:"Pangalan ng circle (hal. Pamilya Santos)", cCode:"6-letrang code", cInvite:"Imbitahan", cInviteText:"Sumali sa family circle namin sa Tampo! Code: {c}",
+  cCreate:"Gumawa ng circle", cJoin:"Sumali gamit ang code", cNick:"Nickname mo", cName:"Pangalan ng circle (hal. Pamilya Santos)", cCode:"6-letrang code", cInvite:"Imbitahan", cInviteText:"Sumali sa family circle namin sa JesusReels! Code: {c}",
   cOnline:"{n} online", cBoard:"Ang progreso natin", cFam:"Family streak: {n} araw", cLesson:"Family lesson ngayon", cCheck:"Mga check-in ngayon", cNoCheck:"Wala pang check-in ngayon.", cHidden:"nag-check in 🤍", cPrayer:"Mga ipinapanalangin", cPrayPh:"Ano ang ipagdadasal natin?", cAsk:"Humingi ng dasal",
   cCards:"Magpadala ng pampalakas-loob", cTo:"Para kay", cAll:"Lahat", cFeed:"Wall ng circle", cPostPh:"Sumulat ng maikling mabait na mensahe…", cPost:"I-post", cSafeText:"Safe Mode: cards at reactions lang.",
   cVideos:"Mga video ng circle", cAddVid:"Maglagay ng link ng TikTok o YouTube", cAdd:"Idagdag", cPending:"Hinihintay ang OK ng magulang", cApprove:"Aprubahan", cRemove:"Alisin", cVidAdded:"Naidagdag ang video ✓", cVidPending:"Naipadala. Kailangan ng OK ng magulang.",
@@ -22,7 +22,7 @@ Object.assign(S.tl,{ cT:"Family Circle", cIntro:"Pribadong circle para sa pamily
   card_proud:"🌟 Proud ako sa iyo!", card_pray:"🙏 Ipinagdarasal kita", card_love:"❤️ Mahal kita", card_hug:"🤗 Yakap para sa iyo", card_verse:"📖 Verse para sa iyo", card_thanks:"🙌 Salamat!", card_jesus:"✝️ Kasama mo si Jesus", card_sorry:"🕊️ Sorry, bati na tayo",
   pt_family:"pamilya", pt_school:"school", pt_health:"kalusugan", pt_friends:"kaibigan", pt_work:"trabaho", pt_thanks:"pasasalamat", pt_peace:"kapayapaan" });
 
-var Circle = { st: lsGet("tampo_circle",null), pref: lsGet("tampo_circle_pref",{share:true,showLv:false}), ws:null, s:null, you:null, cfg:null, open:false, backoff:1000, timer:null, joining:false };
+var Circle = { st: lsGet("jr_circle",null), pref: lsGet("jr_circle_pref",{share:true,showLv:false}), ws:null, s:null, you:null, cfg:null, open:false, backoff:1000, timer:null, joining:false };
 Circle.safeFlag = function(){ return Safe.on() && Safe.locked(); };
 Circle.connect = function(join){
   if(!Circle.st||Circle.ws) return;
@@ -36,7 +36,7 @@ Circle.connect = function(join){
 Circle.send = function(o){ if(Circle.ws&&Circle.ws.readyState===1){ Circle.ws.send(JSON.stringify(o)); return true; } toast(t("offline")); return false; };
 Circle.on = function(d){
   switch(d.t){
-    case "welcome": Circle.open=true; Circle.backoff=1000; Circle.you=d.you; Circle.cfg=d.cfg; Circle.s=d; Circle.st.joined=true; lsSet("tampo_circle",Circle.st); Circle.syncProgress(); if(window.Watch) Watch.reload(); break;
+    case "welcome": Circle.open=true; Circle.backoff=1000; Circle.you=d.you; Circle.cfg=d.cfg; Circle.s=d; Circle.st.joined=true; lsSet("jr_circle",Circle.st); Circle.syncProgress(); if(window.Watch) Watch.reload(); break;
     case "state": Object.assign(Circle.s,d); if(window.Watch) Watch.reload(); break;
     case "presence": Circle.s.members=d.members; break;
     case "board": Circle.s.members=d.members; Circle.s.fam=d.fam; break;
@@ -46,8 +46,8 @@ Circle.on = function(d){
     case "hide": Circle.s.items=(Circle.s.items||[]).filter(function(i){ return i.id!==d.id; }); break;
     case "video_added": toast(d.status==="pending"?t("cVidPending"):t("cVidAdded")); break;
     case "reported": toast(t("reported")); break;
-    case "removed": Circle.st=null; lsSet("tampo_circle",null); Circle.s=null; Circle.open=false; var w=Circle.ws; Circle.ws=null; try{ w&&w.close(); }catch(x){} toast(t("cRemoved")); break;
-    case "err": var m=t("e_"+d.code); toast(m!=="e_"+d.code?m:d.code); if(d.code==="no_circle"||d.code==="circle_full"||d.code==="bad_nick"){ Circle.st=null; lsSet("tampo_circle",null); var w2=Circle.ws; Circle.ws=null; try{ w2&&w2.close(); }catch(x){} } break;
+    case "removed": Circle.st=null; lsSet("jr_circle",null); Circle.s=null; Circle.open=false; var w=Circle.ws; Circle.ws=null; try{ w&&w.close(); }catch(x){} toast(t("cRemoved")); break;
+    case "err": var m=t("e_"+d.code); toast(m!=="e_"+d.code?m:d.code); if(d.code==="no_circle"||d.code==="circle_full"||d.code==="bad_nick"){ Circle.st=null; lsSet("jr_circle",null); var w2=Circle.ws; Circle.ws=null; try{ w2&&w2.close(); }catch(x){} } break;
   }
   if(curTab==="circle") Circle.render();
 };
@@ -105,7 +105,7 @@ Circle.render = function(){
   b.appendChild(vc);
   /* settings */
   var st=el("div","card"); st.appendChild(el("h3","","⚙️ "+t("cSettings")));
-  [["share","cShareCheck"],["showLv","cShowLv"]].forEach(function(x){ var lb=el("label","row2"); var cb=el("input"); cb.type="checkbox"; cb.checked=!!Circle.pref[x[0]]; cb.addEventListener("change",function(){ Circle.pref[x[0]]=cb.checked; lsSet("tampo_circle_pref",Circle.pref); }); lb.appendChild(cb); lb.appendChild(document.createTextNode(t(x[1]))); st.appendChild(lb); });
+  [["share","cShareCheck"],["showLv","cShowLv"]].forEach(function(x){ var lb=el("label","row2"); var cb=el("input"); cb.type="checkbox"; cb.checked=!!Circle.pref[x[0]]; cb.addEventListener("change",function(){ Circle.pref[x[0]]=cb.checked; lsSet("jr_circle_pref",Circle.pref); }); lb.appendChild(cb); lb.appendChild(document.createTextNode(t(x[1]))); st.appendChild(lb); });
   var lv=el("button","btn",t("cLeave")); lv.style.marginTop="8px"; lv.addEventListener("click",function(){ Safe.unlock(function(){ if(confirm(t("cLeaveQ"))) Circle.send({t:"leave"}); }); }); st.appendChild(lv);
   b.appendChild(st);
   Circle.renderSafe(b);
@@ -125,10 +125,10 @@ Circle.itemNode = function(i){
 Circle.renderIntro = function(b){
   var c=el("div","card toon"); c.appendChild(themeVerseNode(HOUSE_VERSE,"theme")); c.appendChild(buddySays(t("cIntro"),true)); b.appendChild(c);
   var mk=function(title, fields, btnTxt, go){ var k=el("div","card"); k.appendChild(el("h3","",title)); var ins=fields.map(function(f){ var i=el("input","field"); i.placeholder=f[0]; i.maxLength=f[1]; i.style.marginTop="6px"; if(f[2]) i.value=f[2]; if(f[3]) i.style.textTransform="uppercase"; k.appendChild(i); return i; }); var bt=el("button","btn fire big",btnTxt); bt.style.marginTop="8px"; bt.addEventListener("click",function(){ go(ins,bt); }); k.appendChild(bt); b.appendChild(k); };
-  var nick0=lsGet("tampo_nick","")||"";
+  var nick0=lsGet("jr_nick","")||"";
   mk("➕ "+t("cCreate"), [[t("cNick"),20,nick0],[t("cName"),30]], t("cCreate"), function(ins,bt){ var nick=ins[0].value.trim(); if(nick.length<3){ toast(t("e_bad_nick")); return; } bt.disabled=true;
-    fetch(apiUrl("/circle/api/create"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),nick:nick,name:ins[1].value.trim()})}).then(function(r){ return r.json(); }).then(function(j){ bt.disabled=false; if(!j.ok){ toast(t("e_"+(j.error==="nick_bad"||j.error==="nick_length"||j.error==="nick_chars"?"bad_nick":j.error))); return; } Circle.st={code:j.code,nick:nick,joined:true}; lsSet("tampo_circle",Circle.st); Circle.connect(); Circle.render(); }).catch(function(){ bt.disabled=false; toast(t("offline")); }); });
-  mk("🔑 "+t("cJoin"), [[t("cCode"),6,"",true],[t("cNick"),20,nick0]], t("cJoin"), function(ins){ var code=ins[0].value.trim().toUpperCase(), nick=ins[1].value.trim(); if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){ toast(t("e_no_circle")); return; } if(nick.length<3){ toast(t("e_bad_nick")); return; } Circle.st={code:code,nick:nick,joined:false}; lsSet("tampo_circle",Circle.st); Circle.connect(true); Circle.render(); });
+    fetch(apiUrl("/circle/api/create"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),nick:nick,name:ins[1].value.trim()})}).then(function(r){ return r.json(); }).then(function(j){ bt.disabled=false; if(!j.ok){ toast(t("e_"+(j.error==="nick_bad"||j.error==="nick_length"||j.error==="nick_chars"?"bad_nick":j.error))); return; } Circle.st={code:j.code,nick:nick,joined:true}; lsSet("jr_circle",Circle.st); Circle.connect(); Circle.render(); }).catch(function(){ bt.disabled=false; toast(t("offline")); }); });
+  mk("🔑 "+t("cJoin"), [[t("cCode"),6,"",true],[t("cNick"),20,nick0]], t("cJoin"), function(ins){ var code=ins[0].value.trim().toUpperCase(), nick=ins[1].value.trim(); if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){ toast(t("e_no_circle")); return; } if(nick.length<3){ toast(t("e_bad_nick")); return; } Circle.st={code:code,nick:nick,joined:false}; lsSet("jr_circle",Circle.st); Circle.connect(true); Circle.render(); });
 };
 Circle.renderSafe = function(b){
   var c=el("div","card"); c.appendChild(el("h3","","🛡️ "+t("safeT"))); c.appendChild(el("div","mut",t("safeDesc")));

@@ -8,7 +8,7 @@ Object.assign(S.tl,{ obHi:"Maligayang pagdating sa "+APP.NAME+"!", obTag:"Buddy 
   watchNowT:"Buddy Watch", watchNowB:"Manood nang may layunin. Kristiyanong cartoons, worship at Bible videos, kasama si Buddy at may verse sa bawat video.", watchNowBtn:"▶ Manood ngayon", aboutT:"Tungkol sa "+APP.NAME, aboutB:"App na nakasentro kay Jesus at batay sa Bibliya, para sa lahat ng 13+, malugod ang mga pamilya. Libre habambuhay ang lessons, verses at pampalakas-loob. Walang ads.", aboutVids:"Ang mga video ay opisyal na embed mula sa mga creator (YouTube, TikTok, Facebook). Hindi namin ito dina-download o nire-rehost.", aboutTl:"Bible reader: WEB (World English Bible) at Ang Dating Biblia 1905, parehong public domain. Sinusuri pa ang ilang Tagalog na salita sa lessons.", aboutPriv:"Privacy policy", aboutContact:"Contact", aboutVer:"Bersyon", aboutBuddy:"Si Buddy ay katulong na laging nagtuturo kay Jesus at hindi kailanman nagsasalita bilang si Jesus. Motto ni Buddy: “Siya'y kinakailangang dumakila, nguni't ako'y kinakailangang bumaba.” (Juan 3:30, ADB 1905)" });
 function themeVerseNode(vv, cls){ var q=el("div","quote "+(cls||"")); q.appendChild(document.createTextNode("“"+L2(vv.text)+"”")); q.appendChild(el("span","ref",L2(vv.ref))); return q; }
 var Onboard = {
-  needed: function(){ return !lsGet("tampo_onb",null); },
+  needed: function(){ return !lsGet("jr_onb",null); },
   show: function(){
     var o=el("div","onb"); o.id="onb"; var box=el("div","obox");
     var a=el("div","av anim big"); a.innerHTML=skinSvg(currentSkin()); box.appendChild(a);
@@ -18,9 +18,9 @@ var Onboard = {
     var ages=el("div","obages"); var y=el("button","btn fire big"), p=el("button","btn"), k=el("button","btn"); ages.appendChild(y); ages.appendChild(p); ages.appendChild(k); box.appendChild(ages);
     var km=el("div","note"); km.hidden=true; box.appendChild(km);
     var draw=function(){ h.textContent=t("obHi"); tg.textContent=t("obTag"); vbox.innerHTML=""; vbox.appendChild(themeVerseNode(THEME_VERSE,"theme")); ll.textContent=t("obLang")+":"; be.classList.toggle("fire",lang==="en"); bt.classList.toggle("fire",lang!=="en"); y.textContent="✅ "+t("obAge")+" · "+t("obGo"); p.textContent="👨‍👩‍👧 "+t("obParent"); k.textContent=t("obKid"); km.textContent=t("obKidMsg"); };
-    var setL=function(l){ lang="en"; try{ localStorage.setItem("tampo_lang",l); }catch(e){} applyLang(); draw(); };
+    var setL=function(l){ lang="en"; try{ localStorage.setItem("jr_lang",l); }catch(e){} applyLang(); draw(); };
     be.addEventListener("click",function(){ setL("en"); }); bt.addEventListener("click",function(){ setL("tl"); });
-    var done=function(who){ lsSet("tampo_onb",{ts:Date.now(),who:who}); o.remove(); };
+    var done=function(who){ lsSet("jr_onb",{ts:Date.now(),who:who}); o.remove(); };
     y.addEventListener("click",function(){ done("13plus"); switchTab("watch"); });
     p.addEventListener("click",function(){ done("parent"); switchTab("watch"); });
     k.addEventListener("click",function(){ km.hidden=false; p.classList.add("fire"); });

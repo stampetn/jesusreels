@@ -19,5 +19,5 @@ function skinSvg(id) {
   var s = SKINS[id] || SKINS["default"];
   return '<svg viewBox="0 0 100 100" role="img" aria-label="Buddy"><circle cx="50" cy="50" r="50" fill="' + s.bg + '"/><svg x="8" y="12" width="84" height="70" viewBox="188 44 548 446"><g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">' + MASCOT_PATHS + '</g></svg>' + (s.acc ? '<text x="78" y="30" font-size="26" text-anchor="middle">' + s.acc + '</text>' : '') + '</svg>';
 }
-function currentSkin() { try { var c = JSON.parse(localStorage.getItem("tampo_cos") || "{}"); return c.skin || "default"; } catch (e) { return "default"; } }
+function currentSkin() { try { var c = JSON.parse(localStorage.getItem("jr_cos") || "{}"); return c.skin || "default"; } catch (e) { return "default"; } }
 function mascotInto(n) { n.innerHTML = skinSvg(currentSkin()); }

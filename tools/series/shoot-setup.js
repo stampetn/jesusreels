@@ -1,6 +1,6 @@
 (function(){
   try{
-    localStorage.setItem("tampo_base_override","http://127.0.0.1:8799");
+    localStorage.setItem("jr_base_override","http://127.0.0.1:8799");
     localStorage.setItem("jr_sound","off");
     if(!localStorage.getItem("jr_seeded_demo")){
       localStorage.setItem("jr_seeded_demo","1");

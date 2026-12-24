@@ -15,16 +15,41 @@ var APP = {
   PLUS_PREVIEW: false
 };
 (function(){
-  try { var o = localStorage.getItem("tampo_base_override"); if (o && /^https:\/\/(jesusreels\.com|www\.jesusreels\.com|jr\.vumda\.workers\.dev|tampo-live\.vumda\.workers\.dev)\/?$/.test(o)) APP.BASE = o.replace(/\/$/, "");   /* TA-50: allowlisted hosts only */ } catch (e) {}
+  try { var o = localStorage.getItem("jr_base_override"); if (o && /^https:\/\/(jesusreels\.com|www\.jesusreels\.com|jr\.vumda\.workers\.dev|tampo-live\.vumda\.workers\.dev)\/?$/.test(o)) APP.BASE = o.replace(/\/$/, "");   /* TA-50: allowlisted hosts only */ } catch (e) {}
   APP.WS = APP.BASE.replace(/^http/, "ws");
   APP.PRIVACY = APP.BASE + "/privacy";
   /* English only (owner, Dec 16 2026): no Tagalog UI, no saved-language or device-locale switch. */
-  window.__TAMPO_LANG = "en";
+  window.__JR_LANG = "en";
   document.documentElement.lang = "en";
-  try { localStorage.removeItem("tampo_lang"); } catch (e) {}
+  try { localStorage.removeItem("jr_lang"); } catch (e) {}
 })();
 /* TA-22: Healing Room hidden for now (APP.HEALING_ROOM=false). Old Healing Room links (?room=, ?tab=room, #room) fall back to Reels. */
 (function(){ if(APP.HEALING_ROOM){ document.documentElement.classList.add("jr-room-on"); return; }
   try{ var q=new URLSearchParams(location.search), h=(location.hash||"").toLowerCase();
     if(q.has("room")||q.get("tab")==="room"||q.get("view")==="room"||h==="#room"||h.indexOf("#room")===0||h==="#/room"){ q.delete("room"); if(q.get("tab")==="room") q.delete("tab"); if(q.get("view")==="room") q.delete("view");
       var qs=q.toString(); history.replaceState(history.state, "", location.pathname+(qs?"?"+qs:"")); } }catch(e){} })();
+/* Build 1224c: storage keys renamed tampo_* -> jr_*. Copies any saved tampo_* value to its jr_* key once (old key kept),
+   and keeps both names in sync, so profiles, settings, reactions and circle data saved before the rename are never lost. */
+(function () {
+  try {
+    var P = Storage.prototype, g = P.getItem, s = P.setItem, rm = P.removeItem;
+    var toNew = function (k) { return "jr_" + k.slice(6); }, toOld = function (k) { return "tampo_" + k.slice(3); };
+    var ls = window.localStorage;
+    var ks = []; for (var i = 0; i < ls.length; i++) ks.push(ls.key(i));
+    ks.forEach(function (k) { if (k && k.indexOf("tampo_") === 0 && g.call(ls, toNew(k)) === null) s.call(ls, toNew(k), g.call(ls, k)); });
+    ls.getItem = function (k) {
+      k = String(k); var v = g.call(this, k);
+      if (v === null && k.indexOf("jr_") === 0) v = g.call(this, toOld(k));
+      else if (v === null && k.indexOf("tampo_") === 0) v = g.call(this, toNew(k));
+      return v;
+    };
+    ls.setItem = function (k, v) {
+      k = String(k); s.call(this, k, v);
+      try { if (k.indexOf("jr_") === 0) s.call(this, toOld(k), v); else if (k.indexOf("tampo_") === 0) s.call(this, toNew(k), v); } catch (e) {}
+    };
+    ls.removeItem = function (k) {
+      k = String(k); rm.call(this, k);
+      try { if (k.indexOf("jr_") === 0) rm.call(this, toOld(k)); else if (k.indexOf("tampo_") === 0) rm.call(this, toNew(k)); } catch (e) {}
+    };
+  } catch (e) {}
+})();

@@ -1,4 +1,4 @@
-/* Tampo shared Bible data + Buddy reply logic. Used by the app (classic script, globals) AND the Worker (scripts/gen-core.mjs wraps it as an ES module). Bible-100%. */
+/* JesusReels shared Bible data + Buddy reply logic. Used by the app (classic script, globals) AND the Worker (scripts/gen-core.mjs wraps it as an ES module). Bible-100%. */
 
 /* 6 meter bands, 20 levels each */
 var BANDS = [
@@ -102,22 +102,22 @@ var PRAYER = {
 
 var T = {
  en:{sub:"You're not alone.",mq:"What's your level today?",today:"Today",todaySub:"Verse of the Day • Morning Prayer • 30 sec",chat:"Chat",share:"Share Result",send:"Send",ph:"Tell me what's on your heart…",trust:"Your chats stay on your phone",statusSleep:"Sleeping",statusOn:"Online - Ready",aiSoon:"AI - Coming Soon",aiOn:"AI - Online",
-  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Move the Tampo Meter above, or choose a topic.",cheer:"Cheer Me Up",warf:"Spiritual Warfare",
+  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Move the Mood Meter above, or choose a topic.",cheer:"Cheer Me Up",warf:"Spiritual Warfare",
   bTalk:"Talk About This Level",bPray:"Prayer",bVerse:"Verse for This Level",mShare:"Share Result",mPrayer:"Prayer",mVerse:"Verse",
   morning:"Morning Prayer • 30 sec",morningT:"Morning Prayer",amen:"Amen",close:"Close",copy:"Copy text",copied:"Copied!",nat:"Share…",
-  streak:"Day {n} - Check your tampo level today",footer:"JesusReels - 100% Based on the Bible",shareCopy:"I'm {n}/120 Today - {ref} - JesusReels",
+  streak:"Day {n} - Check your mood level today",footer:"JesusReels - 100% Based on the Bible",shareCopy:"I'm {n}/120 Today - {ref} - JesusReels",
   talkMsg:"Talk About This Level",prayMsg:"Prayer",verseMsg:"Verse for This Level",
-  scan:"Tampo level {n}/120 — {l}. Whatever this level feels like, you are not alone. What would you like to do?",
+  scan:"Mood level {n}/120 — {l}. Whatever this level feels like, you are not alone. What would you like to do?",
   scanCheer:"You're doing great, keep smiling! 🌈",
   pray:"Pray",declare:"Declare",forgive:"Forgive",warfNote:"⚔️ Spiritual Warfare: tampo can be a spiritual battle, not against a person. Choose: Pray • Declare • Forgive",cheerIntro:"Here's some joy for you! 🌈",
   verseWord:"Verse",stepWord:"One small step",talkComfort:"God meets you right at this level, wherever it is."},
  tl:{sub:"Hindi ka nag-iisa.",mq:"Anong level ka ngayon?",today:"Ngayon",todaySub:"Verse Ngayong Araw • Panalangin sa Umaga • 30 seg",chat:"Chat",share:"I-share ang Resulta",send:"Ipadala",ph:"Sabihin mo kung ano ang nasa puso mo…",trust:"Nasa phone mo lang ang chats mo",statusSleep:"Sleeping",statusOn:"Online - Ready",aiSoon:"AI - Coming Soon",aiOn:"AI - Online",
-  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Galawin ang Tampo Meter sa itaas, o pumili ng paksa.",cheer:"Pasayahin Ako",warf:"Spiritual Warfare",
+  welcomeT:"Kamusta? Anong level ka ngayon?",welcomeS:"Galawin ang Mood Meter sa itaas, o pumili ng paksa.",cheer:"Pasayahin Ako",warf:"Spiritual Warfare",
   bTalk:"Pag-usapan ang Level na Ito",bPray:"Panalangin",bVerse:"Verse para sa Level na Ito",mShare:"I-share ang Resulta",mPrayer:"Panalangin",mVerse:"Verse",
   morning:"Panalangin sa Umaga • 30 seg",morningT:"Panalangin sa Umaga",amen:"Amen",close:"Isara",copy:"Kopyahin",copied:"Nakopya!",nat:"I-share…",
-  streak:"Araw {n} - I-check ang tampo level mo ngayon",footer:"JesusReels - 100% Based on the Bible",shareCopy:"Ako ay {n}/120 Ngayon - {ref} - JesusReels",
+  streak:"Araw {n} - I-check ang mood level mo ngayon",footer:"JesusReels - 100% Based on the Bible",shareCopy:"Ako ay {n}/120 Ngayon - {ref} - JesusReels",
   talkMsg:"Pag-usapan ang Level na Ito",prayMsg:"Panalangin",verseMsg:"Verse para sa Level na Ito",
-  scan:"Tampo level {n}/120 — {l}. Anuman ang pakiramdam ng level na ito, hindi ka nag-iisa. Ano ang gusto mong gawin?",
+  scan:"Mood level {n}/120 — {l}. Anuman ang pakiramdam ng level na ito, hindi ka nag-iisa. Ano ang gusto mong gawin?",
   scanCheer:"Ang galing mo, smile lang! 🌈",
   pray:"Manalangin",declare:"Ipahayag",forgive:"Magpatawad",warfNote:"⚔️ Spiritual Warfare: puwedeng espirituwal na laban ang tampo, hindi laban sa isang tao. Pumili: Manalangin • Ipahayag • Magpatawad",cheerIntro:"Heto ang kaunting saya para sa iyo! 🌈",
   verseWord:"Verse",stepWord:"Isang maliit na hakbang",talkComfort:"Sasalubungin ka ng Diyos sa level na ito, nasaan ka man."}

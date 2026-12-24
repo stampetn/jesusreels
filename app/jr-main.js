@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1224b", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1224c", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1118,6 +1118,12 @@
   var CATID = {}, CATPEND = {};
   function aliasIds(v) {
     var ids = [v.id];
+    if (v && v.type === "clip") {   /* Build 1224c: the same Series part is saved as s:<sid>:<i> (Series page / shared link) or cs:/bs:<sid>:<i> (Reels feed). Same series + same part index only; different parts never merge. */
+      var pm = /^(s|cs|bs):(.+):(\d+)$/.exec(String(v.id || ""));
+      if (pm) ["s", "cs", "bs"].forEach(function (pre) { var k = pre + ":" + pm[2] + ":" + pm[3]; if (ids.indexOf(k) < 0) ids.push(k); });
+      if (v.sid != null && v.n) ["s", "cs", "bs"].forEach(function (pre) { var k2 = pre + ":" + v.sid + ":" + ((v.n | 0) - 1); if (ids.indexOf(k2) < 0) ids.push(k2); });
+      return ids;
+    }
     if (!v || v.type === "clip" || v.isMusicShort || !/^[\w-]{11}$/.test(v.v || "")) return ids;
     var vid = v.v;
     [vid, "yt:" + vid, "yt_" + vid, "seed_" + vid, "kid:" + vid, "teen:" + vid, "music:" + vid, "mt:" + vid].forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
@@ -1132,6 +1138,12 @@
   function sumOver(map, v, field) { if (!map) return 0; var n = 0; aliasIds(v).forEach(function (k) { var x = map[k]; if (x) n += field ? (x[field] | 0) : (x | 0); }); return n; }
   function scoreOf(v) { return { up: sumOver(D.votes && D.votes.scores, v, "up"), down: sumOver(D.votes && D.votes.scores, v, "down") }; }
   function amenCount(v) { var c = sumOver(D.amens, v); return Math.max(c, S.am[v.id] || 0); }
+  /* Build 1224c: hide YouTube hashtags (#shorts, #jesus ...) when a title is shown. Display only; stored titles are unchanged. */
+  function dispTitle(t) {
+    t = String(t == null ? "" : t);
+    var out = t.replace(/(^|[\s|\-\u2013\u2014(\[])#[^\s#|]+/g, "$1").replace(/[\s|\-\u2013\u2014]+$/, "").replace(/\s{2,}/g, " ").trim();
+    return out || t;
+  }
   function amenLabel(v) { var n = amenCount(v); return n ? fmtCount(n) : "Amen"; }
   function fmtCount(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
   function refreshRails() {
@@ -1139,7 +1151,7 @@
       var v = PL.items[slideIndex(sl)]; if (!v || !sl.querySelector(".rail")) return;
       var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id];
       var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
-      var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Down"; }
+      var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Not interested"; dnb.parentNode.classList.toggle("ni", !dnc); }
       var a = sl.querySelector('.rb[data-a="amen"] span'); if (a) a.textContent = amenLabel(v);
       var h = sl.querySelector('.helped-btn'); if (h) { var hOn = !!(S.helped && S.helped[v.id]), hn = sumOver(D.helped, v), hc = hn + (hOn && !hn ? 1 : 0); h.textContent = "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
     });
@@ -1150,7 +1162,7 @@
     return '<div class="rail">' +
       '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + amenLabel(v) + "</span></button>" +
       '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
-      '<button class="rb down' + (dn ? " on" : "") + '" data-a="down" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Down") + "</span></button>" +
+      '<button class="rb down' + (dn ? " on" : "") + (dnc ? "" : " ni") + '" data-a="down" aria-label="Not interested" title="Not interested" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Not interested") + "</span></button>" +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i>🔖</i><span>Save</span></button>' +
       '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
       '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button>" +
@@ -1266,7 +1278,7 @@
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
     return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + seriesBar + railHTML(v) +
-      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(v.t) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
+      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
   }
   function render(items, start, keepFs) {
     setTimeout(tuneVerses, 60);
@@ -1375,6 +1387,8 @@
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
     leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
+    /* Build 1224c: after the first swipe on Reels, fold the topic pills away to clear the screen; the slim "Topics" button brings them back. */
+    if (!PL.ctx && i > 0 && curTab === "reels") { document.body.classList.add("lanes-collapsed"); }
     if (PL.ctx) syncLane();
     if (!v || v.type === "vibe" || v.type === "end") { if (PL.pip) pipEnd(true); return; }
     PL.t0 = Date.now();
@@ -1947,7 +1961,7 @@
     save();
     sl.querySelector(".rb.up").classList.toggle("on", nd === 1); sl.querySelector(".rb.down").classList.toggle("on", nd === -1);
     postJSON("vote", { did: DID + ":" + P.id, id: v.id, dir: nd }).then(function (r) {
-      if (r && r.ok) { D.votes.scores[v.id] = { up: r.up, down: r.down }; var s = sl.querySelector(".rb.up span"); var sc2 = scoreOf(v); if (s) s.textContent = sc2.up ? fmtCount(sc2.up) : "Up"; var sd = sl.querySelector(".rb.down span"); if (sd) sd.textContent = sc2.down ? fmtCount(sc2.down) : "Down"; }
+      if (r && r.ok) { D.votes.scores[v.id] = { up: r.up, down: r.down }; var s = sl.querySelector(".rb.up span"); var sc2 = scoreOf(v); if (s) s.textContent = sc2.up ? fmtCount(sc2.up) : "Up"; var sd = sl.querySelector(".rb.down span"); if (sd) sd.textContent = sc2.down ? fmtCount(sc2.down) : "Not interested"; }
     });
     if (nd === 1) { toast("👍 Upvoted · more like this"); if (!PL.ctx && S.lane === "foryou") refreshTail(); }
     if (nd === -1) { toast("👎 Hidden for " + P.name); setTimeout(function () { if (PL.active === i) goTo(i + 1); }, 350); }
@@ -2517,6 +2531,8 @@
       '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>' +
       (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap for English">🇵🇭 Tagalog ✓</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
   }
+  (function () { var lb = $("#lanesBar"); if (!lb) return; var tb = document.createElement("button"); tb.type = "button"; tb.id = "lanesToggle"; tb.className = "lanes-toggle"; tb.setAttribute("aria-label", "Show topics"); tb.textContent = "\u2630 Topics";
+    tb.addEventListener("click", function () { document.body.classList.remove("lanes-collapsed"); }); lb.appendChild(tb); })();
   $("#lanes").addEventListener("click", function (e) {
     if (e.target.closest("[data-rbbrowse]")) { openReelBrowse(); return; }
     if (e.target.closest("[data-tlchip]")) {   /* TA-86 item 2 */
@@ -2733,11 +2749,11 @@
     if (pick === "ph") {
       body = '<div class="mt-ph-head"><b>🇵🇭 Philippines Churches</b><span>CCF · The Feast · Bradford Church Cebu · Knox UMC</span></div>' +
         lvRow("🔴 Live Now", phLive, false, "ph-live", "", D.liveFetchedAt ? "No verified Philippine church is live right now · latest full Sunday services are below" : "Checking…") +
-        lvRow("⛪ Latest Sunday Services", phRep, true, "ph-sunday", "", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "");
+        lvRow("⛪ Latest Sunday Services", phRep, true, "ph-sunday", "", D.liveFetchedAt ? sundayEmptyNote() : "");
     } else if (pick === "now") {
       body = lvRow("🔴 Live Now", feat, false, "live-now", "", noneLive) + (feat.length ? "" : lvRow("⛪ Latest Sunday Services", enRep, true, "sunday", ""));
     } else if (pick === "sunday") {
-      body = lvRow("⛪ Latest Sunday Services", enRep, true, "sunday", "", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "Loading…");
+      body = lvRow("⛪ Latest Sunday Services", enRep, true, "sunday", "", D.liveFetchedAt ? sundayEmptyNote() : "Loading…");
     } else if (pick === "churches") {
       var cc = lvChurches(feat, enRep);
       body = cc.length ? '<section class="shelf pv-shelf pv-gridsec" data-shelf="churches"><div class="pv-rh"><h4>⛪ Verified Churches</h4><span class="pv-count">' + cc.length + '</span></div><div class="pv-grid lv-grid">' + cc.join("") + "</div></section>" : '<div class="live-empty">Verified churches are loading…</div>';
@@ -2762,7 +2778,7 @@
       var churches = lvChurches(feat, enRep);
       body = (hero ? lvHeroHTML(heroList) : "") +
         lvRow("🔴 Live Now", liveRow, false, "live-now", feat.length > 1 ? "now" : "", feat.length ? "" : noneLive) +
-        lvRow("⛪ Latest Sunday Services", sunRow, true, "sunday", "sunday", D.liveFetchedAt ? "Latest Sunday services are refreshing — check back in a moment 🙏" : "") +
+        lvRow("⛪ Latest Sunday Services", sunRow, true, "sunday", "sunday", D.liveFetchedAt ? sundayEmptyNote() : "") +
         (churches.length ? '<section class="shelf pv-shelf" data-shelf="churches"><div class="pv-rh"><h4>⛪ Verified Churches</h4><button class="pv-see" type="button" data-livef="churches">See all <span aria-hidden="true">›</span></button></div><div class="shelf-row pv-row">' + churches.join("") + "</div></section>" : "");
     }
     var html = bar + '<div class="pv-body">' + head + body + "</div>";
@@ -2814,6 +2830,8 @@
       '<div class="th lt-thumb">' + thumbImgHTML(x.v || x.id || x.thumb, "th-img", false) + badge + '<span class="pv-play" aria-hidden="true">▶</span></div>' +
       '<div class="t">' + esc(x.author || x.a || "Church") + '</div><div class="c">' + esc(x.title || x.t || "Church Service") + "</div></button>";
   }
+  /* Build 1224c: never leave "Latest Sunday Services" stuck on "refreshing" after the list has loaded */
+  function sundayEmptyNote() { return D.liveFetchedAt ? (D.verifiedReplays && D.verifiedReplays.length ? "The latest Sunday services are featured above 🙏" : "No Sunday services are available right now. Please check back later 🙏") : ""; }
   function lvRow(title, items, isReplay, key, see, note) {
     if (!items.length && !note) return "";
     return '<section class="shelf pv-shelf" data-shelf="' + esc(key) + '"><div class="pv-rh"><h4>' + title + "</h4>" + (see ? '<button class="pv-see" type="button" data-livef="' + see + '">See all <span aria-hidden="true">›</span></button>' : "") + "</div>" +
@@ -3007,8 +3025,7 @@
     pick = fzRotate(pick.slice(0, Math.max(12, same.length)), "byw|" + src.id, 10);
     if (pick.length < 3) return "";
     var t = String(src.title || "").replace(/\s*\(\d{4}\)\s*$/, "");
-    if (t.length > 34) t = t.slice(0, 32).replace(/\s+\S*$/, "") + "…";
-    return pvRow("Because You Watched " + t, pick, { key: "because-watched" });
+        return pvRow("Because You Watched " + t, pick, { key: "because-watched" });
   }
   function fzEngine(C, tier) {
     var mood = fzMood(), wk = fzWeek(), nwk = fzWeek(null, 1);
@@ -3524,7 +3541,7 @@
     }
     var vCard = sv ? '<button class="sr-verse" type="button" data-sr-ref="' + esc(sv.ref) + '"><div class="srv-k">📖 Scripture for ' + esc(sv.label) + '</div><div class="srv-t">“' + esc(sv.text) + '”</div><div class="srv-r">' + esc(sv.ref) + ' · Read chapter ›</div></button>' : "";
     el.innerHTML = tlSec + vCard + (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
-      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + (dmSeriesOf(v.sid) && v.m > 1 ? v.m - 1 : v.m) : "") + "</span></div></button>"; }).join("") : "") ||
+      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + (dmSeriesOf(v.sid) && v.m > 1 ? v.m - 1 : v.m) : "") + "</span></div></button>"; }).join("") : "") ||
       "";
   }
   var searchHits = [];
@@ -3853,7 +3870,7 @@
     return it;
   }
   function liveRowHTML(v, i) {
-    return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + "</span></div></button>";
+    return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>";
   }
   function addLive(d, seq) {
     if (seq !== SQ.seq) return 0;
@@ -3912,7 +3929,7 @@
     el.insertAdjacentHTML("beforeend", '<div class="sr-fallback"><div class="sr-fb-h">No exact match for “' + esc(SQ.q) + '” — try these related videos or topics</div>' +
       '<div class="chips sr-fb-chips">' + topics.map(function (t) { return '<button type="button" data-sq="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>" +
       (P.kids ? "" : '<button class="addch-btn sr-addch" type="button"><b>➕ Add a Channel or Preacher</b><span>Looking for a pastor or ministry we don\'t have yet? Suggest them</span></button>') +
-      (picks.length ? '<h5>Related videos</h5>' + picks.map(function (v, i) { return '<button class="rrow" type="button" data-pick="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(v.t) + "</b><span>" + esc(v.a) + "</span></div></button>"; }).join("") : "") + "</div>");
+      (picks.length ? '<h5>Related videos</h5>' + picks.map(function (v, i) { return '<button class="rrow" type="button" data-pick="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>"; }).join("") : "") + "</div>");
   }
   function watchMore() {
     var s = $("#results .sr-more"); if (!s) return;
@@ -4067,7 +4084,7 @@
   function sharedRepaint(v) {
     var el = sharedSlide(v); if (!el) return;
     var cap = el.querySelector(".cap"); if (!cap) return;
-    var ttl = cap.querySelector(".ttl"); if (ttl) ttl.textContent = v.t || "";
+    var ttl = cap.querySelector(".ttl"); if (ttl) ttl.textContent = dispTitle(v.t || "");
     var who = cap.querySelector(".who");
     if (v.a && who && who.tagName !== "BUTTON") {
       var tier = v.tier === 1 ? '<span class="tier t1">TOP</span>' : "";
@@ -5273,7 +5290,7 @@
       '<span class="cp-tx"><b>' + esc(x.t || "") + '</b><small>' + esc(x.a || "") + '</small></span></button>';
   }
   function cpPickHTML(p, qi, pi) {
-    return '<button class="cp-pick" type="button" data-cp-q="' + qi + '" data-cp-p="' + pi + '"><img alt="" loading="lazy" src="' + esc(p.thumb || thumbOf(p.v)) + '"><span><b>' + esc(p.t || "") + '</b><small>' + esc((p.kind === "series" ? "Series · " : p.kind === "music" ? "Music · " : "") + (p.a || "")) + '</small></span><i aria-hidden="true">▶</i></button>';
+    return '<button class="cp-pick" type="button" data-cp-q="' + qi + '" data-cp-p="' + pi + '"><img alt="" loading="lazy" src="' + esc(p.thumb || thumbOf(p.v)) + '"><span><b>' + esc(dispTitle(p.t || "")) + '</b><small>' + esc((p.kind === "series" ? "Series · " : p.kind === "music" ? "Music · " : "") + (p.a || "")) + '</small></span><i aria-hidden="true">▶</i></button>';
   }
   function cpQaHTML(it, qi) {
     var v = it.verse || {};
@@ -5293,7 +5310,7 @@
         '<form id="cpForm" class="cp-form" autocomplete="off"><input id="cpInput" type="text" maxlength="160" placeholder="e.g. Bible verse for anxiety" aria-label="Your question" enterkeyhint="send"><button type="submit" id="cpSend">Ask</button></form>' +
         '<div class="cp-prompts">' + CP_PROMPTS.map(function (t) { return '<button type="button" data-cp-prompt="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
         '<div id="cpMsg" class="cp-msg" role="status" aria-live="polite"></div></section>';
-      var qa = d ? (d.qa || []) : [];
+      var qa = d ? (d.qa || []).filter(function (x) { return !/^\s*["\u201c]?\s*test\s*["\u201d]?\s*[.!?]*\s*$/i.test(String((x && x.q) || "")); }) : [];   /* Build 1224c: hide the public "Test" post (data kept on the server) */
       html += '<h4 class="cp-sec">Shared Discoveries</h4>' + (qa.length ? qa.map(cpQaHTML).join("") : '<div class="cp-empty">' + (d ? "No questions yet. Be the first to ask 🙏" : "Loading…") + '</div>');
     }
     var disc = d ? (d.discoveries || []) : [];
@@ -5369,7 +5386,11 @@
   /* TA-86 item 11: visitors from jesusreels.com/ land straight in a playing Reel (last adult profile, or Dad); never auto-opens Kid Mode */
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
   else if (LAND) choose(defaultAdultProfile());
-  else showPicker(false);
+  else {
+    /* Build 1224c: return visits open straight into the last profile (Switch profile stays in the top bar). The picker still shows on the first visit and whenever a Parent PIN is on. */
+    var lastP = null; try { var lid = LS.get("jrm_last", ""); lastP = lid ? profiles.find(function (p) { return p.id === lid; }) : null; } catch (e) {}
+    if (lastP && !pinEnabled()) choose(lastP); else showPicker(false);
+  }
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 
   (function () {

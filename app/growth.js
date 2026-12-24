@@ -375,7 +375,7 @@
       '<button type="button" data-gr-h="share">📣 Share with a Friend</button>' +
       '<button type="button" class="gr-h-later" data-gr-h="later">Not Now</button></div>';
     c.dataset.review = canReview ? "1" : "";
-    document.body.appendChild(c);
+    ($("#main") || document.body).appendChild(c);
     setTimeout(function () { if (c.parentNode && !c.dataset.acted) c.remove(); }, 20000);
   }
   document.addEventListener("click", function (e) {
@@ -432,6 +432,7 @@
     var until = Number(lsGet("jrg_hs_until") || 0) || 0;
     if (until && Date.now() < until) return false;
     if (isStandalone() && (!pushSupported() || (window.Notification && Notification.permission !== "default"))) return false;
+    if (isStandalone()) return false;   /* Build 1224c: notifications are not configured yet, so never promise them */
     return true;
   }
   function firstReelPlaying() {
@@ -451,9 +452,9 @@
     if (!hsAllowed() || !firstReelPlaying()) return;
     hsShown = true;
     var c = document.createElement("div"); c.id = "grHome"; c.className = "gr-home"; c.setAttribute("role", "status");
-    var label = isStandalone() ? "🔔 Get gentle notifications" : "📲 Add to Home Screen and get notified";
+    var label = isStandalone() ? "🔔 Get gentle notifications" : "📲 Add to Home Screen";   /* Build 1224c: no notification promise until notifications actually work */
     c.innerHTML = '<button type="button" class="gr-home-main" data-gr-hs="go">' + label + '</button><button type="button" class="gr-home-x" data-gr-hs="later" aria-label="Not now">✕</button>';
-    document.body.appendChild(c);
+    ($("#main") || document.body).appendChild(c);
     try { var lb = $("#lanesBar"), top = 0; if (lb) { var lr = lb.getBoundingClientRect(); if (lr.bottom > 0) top = lr.bottom; }
       var lane = $("#seriesLane"); if (lane && !lane.classList.contains("hidden")) { var sr = lane.getBoundingClientRect(); if (sr.bottom > top) top = sr.bottom; }   /* series mode: sit below the episode strip */
       if (top) c.style.top = Math.round(top + 10) + "px"; } catch (e) {}
@@ -481,7 +482,7 @@
       if (card) { var a = document.createElement("a"); a.href = GET_URL; a.target = "_blank"; a.rel = "noopener"; a.className = "gr-b-keep gr-a2hs-ok"; a.style.display = "inline-block"; a.style.marginLeft = "6px"; a.textContent = "\u2b07 Get Android App"; card.appendChild(a); }
       return;
     }
-    if (IS_IOS) { hsSteps("Open JesusReels from the new Home Screen icon. You can turn on gentle notifications there."); return; }
+    if (IS_IOS) { hsSteps("Open JesusReels from the new Home Screen icon."); return; }
     hsSteps("");
   });
   /* iPhone: when opened from the Home Screen icon, offer the one notification ask (only if push is configured) */
@@ -491,6 +492,76 @@
     pushKeyCheck(function (key) { if (!key || !hsAllowed()) return; hsShown = false; hsShow(); });
   }
   setInterval(function () { try { if (!hsShown && firstReelPlaying()) { if (IS_IOS && isStandalone()) hsStandaloneAsk(); else hsShow(); } if (kidsNow()) hsRemove(); var st0 = st(); if ($("#grHome") && st0 && st0.tab !== "reels") hsRemove(); } catch (e) {} }, 1500);   /* hide off the Reels tab (it covered the Search box) */
+  /* ---------- Build 1224c: gentle daily moment - today's verse + one moving pick, once per day, docked under the top bar (never over the video, verse or title) ---------- */
+  function dmDay() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
+  var dmTried = false;
+  function dmPick(cb) {
+    fetch("community-series.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var list = (d && d.series) || [];
+      var pool = [];
+      list.forEach(function (sx) {
+        if (!sx || !Array.isArray(sx.episodes) || sx.audience === "kids") return;
+        sx.episodes.forEach(function (e, i) { if (e && e.v && e.verse && e.verse.ref) pool.push({ sid: sx.id, part: i + 1, t: e.t || sx.title, a: sx.channel || e.a || "" }); });
+      });
+      if (!pool.length) return cb(null);
+      var day = dmDay(), h = 2166136261; for (var k = 0; k < day.length; k++) { h ^= day.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
+      cb(pool[h % pool.length]);
+    }).catch(function () { cb(null); });
+  }
+  function escH(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
+  function dmShow() {
+    if (dmTried || kidsNow() || !inApp()) return;
+    var s0 = st(); if (!s0 || s0.tab !== "reels" || s0.series) return;
+    if (sharedLinkOpen()) { return; }
+    if (lsGet("jrg_daily_" + dmDay())) { dmTried = true; return; }
+    if (!firstReelPlaying()) return;
+    dmTried = true;
+    dmPick(function (pick) {
+      if (kidsNow()) return;
+      var v = todayVerse();
+      var clean = function (t) { return String(t || "").replace(/(^|[\s|\-\u2013\u2014(\[])#[^\s#|]+/g, "$1").replace(/\s{2,}/g, " ").trim(); };
+      var c = document.createElement("div"); c.id = "jrDaily"; c.className = "jr-daily"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Today on JesusReels");
+      c.innerHTML = '<div class="jr-daily-h"><b>\u2600\uFE0F Today on JesusReels</b><button type="button" class="jr-daily-x" data-dm="close" aria-label="Close">\u2715</button></div>' +
+        '<div class="jr-daily-v">\u201C' + escH(v.text) + '\u201D <span>' + escH(v.ref) + '</span></div>' +
+        (pick ? '<button type="button" class="jr-daily-pick" data-dm="pick">\u25B6 Today\u2019s pick: ' + escH(clean(pick.t)) + (pick.a ? ' <small>\u00B7 ' + escH(pick.a) + '</small>' : '') + '</button>' : '');
+      c._pick = pick;
+      ($("#main") || document.body).appendChild(c);
+      lsSet("jrg_daily_" + dmDay(), "1");
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-dm]"); if (!b) return;
+    var c = $("#jrDaily"); if (!c) return;
+    if (b.dataset.dm === "pick" && c._pick && window.JRM && JRM.openSeries) { var pk = c._pick; c.remove(); try { JRM.openSeries(pk.sid, pk.part - 1); } catch (er) {} return; }
+    c.remove();
+  });
+  setInterval(function () { try { dmShow(); var c = $("#jrDaily"), s1 = st(); var fd = $("#feed"); if (c && (kidsNow() || (s1 && s1.tab !== "reels") || (fd && fd.clientHeight && fd.scrollTop > fd.clientHeight * 0.5))) c.remove();   /* the daily moment steps aside after the first swipe */ } catch (e) {} }, 1800);
+
+  /* ---------- Build 1224c: dock strip - daily moment / Home Screen banner / Rate card sit between the topic pills and the Reels ---------- */
+  var dockLast = "";
+  function dockSync() {
+    var main = $("#main"); if (!main) return;
+    var dock = $("#jrDock");
+    if (!dock) { dock = document.createElement("div"); dock.id = "jrDock"; main.appendChild(dock); }
+    var d = $("#jrDaily"), h = $("#grHome"), hp = $("#grHappy");
+    if (d && h) h.style.display = "none"; else if (h && h.style.display === "none") h.style.display = "";   /* one prompt at a time: daily moment first */
+    [d, h, hp].forEach(function (el) { if (el && el.parentNode !== dock) dock.appendChild(el); });
+    var on = !!(dock.children.length) && document.body.classList.contains("on-reels");
+    var lb = $("#lanesBar"); var lh = lb && lb.offsetParent !== null ? lb.offsetHeight : 0;
+    document.body.style.setProperty("--lanes-h", lh + "px");
+    var feed0 = $("#feed"); var hBefore = feed0 ? feed0.clientHeight : 0;
+    document.body.classList.toggle("jr-docked", on);
+    var dh = on ? dock.offsetHeight : 0;
+    document.body.style.setProperty("--jr-dock", dh + "px");
+    var sig = on + ":" + dh + ":" + lh;
+    if (sig !== dockLast) {
+      dockLast = sig;
+      var feed = $("#feed");
+      if (feed && feed.clientHeight) { var idx = Math.round(feed.scrollTop / (hBefore || feed.clientHeight)); requestAnimationFrame(function () { feed.scrollTop = idx * feed.clientHeight; feed._jrH = feed.clientHeight; try { window.dispatchEvent(new Event("resize")); } catch (e) {} }); }
+    }
+  }
+  setInterval(function () { try { dockSync(); } catch (e) {} }, 300);
+
   /* ---------- watchers ---------- */
   function tick() {
     syncProfileCard();

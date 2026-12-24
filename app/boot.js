@@ -2,7 +2,7 @@
 /* Android share target: JesusReels appears in the Share menu (Facebook, TikTok, YouTube...). A shared link opens Submit, prefilled. */
 var ShareIn = { init: function(){ var C=window.Capacitor, P_=C&&C.Plugins&&C.Plugins.CapacitorShareTarget; if(!P_||!P_.addListener) return;
   P_.addListener("shareReceived", function(e){ var all=[e&&e.title||""].concat((e&&e.texts)||[]).join(" "); var m=all.match(/https?:\/\/[^\s"'<>]+/i); if(!m){ toast(t("e_unsupported_link")); return; }
-    if(Onboard.needed()){ lsSet("tampo_onb",{ts:Date.now(),who:"share"}); var o=document.getElementById("onb"); if(o) o.remove(); }
+    if(Onboard.needed()){ lsSet("jr_onb",{ts:Date.now(),who:"share"}); var o=document.getElementById("onb"); if(o) o.remove(); }
     switchTab("watch"); }); } };   /* Build 9: shared links no longer open the removed submit sheet */
 /* Test builds: gentle "new version" banner. Android app only (the web preview always runs the newest files). Never shown in Family Safe Mode. */
 var Upd = { init: function(){
@@ -19,7 +19,7 @@ Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHo
   if(P.lastLv){ level=clamp(P.lastLv); if($("#range")) $("#range").value=level; }
   updateMeter(); drawHeader(); drawBuddy();
   var rg=$("#range"); if(rg) rg.addEventListener("input",function(){ level=clamp(rg.value); updateMeter(); scheduleScan(); });
-  document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ lang="en"; try{ localStorage.setItem("tampo_lang",lang); }catch(e){} applyLang(); }); });
+  document.querySelectorAll("#lang button").forEach(function(b){ b.addEventListener("click",function(){ lang="en"; try{ localStorage.setItem("jr_lang",lang); }catch(e){} applyLang(); }); });
   document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click",function(){ var tb=b.getAttribute("data-tab"); /* Dec 17: Reels tab while on Reels = pause / play */ if(tb==="watch" && curTab==="watch" && window.Watch && Watch.tabTogglePlay && Watch.tabTogglePlay()) return; switchTab(tb); try{ Watch.syncTabPP(); }catch(e){} }); });
   if($("#hdrAv")) $("#hdrAv").addEventListener("click",function(){ var n=$("#hdrAv"); n.classList.remove("tapb"); void n.offsetWidth; n.classList.add("tapb"); var v=verseTxt(pick(CHEER)); toast("📖 "+v.ref+" “"+v.text+"”"); });
   if($("#shopBtn")) $("#shopBtn").addEventListener("click",function(){ Shop.open(); });
@@ -29,7 +29,7 @@ Object.assign(S.tl,{ updAvail:"May bagong version, i-tap para i-download", updHo
   var lastFlag=null; setInterval(function(){ var f=Circle.safeFlag(); if(lastFlag!==null&&f!==lastFlag){ Circle.sendMode(); if(curTab==="circle") Circle.render(); } lastFlag=f; }, 15000);
   loadLessons().then(function(){
     applyLang(); checkBadges(); Circle.init(); drawHome();
-    if(Onboard.needed()) lsSet("tampo_onb",{ts:Date.now(),who:"auto"});   /* Build 9: no intro/age wall; the app opens straight into the reels */
+    if(Onboard.needed()) lsSet("jr_onb",{ts:Date.now(),who:"auto"});   /* Build 9: no intro/age wall; the app opens straight into the reels */
     ShareIn.init(); setTimeout(Upd.init,2500);
   
   }).catch(function(e){ console.error(e); applyLang(); });

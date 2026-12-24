@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_bg">#091C3C</color>
-    <color name="tampo_navy">#0A1230</color>
+    <color name="jr_navy">#0A1230</color>
     <color name="colorAccent">#27D9FF</color>
-    <color name="tampo_bar">#070B1C</color>
+    <color name="jr_bar">#070B1C</color>
 </resources>

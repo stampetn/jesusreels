@@ -9,7 +9,7 @@ Object.assign(S.en,{ wTitle:"Buddy Watch", wTag:"Watch with a purpose.", chAll:"
   e_unsupported_link:"Only TikTok, YouTube or public Facebook video links.", e_facebook_not_public:"We couldn't open that Facebook video. Is it public?", fbHint:"Got this from Facebook? If it's a TikTok repost, paste the original TikTok link instead so the creator gets the credit. 🙏",
   rx_amen:"Amen", rx_pray:"Praying", rx_bless:"Blessed", rx_heart:"Heart", tkT:"Takeaways", tkPh:"What did God show you? (140 max)", tkSend:"Share", tkNone:"No takeaways yet. Be the first!", tkSafe:"Takeaways are hidden in Family Safe Mode.", e_too_long:"Keep it to 140 characters.", e_blocked_words:"Please keep it kind (no bad words, links or personal info).", e_already_shared:"You already shared a takeaway here.", e_empty:"Write something first.",
   block:"Block", blocked:"Blocked. You won't see their takeaways.", buddySays:"Buddy", tapMore:"tap for more", fbFail:"This Facebook video can't play inside the app.", fbOpen:"Watch on Facebook", fbTrouble:"Not loading?",
-  hiT:"Hi, I'm Buddy! 👋", hiB:"Swipe up for more videos. After a few, I'll pop in with a quick Bible question. Your Tampo Meter and lessons are one tap away below.", hiMeter:"📊 Meter", hiLearn:"📚 Lessons", hiGo:"Let's watch ▶" });
+  hiT:"Hi, I'm Buddy! 👋", hiB:"Swipe up for more videos. After a few, I'll pop in with a quick Bible question. Your Mood Meter and lessons are one tap away below.", hiMeter:"📊 Meter", hiLearn:"📚 Lessons", hiGo:"Let's watch ▶" });
 Object.assign(S.tl,{ wTitle:"Buddy Watch", wTag:"Manood nang may layunin", chAll:"✨ Para sa iyo", chToons:"🎨 Kingdom Swipe", chFamily:"🛡️ Listahan ng pamilya", wEmpty:"Wala pang video dito. Puwedeng magdagdag ang pamilya mo mula sa Circle tab.", wEmptyAll:"Parating na ang mga video. Habang naghihintay, heto ang Buddy card!",
   credit:"Creator", report:"I-report", verse:"Verse", sharedBy:"ibinahagi ni {n}", story:"Kuwento sa Bibliya: {s}", tapPlay:"I-tap para i-play",
   bcQuiz:"Buddy quiz", bcVerse:"Buddy verse", bcGame:"Memory mini game", bcStory:"Tanong sa kuwento", openLesson:"📖 Buksan ang lesson", amenXP:"Amen (+5 XP)", swipe:"Mag-swipe pataas ↑", genQ:"Anong salita ang kukumpleto sa verse?",
@@ -19,17 +19,17 @@ Object.assign(S.tl,{ wTitle:"Buddy Watch", wTag:"Manood nang may layunin", chAll
   e_unsupported_link:"TikTok, YouTube o pampublikong Facebook video lang.", e_facebook_not_public:"Hindi mabuksan ang Facebook video. Public ba ito?", fbHint:"Galing ba ito sa Facebook? Kung repost ito ng TikTok, i-paste ang orihinal na TikTok link para ma-credit ang creator. 🙏",
   rx_amen:"Amen", rx_pray:"Nagdarasal", rx_bless:"Pinagpala", rx_heart:"Puso", tkT:"Mga natutunan", tkPh:"Ano ang ipinakita sa iyo ng Diyos? (140 max)", tkSend:"Ibahagi", tkNone:"Wala pang natutunan dito. Ikaw na ang mauna!", tkSafe:"Nakatago ang mga natutunan sa Family Safe Mode.", e_too_long:"Hanggang 140 letra lang.", e_blocked_words:"Panatilihing mabait (walang mura, link o personal na info).", e_already_shared:"Nakapagbahagi ka na rito.", e_empty:"Magsulat muna.",
   block:"I-block", blocked:"Na-block. Hindi mo na makikita ang mga sinulat niya.", buddySays:"Buddy", tapMore:"i-tap para sa higit pa", fbFail:"Hindi mapatugtog ang Facebook video sa loob ng app.", fbOpen:"Panoorin sa Facebook", fbTrouble:"Ayaw mag-load?",
-  hiT:"Hi, ako si Buddy! 👋", hiB:"Mag-swipe pataas para sa iba pang video. Paminsan-minsan, may maikling tanong ako tungkol sa Bibliya. Isang tap lang ang Tampo Meter at lessons sa ibaba.", hiMeter:"📊 Meter", hiLearn:"📚 Lessons", hiGo:"Manood na ▶" });
+  hiT:"Hi, ako si Buddy! 👋", hiB:"Mag-swipe pataas para sa iba pang video. Paminsan-minsan, may maikling tanong ako tungkol sa Bibliya. Isang tap lang ang Mood Meter at lessons sa ibaba.", hiMeter:"📊 Meter", hiLearn:"📚 Lessons", hiGo:"Manood na ▶" });
 
 Object.assign(S.en,{ sndOff:"Tap for sound", sndOn:"Sound on" });
 Object.assign(S.tl,{ sndOff:"I-tap para sa tunog", sndOn:"May tunog" });
-var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel: lsGet("tampo_wch","all"), obs:null };
+var Watch = { feed:null, toons:null, items:[], active:-1, loaded:false, channel: lsGet("jr_wch","all"), obs:null };
 Watch.mode = function(){ if(Safe.on()) return Safe.cartoonsOnly() ? "cartoons" : "family"; return Watch.channel==="cartoons" ? "cartoons" : "all"; };
 Watch.fetchFeed = function(){
   var local = fetch("cartoons.json").then(function(r){ return r.json(); }).then(function(d){ Watch.toons=(d.userVideos||[]).concat(d.videos||[]).map(function(v){ return Object.assign({bundled:true},v); }); }).catch(function(){ Watch.toons=[]; });
-  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.taps||d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; Watch.hot=d.hot||[]; Watch.hotw=d.hotw||[]; lsSet("tampo_feed",d.videos.slice(0,120)); } }).catch(function(){});
+  var remote = fetch(apiUrl("/watch/api/feed")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.videos){ Watch.feed=d.videos; Watch.boostN=d.taps||d.boosts||Watch.boostN||{}; if(d.popular) Watch.popular=d.popular; if(d.lq) Watch.lq=d.lq; Watch.hot=d.hot||[]; Watch.hotw=d.hotw||[]; lsSet("jr_feed",d.videos.slice(0,120)); } }).catch(function(){});
   var clips = fetch(apiUrl("/watch/api/series/clips")).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&Array.isArray(d.clips)){ Watch.clipPromos=d.clips; lsSet("jr_clip_promos",d.clips); setTimeout(Watch.injectClips,1500); } }).catch(function(){});
-  return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("tampo_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
+  return Promise.all([local, remote, clips]).then(function(){ if(!Watch.feed) Watch.feed=lsGet("jr_feed",null); if(!Watch.clipPromos) Watch.clipPromos=lsGet("jr_clip_promos",[]); });
 };
 Watch.sources = function(){
   var m=Watch.mode(), all=(Watch.feed&&Watch.feed.length)?Watch.feed:(Watch.toons||[]), toons=all.filter(function(v){ return v.channel==="cartoons"; });
@@ -380,7 +380,7 @@ Watch.burst = function(s, e){ var h=el("div","burst","❤️"); var r=s.getBound
 Watch.react = function(v, k, onlyOn){
   if(v.clip){   /* clip-series part: hearts stay on this device; the like still feeds the anonymous learning signals */
     var mn=(Watch.rxMine[v.id]||[]).slice(), on=mn.indexOf(k)<0; if(onlyOn&&!on) return;
-    if(on) mn.push(k); else mn=mn.filter(function(x){ return x!==k; }); Watch.rxMine[v.id]=mn; lsSet("tampo_rx",Watch.rxMine);
+    if(on) mn.push(k); else mn=mn.filter(function(x){ return x!==k; }); Watch.rxMine[v.id]=mn; lsSet("jr_rx",Watch.rxMine);
     v.rx=v.rx||{}; v.rx[k]=Math.max(0,(v.rx[k]||0)+(on?1:-1));
     document.querySelectorAll('[data-vid="'+v.id+'"] .rb.heart').forEach(function(b){ Watch.paintHeart(b,v); });
     if(on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} }
@@ -390,7 +390,7 @@ Watch.react = function(v, k, onlyOn){
   var mine=(Watch.rxMine[v.id]||[]); if(onlyOn && mine.indexOf(k)>=0) return;
   fetch(apiUrl("/watch/api/react"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:k})}).then(function(r){ return r.json(); }).then(function(j){
     if(!j.ok){ toast(t("e_"+j.error)!=="e_"+j.error?t("e_"+j.error):t("offline")); return; }
-    v.rx=j.rx; Watch.rxMine[v.id]=j.mine; lsSet("tampo_rx",Watch.rxMine);
+    v.rx=j.rx; Watch.rxMine[v.id]=j.mine; lsSet("jr_rx",Watch.rxMine);
     document.querySelectorAll('[data-vid="'+v.id+'"] .rb.heart').forEach(function(b){ Watch.paintHeart(b,v); });
     if(j.on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} if(P.rxDay!==phDayNum()){ P.rxDay=phDayNum(); saveP(); addXP(2); } }
   }).catch(function(){ toast(t("offline")); });
@@ -490,7 +490,7 @@ Watch.menu = function(){
   openSheet(function(b){ b.appendChild(el("h3","","⋯ "+t("wTitle")));
     var add=function(label, fn, cls){ var x=el("button","btn big "+(cls||"")); x.style.marginTop="8px"; x.textContent=label; x.addEventListener("click",function(){ closeSheet(); fn(); }); b.appendChild(x); };
     add("🛍️ "+t("shopT"),function(){ Shop.open(); });
-    if(!Safe.on() && !(Watch.S&&Watch.S.active)){ var ct=Watch.channel==="cartoons"; add(ct?"✨ For You feed":"🎨 Animated Bible feed",function(){ Watch.channel=ct?"all":"cartoons"; lsSet("tampo_wch",Watch.channel); Watch.reload(); }); }
+    if(!Safe.on() && !(Watch.S&&Watch.S.active)){ var ct=Watch.channel==="cartoons"; add(ct?"✨ For You feed":"🎨 Animated Bible feed",function(){ Watch.channel=ct?"all":"cartoons"; lsSet("jr_wch",Watch.channel); Watch.reload(); }); }
     /* English only */ [].forEach(function(l){ var x=el("button","btn"+(lang===l?" ice":""),l.toUpperCase()); x.addEventListener("click",function(){ var lb=document.querySelector('#lang button[data-l="'+l+'"]'); if(lb) lb.click(); closeSheet(); }); lr.appendChild(x); });
     b.appendChild(lr);
   });
@@ -551,7 +551,7 @@ Watch.bubble = function(s, v){
   bb.addEventListener("click",function(e){ e.stopPropagation(); bb.classList.toggle("open"); });
   s.appendChild(bb);
 };
-Watch.rxMine = lsGet("tampo_rx",{});
+Watch.rxMine = lsGet("jr_rx",{});
 Watch.rxButtons = function(side, v){
   var counts=Object.assign({amen:0,pray:0,bless:0,heart:0}, v.rx||{});
   [["amen","🙌"],["pray","🙏"],["bless","✨"],["heart","❤️"]].forEach(function(x){
@@ -560,13 +560,13 @@ Watch.rxButtons = function(side, v){
     b.addEventListener("click",function(){ if(v.bundled&&!Watch.feed){ toast(t("offline")); return; }
       fetch(apiUrl("/watch/api/react"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,k:k})}).then(function(r){ return r.json(); }).then(function(j){
         if(!j.ok){ toast(t("e_"+j.error)!=="e_"+j.error?t("e_"+j.error):t("offline")); return; }
-        Object.assign(counts,j.rx); v.rx=j.rx; Watch.rxMine[v.id]=j.mine; lsSet("tampo_rx",Watch.rxMine);
+        Object.assign(counts,j.rx); v.rx=j.rx; Watch.rxMine[v.id]=j.mine; lsSet("jr_rx",Watch.rxMine);
         side.querySelectorAll("button.rx").forEach(function(n,i){ var kk=["amen","pray","bless","heart"][i]; n.classList.toggle("on",j.mine.indexOf(kk)>=0); n.querySelector("small").textContent=j.rx[kk]>0?String(j.rx[kk]):t("rx_"+kk); });
         if(j.on){ Watch.signal("like",v); try{ Watch.sessSignal(v, 1.0); }catch(e){} b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); if(P.rxDay!==phDayNum()){ P.rxDay=phDayNum(); saveP(); addXP(2); } }
       }).catch(function(){ toast(t("offline")); }); });
     side.appendChild(b); });
 };
-Watch.blocked = function(){ return lsGet("tampo_wblock",[]); };
+Watch.blocked = function(){ return lsGet("jr_wblock",[]); };
 Watch.takeaways = function(v){
   if(Safe.on()){ toast("🛡️ "+t("tkSafe")); return; }
   openSheet(function(b){
@@ -579,12 +579,12 @@ Watch.takeaways = function(v){
       items.forEach(function(x){ var it=el("div","tk"); var nm=el("b","",x.nick); nm.style.color=uidColor(x.uid); it.appendChild(nm); it.appendChild(el("span","",x.text)); var mo=el("button","more","⋯");
         mo.addEventListener("click",function(){ var acts=el("div","tkacts"); var rp=el("button","btn",t("report")); var bk=el("button","btn",t("block"));
           rp.addEventListener("click",function(){ fetch(apiUrl("/watch/api/treport"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,tid:x.id})}).then(function(){ toast(t("reported")); it.remove(); }); });
-          bk.addEventListener("click",function(){ var l=Watch.blocked(); if(l.indexOf(x.uid)<0) l.push(x.uid); lsSet("tampo_wblock",l); toast(t("blocked")); load(); });
+          bk.addEventListener("click",function(){ var l=Watch.blocked(); if(l.indexOf(x.uid)<0) l.push(x.uid); lsSet("jr_wblock",l); toast(t("blocked")); load(); });
           acts.appendChild(rp); acts.appendChild(bk); it.appendChild(acts); mo.remove(); }); it.appendChild(mo); list.appendChild(it); });
     }).catch(function(){ list.textContent=t("offline"); }); };
     load();
     sb.addEventListener("click",function(){ var txt=inp.value.trim(); if(!txt){ msg.className="fb no"; msg.textContent=t("e_empty"); return; }
-      if(!lsGet("tampo_nick",null)){ closeSheet(); startRoom(); toast(t("e_nickname_required")); Room.afterJoin=function(){ Watch.takeaways(v); }; Room.openJoin(); return; }
+      if(!lsGet("jr_nick",null)){ closeSheet(); startRoom(); toast(t("e_nickname_required")); Room.afterJoin=function(){ Watch.takeaways(v); }; Room.openJoin(); return; }
       sb.disabled=true; fetch(apiUrl("/watch/api/takeaway"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({did:deviceId(),id:v.id,text:txt})}).then(function(r){ return r.json(); }).then(function(j){ sb.disabled=false;
         if(j.ok){ Watch.signal("takeaway",v); inp.value=""; cnt.textContent="0/140"; msg.className="fb ok"; msg.textContent="🙏"; addXP(5); load(); } else { msg.className="fb no"; msg.textContent=t("e_"+j.error)!=="e_"+j.error?t("e_"+j.error):(j.error||"error"); } }).catch(function(){ sb.disabled=false; msg.className="fb no"; msg.textContent=t("offline"); }); });
   });
@@ -610,7 +610,7 @@ Watch.report = function(v){
 Watch.isFb = function(u){ return /^(https?:\/\/)?([\w-]+\.)?(facebook\.com|fb\.watch|fb\.com)\//i.test(String(u||"").trim()); };
 Watch.submit = function(pre){
   if(Safe.on()&&Safe.locked()){ Safe.unlock(function(){ Watch.submit(pre); }); return; }
-  var nick=lsGet("tampo_nick",null);
+  var nick=lsGet("jr_nick",null);
   if(!nick){ startRoom(); toast(t("e_nickname_required")); Room.afterJoin=function(){ Watch.submit(pre); }; Room.openJoin(); return; }
   openSheet(function(b){ b.appendChild(el("h3","","＋ "+t("subT"))); b.appendChild(el("div","mut",t("subInfo")));
     var u=el("input","field"); u.type="url"; u.placeholder=t("subUrl"); u.style.marginTop="8px"; var vv=el("input","field"); vv.placeholder=t("subVerse"); vv.maxLength=60; vv.style.marginTop="8px"; var nt=el("input","field"); nt.placeholder=t("subNote"); nt.maxLength=140; nt.style.marginTop="8px";
@@ -625,9 +625,9 @@ Watch.submit = function(pre){
 Watch.checkMine = function(show){
   if(Safe.on()) return;
   return fetch(apiUrl("/watch/api/mine?did="+deviceId())).then(function(r){ return r.json(); }).then(function(j){
-    var seen=lsGet("tampo_seen_ok",[]), changed=false;
+    var seen=lsGet("jr_seen_ok",[]), changed=false;
     (j.items||[]).forEach(function(x){ if(x.status==="approved"&&seen.indexOf(x.id)<0){ seen.push(x.id); P.sharer=(P.sharer||0)+1; saveP(); addXP(50); toast(t("sharerXP")); changed=true; } });
-    if(changed){ lsSet("tampo_seen_ok",seen); checkBadges(); }
+    if(changed){ lsSet("jr_seen_ok",seen); checkBadges(); }
     if(show) openSheet(function(b){ b.appendChild(el("h3","","📬 "+t("mineT"))); if(!(j.items||[]).length) b.appendChild(el("div","mut","—"));
       (j.items||[]).forEach(function(x){ var r=el("div","vthumb"); var tx=el("div","tx"); tx.appendChild(el("b","",x.title||"video")); tx.appendChild(el("div","mut",x.hidden?t("st_hidden"):t("st_"+x.status))); r.appendChild(tx); b.appendChild(r); }); });
   }).catch(function(){ if(show) toast(t("offline")); });
@@ -637,12 +637,12 @@ Watch.relabel = function(){
   var logo=$("#wLogoAv"); if(logo&&!logo.firstChild) logo.innerHTML=skinSvg(currentSkin());
   if(Safe.on()){ c.appendChild(el("span","wch on",m==="cartoons"?t("chToons"):t("chFamily"))); return; }
   [["all","chAll"],["cartoons","chToons"]].forEach(function(x){ var b=el("button","wch"+((x[0]==="cartoons")==(Watch.channel==="cartoons")?" on":""),t(x[1]));
-    b.addEventListener("click",function(){ if((Watch.channel==="cartoons")===(x[0]==="cartoons")) return; Watch.channel=x[0]; lsSet("tampo_wch",Watch.channel); Watch.reload(); }); c.appendChild(b); });
+    b.addEventListener("click",function(){ if((Watch.channel==="cartoons")===(x[0]==="cartoons")) return; Watch.channel=x[0]; lsSet("jr_wch",Watch.channel); Watch.reload(); }); c.appendChild(b); });
 };
 Watch.enter = function(){
   if(!Watch.loaded){ Watch.loaded=true;
     /* Build 9: cold start shows the cached first page instantly (poster first), then refreshes in the background. */
-    var cached=null; try{ cached=lsGet("tampo_feed",null); }catch(e){}
+    var cached=null; try{ cached=lsGet("jr_feed",null); }catch(e){}
     if(cached&&cached.length){ Watch.feed=cached; Watch.fromCache=true; Watch.render(); Watch.fetchFeed().then(Watch.applyFresh); }
     else Watch.fetchFeed().then(Watch.render);
     return; }
