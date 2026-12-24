@@ -1712,3 +1712,9 @@ body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #fee
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) #feed .slide.aj-top .rail .rb.down.ni span{font-size:10.5px!important;max-width:70px!important}
 body.on-reels:not(.aj-top-current) #feed .slide.aj-top .rail{visibility:hidden!important;pointer-events:none!important}
 }
+/* Build 1224h: short portrait phones (e.g. Android 360x640, iPhone 375x667) with the Today card open: the compact 2-column rail on the Accept Jesus top Reel was still taller than the Reel, so the tops of the Amen and Up circles were cut off at the Reel's top edge. On these Reels the rail buttons get slightly smaller circles and tighter padding so the whole rail, Amen and Up included, fits inside the Reel. */
+@media (orientation:portrait) and (max-width:899px) and (max-height:800px){
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb{padding:1px 2px 1px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb i{width:22px!important;height:22px!important;font-size:11px!important}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail{gap:1px 2px!important}
+}
