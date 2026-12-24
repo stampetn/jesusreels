@@ -1474,3 +1474,13 @@ body.on-reels .slide .rail .rb span{background:#151823;border-radius:6px;padding
 body.jr-hold-reveal.on-reels .slide:not(.vibe):not(.endcard) .vbox .poster{object-fit:cover!important}
 /* Build 1224c: when the dock strip (daily moment / Home Screen banner / Rate card) is open, keep the Tap for Sound pill below it so it never covers the card's text */
 body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .tap-sound-pill{top:calc(var(--top) + var(--lanes-h, 42px) + var(--jr-dock, 0px) + 10px)!important}
+/* Build 1224c: after a swipe the player is visible right away; only the center spot of YouTube's grey pause button is masked so the poster shows through there */
+.yt-host.jr-mask-pause iframe{-webkit-mask-image:radial-gradient(circle 42px at 50% 50%,transparent 0 40px,#000 41px);mask-image:radial-gradient(circle 42px at 50% 50%,transparent 0 40px,#000 41px)}
+.yt-host.jr-mask-pause{background:transparent!important}
+/* Build 1224c: landscape shared Series links - the short slide made the bottom-aligned rail overflow upward, so this part's buttons and the next part's buttons piled on top of each other. Lay the rail out as a compact 2-column grid that fits the slide. */
+@media (orientation:landscape) and (max-height:520px){
+body.series-mode .slide:not(.vibe):not(.endcard) .rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:center;justify-items:center;gap:4px 2px!important;padding:0 2px!important;overflow:hidden;width:auto;min-width:var(--rail)}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb{gap:0!important;font-size:9px!important;line-height:1.05!important;min-width:0}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb i{width:28px!important;height:28px!important;font-size:14px!important}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{font-size:8px;max-width:48px}
+}

@@ -1414,6 +1414,11 @@
     host.classList.remove("away"); hair.classList.remove("hide"); ctl.classList.remove("gone");
     host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top) + "px,0)";
     host.style.width = r.width + "px"; host.style.height = r.height + "px";
+    /* Build 1224c: when the dock strip (daily moment / Home Screen banner) makes a portrait Reel short and wide, YouTube letterboxes the vertical video and shows its "AI" info chip in the side bars.
+       Make the player layer as tall as a 9:16 frame of this width and center it, clipped by the video box, so the video fills the Reel like before. */
+    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (innerHeight > innerWidth && r.width > 0 && r.height < r.width * 16 / 9 - 2) tall = Math.ceil(r.width * 16 / 9); } catch (e) {}
+      if (tall) { host.style.height = tall + "px"; host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top - (tall - r.height) / 2) + "px,0)"; host.style.clipPath = "inset(" + ((tall - r.height) / 2) + "px 0)"; }
+      else if (host.style.clipPath) { host.style.clipPath = ""; } })();
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
     var sbEl = vb.parentNode.querySelector(".series-bar, .music-bar"); var sbH = sbEl ? Math.ceil(sbEl.getBoundingClientRect().height) : 0; if (sbH) vb.parentNode.style.setProperty("--sbar-h", sbH + "px"); ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48 - sbH) + "px";
   }
@@ -1425,7 +1430,7 @@
   window.addEventListener("resize", placeHostSoon);
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
-    clearTimeout(PL.revealT); PL.revealT = 0; PL.holdReveal = (PL.firstPlayed && !PL.fs && !PL.pip) ? 1 : 0; document.body.classList.toggle("jr-hold-reveal", !!PL.holdReveal);
+    clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = (PL.firstPlayed && !PL.fs && !PL.pip) ? 1 : 0; host.classList.remove("jr-mask-pause"); document.body.classList.remove("jr-hold-reveal");
     PL.on = i; PL.cur = v; PL.ended = false; watchBox(i); PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
     host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape();
     /* TA-86 item 12: a new Reel starts clean (no control bar after a swipe); controls appear only on tap */
@@ -1505,16 +1510,18 @@
     PL.sndTok = (PL.sndTok || 0) + 1;
     try { PL.yt.mute(); PL.yt.loadVideoById(o); } catch (e) {}
   }
-  /* Build 1224c: after a swipe, YouTube's mobile player shows its own big grey pause button in the middle for about 4 s while the next Reel starts.
-     Keep the player layer hidden (the Reel's poster stays visible) until that button has faded, so the next Reel starts clean. A tap reveals it at once. */
-  var REVEAL_AFTER_PLAY_MS = 4600;
-  function revealHostNow() { clearTimeout(PL.revealT); PL.revealT = 0; PL.holdReveal = 0; document.body.classList.remove("jr-hold-reveal"); if (PL.on >= 0) host.classList.add("on"); }
+  /* Build 1224c: after a swipe, YouTube's mobile player shows its own grey center pause button for a few seconds.
+     The player is shown as soon as it plays (the next Reel is visible and moving right away). Only the small center spot where that button sits
+     is masked out of the player, so the Reel's own poster shows through there until the button has faded. A tap removes the mask at once. */
+  var MASK_AFTER_PLAY_MS = 5000;
+  function revealHostNow() { clearTimeout(PL.revealT); PL.revealT = 0; PL.maskPause = 0; host.classList.remove("jr-mask-pause"); document.body.classList.remove("jr-hold-reveal"); if (PL.on >= 0) host.classList.add("on"); }
   function revealHostSoon() {
     if (host.classList.contains("on")) return;
-    if (!PL.holdReveal || PL.userPaused) { revealHostNow(); return; }
-    if (PL.revealT) return;
+    host.classList.add("on");
+    if (!PL.maskPause || PL.userPaused) { revealHostNow(); return; }
+    host.classList.add("jr-mask-pause"); document.body.classList.add("jr-hold-reveal");
     var on = PL.on;
-    PL.revealT = setTimeout(function () { PL.revealT = 0; if (PL.on === on && PL.on >= 0) revealHostNow(); }, REVEAL_AFTER_PLAY_MS);
+    PL.revealT = setTimeout(function () { PL.revealT = 0; if (PL.on === on) revealHostNow(); }, MASK_AFTER_PLAY_MS);
   }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
   function onState(e) {
@@ -2047,7 +2054,7 @@
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
-    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { if (PL.holdReveal && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
+    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { if (PL.maskPause && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);
