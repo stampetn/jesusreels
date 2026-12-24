@@ -1474,8 +1474,7 @@ body.on-reels .slide .rail .rb.amen{background:#0d0f16;border-radius:24px;paddin
 /* Build 1224d: the badge still peeked out around the Amen button on Android shared links; back the upper part of the rail (Amen, Up) with a solid strip */
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail::before{content:"";position:absolute;top:-4px;right:-4px;width:calc(100% + 8px);height:118px;background:#07080c;border-radius:0 0 0 18px;z-index:-1;pointer-events:none}
 
-/* Build 1224c: while the player is held back after a swipe (to skip YouTube's grey center pause button), fill the Reel with its poster instead of a letterboxed thumbnail */
-body.jr-hold-reveal.on-reels .slide:not(.vibe):not(.endcard) .vbox .poster{object-fit:cover!important}
+/* Build 1224i: removed the 1224c/1224g poster hold rule (body.jr-hold-reveal); the player now shows at once when a Reel starts playing */
 /* Build 1224c: when the dock strip (daily moment / Home Screen banner / Rate card) is open, keep the Tap for Sound pill below it so it never covers the card's text */
 body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .tap-sound-pill{top:calc(var(--top) + var(--lanes-h, 42px) + var(--jr-dock, 0px) + 10px)!important}
 /* Build 1224g: removed the 1224c center-circle mask (.yt-host.jr-mask-pause); it showed a mismatched poster circle on Reels after a swipe */
