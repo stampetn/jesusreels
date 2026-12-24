@@ -1506,3 +1506,10 @@ body.series-mode .slide:not(.vibe):not(.endcard) .cap{height:auto!important;max-
 body.series-mode .slide:not(.vibe):not(.endcard) .rail{gap:2px 2px!important}
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb i{width:24px!important;height:24px!important;font-size:12px!important}
 }
+
+/* Build 1224f: Reels Series strip. With the "Series →" and "Watch Full Episode/Movie" buttons beside it, the label and series name were squeezed into a ~100px column, so "◀ Swipe · Part 1 of 4 ▶" broke across lines and long series names stacked one or two words per line. Put the label + series name on their own full-width row, with the arrows and buttons on the row below. Portrait phones and desktop only: on short landscape phones the wrapped strip got taller and squeezed the video, hiding the verse, so landscape keeps the compact one-row strip from 1224e. */
+@media (orientation:portrait),(min-height:600px){
+body.on-reels .slide.has-series .series-bar{flex-wrap:wrap;row-gap:3px;justify-content:center}
+body.on-reels .slide.has-series .series-bar .sb-main{flex:1 0 100%;order:-1;text-align:center;padding:0 4px}
+body.on-reels .slide.has-series .series-bar .sb-kicker,body.on-reels .slide.has-series .series-bar .sb-name{overflow-wrap:normal!important;word-break:normal}
+}
