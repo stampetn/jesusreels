@@ -1511,3 +1511,13 @@ body.on-reels .slide.has-series .series-bar{flex-wrap:wrap;row-gap:3px;justify-c
 body.on-reels .slide.has-series .series-bar .sb-main{flex:1 0 100%;order:-1;text-align:center;padding:0 4px}
 body.on-reels .slide.has-series .series-bar .sb-kicker,body.on-reels .slide.has-series .series-bar .sb-name{overflow-wrap:normal!important;word-break:normal}
 }
+
+/* Build 1224h: "Accept Jesus into your heart" top Reel + Guide to Jesus steps. The bar sits in the Series-strip row (grid row 2, left of the rail), so it never covers the title, verse, rail or tabs. */
+.aj-cta{grid-column:1;grid-row:2;position:relative;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:auto;margin:4px 6px 4px 6px;padding:6px 10px;min-height:48px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(245,197,66,.75);background:linear-gradient(135deg,#3a2c0a,#1d1606);color:#ffe9a8;cursor:pointer;text-align:center;white-space:normal}
+.aj-cta .aj-cta-main{font-size:15px;line-height:1.25;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+.aj-cta .aj-cta-sub{font-size:12px;line-height:1.25;font-weight:600;color:#fff3cf;white-space:normal;overflow-wrap:anywhere}
+.aj-cta.started{border-color:rgba(245,197,66,.4);background:#14120a}
+.aj-cta:active{transform:scale(.98)}
+.aj-step{grid-column:1;grid-row:2;position:relative;z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;margin:4px 6px;padding:5px 10px;min-height:40px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(245,197,66,.45);background:#0c0f18;text-align:center}
+.aj-step .aj-step-n{font-size:11.5px;line-height:1.25;font-weight:800;color:#ffe082;white-space:normal}
+.aj-step .aj-step-t{font-size:13px;line-height:1.25;font-weight:700;color:#fff;white-space:normal;overflow-wrap:anywhere}

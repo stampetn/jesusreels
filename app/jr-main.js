@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1224g", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1224h", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1098,7 +1098,86 @@
     /* Pick Your Next Vibe shelf every ~11 Reels */
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
-    return fin;
+    return ajPinTop(fin, exclude);   /* Build 1224h: Accept Jesus top Reel (adult English For You only) */
+  }
+
+
+  /* ---------- Build 1224h: "Accept Jesus into your heart" top Reel + tap-to-start guide to Jesus ----------
+   * Owner (Dec 24, 2026): the default adult English For You Reels open on an "Accept Jesus into your heart" Reel. When a person
+   * taps it, the Reels right after it become an ordered guide to Jesus: accepting Jesus / salvation prayer, repentance,
+   * forgiveness, freedom from oppression, spiritual warfare, new life in Christ. Client-side only (no database writes).
+   * Not applied to Kids, Teen, other lanes, opted-in regional language feeds, Series/Live players, or shared ?v= links. */
+  var AJ_TOP = { type: "reel", id: "yt:0z7JSelK_Qo", v: "0z7JSelK_Qo", t: "Accept Jesus into your heart", a: "R3alism", tier: 1, ajTop: true,
+    verse: { ref: "John 1:12", text: "But as many as received him, to them he gave the right to become God's children, to those who believe in his name." } };
+  var AJ_GUIDE = [
+    { v: "IKe37qDxvOk", t: "How To Accept Christ as Your Lord and Savior: Cliff Knechtle", a: "BibleHistory", topic: "Accepting Jesus", ref: "Romans 10:9", verse: { ref: "Romans 10:9", text: "Because if you confess with your mouth that Jesus is Lord, and believe in your heart that God raised him from the dead, you will be saved." } },
+    { v: "unJAyL6NS_8", t: "The process of salvation - Billy Graham", a: "Unashamed Faith", topic: "Salvation", ref: "Romans 10:13", verse: { ref: "Romans 10:13", text: "For, \"Whoever will call on the name of the Lord will be saved.\"" } },
+    { v: "5J4_gP740kc", t: "Salvation: The Simple Prayer You Need", a: "Joyce Meyer Ministries", topic: "Salvation prayer", ref: "Romans 10:9", verse: { ref: "Romans 10:9", text: "Because if you confess with your mouth that Jesus is Lord, and believe in your heart that God raised him from the dead, you will be saved." } },
+    { v: "c8vKjdul4xs", t: "Salvation Prayer: Give Your Life to Jesus Today", a: "New Collective Church", topic: "Salvation prayer", ref: "John 1:12", verse: { ref: "John 1:12", text: "But as many as received him, to them he gave the right to become God's children, to those who believe in his name." } },
+    { v: "vUbFr9ykEzo", t: "Say the Sinners Prayer with Billy Graham", a: "Church Channel", topic: "Salvation prayer", ref: "Romans 10:13", verse: { ref: "Romans 10:13", text: "For, \"Whoever will call on the name of the Lord will be saved.\"" } },
+    { v: "w2D482faHoI", t: "This Is True Repentance According To The Bible", a: "Johnny Chang", topic: "Repentance", ref: "Acts 3:19", verse: { ref: "Acts 3:19", text: "Repent therefore, and turn again, that your sins may be blotted out, so that there may come times of refreshing from the presence of the Lord." } },
+    { v: "Ph2VyR4ggyo", t: "Jesus can forgive your sins // Billy Graham", a: "Christ Magnified", topic: "Forgiveness", ref: "1 John 1:9", verse: { ref: "1 John 1:9", text: "If we confess our sins, he is faithful and righteous to forgive us the sins, and to cleanse us from all unrighteousness." } },
+    { v: "7Cb70YRbW7E", t: "Nothing But the Blood of Jesus Can Forgive Sin", a: "Mount Hope Church Grand Blanc", topic: "Forgiveness", ref: "Ephesians 1:7", verse: { ref: "Ephesians 1:7", text: "In whom we have our redemption through his blood, the forgiveness of our trespasses, according to the riches of his grace." } },
+    { v: "M1ajGHES5-E", t: "Prayer for forgiveness", a: "Mike Malagies", topic: "Forgiveness prayer", ref: "1 John 1:9", verse: { ref: "1 John 1:9", text: "If we confess our sins, he is faithful and righteous to forgive us the sins, and to cleanse us from all unrighteousness." } },
+    { v: "1-m3E75ICZk", t: "Find True Freedom: Break Free From Bondage, Build On Jesus!", a: "Connect Church Longview", topic: "Freedom from oppression", ref: "Galatians 5:1", verse: { ref: "Galatians 5:1", text: "Stand firm therefore in the liberty by which Christ has made us free, and don't be entangled again with a yoke of bondage." } },
+    { v: "nd8HNCPruPk", t: "Jesus came to save you from sin's bondage", a: "Faith Fellowship Baptist Church", topic: "Freedom from oppression", ref: "John 8:36", verse: { ref: "John 8:36", text: "If therefore the Son makes you free, you will be free indeed." } },
+    { v: "4WRZ6Id0_qE", t: "Powerful Prayer Against Oppression", a: "LitWithPrayer", topic: "Freedom from oppression", ref: "John 8:36", verse: { ref: "John 8:36", text: "If therefore the Son makes you free, you will be free indeed." } },
+    { v: "UmXl6wqpXaY", t: "Spiritual Warfare: Walk in Victory Through Faith in Jesus", a: "Rising Star Baptist Church, Metairie, La", topic: "Spiritual warfare", ref: "Ephesians 6:11", verse: { ref: "Ephesians 6:11", text: "Put on the whole armor of God, that you may be able to stand against the wiles of the devil." } },
+    { v: "sW68AsEh834", t: "A Prayer Against Demonic Attacks", a: "David Diga Hernandez", topic: "Spiritual warfare", ref: "James 4:7", verse: { ref: "James 4:7", text: "Be subject therefore to God. But resist the devil, and he will flee from you." } },
+    { v: "2rQ_hNLK7k0", t: "The enemy attacks where your desire for God is strongest", a: "In Touch Ministries", topic: "Spiritual warfare", ref: "1 Peter 5:8-9", verse: { ref: "1 Peter 5:8-9", text: "Be sober and self-controlled. Be watchful. Your adversary, the devil, walks around like a roaring lion, seeking whom he may devour. Withstand him steadfast in your faith." } },
+    { v: "kP-PPdJgEC8", t: "How can we be reborn in Christ?", a: "R3alism", topic: "New life in Christ", ref: "John 3:3", verse: { ref: "John 3:3", text: "Jesus answered him, \"Most certainly, I tell you, unless one is born anew, he can't see God's Kingdom.\"" } },
+    { v: "97yf09UZvt0", t: "You are a new creation in Jesus Christ | Louie Giglio", a: "Faith Gospel For You.", topic: "New life in Christ", ref: "2 Corinthians 5:17", verse: { ref: "2 Corinthians 5:17", text: "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new." } }
+  ];
+  var AJ = { on: false };
+  function ajEligible() {
+    if (!P || P.kids || isTeen()) return false;
+    if (PL.ctx) return false;
+    if (S.lane && S.lane !== "foryou") return false;
+    try { if (tlOptIn()) return false; } catch (e) {}
+    return true;
+  }
+  function ajGuideItems() {
+    var n = AJ_GUIDE.length;
+    return AJ_GUIDE.map(function (g, i) {
+      var it = { type: "reel", id: "yt:" + g.v, v: g.v, t: g.t, a: g.a, tier: 1, ajGuide: true, ajStep: i + 1, ajSteps: n, ajTopic: g.topic, verse: g.verse };
+      it.lanes = lanesOf(it); return it;
+    });
+  }
+  function ajPinTop(list, exclude) {
+    if (!ajEligible() || !Array.isArray(list)) return list;
+    var ex = exclude || {}, topId = AJ_TOP.id, topV = AJ_TOP.v;
+    var kept = function (id, v) { return !!(ex[id] || (v && ex[v]) || ex["yt:" + v]); };
+    var guide = AJ.on ? ajGuideItems() : [];
+    var gv = {}; AJ_GUIDE.forEach(function (g) { gv[g.v] = 1; });
+    var rest = list.filter(function (x) { return !(x && (x.v === topV || x.ajTop)) && !(x && x.v && gv[x.v]); });
+    var head = [];
+    if (!kept(topId, topV)) { var top = Object.assign({}, AJ_TOP); top.lanes = lanesOf(top); head.push(top); }
+    guide.forEach(function (g) { if (!kept(g.id, g.v)) head.push(g); });
+    return head.concat(rest);
+  }
+  function ajStartGuide(sl) {
+    var idx = sl ? slideIndex(sl) : PL.active;
+    var cur = PL.items[idx];
+    if (!cur || !cur.ajTop || !ajEligible()) return false;
+    if (AJ.on && PL.items[idx + 1] && PL.items[idx + 1].ajGuide) { goTo(idx + 1); return true; }
+    AJ.on = true;
+    var guide = ajGuideItems();
+    var gv = {}; guide.forEach(function (g) { gv[g.v] = 1; });
+    var before = PL.items.slice(0, idx + 1), after = PL.items.slice(idx + 1).filter(function (x) { return !(x && x.v && gv[x.v]) && !(x && x.ajGuide); });
+    var items = before.concat(guide, after);
+    /* replace the slides after the top Reel in place, so the current Reel and its playing video are not touched */
+    while (feedEl.children.length > idx + 1) feedEl.lastChild.remove();
+    PL.items = items;
+    feedEl.insertAdjacentHTML("beforeend", items.slice(idx + 1).map(function (v, k) { return slideHTML(v, idx + 1 + k); }).join(""));
+    bindPosters(); setTimeout(tuneVerses, 60);
+    var b = sl && sl.querySelector(".aj-cta"); if (b) { b.classList.add("started"); b.innerHTML = '<span class="aj-cta-main">Swipe up to begin</span><span class="aj-cta-sub">Your guide to Jesus starts next</span>'; }
+    toast("Your guide to Jesus starts with the next Reel");
+    return true;
+  }
+  function ajBarHTML(v) {
+    if (v.ajTop) return '<button class="aj-cta" data-a="ajguide" type="button" aria-label="Accept Jesus into your heart: tap to start your guide to Jesus"><span class="aj-cta-main">✝ Accept Jesus into your heart</span><span class="aj-cta-sub">Tap to start your guide to Jesus</span></button>';
+    if (v.ajGuide) return '<div class="aj-step" role="note"><span class="aj-step-n">Guide to Jesus · ' + v.ajStep + ' of ' + v.ajSteps + '</span><span class="aj-step-t">' + esc(v.ajTopic) + '</span></div>';
+    return "";
   }
 
   /* ---------- unified player (mock-v3): ONE persistent, gesture-unlocked YT.Player for the whole session ----------
@@ -1252,6 +1331,7 @@
     if (v.type === "end") return endHTML(v, i);
     if (v.type === "party") return partySlideHTML(v, i);
     var inSeries = !!(PL.ctx && PL.ctx.sid);
+    var ajBar = (v.ajTop || v.ajGuide) && !inSeries ? ajBarHTML(v) : "";
     var showSeriesBar = v.type === "clip" && !inSeries;
     var showMusicBar = !!(v.isMusicShort && !inSeries && !(P && P.kids));
     var seriesBar = showSeriesBar
@@ -1277,7 +1357,7 @@
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
-    return '<div class="slide' + (showSeriesBar || showMusicBar ? " has-series" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + seriesBar + railHTML(v) +
+    return '<div class="slide' + (ajBar || showSeriesBar || showMusicBar ? " has-series" : "") + (v.ajTop ? " aj-top" : "") + (v.ajGuide ? " aj-guide" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + (ajBar || seriesBar) + railHTML(v) +
       '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
   }
   function render(items, start, keepFs) {
@@ -2054,6 +2134,7 @@
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
+    if (!b) { var ajSl = e.target.closest(".slide.aj-top"); if (ajSl && e.target.closest(".vbox,.cap") && !e.target.closest("button,a") && ajEligible() && PL.items[slideIndex(ajSl)] && PL.items[slideIndex(ajSl)].ajTop) { ajStartGuide(ajSl); } }   /* Build 1224h: tapping the Accept Jesus Reel starts the guide */
     if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); return; } if (e.target.closest(".vbox,.cap")) { if (PL.maskPause && PL.playing) revealHostNow(); showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
@@ -2082,6 +2163,7 @@
     else if (a === "openmusic") { if (!v || !v.musicSeriesId) return; trainLanes(v.lanes, 1); openSeries(v.musicSeriesId, v.trackIdx || 0, false); }
     else if (a === "more") openMore(v);
     else if (a === "creator") openCreator(v);
+    else if (a === "ajguide") ajStartGuide(sl);   /* Build 1224h */
   });
   feedEl.addEventListener("pointerdown", function (e) {
     var b = e.target.closest('[data-a="amen"]'); if (!b) return; var sl = b.closest(".slide");
