@@ -1484,3 +1484,5 @@ body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb{gap:0!important;font-
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb i{width:28px!important;height:28px!important;font-size:14px!important}
 body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{font-size:8px;max-width:48px}
 }
+/* Build 1224c: while the dock strip shortens a portrait Reel, fill it with the poster (cover) too, so the poster matches the filled video and has no side bars */
+@media (orientation:portrait){body.jr-docked.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .slide:not(.vibe):not(.endcard) .vbox .poster{object-fit:cover}}

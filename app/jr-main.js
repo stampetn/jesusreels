@@ -1416,7 +1416,7 @@
     host.style.width = r.width + "px"; host.style.height = r.height + "px";
     /* Build 1224c: when the dock strip (daily moment / Home Screen banner) makes a portrait Reel short and wide, YouTube letterboxes the vertical video and shows its "AI" info chip in the side bars.
        Make the player layer as tall as a 9:16 frame of this width and center it, clipped by the video box, so the video fills the Reel like before. */
-    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (innerHeight > innerWidth && r.width > 0 && r.height < r.width * 16 / 9 - 2) tall = Math.ceil(r.width * 16 / 9); } catch (e) {}
+    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (!PL.fs && r.width > 0 && r.width < 900 && r.height < r.width * 16 / 9 - 2) tall = Math.ceil(r.width * 16 / 9); } catch (e) {}
       if (tall) { host.style.height = tall + "px"; host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top - (tall - r.height) / 2) + "px,0)"; host.style.clipPath = "inset(" + ((tall - r.height) / 2) + "px 0)"; }
       else if (host.style.clipPath) { host.style.clipPath = ""; } })();
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
