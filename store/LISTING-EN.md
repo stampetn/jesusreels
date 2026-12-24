@@ -1,12 +1,11 @@
 # Google Play listing (English, en-US)
 
-**App name (30 max):** Tampo: Christian Video & Bible  (30 chars)
-> You asked for "Tampo: Christian Videos & Bible", but that is 31 characters, one over Play's 30 limit. This drops one "s". Another option: "Tampo: Christian Videos+Bible" (29).
+**App name (30 max):** JesusReels: Christian Video & Bible  (29 chars)
 > The brand name lives in one constant, `APP.NAME` in app/config.js. Avoid "BibleSwipe" and "Bible Swipe" (both already on the App Store).
 
 **Short description (80 max):** Christian videos, Bible reader & daily verse for you and your family. No ads.  (77)
 
-**Feature graphic text:** Buddy Watch · Watch with a purpose. (graphics/feature-graphic-en.png)
+**Feature graphic text:** JesusReels · Christian Reels, Series & worship music. (graphics/feature-graphic-en.png)
 
 **Full description:**
 
@@ -44,4 +43,4 @@ Videos are official embeds from their creators. We never download or re-host the
 
 **Category:** Lifestyle (or Education). **Tags:** Christian, Bible, Family.
 **Target audience (Play Console):** 13–15, 16–17, 18+. Do NOT select under-13 groups and do NOT opt into the Families program. The app is general audience and family friendly.
-**Contact email:** support@vumda.com (placeholder: create it first, see PLAY-STORE-STEPS.md). **Privacy policy:** https://tampo-live.vumda.workers.dev/privacy
+**Contact email:** support@vumda.com (placeholder: create it first, see PLAY-STORE-STEPS.md). **Privacy policy:** https://jesusreels.com/privacy

@@ -2,17 +2,17 @@
 > TL wording needs a review by a native speaker. Bible quotes in TL come from Ang Dating Biblia 1905 (public domain).
 > "Manood nang may layunin" is the tagline for Buddy Watch (flagged for review).
 
-**App name (30 max):** Tampo: Christian Video & Bible  (keep the same title, 30 chars; or "Tampo: Kristiyanong Video", 25)
+**App name (30 max):** JesusReels: Christian Video & Bible  (keep the same title as English, 29 chars; or "JesusReels: Kristiyanong Video", 30)
 
 **Short description (80 max):** Kristiyanong video, Bibliya at daily verse para sa iyo at pamilya. Walang ads.  (78)
 
-**Feature graphic text:** Buddy Watch · Manood nang may layunin (graphics/feature-graphic-tl.png)
+**Feature graphic text:** JesusReels · Christian Reels, Series at worship music (graphics/feature-graphic-tl.png)
 
 **Buong paglalarawan:**
 
 Buddy Watch: manood nang may layunin.
 
-Ang Tampo ay libreng Kristiyanong app na nakasentro kay Jesus, para sa lahat ng 13 pataas, at malugod na tinatanggap ang mga pamilya. Manood ng mga piling Kristiyanong video kasama si Buddy, magbasa ng Bibliya, matuto araw-araw, at magdasal nang sama-sama.
+Ang JesusReels ay libreng Kristiyanong app na nakasentro kay Jesus, para sa lahat ng 13 pataas, at malugod na tinatanggap ang mga pamilya. Manood ng mga piling Kristiyanong video kasama si Buddy, magbasa ng Bibliya, matuto araw-araw, at magdasal nang sama-sama.
 
 “Turuan mo ang bata sa daan na dapat niyang lakaran, at pagka tumanda man siya ay hindi niya hihiwalayan.” (Kawikaan 22:6, ADB 1905)
 
