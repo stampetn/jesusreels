@@ -1,0 +1,2 @@
+/* Build 1225g: early Reels feed preload (moved out of index.html so script-src needs no 'unsafe-inline'). */
+(function(){try{var api=(/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname)?"":((window.APP&&APP.BASE)||"https://jesusreels.com"))+"/watch/api/";window.__JR_FEED_P=fetch(api+"feed?limit=30").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}catch(e){}})();

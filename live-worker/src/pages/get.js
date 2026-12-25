@@ -34,5 +34,8 @@ ol{margin:8px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px;color:#d6d
 <p class="note">100% free, ad-free Christian Reels, Bible Stories, Official Worship Music, Live Churches &amp; Live Watch Parties. If Android mentions "unknown apps", that is its standard notice for direct APK installs outside Google Play.</p>
 <div class="foot"><a href="/">Home</a><a href="/app/">Watch Now</a><a href="/privacy">Privacy Policy</a><a href="/rules">Rules</a></div>
 </main>
-<script>fetch("/get/version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){var d=v.date?new Date(v.date).toLocaleString("en-PH",{timeZone:"Asia/Manila",dateStyle:"medium",timeStyle:"short"}):"";document.getElementById("ver").textContent="Version "+v.versionName+" (build "+v.versionCode+")"+(d?" · "+d+" PH time":"")}).catch(function(){});</script>
+<script src="/get/get.js"></script>
 </body></html>`;
+
+/* Build 1225g: /get version line, external so script-src needs no 'unsafe-inline'. */
+export const GET_JS = "fetch(\"/get/version.json\",{cache:\"no-store\"}).then(function(r){return r.json()}).then(function(v){var d=v.date?new Date(v.date).toLocaleString(\"en-PH\",{timeZone:\"Asia/Manila\",dateStyle:\"medium\",timeStyle:\"short\"}):\"\";document.getElementById(\"ver\").textContent=\"Version \"+v.versionName+\" (build \"+v.versionCode+\")\"+(d?\" \u00b7 \"+d+\" PH time\":\"\")}).catch(function(){});";

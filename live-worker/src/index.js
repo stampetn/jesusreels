@@ -19,7 +19,8 @@ import { validateNick, cleanText, hasBad, findBlocked } from "./moderation.js";
 import { LANDING_HTML, RULES_HTML, inviteHtml } from "./pages/pages.js";
 import { ADMIN_HTML } from "./pages/admin.js";
 import { PRIVACY_HTML } from "./pages/privacy.js";
-import { GET_HTML } from "./pages/get.js";
+import { GET_HTML, GET_JS } from "./pages/get.js";
+import { ADMIN_JS } from "./pages/admin-page.js";   /* Build 1225g */
 import { buildTrending } from "./trending.js";
 const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS, AI_MUSIC_RE } from "./ingest.js";
@@ -46,14 +47,15 @@ const PAGE_CSP = "default-src 'none'; img-src 'self' data:; script-src https://s
 /* Security audit (Dec 25, 2026): CSP for /v/<id> share pages (inline styles + official YouTube nocookie embed). */
 const SHARE_CSP = "default-src 'none'; img-src 'self' data: https:; script-src https://static.cloudflareinsights.com; style-src 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 /* TA-50 (?v=1218j): security headers for the /app/* bundle. CSP allows the official YouTube IFrame API + embeds, inline styles/scripts
- * used by index.html and the offline inline-SVG QR, data:/blob: images, and the APK live-update fetch of jr.vumda.workers.dev. */
+ * used by index.html and the offline inline-SVG QR, and data:/blob: images. Build 1225g: no 'unsafe-inline' in script-src (the early feed
+ * preload is the external app/jr-feed-preload.js) and no *.workers.dev in connect-src (web and APK API calls go to jesusreels.com or same-origin). */
 const APP_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com https://static.cloudflareinsights.com",
+  "script-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://jesusreels.com https://www.jesusreels.com https://jr.vumda.workers.dev https://tampo-live.vumda.workers.dev https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://*.googlevideo.com https://*.google.com https://cloudflareinsights.com",
+  "connect-src 'self' https://jesusreels.com https://www.jesusreels.com https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://*.googlevideo.com https://*.google.com https://cloudflareinsights.com",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: data: https://*.googlevideo.com",
   "worker-src 'self' blob:",
@@ -186,7 +188,8 @@ export default {
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
     if (path === "/privacy") return html(PRIVACY_HTML);
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
-    if (path === "/get") return html(GET_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'" });
+    if (path === "/get/get.js") return new Response(GET_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });   /* Build 1225g */
+    if (path === "/get") return html(GET_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'" });
     if (path === "/get/jesusreels.apk" || path === "/get/version.json") {
       if (!env.ASSETS && !env.OLD) return json({ error: "not_available" }, 404);
       const vr = await assetFetch(env, new Request(url.origin + "/_dl/version.json"));
@@ -250,7 +253,8 @@ export default {
       return new Response(page, { status: v ? 200 : 404, headers: Object.assign({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "Content-Security-Policy": SHARE_CSP }, SEC) });
     }
     if (path === "/health") return json({ ok: true, ai: !!env.XAI_API_KEY, verify: !!env.PLAY_SA_JSON });
-    if (path === "/admin") return html(ADMIN_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src 'self'" });
+    if (path === "/admin/admin.js") return new Response(ADMIN_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" } });   /* Build 1225g */
+    if (path === "/admin") return html(ADMIN_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src https: data:; connect-src 'self' https://cloudflareinsights.com" });
     const ci = path.match(/^\/c\/([A-Za-z0-9]{6})$/);
     if (ci) return html(inviteHtml(ci[1].toUpperCase()), { "Cache-Control": "no-store" });
 
