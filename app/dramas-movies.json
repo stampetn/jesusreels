@@ -1,5 +1,5 @@
 {
- "v": "1218x",
+ "v": "1225c",
  "categories": [
   "Marriage on the Edge",
   "Money & Pressure",
@@ -11,6 +11,391 @@
   "Filipino Real-Life Stories"
  ],
  "items": [
+  {
+   "id": "dm-xZu76O102Iw",
+   "v": "xZu76O102Iw",
+   "title": "Christmas Oranges",
+   "fullTitle": "CHRISTMAS ORANGES | Full Christmas Family Movie | Edward Herrmann, Nancy Stafford",
+   "channel": "The Cinematics Christmas",
+   "category": "Wholesome Full Movies",
+   "kind": "movie",
+   "durationSec": 6010,
+   "summary": "An orphan girl named Rose is sent to the strict Iron Gates orphanage, where her kindness, courage and a simple Christmas orange help a bitter old man find forgiveness and peace.",
+   "slices": [
+    {
+     "start": 545,
+     "end": 612,
+     "hook": "Mrs. Hartley tells Rose she was sent just to her, and loves her as her own daughter"
+    },
+    {
+     "start": 3594,
+     "end": 3680,
+     "hook": "Sent to the attic, Rose tells Mr. Crampton she feels sorry for him, and a friend brings her a candle"
+    },
+    {
+     "start": 5308,
+     "end": 5390,
+     "hook": "Grace's letter reaches her father: now is the time to forgive and forget"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-GRTdp36Gpig",
+   "v": "GRTdp36Gpig",
+   "title": "Lucy Shimmers and the Prince of Peace",
+   "fullTitle": "💖 Lucy Shimmers and the Prince of Peace | A Little Girl’s Faith That Changes Everything",
+   "channel": "EncourageTV",
+   "category": "Wholesome Full Movies",
+   "kind": "movie",
+   "durationSec": 5251,
+   "summary": "A little girl named Lucy, sick in the hospital, befriends a hardened prisoner named Edgar and shows him and his family the love and forgiveness of Jesus, the Prince of Peace.",
+   "slices": [
+    {
+     "start": 284,
+     "end": 350,
+     "hook": "Lucy draws a picture of Jesus, the Prince of Peace, to befriend a sad man"
+    },
+    {
+     "start": 3358,
+     "end": 3436,
+     "hook": "Lucy tells Edgar we are supposed to love everyone like Jesus, even the mean ones"
+    },
+    {
+     "start": 4041,
+     "end": 4134,
+     "hook": "Edgar's family comes to visit him, and Lucy says Jesus answered our prayers"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-Qj2E6hLZX3Q",
+   "v": "Qj2E6hLZX3Q",
+   "title": "Christmas at Rosemont",
+   "fullTitle": "CHRISTMAS AT ROSEMONT | Full Christmas Movie | Grace Zabriskie, Lochlyn Munro, Brad Dourif",
+   "channel": "The Cinematics Stories",
+   "category": "Wholesome Full Movies",
+   "kind": "movie",
+   "durationSec": 5628,
+   "summary": "Snowed in at a mountain lodge over Christmas, a pregnant young woman and a grieving grandmother discover they may be family, and both find a home and hope again.",
+   "slices": [
+    {
+     "start": 4680,
+     "end": 4738,
+     "hook": "After the baby is born, a lonely doctor is invited to Christmas dinner"
+    },
+    {
+     "start": 4913,
+     "end": 4990,
+     "hook": "Something brought her home: chance, fate or God"
+    },
+    {
+     "start": 5020,
+     "end": 5110,
+     "hook": "You were the most loved little girl in the world: Lisa learns the truth and is welcomed home"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-0rLH_GCt9Og",
+   "v": "0rLH_GCt9Og",
+   "title": "The Christmas Room",
+   "fullTitle": "The Christmas Room | Full Christmas Family Movie | Faith Drama | ENCOURAGETV",
+   "channel": "EncourageTV",
+   "category": "Family Drama",
+   "kind": "movie",
+   "durationSec": 5971,
+   "summary": "When her granddad Isaiah begins to forget, Grace turns a room into The Christmas Room so the family can hold on to love, faith and Christmas memories together.",
+   "slices": [
+    {
+     "start": 3147,
+     "end": 3203,
+     "hook": "The family holds hands and prays together before the Christmas meal"
+    },
+    {
+     "start": 4695,
+     "end": 4760,
+     "hook": "Grace's Merry Christmas makes her forgetful granddad smile"
+    },
+    {
+     "start": 5701,
+     "end": 5788,
+     "hook": "Granddad's message to Grace: you never gave up on your papa, always remember I love you"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-SMhZXMNPzD8",
+   "v": "SMhZXMNPzD8",
+   "title": "Forgiveness Girl",
+   "fullTitle": "Forgiveness Girl 💜 | Powerful Christian Movie About Faith & Forgiveness",
+   "channel": "EncourageTV",
+   "category": "Betrayed & Second Chance",
+   "kind": "movie",
+   "durationSec": 6661,
+   "summary": "After a cruel prank nearly costs her friend Annie her life, Jordan faces the truth, asks forgiveness, and learns what Christ-like love and forgiveness really mean.",
+   "slices": [
+    {
+     "start": 5224,
+     "end": 5301,
+     "hook": "Annie forgave Jordan even before she knew the truth: Christ-like love and forgiveness"
+    },
+    {
+     "start": 5853,
+     "end": 5908,
+     "hook": "The pastor asks the church to pray for miracles, and Annie offers to be a donor for Jordan"
+    },
+    {
+     "start": 6243,
+     "end": 6316,
+     "hook": "Annie is a miracle to me: thank you for loving me and for forgiving me"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-eMuQb0_j7GY",
+   "v": "eMuQb0_j7GY",
+   "title": "My Private Line to God",
+   "fullTitle": "FULL CHRISTIAN FAMILY MOVIE | My Private Line to God | Faith, Prayer, Miracles",
+   "channel": "EncourageTV",
+   "category": "Family Drama",
+   "kind": "movie",
+   "durationSec": 4955,
+   "summary": "Little Joy talks to God like a friend, and her simple prayers help her parents through marriage struggles and remind the family that God hears every prayer.",
+   "slices": [
+    {
+     "start": 2448,
+     "end": 2498,
+     "hook": "Joy's secret: I pray to God too. God is here for everyone, so keep the faith"
+    },
+    {
+     "start": 3076,
+     "end": 3123,
+     "hook": "Joy prays with her dolls: please make mommy's heart nicer, fix them God"
+    },
+    {
+     "start": 4099,
+     "end": 4170,
+     "hook": "Joy asks to pray for her friend's lump: God can do miracles if we pray and believe together"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-pvoIvaLgNow",
+   "v": "pvoIvaLgNow",
+   "title": "Without a Doubt: God is Always There",
+   "fullTitle": "🙏 Without a Doubt: God is Always There | A True Story of Faith, Hope & Miracles | BMG",
+   "channel": "EncourageTV",
+   "category": "Family Drama",
+   "kind": "movie",
+   "durationSec": 6774,
+   "summary": "Based on a true story: Erica faces cancer while pregnant and chooses faith, prayer and her unborn baby's life, leaning on God and the people who pray with her.",
+   "slices": [
+    {
+     "start": 3504,
+     "end": 3557,
+     "hook": "Can you pray with me? I feel so weak and scared: your soul is so strong"
+    },
+    {
+     "start": 4231,
+     "end": 4320,
+     "hook": "The rest is up to God: a little bird told me God is in control, and Dad prays for the family"
+    },
+    {
+     "start": 4952,
+     "end": 5045,
+     "hook": "Why are you not a believer? God doesn't make bad things happen, God helps us overcome them"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-Bqd1zaA5SN4",
+   "v": "Bqd1zaA5SN4",
+   "title": "Champion",
+   "fullTitle": "Champion | Inspirational Family movie about Forgiveness!",
+   "channel": "Deep C Digital",
+   "category": "Betrayed & Second Chance",
+   "kind": "movie",
+   "durationSec": 6978,
+   "summary": "A racing family shattered by a crash learns that forgiveness can heal what anger cannot, as a son reaches out to the father who left and a grieving father faces the young man who hurt his family.",
+   "slices": [
+    {
+     "start": 3133,
+     "end": 3198,
+     "hook": "A son tells his father: I forgive you completely, and I hope someday you can forgive me too"
+    },
+    {
+     "start": 3336,
+     "end": 3396,
+     "hook": "A child's prayer: if you could forgive my dad, I know he wouldn't be so sad all the time"
+    },
+    {
+     "start": 5591,
+     "end": 5660,
+     "hook": "When we forgave Ray, God used it for good: none of us deserved God's forgiveness"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-SRqc2rXvX8o",
+   "v": "SRqc2rXvX8o",
+   "title": "The Most Reluctant Convert: The Untold Story of C.S. Lewis",
+   "fullTitle": "The Most Reluctant Convert: The Untold Story of C.S. Lewis | Amazon Best Seller | Christian Movie",
+   "channel": "Deep C Digital",
+   "category": "Wholesome Full Movies",
+   "kind": "movie",
+   "durationSec": 4416,
+   "summary": "C.S. Lewis looks back on his journey from atheism to faith, through grief, friendship with Tolkien and the moment he came to believe that Jesus Christ is the Son of God.",
+   "slices": [
+    {
+     "start": 3274,
+     "end": 3333,
+     "hook": "Night after night Lewis felt the approach of the One he did not want to meet, and knelt and prayed"
+    },
+    {
+     "start": 3620,
+     "end": 3698,
+     "hook": "Tolkien tells Lewis the story of Christ is a myth with one tremendous difference: it really happened"
+    },
+    {
+     "start": 3871,
+     "end": 3950,
+     "hook": "On the way to the zoo, Lewis comes to believe that Jesus Christ is the Son of God"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-s44vGbkpV8c",
+   "v": "s44vGbkpV8c",
+   "title": "On Angel's Wings",
+   "fullTitle": "ON ANGEL'S WINGS | Full INSPIRATIONAL CHRISTIAN Movie HD",
+   "channel": "FFF Best Ever | Full Family Films",
+   "category": "Wholesome Full Movies",
+   "kind": "movie",
+   "durationSec": 5036,
+   "summary": "A grieving pastor meets a boy who prays for others, and learns that God uses ordinary people as angels to bring miracles into someone else's life.",
+   "slices": [
+    {
+     "start": 1993,
+     "end": 2047,
+     "hook": "A boy goes into the church to pray, not for himself, but for a man he just met"
+    },
+    {
+     "start": 3095,
+     "end": 3181,
+     "hook": "Be somebody's angel: miracles start with us, and each of us is a miracle waiting to happen"
+    },
+    {
+     "start": 4608,
+     "end": 4666,
+     "hook": "Prayer isn't about getting things for yourself, it's about asking God to meet others' needs"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
+  {
+   "id": "dm-fZdObTcBwxk",
+   "v": "fZdObTcBwxk",
+   "title": "Measure of Faith",
+   "fullTitle": "Can God Bring This Family Back Together? MEASURE OF FAITH | Full CHRISTIAN FAMILY DRAMA Movie HD",
+   "channel": "FFF Best Ever | Full Family Films",
+   "category": "Family Drama",
+   "kind": "movie",
+   "durationSec": 4866,
+   "summary": "A faithful sister and her struggling brother come home to honor their grandmother, and through hard conversations and prayer learn that God has faith in them.",
+   "slices": [
+    {
+     "start": 993,
+     "end": 1053,
+     "hook": "Faith tells her brother to let God in, because the answers he is searching for are in the Bible"
+    },
+    {
+     "start": 1605,
+     "end": 1670,
+     "hook": "God does everything for a reason: God's working through you, Joshua"
+    },
+    {
+     "start": 2742,
+     "end": 2799,
+     "hook": "God believes in you even if you don't believe in yourself: let me pray for you"
+    }
+   ],
+   "verification": {
+    "embeddable": true,
+    "privacyStatus": "public",
+    "uploadStatus": "processed",
+    "regionRestriction": "none",
+    "checkedAt": "2026-12-25"
+   }
+  },
   {
    "id": "dm-BtqDuMF7VGA",
    "v": "BtqDuMF7VGA",

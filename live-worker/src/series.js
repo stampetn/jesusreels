@@ -455,12 +455,23 @@ function searchPlaylists(html) {
   }
   return out;
 }
+/* 1225c: licensed Christian / faith movie channels (EncourageTV, Vision Video and Christian Movies were already scanned via the seed). */
+const MOVIE_DISCOVERY_CHANNELS = [
+  "UCKRU6yh8rHqmRuX2htuFDNg",   /* Pinnacle Peak - Christian Movies */
+  "UCErBoVI1mfMCsXyELiM0QNw",   /* Bigtime - Christian Movies */
+  "UC-b1LXc71wj0rMVQOWw-UfQ",   /* Deep C Digital */
+  "UCasGzavP4lF5jRNSJn90VIQ",   /* The Cinematics Christmas */
+  "UCAzv1XCS5lK7z0CaUO3nJkQ",   /* The Cinematics Stories */
+  "UC-j7l_knN4XoNxSbwcZUDrw",   /* FFF Best Ever | Full Family Films */
+];
 export async function runSeriesDiscover(env, opts = {}) {
   const B = budget(opts.budget || 40); const ai = { left: MAX_AI_PER_RUN };
   if (!B.take(2)) return { ok: false };
   const idx = await loadIndex(env); const all = await loadAll(env, idx);
   const knownLists = new Set(Object.values(all).map((s) => s.list));
-  const channels = [...new Set(SERIES_SEED.series.map((s) => s.channelId).filter(Boolean).concat(["UCmfT0wt28Nlx22DU9cVgRyQ"], idx.channels))];
+  /* 1225c: licensed Christian movie channels join the discovery pool, so their faith-drama / movie playlists are scanned too.
+   * Same gates as every other channel: English only, embeddable, junk/sensational titles skipped, AI gate must pass (rejects attacks, mature, clickbait, low-effort AI). */
+  const channels = [...new Set(SERIES_SEED.series.map((s) => s.channelId).filter(Boolean).concat(["UCmfT0wt28Nlx22DU9cVgRyQ"], MOVIE_DISCOVERY_CHANNELS, idx.channels))];
   const cands = [];
   /* 1) trusted official channels, two per run */
   for (let i = 0; i < 2 && channels.length; i++) {

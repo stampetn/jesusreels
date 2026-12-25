@@ -980,6 +980,7 @@
     } else out = prioritizeUnseen(rotateBy(pool, function (v) { return (v.sid || v.a || "").toLowerCase(); }), getSeenReels(), 18);
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
+    if (!(P && P.kids) && !isTeen()) fin = spreadDramaMovies(fin);   /* 1225e: Dramas pill uses this feed; keep same-movie clips from sitting back-to-back */
     return fin;
   }
   function pillLaneActive() {
@@ -1147,6 +1148,7 @@
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
     if (!(P && P.kids) && (!lane || lane === "foryou")) fin = spreadTogi(fin);
+    if (!(P && P.kids) && !isTeen()) fin = spreadDramaMovies(fin);   /* 1225c: sliced movie clips from the same movie never play back-to-back in Dramas or For You */
     return fin;   /* Build 1225a: For You is the normal algorithm again; Accept Jesus lives in its own top tab */
   }
 
@@ -1155,6 +1157,27 @@
    * and once older openers were seen they rose to the top together (3 Togi clips in a row at the start). Keep Togi clips in For You, but
    * never back-to-back (at least 3 other Reels between them) and never as the opening Reel. */
   function isTogiReel(v) { return !!(v && v.type !== "vibe" && /togi/i.test((v.t || "") + " " + (v.a || ""))); }
+  /* 1225c: keep sliced movie clips (dm-<video> series) from the same movie from sitting next to each other. */
+  function spreadDramaMovies(list) {
+    if (!list || list.length < 3) return list;
+    var out = list.slice();
+    var dmKey = function (x) { return x && x.type !== "vibe" && reelIsDrama(x) ? String(x.sid || x.v || "") : ""; };
+    for (var i = 1; i < out.length; i++) {
+      var k = dmKey(out[i]); if (!k) continue;
+      var pv = i - 1; while (pv >= 0 && out[pv] && out[pv].type === "vibe") pv--;
+      if (pv < 0 || dmKey(out[pv]) !== k) continue;
+      var j = -1;
+      for (var q = i + 1; q < out.length; q++) {
+        if (out[q] && out[q].type === "vibe") continue;
+        if (dmKey(out[q]) !== k && (q + 1 >= out.length || dmKey(out[q + 1]) !== k)) { j = q; break; }
+      }
+      if (j < 0) continue;
+      var mv = out.splice(j, 1)[0];
+      out.splice(i, 0, mv);
+      i--;
+    }
+    return out;
+  }
   function spreadTogi(list) {
     if (!list || list.length < 4) return list;
     var GAP = 3, out = list.slice();
