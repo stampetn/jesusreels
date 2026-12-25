@@ -9,7 +9,7 @@
 (function(){
   var C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
   if (location.hostname !== "localhost") return;
-  var LIVE = "https://jr.vumda.workers.dev/app/";
+  var LIVE = "https://jesusreels.com/app/";   /* Play build 1.0.17: jesusreels.com allows the app origin https://localhost */
   function hash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); }
   function saveBundle(b){
     if (typeof caches !== "undefined") return caches.open("jr-live").then(function(c){ return c.put("/__jr_live_bundle", new Response(JSON.stringify(b))); });

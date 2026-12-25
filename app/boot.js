@@ -6,6 +6,7 @@ var ShareIn = { init: function(){ var C=window.Capacitor, P_=C&&C.Plugins&&C.Plu
     switchTab("watch"); }); } };   /* Build 9: shared links no longer open the removed submit sheet */
 /* Test builds: gentle "new version" banner. Android app only (the web preview always runs the newest files). Never shown in Family Safe Mode. */
 var Upd = { init: function(){
+  return;   /* Play Store build: never show an off-Play APK download prompt (Google Play updates only). */
   var C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
   fetch(APP.BASE+"/get/version.json",{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){
     if(!v||!(v.versionCode>APP.VERSION_CODE)||Safe.on()||sessionStorage.getItem("upd_"+v.versionCode)) return;

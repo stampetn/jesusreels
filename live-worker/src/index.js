@@ -850,6 +850,8 @@ export default {
       if (!type || r.status >= 300 && r.status < 400) return req.method === "HEAD" ? new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       const h = new Headers(r.headers); h.set("Content-Type", type);
       for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
+      /* Play build 1.0.17: let the installed Android app (origin https://localhost) fetch live /app/* files for silent web updates. */
+      { const o = req.headers.get("Origin"); if (o === "https://localhost" || o === "capacitor://localhost") h.set("Access-Control-Allow-Origin", o); h.append("Vary", "Origin"); }
       /* TA-62 (?v=1218s): Dynamic Open Graph preview tags for shared /app/?v=<id> links (Messenger, WhatsApp, iMessage, SMS, X) */
       if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v")) {
         const rawV = String(url.searchParams.get("v") || "").trim();
