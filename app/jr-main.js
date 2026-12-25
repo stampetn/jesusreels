@@ -1792,8 +1792,22 @@
     } else if (d === 2) {
       /* iOS Safari guard: if unMute() outside a gesture caused Safari to auto-pause, fall back to muted autoplay so playback never freezes */
       /* TA-79 (?b=1220d): same guard on Android/desktop - direct ?v=/?series= links skip the profile tap, so unMute() can auto-pause */
+      /* Build 1225f: Chrome/Android pause the video when the viewer's first tap unmutes it (the tap is not a gesture inside the YouTube iframe). Resume with sound on. */
+      if (PL.gestureUnmuteAt && Date.now() - PL.gestureUnmuteAt < 2500 && !PL.userMuted) {
+        try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (er) {}
+        setTimeout(function () { try { if (PL.gestureUnmuteAt && !PL.userMuted && PL.ready && PL.on >= 0 && PL.yt.getPlayerState() === 2) { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } } catch (e2) {} syncSoundPill(); }, 350);
+        syncSoundPill();
+        return;
+      }
       if (PL.iosUnmuteAt && Date.now() - PL.iosUnmuteAt < (IS_IOS ? 900 : 1600) && !PL.userPaused) {
-        PL.iosUnmuteAt = 0; setSound(false, true);
+        PL.iosUnmuteAt = 0;
+        if (PL.webUnlocked && !PL.userMuted) {   /* Build 1225f: the viewer already tapped, so keep sound on and resume instead of dropping back to muted */
+          try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (er) {}
+          setTimeout(function () { try { if (PL.webUnlocked && !PL.userMuted && PL.ready && PL.on >= 0 && PL.yt.getPlayerState() === 2) { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } } catch (e2) {} syncSoundPill(); }, 400);
+          syncSoundPill();
+          return;
+        }
+        setSound(false, true);
         try { PL.yt.mute(); PL.yt.playVideo(); } catch (er) {}
         syncSoundPill();
         return;
@@ -1833,16 +1847,28 @@
     send(); setTimeout(send, 400); setTimeout(send, 1200);
   }
   PL.webUnlocked = false;
-  function unlockSound() {   /* the first real tap/swipe anywhere unlocks sound for the whole session (same player = stays unlocked) */
-    if (IS_IOS) {
-      /* On iOS Safari, tapping the profile picker before YT.Player is ready cannot unlock iframe audio; wait until the player is mounted & ready, or user taps Tap for Sound / video. */
-      if (!PL.ready || PL.on < 0) return;
-      if (!PL.playing) { try { if (!PL.sound) PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} }
-      return;
-    }
-    if (PL.webUnlocked) return; PL.webUnlocked = true;
+  function playerMuted() { try { return !!(PL.ready && PL.yt && PL.yt.isMuted && PL.yt.isMuted()); } catch (e) { return false; } }
+  function gestureUnmute() {   /* Build 1225f: a real tap/swipe turns sound on: unMute + full volume, keep playing, hide the pill */
+    if (PL.userMuted || !PL.ready || PL.on < 0) return;
+    var wasMuted = !PL.sound || playerMuted();
+    if (!wasMuted) return;
+    PL.webUnlocked = true; PL.gestureUnmuteAt = Date.now();
+    setSound(true, true);
+    try {
+      var st = PL.yt.getPlayerState();
+      if (st !== 1 && st !== 3) PL.yt.playVideo();
+      PL.yt.unMute(); PL.yt.setVolume(100);
+      if (st !== 1 && st !== 3) PL.yt.playVideo();
+    } catch (e) {}
+    syncSoundPill(); setTimeout(syncSoundPill, 300); setTimeout(syncSoundPill, 900);
+  }
+  function unlockSound(ev) {   /* the first real tap/swipe anywhere unlocks sound for the whole session (same player = stays unlocked) */
+    if (!PL.ready || PL.on < 0) return;
+    if (ev && ev.target && ev.target.closest && ev.target.closest('[data-a="snd"]')) return;   /* the Sound button decides for itself */
     if (PL.userMuted) return;   /* TA-74b: only a mute tapped in THIS session keeps sound off */
-    if (!PL.sound) { setSound(true, true); if (PL.ready && PL.on >= 0) { ytSound(PL.yt, true); try { PL.yt.playVideo(); } catch (e) {} } }
+    if (PL.webUnlocked && PL.sound && !playerMuted()) return;
+    PL.webUnlocked = true;
+    gestureUnmute();
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockSound, { capture: true, passive: true }); });
   /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback, and safe stall recovery */
@@ -1867,6 +1893,12 @@
       PL.kick = 1;
       try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {}
     }
+    /* Build 1225f: after the viewer unlocked sound, a Reel that Chrome paused on unmute (e.g. the next Reel after a swipe) resumes with sound; if it still won't resume, keep it playing muted and show Tap for Sound again. */
+    if (st === 2 && PL.webUnlocked && !PL.userMuted && !PL.userPaused && PL.sound && curTab === "reels") {
+      PL.sndResume = (PL.sndResume || 0) + 1;
+      if (PL.sndResume <= 6) { try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (e) {} }
+      else if (PL.sndResume === 7) { try { PL.yt.mute(); PL.yt.playVideo(); } catch (e) {} setSound(false, true); }
+    } else if (st === 1) PL.sndResume = 0;
     if (!PL.startFb && v.end && !PL.ended && PL.playing && t >= v.end - 0.3) onEnded(PL.on);
     ctlTick(t);
   }, 250);
@@ -1910,7 +1942,7 @@
     try {
       var st = PL.yt.getPlayerState();
       if (!PL.playing || st === -1 || st === 5 || st === 2) { if (!PL.sound) PL.yt.mute(); PL.yt.playVideo(); }
-      if (!PL.sound && !PL.userMuted) { PL.webUnlocked = true; setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); }
+      if ((!PL.sound || playerMuted()) && !PL.userMuted) { PL.webUnlocked = true; PL.gestureUnmuteAt = Date.now(); setSound(true, true); PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); setTimeout(syncSoundPill, 300); setTimeout(syncSoundPill, 900); }   /* Build 1225f */
     } catch (er) {}
   }
   function syncSoundPill() {
@@ -1924,18 +1956,20 @@
       pill.innerHTML = '<span>🔇</span> Tap for Sound';
       pill.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        PL.webUnlocked = true; PL.userMuted = false;
+        PL.webUnlocked = true; PL.userMuted = false; PL.gestureUnmuteAt = Date.now();   /* Build 1225f */
         LS.set("jrm_sound", "on");
         setSound(true, true);
         if (PL.ready && PL.yt) {
           try { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } catch (e) {}
         }
+        setTimeout(syncSoundPill, 300); setTimeout(syncSoundPill, 900);
         try { ajTapThrough(null); } catch (e2) {}   /* Build 1224h: on iPhone this pill covers the top of the Accept Jesus video */
       });
       ($("#main") || document.body).appendChild(pill);
     }
     var ytM = false; try { ytM = !!(PL.ready && PL.yt.isMuted && PL.yt.isMuted()); } catch (er) {}
-    var show = (!PL.sound || (ytM && !PL.userMuted && PL.playing)) && curTab === "reels" && PL.on >= 0;   /* TA-74b: always offer the big Tap for Sound pill while muted */
+    var settling = PL.gestureUnmuteAt && Date.now() - PL.gestureUnmuteAt < 1200 && PL.sound && !PL.userMuted;   /* Build 1225f: YouTube reports muted for a moment after unMute() */
+    var show = (!PL.sound || (ytM && !settling && !PL.userMuted && (PL.playing || PL.paused))) && curTab === "reels" && PL.on >= 0;   /* TA-74b: always offer the big Tap for Sound pill while muted */
     pill.classList.toggle("hidden", !show);
   }
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
@@ -2309,7 +2343,7 @@
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
     else if (a === "von") { e.stopPropagation(); setVerseOff(false); }
-    else if (a === "snd") { PL.webUnlocked = true; setSound(!PL.sound); PL.userMuted = !PL.sound; LS.set("jrm_sound", "on"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
+    else if (a === "snd") { PL.webUnlocked = true; if ((!PL.sound || playerMuted()) && !PL.sound) PL.gestureUnmuteAt = Date.now(); if (!PL.sound || playerMuted()) { setSound(true); PL.userMuted = false; PL.gestureUnmuteAt = Date.now(); LS.set("jrm_sound", "on"); try { if (PL.ready && PL.on >= 0) { PL.yt.unMute(); PL.yt.setVolume(100); PL.yt.playVideo(); } } catch (e0) {} setTimeout(syncSoundPill, 300); setTimeout(syncSoundPill, 900); return; } setSound(!PL.sound);   /* Build 1225f */ PL.userMuted = !PL.sound; LS.set("jrm_sound", "on"); try { if (PL.ready && PL.on >= 0) { if (IS_IOS) { if (PL.sound) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); PL.yt.playVideo(); } else { ytSound(PL.yt, PL.sound); PL.yt.playVideo(); } } } catch (er) {} }
     else if (a === "dmfull") { if (v.sid && D.dramaLocal[v.sid] && !(P && P.kids) && !isTeen()) openSeries(v.sid, (D.dramaLocal[v.sid].episodes.length - 1), false); }
     else if (a === "dmfullpart") { var dmx = PL.ctx && PL.ctx.sid && D.dramaLocal[PL.ctx.sid]; if (dmx) goTo(dmx.episodes.length - 1); }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
