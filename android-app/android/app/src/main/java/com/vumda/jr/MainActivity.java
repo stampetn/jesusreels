@@ -13,6 +13,13 @@ import android.os.Bundle;
 import android.util.Rational;
 import android.webkit.JavascriptInterface;
 import android.view.KeyEvent;
+import android.view.View;
+import android.graphics.Color;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
@@ -52,6 +59,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Play 1.0.19: Android 15/16 (targetSdk 36) draws edge-to-edge. Pad the WebView's parent by the status bar,
+        // gesture/nav bar and display cutout so the app header never sits under the clock, Wi-Fi or battery icons.
+        applySystemBarInsets();
         // Autoplay: let embedded players start without a tap. The web app starts them with sound in the native app.
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -83,7 +93,8 @@ public class MainActivity extends BridgeActivity {
             public void handleOnBackPressed() {
                 final WebView wv = getBridge() != null ? getBridge().getWebView() : null;
                 if (wv == null) { leaveApp(this); return; }
-                wv.evaluateJavascript("(function(){ try { return window.jrHandleBack ? !!window.jrHandleBack() : false; } catch(e) { return false; } })()", value -> {
+                // Play 1.0.19: prefer window.__jrHandleBack() (overlays -> Series/Music player -> other tab -> previous Reel -> double Back to exit).
+                wv.evaluateJavascript("(function(){ try { var f = window.__jrHandleBack || window.jrHandleBack; return f ? !!f() : false; } catch(e) { return false; } })()", value -> {
                     if (!"true".equals(value)) leaveApp(this);
                 });
             }
@@ -281,5 +292,25 @@ public class MainActivity extends BridgeActivity {
             }
         };
         wv.postDelayed(task[0], 600);
+    }
+
+    /** Play 1.0.19: keep the WebView between the system bars on every Android version (edge-to-edge on Android 15+). */
+    private void applySystemBarInsets() {
+        try {
+            final View web = getBridge() != null ? getBridge().getWebView() : null;
+            final View root = web != null && web.getParent() instanceof View ? (View) web.getParent() : findViewById(android.R.id.content);
+            if (root == null) return;
+            root.setBackgroundColor(Color.parseColor("#0b0c10"));
+            getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0b0c10"));
+            WindowInsetsControllerCompat ctl = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            ctl.setAppearanceLightStatusBars(false);
+            ctl.setAppearanceLightNavigationBars(false);
+            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(root);
+        } catch (Exception ignored) {}
     }
 }

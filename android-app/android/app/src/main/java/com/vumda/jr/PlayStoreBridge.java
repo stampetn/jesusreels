@@ -1,6 +1,8 @@
 package com.vumda.jr;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -102,6 +104,26 @@ public class PlayStoreBridge implements PurchasesUpdatedListener {
             });
         }
     }
+
+        /** Play 1.0.19: manual "Rate JesusReels" opens the Play Store listing directly (In-App Review shows nothing on testing tracks). */
+        @JavascriptInterface
+        public void openPlayStoreListing() {
+            activity.runOnUiThread(() -> {
+                String pkg = activity.getPackageName();
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg));
+                    i.setPackage("com.android.vending");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(i);
+                } catch (Exception e) {
+                    try {
+                        Intent w = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg));
+                        w.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(w);
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
 
     /** window.JRPlayBillingNative */
     public class BillingJs {

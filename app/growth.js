@@ -383,8 +383,9 @@
     if (t) {
       var c = $("#grHappy"), k = t.dataset.grH; if (c) { c.dataset.acted = "1"; c.remove(); }
       if (k === "rate") {
-        if (window.JRPlayReview && typeof JRPlayReview.requestReview === "function") { try { JRPlayReview.requestReview(); } catch (er) {} }
-        else if (!kidsNow()) openHub("friend");
+        /* Play 1.0.19: manual Rate always opens the Google Play listing (In-App Review silently shows nothing on testing tracks). */
+        if (window.JRPlayReview && typeof JRPlayReview.openPlayStoreListing === "function") { try { JRPlayReview.openPlayStoreListing(); } catch (er) { window.open("https://play.google.com/store/apps/details?id=com.vumda.jr", "_blank", "noopener"); } }
+        else { try { window.open("https://play.google.com/store/apps/details?id=com.vumda.jr", "_blank", "noopener"); } catch (er) {} }
       } else if (k === "share") { if (!kidsNow()) openHub("friend"); }
       return;
     }

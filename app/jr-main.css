@@ -1733,3 +1733,79 @@ body.on-reels .slide .rail .rb.down.on i{background:rgba(240,98,140,.25)!importa
 
 /* Play build 1.0.18: no custom progress line drawn over the YouTube player; YouTube shows its own controls. */
 #ctlHair,.ctl-hair{display:none!important;pointer-events:none!important}
+
+/* Play 1.0.19: Who's watching? 2x3 grid (You, Dad, Mom, Teen, Family, Add Profile) + Rename in Manage profiles */
+.pk-badge.pk-family{background:#86efac;color:#052e16}
+.modal-card:has([data-manage]){max-width:380px;max-height:calc(100dvh - 32px);overflow:auto}
+.mg-row{flex-wrap:wrap;gap:6px 8px}
+.mg-name{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.mg-ren{font-size:12.5px;font-weight:700;padding:6px 9px;border-radius:9px;border:1px solid rgba(245,197,66,.45);color:#f5c542;background:rgba(245,197,66,.08);white-space:nowrap}
+.mg-edit{flex:1 0 100%;display:flex;gap:6px;align-items:center;margin-top:4px}
+.mg-input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid rgba(245,197,66,.5);background:#0b0d13;color:#fff;padding:0 10px;font-size:16px}
+.mg-save,.mg-cancel{height:40px;padding:0 11px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}
+.mg-save{background:var(--gold);color:#1d1400}
+.mg-cancel{background:#1d212c;color:#d8dbe3}
+/* Play 1.0.19: More from creator - one card per Series with a parts badge */
+.cr-card .cr-badge{position:absolute;top:6px;left:6px;right:6px;width:max-content;max-width:calc(100% - 12px);background:rgba(245,197,66,.94);color:#1d1400;font-size:9.5px;font-weight:900;letter-spacing:.2px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+
+/* Play 1.0.19: swipes that start on the bottom caption/info area reach the Reels feed / Series player (no nested scroll trap) */
+.slide .cap,.slide .cap .vbar,.slide .series-bar,.slide .music-bar{overscroll-behavior:auto}
+.slide .cap button,.slide .cap a,.slide .series-bar button,.slide .music-bar button{touch-action:pan-y}
+
+/* Play 1.0.19: no PiP / mini-player button anywhere */
+.ctl button.pipb,.pip-ui{display:none!important}
+
+/* Play 1.0.19: player control bar in 2 rows (top: full-width scrub slider + time; bottom: back 10 / play / forward 10 centered, full screen on the right). No PiP button. */
+#ctl.ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr auto;grid-template-rows:32px 48px;height:auto;row-gap:2px;column-gap:6px;padding:6px 8px;align-items:center;box-sizing:border-box}
+#ctl.ctl.gone{display:none}
+#ctl #ctlR{grid-column:1/6;grid-row:1;width:100%;min-width:0;height:28px;margin:0;background:transparent;cursor:pointer}
+#ctl #ctlR::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(90deg,#f5c542 var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+#ctl #ctlR::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#ffd166;box-shadow:0 0 10px rgba(245,197,66,.85)}
+#ctl #ctlR::-moz-range-track{height:6px;border-radius:4px;background:rgba(255,255,255,.22)}
+#ctl #ctlR::-moz-range-progress{height:6px;border-radius:4px;background:#f5c542}
+#ctl #ctlT{grid-column:6;grid-row:1;min-width:0;padding:0 2px;font-size:11.5px;white-space:nowrap}
+#ctl [data-c="back"]{grid-column:2;grid-row:2}
+#ctl [data-c="play"]{grid-column:3;grid-row:2}
+#ctl [data-c="fwd"]{grid-column:4;grid-row:2}
+#ctl [data-c="fs"]{grid-column:6;grid-row:2;justify-self:end}
+#ctl .fs-only{grid-row:2}
+body.fs-mode #ctl.ctl{grid-template-columns:auto auto auto 1fr auto auto auto auto;grid-template-rows:32px 48px}
+body.fs-mode #ctl #ctlR{grid-column:1/8}
+body.fs-mode #ctl #ctlT{grid-column:8}
+body.fs-mode #ctl [data-c="back"]{grid-column:3}
+body.fs-mode #ctl [data-c="play"]{grid-column:4}
+body.fs-mode #ctl [data-c="fwd"]{grid-column:5}
+body.fs-mode #ctl [data-c="prev"]{grid-column:2}
+body.fs-mode #ctl [data-c="next"]{grid-column:6}
+body.fs-mode #ctl [data-c="lock"]{grid-column:7}
+body.fs-mode #ctl [data-c="fs"]{grid-column:8}
+
+/* Play 1.0.19: bold curved forward-share arrow on the right rail */
+.rail .rb.share i .rb-share-ico{width:62%;height:62%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.rail .rb.share i{display:grid;place-items:center}
+
+/* Play 1.0.19: bigger, easier-to-read buttons and labels (users with glasses) */
+.sl-nav{min-width:44px;min-height:38px;height:38px;font-size:15px;padding:0 12px}
+.sl-strip .sl-part{min-height:38px;height:38px;font-size:13.5px;padding:0 14px}
+body.series-mode .sl-strip .sl-part{min-height:38px;height:38px;font-size:13.5px}
+.series-bar .sb-nav{flex-basis:40px;width:40px;height:40px;font-size:15px}
+#ctl #ctlT{font-size:13.5px}
+#ctl.ctl button{min-width:44px;min-height:44px}
+body.lanes-collapsed.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .lanes-bar .lanes-toggle{min-height:38px;padding:4px 14px;font-size:13.5px}
+.cap button.who .tier{font-size:12px;padding:3px 8px;line-height:1.2}
+.cap button.who{font-size:13.5px}
+.pk-manage{min-height:40px;font-size:14px;padding:8px 18px}
+.mg-ren,.mg-mv,.mg-acts button{min-height:38px;font-size:13.5px}
+.mg-ren{padding:6px 12px}
+.mg-mv{min-width:40px}
+.mg-save,.mg-cancel{height:40px;font-size:14px}
+
+/* Play 1.0.19: crisp SVG bookmark (Save) and speaker (Sound) icons on the right rail */
+.rail .rb i .rb-save-ico,.rail .rb i .rb-snd-ico{width:58%;height:58%;display:block;fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.rail .rb[data-a="save"].on i .rb-save-ico{fill:#ffd86b;stroke:#ffd86b}
+.rail .rb i .rb-snd-ico path:first-child{fill:#fff}
+.rail .rb.snd i,.rail .rb[data-a="save"] i{display:grid;place-items:center}
+
+/* Play 1.0.19: keep the Reels caption fully above the bottom Series / Music Short bar (no half-clipped line behind the bar) */
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .cap{bottom:calc(var(--sbar-h,58px) + 8px)!important;overflow:visible!important}
+body.on-reels .slide.has-series .cap .cap-foot,body.on-reels .slide.has-series .cap .vline,body.on-reels .slide.has-series .cap .ttl{overflow:visible}

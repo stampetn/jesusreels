@@ -199,11 +199,13 @@
   var DID = LS.get("jrm_did", "");
   if (!/^[a-f0-9]{32}$/.test(DID)) { var a = new Uint8Array(16); crypto.getRandomValues(a); DID = Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); LS.set("jrm_did", DID); }
   var DEFAULTS = [
+    { id: "you", name: "Me", icon: "jr:sunrise", color: "gold", kids: false, tier: "adult" },
     { id: "dad", name: "Dad", icon: "🦁", color: "dad", kids: false },
     { id: "mom", name: "Mom", icon: "🕊️", color: "mom", kids: false },
     { id: "teen", name: "Teen", icon: "jr:flame", color: "purple", kids: false, tier: "teen" },
-    { id: "kids", name: "Kids (7)", icon: "🐑", color: "kids", kids: true }
+    { id: "kids", name: "Family", icon: "jr:olive", color: "kids", kids: true }
   ];
+  var FAMILY_ICON = "jr:olive";
   /* TA-38: profile tier Kids · Teen · Adult. Old saved profiles only have kids:true/false -> kids:true = "kids", otherwise "adult". */
   function tierOfProfile(p) { if (!p) return "adult"; if (p.tier === "kids" || p.tier === "teen" || p.tier === "adult") return p.tier; return p.kids ? "kids" : "adult"; }
   function normProfiles(list) { return (Array.isArray(list) ? list : DEFAULTS.slice()).filter(Boolean).map(function (p) { p = Object.assign({}, p); p.tier = tierOfProfile(p); p.kids = p.tier === "kids"; return p; }); }
@@ -214,6 +216,21 @@
     var ki = profiles.findIndex(function (p) { return p.id === "kids"; }), ti = profiles.findIndex(function (p) { return p.id === "teen"; });
     if (ki >= 0 && ti === ki + 1) { var tmpP = profiles[ki]; profiles[ki] = profiles[ti]; profiles[ti] = tmpP; LS.set("jrm_profiles", profiles); }
     LS.set("jr_prof_order_v2", "1");
+  }
+  /* Play 1.0.19: built-in "Kids (7)" (sheep) becomes "Family" (olive branch). id "kids" + kids:true stay, so the gentle safe feed, Parent PIN and Made-for-Kids non-tracking are unchanged. Runs once, and only renames the old default names, so a later custom rename is never overwritten. */
+  if (LS.get("jr_prof_family_v1", "") !== "1") {
+    profiles.forEach(function (p) {
+      if (p.id !== "kids") return;
+      var nm = String(p.name || "").trim();
+      if (nm === "Kids (7)" || nm === "Kids" || nm === "") { p.name = "Family"; p.icon = FAMILY_ICON; }
+      else if (p.icon === "🐑") p.icon = FAMILY_ICON;
+    });
+    LS.set("jrm_profiles", profiles); LS.set("jr_prof_family_v1", "1");
+  }
+  /* Play 1.0.19: existing installs get the built-in "Me" profile once, first on Who's watching?. */
+  if (LS.get("jr_prof_you_v1", "") !== "1") {
+    if (!profiles.some(function (p) { return p.id === "you"; })) profiles.unshift(Object.assign({}, DEFAULTS[0]));
+    LS.set("jrm_profiles", profiles); LS.set("jr_prof_you_v1", "1");
   }
   function PT() { return tierOfProfile(P); }
   function isTeen() { return !!P && PT() === "teen"; }
@@ -1404,9 +1421,9 @@
       '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + amenLabel(v) + "</span></button>" +
       '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
       '<button class="rb down' + (dn ? " on" : "") + (dnc ? "" : " ni") + '" data-a="down" aria-label="Not interested" title="Not interested" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Not interested") + "</span></button>" +
-      '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i>🔖</i><span>Save</span></button>' +
-      '<button class="rb" data-a="share" type="button"><i>↗</i><span>Share</span></button>' +
-      '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? "🔊" : "🔇") + "</i><span>Sound</span></button>" +
+      '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i><svg class="rb-save-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16.2l-6.5-4.3-6.5 4.3V4.5a1 1 0 0 1 1-1z"/></svg></i><span>Save</span></button>' +
+      '<button class="rb share" data-a="share" type="button" aria-label="Share"><i><svg class="rb-share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#ffd86b" d="M14.2 3.3c-.63-.27-1.2.2-1.2.86v2.62C7.1 7.5 3.4 11.3 2.6 17.1c-.1.72.82 1.1 1.27.53 1.86-2.36 4.3-3.62 9.13-3.8v2.66c0 .66.57 1.13 1.2.86l7.9-6.2c.5-.4.5-1.16 0-1.56z"/></svg></i><span>Share</span></button>' +
+      '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? SND_SVG_ON : SND_SVG_OFF) + "</i><span>Sound</span></button>" +
       '<button class="rb more" data-a="more" type="button" aria-label="Report or more"><i>⋯</i><span>More</span></button></div>';
   }
   /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
@@ -1663,7 +1680,13 @@
       if (tall) { host.style.height = tall + "px"; host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top - (tall - r.height) / 2) + "px,0)"; host.style.clipPath = "inset(" + ((tall - r.height) / 2) + "px 0)"; }
       else if (host.style.clipPath) { host.style.clipPath = ""; } })();
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
-    var sbEl = vb.parentNode.querySelector(".series-bar, .music-bar"); var sbH = sbEl ? Math.ceil(sbEl.getBoundingClientRect().height) : 0; if (sbH) vb.parentNode.style.setProperty("--sbar-h", sbH + "px"); ctl.style.left = (r.left - m.left) + "px"; ctl.style.width = r.width + "px"; ctl.style.top = (sl.bottom - m.top - 48 - sbH) + "px";
+    var sbEl = vb.parentNode.querySelector(".series-bar, .music-bar"); var sbH = sbEl ? Math.ceil(sbEl.getBoundingClientRect().height) : 0; if (sbH) vb.parentNode.style.setProperty("--sbar-h", sbH + "px"); ctl.style.left = (r.left - m.left) + "px";
+    /* Play 1.0.19: 2-row control bar - keep clear of the right action rail and sit fully above the slide bottom / Series strip */
+    var ctlRight = r.right, railEl = vb.parentNode.querySelector(".rail");
+    if (railEl && !PL.fs) { var rr = railEl.getBoundingClientRect(); if (rr.width > 0 && rr.left < r.right - 2 && rr.right > r.left) ctlRight = Math.min(ctlRight, rr.left - 6); }
+    ctl.style.width = Math.max(180, ctlRight - r.left) + "px";
+    var ctlH = ctl.offsetHeight || 92;
+    ctl.style.top = (sl.bottom - m.top - ctlH - 4 - sbH) + "px";
   }
   function placeHostSoon() { if (!PL.raf) PL.raf = requestAnimationFrame(placeHost); }
   /* Build 1224c: the video box can change size after the player was placed (Series caption/verse grows, dock strip opens or closes, topic pills fold). Re-fit the player layer so it never spills over the Series pill, title or verse. */
@@ -1696,7 +1719,7 @@
     try {
       ifr.setAttribute("playsinline", "1");
       ifr.setAttribute("webkit-playsinline", "1");
-      ifr.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+      ifr.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope");
     } catch (er) {}
   }
   function recreatePlayer() {
@@ -1972,7 +1995,8 @@
     var show = (!PL.sound || (ytM && !settling && !PL.userMuted && (PL.playing || PL.paused))) && curTab === "reels" && PL.on >= 0;   /* TA-74b: always offer the big Tap for Sound pill while muted */
     pill.classList.toggle("hidden", !show);
   }
-  function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.textContent = on ? "🔊" : "🔇"; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
+  var SND_SVG_ON = '<svg class="rb-snd-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.2h3.4L12 5.4v13.2L7.4 14.8H4z"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>', SND_SVG_OFF = '<svg class="rb-snd-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.2h3.4L12 5.4v13.2L7.4 14.8H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.innerHTML = on ? SND_SVG_ON : SND_SVG_OFF; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
     try { if (document.hidden) { if (window.JRPip && JRPip.on) return; if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
   });
@@ -2011,7 +2035,8 @@
     else if (c === "next") { if (PL.fs) fsSwipe(1); else goTo(PL.active + 1); }
     else if (c === "lock") { if (!SLK.on) { hintDismiss(); slkSet(true); } else slkPillTap(); return; }
     else if (c === "fs") { if (PL.fs) fsExit(false); else fsEnter(); }
-    else if (c === "pip") {
+    else if (c === "pip") { return; }   /* Play 1.0.19: PiP / mini player removed (YouTube API Terms) */
+    else if (false) {
       /* TA-34 (?v=1217s, APK 1.0.15): inside the Android app, pop straight out into the floating OS PiP window over Home / other apps. */
       if (PL.on >= 0 && PL.cur && nativeApp() && window.JRNative && typeof JRNative.enterPip === "function") {
         if (PL.fs) fsExit(false);
@@ -2162,6 +2187,7 @@
 
   /* ---------- PiP: floating, draggable mini player that keeps playing while you browse Series / Search / Profile ---------- */
   function pipStart() {
+    return;   /* Play 1.0.19: in-app mini player disabled */
     if (PL.on < 0 || !PL.cur) return; if (PL.fs) fsExit(false);
     var wide = PL.cur.type === "clip";
     PL.pip = true; host.style.cssText = ""; host.classList.add("on");
@@ -4030,7 +4056,7 @@
     if (!pinEnabled()) return askNewPin();
     pinPad("Current Parent PIN", "Enter your current Parent PIN", function (v) {
       if (v !== pin()) return false;
-      setTimeout(function () { pinPad("New Parent PIN", "Choose 4 digits to lock Kids (7)", function (n) { LS.set("jrm_pin", n); toast("Parent PIN updated"); if (curTab === "profile") renderProfile(); return true; }); }, 50);
+      setTimeout(function () { pinPad("New Parent PIN", "Choose 4 digits to lock Family", function (n) { LS.set("jrm_pin", n); toast("Parent PIN updated"); if (curTab === "profile") renderProfile(); return true; }); }, 50);
       return true;
     });
   }
@@ -4041,7 +4067,7 @@
     parkPlayer(false); hideUpNext();
     var lock = !unlocked && lockedPicker();
     $("#pkGrid").innerHTML = profiles.map(function (p) {
-      return '<button class="pk-card" type="button" data-id="' + esc(p.id) + '">' + avHTML(p) + (tierOfProfile(p) === "kids" ? '<span class="pk-badge">KIDS</span>' : tierOfProfile(p) === "teen" ? '<span class="pk-badge pk-teen">TEEN</span>' : "") + (lock && !p.kids ? '<span class="pk-lock">🔒</span>' : "") + '<span class="pk-name">' + esc(p.name) + "</span></button>";
+      return '<button class="pk-card" type="button" data-id="' + esc(p.id) + '">' + avHTML(p) + (tierOfProfile(p) === "kids" ? '<span class="pk-badge pk-family">FAMILY</span>' : tierOfProfile(p) === "teen" ? '<span class="pk-badge pk-teen">TEEN</span>' : "") + (lock && !p.kids ? '<span class="pk-lock">🔒</span>' : "") + '<span class="pk-name">' + esc(p.name) + "</span></button>";
     }).join("") + '<button class="pk-card pk-add" type="button" data-id="__add"><div class="pk-av">+</div><span class="pk-name">Add Profile</span></button>';
     $("#pkGrid").dataset.lock = lock ? "1" : "";
     $("#picker").classList.remove("hidden"); $("#main").classList.add("hidden");
@@ -4053,14 +4079,27 @@
     if (lock && (id === "__add" || !p.kids)) pinPad("Parent PIN", "Kids Mode was on. Enter the Parent PIN to switch.", function (v) { if (v !== pin()) return false; $("#pkGrid").dataset.lock = ""; setTimeout(go, 30); return true; });
     else go();
   });
+  var mgRenaming = null;
+  function mgShow(focus) { $("#modalCard").innerHTML = manageHTML(); if (focus) { var inp = $("#modalCard .mg-input"); if (inp) { inp.focus(); try { inp.select(); } catch (er) {} } } }
+  function mgSaveRename(id) {
+    var inp = $("#modalCard .mg-input"); if (!inp) return;
+    var name = String(inp.value || "").replace(/\s+/g, " ").trim().slice(0, 18);
+    if (!name) { inp.focus(); return; }
+    var p = profiles.find(function (x) { return x.id === id; });
+    if (p) { p.name = name; if (P && P.id === id) P.name = name; LS.set("jrm_profiles", profiles); }
+    mgRenaming = null; mgShow(false); showPicker(true);
+    if (P && curTab === "profile") renderProfile();
+  }
   function manageHTML() {
-    return '<div data-manage="1"><h3>Manage profiles</h3><p>Tap ▲ ▼ to change the order on Who\'s watching?. Dad, Mom, Teen and Kids (7) are built in; profiles you added can also be removed here.</p>' +
+    return '<div data-manage="1"><h3>Manage profiles</h3><p>Tap ▲ ▼ to change the order on Who\'s watching?. Me, Dad, Mom, Teen and Family are built in; tap Rename to give any profile your own name, and profiles you added can also be removed here.</p>' +
       profiles.map(function (p, i) {
         var built = DEFAULTS.some(function (d) { return d.id === p.id; });
-        return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · KIDS" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><span class="mg-acts">' +
+        return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · FAMILY" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><span class="mg-acts">' +
+          '<button type="button" class="mg-ren" data-ren="' + esc(p.id) + '" aria-label="Rename ' + esc(p.name) + '">Rename</button>' +
           '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="-1" aria-label="Move ' + esc(p.name) + ' up"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
           '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="1" aria-label="Move ' + esc(p.name) + ' down"' + (i === profiles.length - 1 ? " disabled" : "") + '>▼</button>' +
-          (built ? "" : '<button type="button" data-del="' + esc(p.id) + '">🗑</button>') + "</span></div>";
+          (built ? "" : '<button type="button" data-del="' + esc(p.id) + '">🗑</button>') + "</span>" +
+        (mgRenaming === p.id ? '<div class="mg-edit"><input type="text" class="mg-input" maxlength="18" value="' + esc(p.name) + '" aria-label="New name for ' + esc(p.name) + '" autocomplete="off" enterkeyhint="done"><button type="button" class="mg-save" data-ren-save="' + esc(p.id) + '">Save</button><button type="button" class="mg-cancel" data-ren-cancel="1">Cancel</button></div>' : "") + "</div>";
       }).join("") + '<div class="mbtns"><button type="button" data-x="1">Done</button></div></div>';
   }
   /* TA-53 (?v=1218m): Manage profiles lists every profile with ▲ ▼ reorder (one delegated listener, so reopening never stacks handlers). */
@@ -4076,7 +4115,20 @@
     if (d && !DEFAULTS.some(function (x) { return x.id === d.dataset.del; })) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); return; }
     if (e.target.closest("[data-x]")) closeModal();
   });
-  $("#pkManage").addEventListener("click", function () { openModal(manageHTML()); });
+  $("#pkManage").addEventListener("click", function () { mgRenaming = null; openModal(manageHTML()); });
+  $("#modalCard").addEventListener("click", function (e) {
+    if (!e.currentTarget.querySelector("[data-manage]")) return;
+    var rb = e.target.closest("[data-ren]");
+    if (rb) { mgRenaming = rb.dataset.ren; mgShow(true); return; }
+    var rs = e.target.closest("[data-ren-save]");
+    if (rs) { mgSaveRename(rs.dataset.renSave); return; }
+    if (e.target.closest("[data-ren-cancel]")) { mgRenaming = null; mgShow(false); }
+  });
+  $("#modalCard").addEventListener("keydown", function (e) {
+    if (!e.target.classList || !e.target.classList.contains("mg-input")) return;
+    if (e.key === "Enter") { e.preventDefault(); var sv = $("#modalCard [data-ren-save]"); if (sv) mgSaveRename(sv.dataset.renSave); }
+    else if (e.key === "Escape") { mgRenaming = null; mgShow(false); }
+  });
   function addProfile() {
     var icons = AV_PICKS, colors = AV_COLORS, sel = { icon: icons[0][0], color: colors[0], tier: "adult" };
     openModal('<div class="np-head"><div class="np-prev" id="npPrev"></div><div><h3>Add Profile</h3><p>Every profile gets its own feed, lanes, votes and list.</p></div></div><label class="field">Name<input id="npName" maxlength="14" placeholder="e.g. Grandma" autocomplete="off"></label>' +
@@ -4132,7 +4184,7 @@
       if (P.kids && !isDataSaver()) setTimeout(loadKidParts, 1500);
     });
     setTimeout(hintMaybeShow, 900);
-    toast((p.kids ? "🐑 Kids Mode · " : tierOfProfile(p) === "teen" ? "🔥 Teen · " : "Welcome, ") + p.name);
+    toast((p.kids ? "Family · " : tierOfProfile(p) === "teen" ? "🔥 Teen · " : "Welcome, ") + p.name);
   }
   /* avatar pill: tap = profile picker (Kids asks for the Parent PIN only if a parent turned it on); hold 2 s = picker */
   var pill = $("#avatarPill"), hold = { t: 0, raf: 0, done: false };
@@ -4289,18 +4341,31 @@
 
   /* ---------- phone Back button (APK MainActivity calls window.jrHandleBack(); false = leave the app) ---------- */
   var backAt = 0;
-  window.jrHandleBack = function () {
+  function backVisible(el) { if (!el || el.classList.contains("hidden") || el.hidden) return false; var cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden"; }
+  window.__jrHandleBack = function () {
     try {
-      if (readerOpen()) { closeReader(false); return true; }
+      /* (a) open overlays: full screen, reader, modal / sheet / creator / Manage profiles, search, series detail/sheet */
       if (PL.fs) { fsExit(false); return true; }
-      if (!$("#modal").classList.contains("hidden")) { closeModal(); return true; }
-      if ($("#main").classList.contains("hidden")) return false;
+      if (readerOpen()) { closeReader(false); return true; }
+      if (!$("#modal").classList.contains("hidden")) { $("#modal").classList.remove("cr-modal"); closeModal(); return true; }
+      var intel = document.getElementById("intelOverlay"); if (intel) { intel.remove(); return true; }
+      if (window.Series && Series.sheetOpen && Series.sheetOpen()) { Series.closeSheet(); return true; }
+      var det = document.getElementById("srDetail"); if (det) { det.classList.remove("on"); setTimeout(function () { det.remove(); }, 220); return true; }
+      if (curTab === "search") { switchTab(typeof prevTab !== "undefined" && prevTab && prevTab !== "search" ? prevTab : "reels"); return true; }
+      if ($("#main").classList.contains("hidden")) return false;   /* Who's watching? */
+      /* (b) Series / Full Movie / Music player -> previous tab/feed */
       if (PL.ctx) { closeSeries(false); return true; }
+      /* (c) other tabs -> Reels */
       if (curTab !== "reels") { switchTab("reels"); return true; }
+      /* (d) Reels: step back to the previous Reel */
+      var idx = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight));
+      if (idx > 0 || PL.active > 0) { goTo(Math.max(0, (idx > 0 ? idx : PL.active) - 1)); return true; }
+      /* (e) root: double Back to exit */
       if (Date.now() - backAt < 2000) return false;
       backAt = Date.now(); toast("Press back again to exit", 2000); return true;
     } catch (e) { return false; }
   };
+  window.jrHandleBack = function () { return window.__jrHandleBack(); };
 
   /* ---------- JesusReels share / deep links: /app/?v=<id>, /app/?series=<id>&part=N, /app/v/<id>, JRDeepLink.open(id) ---------- */
   var DL = (function () {
@@ -4711,7 +4776,7 @@
   function creatorItems(v) {
     var k = creatorKey(v.a), seen = {}, out = [];
     if (!k) return out;
-    [].concat(D.reels, P && P.kids ? D.kidReels : [], isTeen() ? D.teenReels : [], P && !P.kids ? D.music : [], D.clips, PL.feedItems || [], PL.items).forEach(function (x) {
+    [].concat(D.reels, P && P.kids ? D.kidReels : [], isTeen() ? D.teenReels : [], P && !P.kids ? D.music : [], D.clips, P && P.kids ? D.kidsBibleClips : [].concat(D.bibleClips, D.communityClips, isTeen() ? [] : D.dramaClips), PL.feedItems || [], PL.items).forEach(function (x) {
       if (!x || x.type === "vibe" || creatorKey(x.a) !== k || blocked(x)) return;
       if (P && P.kids && !kidSafe(x)) return;
       if (isTeen() && !teenSafe(x)) return;
@@ -4722,19 +4787,70 @@
     });
     return out.sort(function (a, b) { return (a.type === "clip") - (b.type === "clip") || (a.sid === b.sid ? (a.n | 0) - (b.n | 0) : 0) || (b.ts || 0) - (a.ts || 0); });
   }
+  /* Play 1.0.19: "More from [creator]" groups multi-part Series into ONE card per series (clean title + parts badge). */
+  var CR_PART_RE = /^\s*(?:part|ep(?:isode)?)\s*\d+\s*[\u00b7:\-\u2013|]\s*/i;
+  function crCleanTitle(t) { return String(t || "").replace(CR_PART_RE, "").trim(); }
+  function crSeriesKey(x) {
+    if (x.sid) return "sid:" + x.sid;
+    if (x.seriesId) return "sid:" + x.seriesId;
+    if (x.series) return "ser:" + String(x.series).trim().toLowerCase();
+    if (CR_PART_RE.test(String(x.t || ""))) return "ser:" + crCleanTitle(x.t).toLowerCase();
+    return "";
+  }
+  function creatorGroups(items) {
+    var groups = [], byKey = {}, seenV = {}, seriesVids = {};
+    items.forEach(function (x) {
+      var k = crSeriesKey(x); if (!k) return;
+      var g = byKey[k];
+      if (!g) { g = byKey[k] = { series: true, key: k, sid: x.sid || x.seriesId || "", parts: [], vids: {} }; groups.push(g); }
+      if (!g.sid && (x.sid || x.seriesId)) g.sid = x.sid || x.seriesId;
+      var pk = x.v + ":" + (x.start | 0); if (g.vids[pk]) return; g.vids[pk] = 1;
+      g.parts.push(x); seriesVids[x.v] = 1;
+    });
+    groups.forEach(function (g) {
+      g.parts.sort(function (a, b) { return (a.n | 0) - (b.n | 0); });
+      var f = g.parts[0];
+      g.title = crCleanTitle(f.series || "") || crCleanTitle(f.t) || "Series";
+      g.v = f.v;
+    });
+    items.forEach(function (x) {
+      if (crSeriesKey(x) || !x.v || seenV[x.v] || seriesVids[x.v]) return;   /* standalone: dedupe by video ID, skip videos already shown as a series */
+      seenV[x.v] = 1;
+      groups.push({ series: false, item: x, title: crCleanTitle(x.t) || x.t || "", v: x.v });
+    });
+    return groups;
+  }
+  function creatorCountLabel(groups) {
+    var ns = 0, np = 0, nv = 0;
+    groups.forEach(function (g) { if (g.series) { ns++; np += g.parts.length; } else nv++; });
+    var bits = [];
+    if (ns) bits.push(ns + " series", np + " part" + (np === 1 ? "" : "s"));
+    if (nv) bits.push(nv + " video" + (nv === 1 ? "" : "s"));
+    return (bits.join(" \u00b7 ") || "0 videos") + " on JesusReels";
+  }
   function openCreator(v) {
     if (!v || !v.a) return;
-    var items = creatorItems(v);
-    var card = sheet('<div class="cr-head"><div class="cr-av">' + esc(v.a.charAt(0).toUpperCase()) + '</div><div><h3>More from ' + esc(v.a) + "</h3><p>" + items.length + " video" + (items.length === 1 ? "" : "s") + " on JesusReels</p></div></div>" +
-      '<div class="cr-grid">' + (items.length ? items.map(function (x, i) { return '<button type="button" class="cr-card" data-ci="' + i + '"><img alt="" loading="lazy" src="' + esc(thumbOf(x.v)) + '"><span class="cr-t">' + esc(x.type === "clip" ? "Part " + x.n + " · " + (x.series || "") : x.t) + "</span></button>"; }).join("") : '<div class="empty">No other videos yet.</div>') + "</div>" +
+    var items = creatorItems(v), groups = creatorGroups(items);
+    var card = sheet('<div class="cr-head"><div class="cr-av">' + esc(v.a.charAt(0).toUpperCase()) + '</div><div><h3>More from ' + esc(v.a) + "</h3><p>" + esc(creatorCountLabel(groups)) + "</p></div></div>" +
+      '<div class="cr-grid">' + (groups.length ? groups.map(function (g, i) {
+        var badge = g.series && g.parts.length > 1 ? '<span class="cr-badge">Series \u00b7 ' + g.parts.length + " parts</span>" : "";
+        return '<button type="button" class="cr-card' + (g.series ? " cr-series" : "") + '" data-ci="' + i + '" aria-label="' + esc(g.title + (g.series && g.parts.length > 1 ? ", series, " + g.parts.length + " parts" : "")) + '"><img alt="" loading="lazy" src="' + esc(thumbOf(g.v)) + '">' + badge + '<span class="cr-t">' + esc(g.title) + "</span></button>";
+      }).join("") : '<div class="empty">No other videos yet.</div>') + "</div>" +
       '<div class="mbtns"><button type="button" data-ci="x">Close</button></div>');
     $("#modal").classList.add("cr-modal");
     card.addEventListener("click", function (e) {
       var b = e.target.closest("[data-ci]"); if (!b) return;
       if (b.dataset.ci === "x") { $("#modal").classList.remove("cr-modal"); return closeModal(); }
-      var i = +b.dataset.ci; $("#modal").classList.remove("cr-modal"); closeModal();
-      var list = items.map(function (x) { var y = Object.assign({}, x); y.lanes = y.lanes || lanesOf(y); return y; });
-      openList(list, i, "More from " + v.a, null);
+      var g = groups[+b.dataset.ci]; if (!g) return;
+      $("#modal").classList.remove("cr-modal"); closeModal();
+      if (g.series && g.sid) { openSeries(g.sid, 0, !!(P && P.kids)); return; }
+      if (g.series) {
+        var parts = g.parts.map(function (x) { var y = Object.assign({}, x); y.lanes = y.lanes || lanesOf(y); return y; });
+        openList(parts, 0, g.title, null); return;
+      }
+      var singles = groups.filter(function (q) { return !q.series; }).map(function (q) { var y = Object.assign({}, q.item); y.lanes = y.lanes || lanesOf(y); return y; });
+      var at = Math.max(0, singles.findIndex(function (y) { return y.v === g.v; }));
+      openList(singles, at, "More from " + v.a, null);
     });
   }
 
@@ -5099,8 +5215,9 @@
     if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.2) swLock = "v";
     else if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) swLock = "h";
   }, { passive: true });
-  feedEl.addEventListener("touchend", function (e) {
+  function swEnd(e) {
     var v = swV, inP = swIn, lock = swLock; swV = null; swIn = false; swLock = "";
+    if ((!e.changedTouches || !e.changedTouches.length) && swLast) e = { changedTouches: [{ clientX: swLast.x, clientY: swLast.y }] };
     if ((!v && !inP) || !e.changedTouches || !e.changedTouches.length) return;
     if (lock === "v") return;
     var t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
@@ -5110,8 +5227,40 @@
       else if (inP) { if (PL.ctx && !PL.ctx.party) stepInPlayer(dx < 0 ? 1 : -1); }
       else if (!PL.ctx) stepSeriesPart(v, dx < 0 ? 1 : -1);
     }
+  }
+  feedEl.addEventListener("touchend", swEnd, { passive: true });
+  feedEl.addEventListener("touchcancel", function (e) { if (swLast && (swV || swIn)) swEnd(e); swV = null; swIn = false; swLock = ""; }, { passive: true });
+
+  /* Play 1.0.19: swipes that start on the bottom caption/info area (verse pill, creator row, This helped me, part pill...).
+     Some Android WebViews never start the native feed scroll when the finger lands on a <button>, and a touch that the browser
+     turns into a click can end as touchcancel. 1) Vertical Reels swipe: if the feed did not move natively, step to the next/previous Reel.
+     2) Sideways Series swipe: remember the last finger position so a touchcancel can still finish the swipe. */
+  var capVS = null, swLast = null;
+  function capInModal(t) { return !!(t && t.closest && t.closest("#modal,.sheet,.sr-sheet,.nx-sheet,.intel-overlay,#picker")); }
+  feedEl.addEventListener("touchstart", function (e) {
+    capVS = null; swLast = null;
+    if (e.touches.length !== 1 || PL.ctx) return;
+    if (!e.target.closest || !e.target.closest(".slide .cap, .slide .series-bar, .slide .music-bar") || capInModal(e.target)) return;
+    capVS = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), top: feedEl.scrollTop, moved: false };
   }, { passive: true });
-  feedEl.addEventListener("touchcancel", function () { swV = null; swIn = false; swLock = ""; }, { passive: true });
+  feedEl.addEventListener("touchmove", function (e) {
+    if (e.touches && e.touches.length === 1) swLast = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    if (capVS && Math.abs(feedEl.scrollTop - capVS.top) > 4) capVS.moved = true;
+  }, { passive: true });
+  function capVerticalEnd(e) {
+    var c = capVS; capVS = null;
+    if (!c || PL.ctx) return;
+    var t = e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : (swLast ? { clientX: swLast.x, clientY: swLast.y } : null);
+    if (!t) return;
+    if (c.moved || Math.abs(feedEl.scrollTop - c.top) > 4) return;   /* native scroll already moved the feed */
+    var dx = t.clientX - c.x, dy = t.clientY - c.y;
+    if (Date.now() - c.t > 1200) return;
+    if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    var h = Math.max(1, feedEl.clientHeight), i = Math.round(c.top / h);
+    goTo(dy < 0 ? i + 1 : i - 1);
+  }
+  feedEl.addEventListener("touchend", capVerticalEnd, { passive: true });
+  feedEl.addEventListener("touchcancel", capVerticalEnd, { passive: true });
 
   /* ---------- TA-44 (?v=1218e): Owner Live Intel Dashboard (?intel=1) ---------- */
   function openIntelModal() {
