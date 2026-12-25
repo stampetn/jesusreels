@@ -247,7 +247,7 @@
   }
 
   /* ---------- lanes ---------- */
-  var LANES_ADULT = [["foryou", "For You"], ["dramas", "Dramas"], ["bible", "Bible Stories"], ["teaching", "Sermons & Teaching"], ["music", "🎵 Worship & Music"]];   /* TA-76 (?b=1220c): broader, strict-match pills */
+  var LANES_ADULT = [["foryou", "For You"], ["trending", "🔥 Trending"], ["testimony", "Testimonies"], ["warfare", "Spiritual Warfare"], ["dramas", "Dramas"], ["bible", "Bible Stories"], ["teaching", "Sermons & Teaching"], ["music", "🎵 Worship & Music"]];   /* TA-76 (?b=1220c): broader, strict-match pills */
   var LANES_TEEN = [["foryou", "For You"], ["bible", "Bible Stories"], ["teaching", "Teaching"], ["questions", "Big Questions"], ["music", "🎵 Worship & Music"]];   /* TA-76 (?b=1220c) */
   function kidsLanes() {
     var out = [["foryou", "For You"], ["stories", "Bible Stories"], ["early", "Early Learning"]];
@@ -907,7 +907,31 @@
     if (lane === "teaching") return pillIsTeaching(v);
     if (lane === "questions") return pillIsTeenQuestion(v);
     if (lane === "music") return pillIsMusic(v);
+    if (lane === "trending") return true;   /* Build 1225a: ranked by views / Amens / helped / hot below; strong items first */
+    if (lane === "testimony") return pillIsTestimonyLane(v);
+    if (lane === "warfare") return pillIsWarfare(v);
     return true;
+  }
+  /* Build 1225a: Testimonies + Spiritual Warfare pills (adult English Reels) */
+  var PILL_TESTI_RE = /testimon|baptis|born again|transform|deliver|set free|found (god|jesus|christ)|gave (my|his|her) life to (jesus|christ|god)|changed my life|my story|encounter(ed)? (with )?(god|jesus)|met jesus|saved (my|his|her) life|jesus saved|from (addict|drugs|prison|gang|atheis)|prodigal|redemption|forgiv|new life|new creation|second chance|miracle|healing|healed|prayer answered|answered prayer|god is real|came to (jesus|christ)|turned to (jesus|christ|god)|gave (it|everything) to (jesus|god)/i;
+  var PILL_WAR_RE = /spiritual warfare|warfare|spiritual battle|deliver|oppress|armor of god|armour of god|demon|devil|satan|the enemy|stronghold|victory in (christ|jesus)|overcomer|set free|freedom in christ|bondage|resist the devil|stand firm|authority (in|of) (christ|jesus)|no weapon|fight of faith|principalit|powers of darkness|evil spirit|attack/i;
+  function pillIsTestimonyLane(v) {
+    if (!v || pillIsMusic(v)) return false;
+    if (pillIsTestimony(v)) return true;
+    if (/togi/i.test((v.t || "") + " " + (v.a || "")) && /testimon|baptis|found god|finding christ|prodigal|repent|new life|second chance/i.test(v.t || "")) return true;
+    return PILL_TESTI_RE.test((v.t || "") + " " + (v.series || ""));
+  }
+  function pillIsWarfare(v) {
+    if (!v || pillIsMusic(v)) return false;
+    return PILL_WAR_RE.test((v.t || "") + " " + (v.series || ""));
+  }
+  function trendScore(v) {
+    var p = D.pop[v.id] || (v.v && D.pop[v.v]) || {}, rx = v.rx || {};
+    var amen = (rx.amen | 0) + (rx.pray | 0) + (rx.heart | 0) + (rx.bless | 0);
+    var helped = 0; try { helped = sumOver(D.helped, v) | 0; } catch (e) {}
+    var hot = (D.hot.has(v.id) || v.hot) ? 20 : 0;
+    var boost = 0; try { var b = (D.intelBoosts && D.intelBoosts.boost) || {}; boost = (b[v.v] || b[v.id] || 0) * 3; } catch (e) {}
+    return hot + (p.views || 0) * 2 + (p.completes || 0) * 3 + amen * 4 + helped * 5 + Math.max(0, netOf(v.id)) * 3 + boost + Math.max(0, respOf(v)) * 2;
   }
   function pillPool(ex) {
     ex = ex || {};
@@ -930,7 +954,16 @@
     var pool = pillPool(exclude).filter(function (v) { return pillMatch(v, lane); });
     pool.forEach(function (v) { v.lanes = lanesOf(v); v.tier = v.tier || tierOf(v); v.score = scoreOf(v); });
     pool.sort(function (a, b) { return b.score - a.score; });
-    var out = prioritizeUnseen(rotateBy(pool, function (v) { return (v.sid || v.a || "").toLowerCase(); }), getSeenReels(), 18);
+    var out;
+    if (lane === "trending") {
+      /* Build 1225a: strongest first: hot, most viewed, most completed, most Amen/Pray, most helped, community upvotes, Intel boosts */
+      pool.forEach(function (v) { v._tr = trendScore(v); });
+      var strong = pool.filter(function (v) { return v._tr > 0; }).sort(function (a, b) { return (b._tr - a._tr) || (b.score - a.score); });
+      if (strong.length < 12) strong = strong.concat(pool.filter(function (v) { return !(v._tr > 0) && v.tier !== 3; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 30 - strong.length));
+      var seenT = getSeenReels();
+      out = strong.filter(function (v) { return !isReelSeen(v, seenT); }).concat(strong.filter(function (v) { return isReelSeen(v, seenT); }));
+      out = rotateBy(out.slice(0, 6), function (v) { return (v.sid || v.a || "").toLowerCase(); }).concat(out.slice(6));
+    } else out = prioritizeUnseen(rotateBy(pool, function (v) { return (v.sid || v.a || "").toLowerCase(); }), getSeenReels(), 18);
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
     return fin;
@@ -943,6 +976,7 @@
   }
   function buildFeed(exclude) {
     var lane = S.lane, ex = exclude || {};
+    if (lane === AJ_LANE && ajTabShown()) return buildAcceptFeed(exclude);   /* Build 1225a: dedicated Accept Jesus lane */
     if (pillLaneActive()) return buildPillFeed(lane, exclude);   /* TA-76: strict pill feeds */
     /* TA-59 (?v=1218p): Kid Mode — strictly kid-safe, respects Kids Faith & Learning Mix (default 50/50) + Kids Age Focus */
     if (P.kids) {
@@ -1098,9 +1132,38 @@
     /* Pick Your Next Vibe shelf every ~11 Reels */
     var fin = [];
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
-    return ajPinTop(fin, exclude);   /* Build 1224h: Accept Jesus top Reel (adult English For You only) */
+    if (!(P && P.kids) && (!lane || lane === "foryou")) fin = spreadTogi(fin);
+    return fin;   /* Build 1225a: For You is the normal algorithm again; Accept Jesus lives in its own top tab */
   }
 
+
+  /* Build 1225a: the newly seeded Togi clips share one subject but come from several channels, so creator rotation did not separate them,
+   * and once older openers were seen they rose to the top together (3 Togi clips in a row at the start). Keep Togi clips in For You, but
+   * never back-to-back (at least 3 other Reels between them) and never as the opening Reel. */
+  function isTogiReel(v) { return !!(v && v.type !== "vibe" && /togi/i.test((v.t || "") + " " + (v.a || ""))); }
+  function spreadTogi(list) {
+    if (!list || list.length < 4) return list;
+    var GAP = 3, out = list.slice();
+    var isOther = function (x) { return x && x.type !== "vibe" && !isTogiReel(x); };
+    if (isTogiReel(out[0])) {
+      var j = out.findIndex(function (x, i) { return i > 0 && isOther(x); });
+      if (j > 0) { var t0 = out[0]; out[0] = out[j]; out[j] = t0; }
+    }
+    var lastT = -99;
+    for (var i = 0; i < out.length; i++) {
+      if (!isTogiReel(out[i])) continue;
+      if (i - lastT <= GAP) {
+        var k = -1;
+        for (var q = i + 1; q < out.length; q++) { if (isOther(out[q])) { k = q; break; } }
+        if (k < 0) break;
+        var mv = out.splice(k, 1)[0];
+        out.splice(i, 0, mv);
+        i--; continue;   /* re-check this slot */
+      }
+      lastT = i;
+    }
+    return out;
+  }
 
   /* ---------- Build 1224h: "Accept Jesus into your heart" top Reel + tap-to-start guide to Jesus ----------
    * Owner (Dec 24, 2026): the default adult English For You Reels open on an "Accept Jesus into your heart" Reel. When a person
@@ -1129,30 +1192,81 @@
     { v: "97yf09UZvt0", t: "You are a new creation in Jesus Christ | Louie Giglio", a: "Faith Gospel For You.", topic: "New life in Christ", ref: "2 Corinthians 5:17", verse: { ref: "2 Corinthians 5:17", text: "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new." } }
   ];
   var AJ = { on: false };
-  function ajEligible() {
+  /* Build 1225a (owner, Dec 25, 2026): "Just need tab at top for those interested to click, not take over whole app every open".
+   * Accept Jesus is a top pill right after For You (adult English Reels only). Tapping it opens the Accept Jesus lane: the
+   * "Accept Jesus into your heart" Reel, then the 17 Guide to Jesus Reels in order, then the normal For You mix. Every app open
+   * starts on For You (the lane is never saved as the opening lane). */
+  var AJ_LANE = "acceptjesus";
+  /* Build 1225a: one gold pill right after For You; its label alternates between "Accept Jesus" and "Jesus Save Me" on each app open. */
+  var AJ_PILL = null;
+  function ajPillLabel() {
+    if (AJ_PILL) return AJ_PILL;
+    var prev = ""; try { prev = LS.get("jr_aj_pill_v1", "") || ""; } catch (e) {}
+    AJ_PILL = prev === "Accept Jesus" ? "Jesus Save Me" : "Accept Jesus";
+    try { LS.set("jr_aj_pill_v1", AJ_PILL); } catch (e) {}
+    return AJ_PILL;
+  }
+  function ajTabShown() {
     if (!P || P.kids || isTeen()) return false;
-    if (PL.ctx) return false;
-    if (S.lane && S.lane !== "foryou") return false;
     try { if (tlOptIn()) return false; } catch (e) {}
     return true;
   }
+  function ajEligible() {
+    if (!ajTabShown()) return false;
+    if (PL.ctx) return false;
+    return S.lane === AJ_LANE;
+  }
+  /* Build 1225a: real testimony clips mixed into the guide (verified Togi testimony / new-life clips already in the Tier 1 seed). */
+  var AJ_TESTIMONY = [
+    { v: "ceeel1r_AJc", t: "Togi Shares His Testimony: From Chasing Money to Finding Christ", a: "George Janko", topic: "Testimony", verse: { ref: "Luke 19:10", text: "For the Son of Man came to seek and to save that which was lost." } },
+    { v: "eBrkeBU1HGQ", t: "Togi's Prodigal Son Moment: The Father Runs to Welcome You Home", a: "George Janko", topic: "Testimony", verse: { ref: "Luke 15:20", text: "But while he was still far off, his father saw him and was moved with compassion, and ran, fell on his neck, and kissed him." } },
+    { v: "vKx7bNeGAYU", t: "Togi Explains What Baptism Meant to Him: A Second Chance at Life", a: "Bryce Crawford Podcast", topic: "Testimony" },
+    { v: "1APHfQkQWqg", t: "Togi Then vs. Now: Fully Given to Christ and Actively Repenting", a: "CCC Content", topic: "Testimony" },
+    { v: "aPYrUSRwNyc", t: "How Togi Found God After Seeing Bryce Crawford", a: "Bible Flow", topic: "Testimony" }
+  ];
+  var AJ_ORDER = null;   /* guide order for this app open: fresh mix each open, stable while the app stays open */
+  function ajShuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function ajSpread(list) {   /* avoid back-to-back Reels on the same topic or from the same creator when possible */
+    var out = [], pool = list.slice(), guard = 0;
+    while (pool.length && guard++ < 500) {
+      var prev = out[out.length - 1], k = 0;
+      if (prev) { for (var i = 0; i < pool.length; i++) { if (pool[i].topic !== prev.topic && pool[i].a !== prev.a) { k = i; break; } } }
+      out.push(pool.splice(k, 1)[0]);
+    }
+    return out;
+  }
+  function ajOrder() {
+    if (AJ_ORDER) return AJ_ORDER;
+    var strong = ajShuf(AJ_GUIDE.filter(function (g) { return g.topic === "Accepting Jesus" || g.topic === "Salvation" || g.topic === "Salvation prayer"; }));
+    var testi = ajShuf(AJ_TESTIMONY.slice()).slice(0, 3);
+    var rest = ajSpread(ajShuf(AJ_GUIDE.filter(function (g) { return strong.indexOf(g) < 0; }).concat(testi)));
+    /* one strong salvation step right after the opener; the other salvation prayers are mixed through the rest, never parked together at the end */
+    var others = strong.slice(1);
+    others.forEach(function (g, k) { var at = Math.min(rest.length, Math.round((k + 1) * rest.length / (others.length + 1)) + k); rest.splice(at, 0, g); });
+    AJ_ORDER = strong.slice(0, 1).concat(ajSpread(rest));
+    return AJ_ORDER;
+  }
   function ajGuideItems() {
-    var n = AJ_GUIDE.length;
-    return AJ_GUIDE.map(function (g, i) {
+    var ord = ajOrder(), n = ord.length;
+    return ord.map(function (g, i) {
       var it = { type: "reel", id: "yt:" + g.v, v: g.v, t: g.t, a: g.a, tier: 1, ajGuide: true, ajStep: i + 1, ajSteps: n, ajTopic: g.topic, verse: g.verse };
       it.lanes = lanesOf(it); return it;
     });
   }
-  function ajPinTop(list, exclude) {
-    if (!ajEligible() || !Array.isArray(list)) return list;
-    var ex = exclude || {}, topId = AJ_TOP.id, topV = AJ_TOP.v;
+  function buildAcceptFeed(exclude) {
+    var ex = exclude || {}, hasEx = Object.keys(ex).length > 0;
     var kept = function (id, v) { return !!(ex[id] || (v && ex[v]) || ex["yt:" + v]); };
-    var guide = AJ.on ? ajGuideItems() : [];
-    var gv = {}; AJ_GUIDE.forEach(function (g) { gv[g.v] = 1; });
-    var rest = list.filter(function (x) { return !(x && (x.v === topV || x.ajTop)) && !(x && x.v && gv[x.v]); });
+    var top = Object.assign({}, AJ_TOP); top.lanes = lanesOf(top);
+    var guide = ajGuideItems();
+    var gv = {}; AJ_GUIDE.concat(AJ_TESTIMONY).forEach(function (g) { gv[g.v] = 1; }); gv[AJ_TOP.v] = 1;
+    var saved = S.lane; S.lane = "foryou";
+    var rest;
+    try { rest = buildFeed(exclude); } finally { S.lane = saved; }
+    rest = (rest || []).filter(function (x) { return !(x && x.v && gv[x.v]) && !(x && (x.ajTop || x.ajGuide)); });
+    /* refreshTail passes the slides already on screen as exclude: never repeat a guide step that is already shown */
     var head = [];
-    if (!kept(topId, topV)) { var top = Object.assign({}, AJ_TOP); top.lanes = lanesOf(top); head.push(top); }
-    guide.forEach(function (g) { if (!kept(g.id, g.v)) head.push(g); });
+    if (!hasEx || !kept(top.id, top.v)) head.push(top);
+    guide.forEach(function (g) { if (!hasEx || !kept(g.id, g.v)) head.push(g); });
     return head.concat(rest);
   }
   function ajStartGuide(sl) {
@@ -1186,7 +1300,7 @@
     if (PL.items[k] && PL.items[k].ajTop) ajStartGuide(sl);
   }
   function ajBarHTML(v) {
-    if (v.ajTop) return '<button class="aj-cta" data-a="ajguide" type="button" aria-label="Accept Jesus into your heart: tap to start your guide to Jesus"><span class="aj-cta-main">✝ Accept Jesus into your heart</span><span class="aj-cta-sub">Tap to start your guide to Jesus</span></button>';
+    if (v.ajTop) return '<button class="aj-cta" data-a="ajguide" type="button" aria-label="Accept Jesus into your heart: tap to start your guide to Jesus"><span class="aj-cta-main">✝ Accept Jesus into your heart</span><span class="aj-cta-sub">Swipe up for your guide to Jesus</span></button>';
     if (v.ajGuide) return '<div class="aj-step" role="note"><span class="aj-step-n">Guide to Jesus · ' + v.ajStep + ' of ' + v.ajSteps + '</span><span class="aj-step-t">' + esc(v.ajTopic) + '</span></div>';
     return "";
   }
@@ -2635,7 +2749,8 @@
   function renderLanes() {
     var L = P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT;
     var LL = L.slice();
-    $("#lanes").innerHTML = LL.map(function (l) { return '<button class="lane' + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("") +
+    if (ajTabShown()) LL.splice(1, 0, [AJ_LANE, "✝ " + ajPillLabel()]);   /* Build 1225a: Accept Jesus tab right after For You (adult English only) */
+    $("#lanes").innerHTML = LL.map(function (l) { return '<button class="lane' + (l[0] === AJ_LANE ? " lane-aj" : "") + (S.lane === l[0] ? " on" : "") + '" data-lane="' + l[0] + '" type="button" role="tab">' + l[1] + "</button>"; }).join("") +
       '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>' +
       (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap for English">🇵🇭 Tagalog ✓</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
   }
@@ -2649,7 +2764,7 @@
       toast(on ? "🇵🇭 Tagalog & Filipino added for " + P.name : "🌐 Back to English for " + P.name); return;
     }
     var b = e.target.closest(".lane"); if (!b) return;
-    var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou") trainLanes([lane], 2); save();
+    var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou" && lane !== AJ_LANE) trainLanes([lane], 2); if (lane === AJ_LANE) AJ.on = true; save();
     renderLanes(); b = $('.lane[data-lane="' + lane + '"]'); if (b) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     if (PL.ctx) { PL.ctx = null; PL.feedItems = null; document.body.classList.remove("series-mode"); document.body.classList.remove("live-mode"); $("#seriesLane").classList.add("hidden"); }
     switchTab("reels", true); render(buildFeed(), 0);

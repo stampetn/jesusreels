@@ -1717,3 +1717,15 @@ body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .sli
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail .rb i{width:22px!important;height:22px!important;font-size:11px!important}
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.aj-top .rail{gap:1px 2px!important}
 }
+/* Build 1225a: "Accept Jesus" tab right after For You in the Reels topic bar. Warm gold outline so it invites a tap without shouting; selected = the normal gold pill. */
+body.on-reels .lanes-bar .lane.lane-aj{border-color:rgba(245,197,66,.8);color:#ffe08a;background:linear-gradient(180deg,rgba(92,68,12,.62),rgba(40,30,8,.62));box-shadow:0 0 0 1px rgba(245,197,66,.18),0 2px 10px rgba(245,197,66,.18)}
+body.on-reels .lanes-bar .lane.lane-aj.on{background:#f5c542!important;border-color:#f5c542!important;color:#14100a!important}
+/* Build 1225a: landscape phones, the new Accept Jesus tab made the one-row topic bar wider than the screen (Browse ran past the right edge on 667-740px wide screens). Tighten gaps, padding and font a little so every tab, including Browse, stays fully on screen. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
+body.on-reels .lanes-bar .lanes{gap:3px!important}
+body.on-reels .lanes-bar .lane{padding:4px 4px!important;font-size:10.5px!important}
+}
+/* Build 1225a: more topic pills (Jesus Save Me / Accept Jesus, Trending, Testimonies, Spiritual Warfare). One row that scrolls sideways smoothly, so every pill label stays whole and the bar never grows to 4-5 wrapped rows. */
+body.on-reels .lanes-bar .lanes{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;justify-content:flex-start!important;scrollbar-width:none;padding-left:2px;padding-right:14px}
+body.on-reels .lanes-bar .lanes::-webkit-scrollbar{display:none}
+body.on-reels .lanes-bar .lane{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
