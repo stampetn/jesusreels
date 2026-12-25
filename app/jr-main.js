@@ -415,7 +415,7 @@
       var F = r[0] || {}, Sx = r[1] || {}, C = r[2] || {}, T = r[3] || {}, V = r[4] || {}, K = r[5] || {};
       if (F && Array.isArray(F.videos) && F.videos.length) applyFeedPayload(F);
       D.clips = (C.clips || []).map(function (c) { return { type: "clip", id: c.id, v: c.v, start: c.start | 0, end: c.end | 0, t: c.t, a: c.channel, series: c.series, sid: c.sid, n: c.n, m: c.m, tags: c.tags || [], hot: !!c.hot, verse: epVerse(c.verse) }; });
-      D.series = Sx.series || []; D.rows = Sx.rows || []; D.hero = Sx.hero;
+      D.series = (Sx.series || []).map(relabelWorshipPlaylist); D.rows = Sx.rows || []; D.hero = Sx.hero;
       D.kidsSeries = K.series || []; D.kidsRows = K.rows || [];
       mergeKidSeries();
       var MC = r[8] || {};
@@ -626,7 +626,7 @@
       kids = false;
       return getJSON("series/torchlighters").then(function (d) { if (d && d.series && d.series.episodes) { var c = Object.assign({}, d.series); c.episodes = c.episodes.filter(function (e) { return !/end of an era|trailer|teaser|behind the scenes/i.test(e.t || ""); }); D.full[key] = c; return c; } return null; });   /* TA-38: drop the "End of an Era" announcement from Kids */
     }
-    return getJSON("series/" + encodeURIComponent(id) + (kids ? "?audience=kids" : "")).then(function (d) { if (d && d.series && d.series.episodes) { D.full[key] = d.series; return d.series; } return null; });
+    return getJSON("series/" + encodeURIComponent(id) + (kids ? "?audience=kids" : "")).then(function (d) { if (d && d.series && d.series.episodes) { D.full[key] = relabelWorshipPlaylist(d.series); return d.series; } return null; });
   }
   /* TA-30: Series parts carry their own connected verse (seed "verse" ref); the verse text is filled from the WEB Bible on screen */
   var VT = {};
@@ -642,8 +642,22 @@
       }).catch(function () {});
     });
   }
+  /* TA-104 (Dec 25, 2026): the two York Christian Fellowship "Sunday Worship" playlists hold other artists' songs. Keep both,
+   * label the playlist honestly and credit each song to the YouTube channel that uploaded it (share text, player, cards). */
+  var WORSHIP_PLAYLIST_LABEL = "Worship Playlist \u00b7 Curated by York Christian Fellowship";
+  var WORSHIP_PLAYLIST_CREDITS = {
+    "sunday-worship-1-17-21": { nWqyG72hEw0: "Bethel Music", tjEKkwBZaio: "The Belonging Co", KwX1f2gYKZ4: "Elevation Worship", "-PUYkZIDtuE": "Jesus Culture", XckLU0JzZiY: "Bethel Music" },
+    "sunday-worship-6-6-21": { KBNbQwIuWgI: "Jesus Image", "1ozGKlOzEVc": "Hillsong Worship", "0JAe1godsMY": "Bethel Music", SIS0ToE3Pl8: "Jesus Image", e13_fqkVQDU: "Housefires", ivUb1K0B0zE: "Jesus Image" }
+  };
+  function relabelWorshipPlaylist(s) {
+    var credits = s && WORSHIP_PLAYLIST_CREDITS[s.id];
+    if (!credits) return s;
+    s.channel = WORSHIP_PLAYLIST_LABEL; s.curator = "York Christian Fellowship"; s.channelId = "";
+    if (Array.isArray(s.episodes)) s.episodes.forEach(function (e) { if (e && !e.ch) e.ch = credits[e.v] || "Worship Playlist"; });
+    return s;
+  }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.a && s.musicSeries ? e.a : s.channel, series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
+    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.ch ? e.ch : (e.a && s.musicSeries ? e.a : s.channel), series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
   function seriesList() {
     if (P && P.kids) return kidsMix() === "100" ? D.kidsSeries.filter(function (s) { return s.kind !== "learning" && !KID_LEARNING_CH.test((s.channel || "") + " " + (s.title || "")); }) : D.kidsSeries;

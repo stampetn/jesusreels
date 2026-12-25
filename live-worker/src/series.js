@@ -63,6 +63,30 @@ async function loadIndex(env) {
   idx.cursor = idx.cursor | 0; idx.dcursor = idx.dcursor | 0; idx.qcursor = idx.qcursor | 0;
   return idx;
 }
+/* TA-104 (Dec 25, 2026): York Christian Fellowship saved third-party worship songs into two of its own YouTube playlists
+ * ("Sunday Worship 1/17/21", "Sunday Worship 6/6/21"). Both playlists stay, but the playlist owner is not the artist, so the
+ * series is labeled as a curated worship playlist and each episode is credited to the YouTube channel that uploaded it.
+ * Applied on every read (loadAll + detail), so cron refreshes that rewrite the stored copy cannot bring the old credit back. */
+const WORSHIP_PLAYLIST_LABEL = "Worship Playlist · Curated by York Christian Fellowship";
+const WORSHIP_PLAYLIST_CREDITS = {
+  "sunday-worship-1-17-21": { nWqyG72hEw0: ["Bethel Music", "UCbertc-gMbkkHuSmg0qwnxw"], tjEKkwBZaio: ["The Belonging Co", "UCfGsJpAZ9t4SjJTWiM_RxYw"], KwX1f2gYKZ4: ["Elevation Worship", "UCSf-NCzjwcnXErUBW_qeFvA"], "-PUYkZIDtuE": ["Jesus Culture", "UClY2pCQLyy9s678tf4dqWLQ"], XckLU0JzZiY: ["Bethel Music", "UCbertc-gMbkkHuSmg0qwnxw"] },
+  "sunday-worship-6-6-21": { KBNbQwIuWgI: ["Jesus Image", "UCu-rO0kN-fbuGKTllbuEvZw"], "1ozGKlOzEVc": ["Hillsong Worship", "UC4q12NoPNySbVqwpw4iO5Vg"], "0JAe1godsMY": ["Bethel Music", "UCbertc-gMbkkHuSmg0qwnxw"], SIS0ToE3Pl8: ["Jesus Image", "UCu-rO0kN-fbuGKTllbuEvZw"], e13_fqkVQDU: ["Housefires", "UCF80293azxnDAdbOa7fFKfw"], ivUb1K0B0zE: ["Jesus Image", "UCu-rO0kN-fbuGKTllbuEvZw"] }
+};
+function relabelWorshipPlaylist(s) {
+  const credits = s && WORSHIP_PLAYLIST_CREDITS[s.id];
+  if (!credits) return s;
+  const out = Object.assign({}, s, { channel: WORSHIP_PLAYLIST_LABEL, curator: "York Christian Fellowship", channelId: "" });
+  if (Array.isArray(s.episodes)) out.episodes = s.episodes.map((e) => {
+    const c = e && credits[e.v];
+    /* an episode added later by the cron refresh has no known artist yet: credit the playlist, never York */
+    return Object.assign({}, e, { ch: c ? c[0] : "Worship Playlist", chId: c ? c[1] : "" });
+  });
+  return out;
+}
+function relabelCatalogCards(body) {
+  if (!body || !Array.isArray(body.series)) return body;
+  return Object.assign({}, body, { series: body.series.map((c) => (c && WORSHIP_PLAYLIST_CREDITS[c.id] ? Object.assign({}, c, { channel: WORSHIP_PLAYLIST_LABEL, curator: "York Christian Fellowship", channelId: undefined }) : c)) });
+}
 const seedById = () => { const m = {}; for (const s of SERIES_SEED.series) m[s.id] = s; return m; };
 async function loadAll(env, idx) {
   const base = seedById();
@@ -76,6 +100,7 @@ async function loadAll(env, idx) {
     /* Dec 17g: a re-merged seed record (newer addedAt, e.g. York clip series) wins over an older stored copy; admin hide stays */
     all[k.slice(2)] = sd && (sd.addedAt || 0) > (v.addedAt || 0) ? Object.assign({}, v, sd, v.hidden ? { hidden: true } : {}) : v;
   }
+  for (const id of Object.keys(WORSHIP_PLAYLIST_CREDITS)) if (all[id]) all[id] = relabelWorshipPlaylist(all[id]);
   return all;
 }
 async function saveSeries(env, idx, list) {
@@ -308,8 +333,8 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
   if (req.method !== "GET") return json({ error: "method" }, 405, h);
   const audience = url.searchParams.get("audience") === "kids" ? "kids" : "general";
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ck = new Request(url.origin + "/__series_cache/" + op + "?a=" + audience + "&b=1217o");   /* TA-28: detail now carries donate */
-  if (cache) { const hit = await cache.match(ck); if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(h || {})) r.headers.set(k, v); return r; } }
+  const ck = new Request(url.origin + "/__series_cache/" + op + "?a=" + audience + "&b=1225b");   /* TA-28: detail now carries donate; 1225b: TA-104 worship playlist relabel */   /* TA-28: detail now carries donate */
+  if (cache) { const hit = await cache.match(ck); if (hit) { let r = new Response(hit.body, hit); if (op === "series" || WORSHIP_PLAYLIST_CREDITS[op.slice("series/".length)]) { const b = await r.json().catch(() => null); if (b) r = new Response(JSON.stringify(op === "series" ? relabelCatalogCards(b) : (b.series ? Object.assign({}, b, { series: relabelWorshipPlaylist(b.series) }) : b)), { status: r.status, headers: r.headers }); } for (const [k, v] of Object.entries(h || {})) r.headers.set(k, v); return r; } }
   let body, status = 200;
   if (op === "series") {
     const key = audience === "kids" ? "catalog:kids" : "catalog";
@@ -318,6 +343,7 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     if (body && audience !== "kids" && Array.isArray(body.rows) && !body.rows.some((r) => r.key === "clips") && SERIES_SEED.series.some((x) => x.source === "clip-series")) body = null;
     if (body && body.seedV !== SEED_V + "|m5") body = null;   /* |m5: TA-28 Blessings on the Battlefield (RROC) */   /* |m4: TA-30 Passion For Prison merge */   /* |m3: TA-21 Cityview Church merge (|m2: seed-over-stored merge, Dec 17g) */   /* re-clipped seed (clip-series v4): rebuild the cached catalog once */
     if (!body) { const idx = await loadIndex(env); body = Object.assign(buildCatalog(await loadAll(env, idx), idx, audience), { seedV: SEED_V + "|m5" }); await sput(env, { [key]: body }); }
+    body = relabelCatalogCards(body);   /* TA-104: also fixes a catalog cached in the Durable Object before the relabel */
     body = await rankByLearning(env, body);   /* learning feed: series completion + resume signals order rows and the hero (not cached, cheap read) */
     if (body && Array.isArray(body.rows)) {   /* keep the featured clip series (York Christian Fellowship) first in its row */
       const feat = new Set(SERIES_SEED.series.filter((x) => x.featured).map((x) => x.id));
@@ -330,9 +356,9 @@ export async function handleSeriesApi(req, env, url, op, h, json, ctx) {
     if (!/^[a-z0-9-]{2,48}$/.test(id)) return json({ ok: false, error: "bad_id" }, 400, h);
     const idx = await loadIndex(env);
     const stored = (await sget(env, ["s:" + id]))["s:" + id];
-    const s = stored || seedById()[id];
+    let s = stored || seedById()[id];
     if (!s || s.hidden || idx.blocked[id] || (audience === "kids") !== (s.audience === "kids")) { body = { ok: false, error: "not_found" }; status = 404; }
-    else { const dn = s.donate || (seedById()[id] || {}).donate;   /* TA-28: official external charity link (seed field, kept even when a stored copy lacks it) */
+    else { s = relabelWorshipPlaylist(s); const dn = s.donate || (seedById()[id] || {}).donate;   /* TA-28: official external charity link (seed field, kept even when a stored copy lacks it) */
       body = { ok: true, series: Object.assign(card(s), { episodes: s.episodes }, dn && /^https:\/\//.test(String(dn.url || "")) ? { donate: { url: String(dn.url).slice(0, 200), org: String(dn.org || "").slice(0, 80), ein: String(dn.ein || "").slice(0, 20), note: String(dn.note || "").slice(0, 240) } } : {}) }; }
   }
   const res = new Response(JSON.stringify(body), { status, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (status === 200 ? CATALOG_TTL : 60) }, h || {}) });
