@@ -42,9 +42,9 @@ export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "Permissions-Policy": "camera=(), geolocation=()" };
 /* Security audit (Dec 25, 2026): CSP for the static worker pages (welcome, privacy, rules). They load only same-origin icons and inline styles. */
-const PAGE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const PAGE_CSP = "default-src 'none'; img-src 'self' data:; script-src https://static.cloudflareinsights.com; style-src 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 /* Security audit (Dec 25, 2026): CSP for /v/<id> share pages (inline styles + official YouTube nocookie embed). */
-const SHARE_CSP = "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const SHARE_CSP = "default-src 'none'; img-src 'self' data: https:; script-src https://static.cloudflareinsights.com; style-src 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 /* TA-50 (?v=1218j): security headers for the /app/* bundle. CSP allows the official YouTube IFrame API + embeds, inline styles/scripts
  * used by index.html and the offline inline-SVG QR, data:/blob: images, and the APK live-update fetch of jr.vumda.workers.dev. */
 const APP_CSP = [
@@ -186,7 +186,7 @@ export default {
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
     if (path === "/privacy") return html(PRIVACY_HTML);
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
-    if (path === "/get") return html(GET_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'" });
+    if (path === "/get") return html(GET_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'" });
     if (path === "/get/jesusreels.apk" || path === "/get/version.json") {
       if (!env.ASSETS && !env.OLD) return json({ error: "not_available" }, 404);
       const vr = await assetFetch(env, new Request(url.origin + "/_dl/version.json"));
