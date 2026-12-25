@@ -1730,3 +1730,6 @@ body.on-reels .slide .rail .rb.amen{background:transparent!important;box-shadow:
 body.on-reels .slide .rail .rb span{background:transparent!important;color:#fff!important;padding:0 2px!important;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)!important}
 body.on-reels .slide .rail .rb.on i{background:rgba(245,197,66,.28)!important;border-color:var(--gold,#f5c542)!important;box-shadow:0 0 0 1px rgba(245,197,66,.7),0 0 14px rgba(245,197,66,.55)!important}
 body.on-reels .slide .rail .rb.down.on i{background:rgba(240,98,140,.25)!important;border-color:var(--rose,#f0628c)!important;box-shadow:0 0 10px rgba(240,98,140,.45)!important}
+
+/* Play build 1.0.18: no custom progress line drawn over the YouTube player; YouTube shows its own controls. */
+#ctlHair,.ctl-hair{display:none!important;pointer-events:none!important}

@@ -25,6 +25,8 @@ public class MainActivity extends BridgeActivity {
     private final PipBridge pipBridge = new PipBridge();
     private PlayStoreBridge playStoreBridge = null;
     private boolean pipRequested = false;
+    /** Play build 1.0.18: Picture-in-Picture disabled (YouTube embeds must pause when the app is hidden). */
+    private static final boolean PIP_ENABLED = false;
 
     /** 1.0.12 Picture-in-Picture: the web app reports whether a video is playing and whether it is landscape. */
     public class PipBridge {
@@ -151,7 +153,7 @@ public class MainActivity extends BridgeActivity {
         Rational ratio = pipBridge.landscape ? new Rational(16, 9) : new Rational(9, 16);
         PictureInPictureParams.Builder b = new PictureInPictureParams.Builder().setAspectRatio(ratio);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            b.setAutoEnterEnabled(pipBridge.playing);
+            b.setAutoEnterEnabled(PIP_ENABLED && pipBridge.playing);
             b.setSeamlessResizeEnabled(true);
         }
         return b;
@@ -159,6 +161,7 @@ public class MainActivity extends BridgeActivity {
 
     /** 1.0.15: enter the floating OS PiP window now (in-app PiP button), using the current aspect ratio. */
     private void enterPipNow() {
+        if (!PIP_ENABLED) return;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         if (isInPictureInPictureMode()) return;
         try {
@@ -187,6 +190,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void enterPipIfPlaying() {
+        if (!PIP_ENABLED) return;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         if (!pipBridge.playing || isInPictureInPictureMode()) return;
         try {

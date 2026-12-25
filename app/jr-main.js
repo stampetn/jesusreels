@@ -1720,7 +1720,7 @@
     /* TA-62 (?v=1218t): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
     var rStart = resumeStartOf(v);
     PL.resumedFrom = (rStart > (v.start || 0) + 4) ? rStart : 0;
-    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, mute: 1, start: rStart, origin: location.origin };
+    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0, mute: 1, start: rStart, origin: location.origin };
     if (v.end) pv.end = v.end;
     if (lightStart()) pv.suggestedQuality = "small";
     PL.yt = new YT.Player("ytOne", {
@@ -4766,8 +4766,18 @@
   function intelMode() { return P && P.kids ? "kids" : isTeen() ? "teen" : "adult"; }
   var JR_BOOT_T0 = (typeof performance !== "undefined" && performance.timeOrigin) ? performance.timeOrigin : Date.now();
   var JR_FP_SENT = false, JR_FIRST_MOUNT_AT = 0, JR_FP_TIMEOUT = 0, JR_PE_SENT = 0, JR_JE_SENT = 0;
+  function intelMadeForKids(vid) {
+    try {
+      var id = String(vid || "");
+      var lists = [PL && PL.items, PL && PL.cur ? [PL.cur] : null];
+      for (var L = 0; L < lists.length; L++) { var a = lists[L]; if (!a) continue; for (var i = 0; i < a.length; i++) { var v = a[i]; if (v && (v.v === id || v.id === id) && (v.madeForKids === true || v.mfk === true)) return true; } }
+    } catch (e) {}
+    return false;
+  }
   function intelSend(ev, vid, q, extra) {
     try {
+      if (P && P.kids) return;   /* Play build 1.0.18: no analytics pings in Kids Mode */
+      if (vid && intelMadeForKids(vid)) return;   /* Play build 1.0.18: no analytics pings for Made for Kids videos */
       var body = { sid: JR_SID, platform: intelPlatform(), mode: intelMode(), ev: ev, vid: vid || "", q: q || "" };
       if (extra && typeof extra === "object") {
         if (typeof extra.ms === "number") body.ms = Math.round(extra.ms);
@@ -5309,6 +5319,7 @@
     if (curTab === "profile") renderProfile();
   }
   function pifProfileCardHTML() {
+    return "";   /* Play build 1.0.18 beta: Shop / Pay It Forward hidden until Play Console products exist */
     if (P && (P.kids || isTeen())) return "";
     var sup = isSupporter();
     var nativePlay = hasPlayBilling();

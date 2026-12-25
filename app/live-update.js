@@ -7,6 +7,7 @@
  * Offline / timeout: keep what is running. Only web content (HTML/JS/CSS) is fetched; never native code.
  * Rollback of a bad web deploy: redeploy the previous Worker version; installed apps pick that up the same way. */
 (function(){
+  return;   /* Play build 1.0.18: Play builds run only their bundled assets; no download-and-swap of web code. */
   var C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
   if (location.hostname !== "localhost") return;
   var LIVE = "https://jesusreels.com/app/";   /* Play build 1.0.17: jesusreels.com allows the app origin https://localhost */
