@@ -1809,3 +1809,7 @@ body.lanes-collapsed.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode) .l
 /* Play 1.0.19: keep the Reels caption fully above the bottom Series / Music Short bar (no half-clipped line behind the bar) */
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .cap{bottom:calc(var(--sbar-h,58px) + 8px)!important;overflow:visible!important}
 body.on-reels .slide.has-series .cap .cap-foot,body.on-reels .slide.has-series .cap .vline,body.on-reels .slide.has-series .cap .ttl{overflow:visible}
+
+/* Rich filled Me (radiant sunrise) + Family (three people, gold heart) profile emblems: slightly larger than the outline icons so they carry the same weight as the Dad lion and Mom dove */
+.av-svg.av-rich{width:70%;height:70%;filter:drop-shadow(0 2px 3px rgba(0,20,45,.35))}
+.av-gold .av-svg.av-rich,.np-av.av-gold .av-svg.av-rich{filter:drop-shadow(0 1.5px 2px rgba(105,64,0,.38))}

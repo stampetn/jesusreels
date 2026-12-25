@@ -203,9 +203,9 @@
     { id: "dad", name: "Dad", icon: "🦁", color: "dad", kids: false },
     { id: "mom", name: "Mom", icon: "🕊️", color: "mom", kids: false },
     { id: "teen", name: "Teen", icon: "jr:flame", color: "purple", kids: false, tier: "teen" },
-    { id: "kids", name: "Family", icon: "jr:olive", color: "kids", kids: true }
+    { id: "kids", name: "Family", icon: "jr:family", color: "kids", kids: true }
   ];
-  var FAMILY_ICON = "jr:olive";
+  var FAMILY_ICON = "jr:family";   /* rich filled three-people + gold heart emblem (was the thin olive-branch outline) */
   /* TA-38: profile tier Kids · Teen · Adult. Old saved profiles only have kids:true/false -> kids:true = "kids", otherwise "adult". */
   function tierOfProfile(p) { if (!p) return "adult"; if (p.tier === "kids" || p.tier === "teen" || p.tier === "adult") return p.tier; return p.kids ? "kids" : "adult"; }
   function normProfiles(list) { return (Array.isArray(list) ? list : DEFAULTS.slice()).filter(Boolean).map(function (p) { p = Object.assign({}, p); p.tier = tierOfProfile(p); p.kids = p.tier === "kids"; return p; }); }
@@ -226,6 +226,11 @@
       else if (p.icon === "🐑") p.icon = FAMILY_ICON;
     });
     LS.set("jrm_profiles", profiles); LS.set("jr_prof_family_v1", "1");
+  }
+  /* Rich Family emblem: built-in Family profiles still on the old default olive branch (or sheep) switch to jr:family once. A Family profile whose avatar was deliberately changed to something else is left alone. */
+  if (LS.get("jr_prof_family_icon_v2", "") !== "1") {
+    profiles.forEach(function (p) { if (p.id === "kids" && (p.icon === "jr:olive" || p.icon === "🐑")) p.icon = FAMILY_ICON; });
+    LS.set("jrm_profiles", profiles); LS.set("jr_prof_family_icon_v2", "1");
   }
   /* Play 1.0.19: existing installs get the built-in "Me" profile once, first on Who's watching?. */
   if (LS.get("jr_prof_you_v1", "") !== "1") {
@@ -3919,13 +3924,19 @@
     butterfly: '<path d="M12 8.2v9.6"/><path d="M12 9.4C10.6 5.6 7.6 3.6 5.4 4.6c-2 1-1.8 4.6.4 6.6 1.6 1.5 4 1.4 6.2-.2"/><path d="M12 9.4c1.4-3.8 4.4-5.8 6.6-4.8 2 1 1.8 4.6-.4 6.6-1.6 1.5-4 1.4-6.2-.2"/><path d="M12 12.4c-1.6-1-4.4-.8-5.6 1.2-1.2 2 .2 4.6 2.3 4.6 1.7 0 3-1.8 3.3-4"/><path d="M12 12.4c1.6-1 4.4-.8 5.6 1.2 1.2 2-.2 4.6-2.3 4.6-1.7 0-3-1.8-3.3-4"/><path d="M12 8.2c-.6-1.6-1.4-2.6-2.4-3.2M12 8.2c.6-1.6 1.4-2.6 2.4-3.2"/>',
     lion: '<path d="M12 3.2c1.2 0 2 .6 2.6 1.2.8-.3 1.8-.2 2.5.5s.8 1.7.5 2.5c.6.6 1.2 1.4 1.2 2.6s-.6 2-1.2 2.6c.3.8.2 1.8-.5 2.5s-1.7.8-2.5.5c-.6.6-1.4 1.2-2.6 1.2s-2-.6-2.6-1.2c-.8.3-1.8.2-2.5-.5s-.8-1.7-.5-2.5C5.8 12 5.2 11.2 5.2 10s.6-2 1.2-2.6c-.3-.8-.2-1.8.5-2.5s1.7-.8 2.5-.5C10 3.8 10.8 3.2 12 3.2z"/><path d="M9.3 9.6c.4-.4 1-.4 1.4 0M13.3 9.6c.4-.4 1-.4 1.4 0"/><path d="M10.8 12.2h2.4L12 13.4z"/><path d="M12 13.4v.8m0 0c-.5.6-1.2.6-1.7.2m1.7-.2c.5.6 1.2.6 1.7.2"/><path d="M8.5 19.5c1-.8 2.2-1.2 3.5-1.2s2.5.4 3.5 1.2"/>'
   };
+  /* Rich multi-tone filled profile emblems (Me = radiant sunrise, Family = three people + gold heart). Drawn by avInner in place of the thin outline versions. */
+  var AV_RICH = {
+    sunrise: '<defs> <radialGradient id="jrsg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe8" stop-opacity=".9"/><stop offset=".6" stop-color="#fff1b8" stop-opacity=".35"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient> <linearGradient id="jrss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fff4cf"/><stop offset="1" stop-color="#ffdf8a"/></linearGradient> <linearGradient id="jrsr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#ffe39a"/></linearGradient> </defs> <circle cx="32" cy="40" r="26" fill="url(#jrsg)"/> <g fill="#8a5a00" opacity=".28" transform="translate(0,1.2)"><path d="M15.83 35.99 L6.14 37.28 L15.35 40.56Z"/><path d="M18.34 30.46 L8.83 28.20 L16.25 34.56Z"/><path d="M22.67 26.20 L14.60 20.68 L19.25 29.28Z"/><path d="M28.23 23.77 L22.68 15.73 L23.94 25.42Z"/><path d="M34.30 23.50 L32.00 14.00 L29.70 23.50Z"/><path d="M40.06 25.42 L41.32 15.73 L35.77 23.77Z"/><path d="M44.75 29.28 L49.40 20.68 L41.33 26.20Z"/><path d="M47.75 34.56 L55.17 28.20 L45.66 30.46Z"/><path d="M48.65 40.56 L57.86 37.28 L48.17 35.99Z"/></g> <g fill="url(#jrsr)"><path d="M15.83 35.99 L6.14 37.28 L15.35 40.56Z"/><path d="M18.34 30.46 L8.83 28.20 L16.25 34.56Z"/><path d="M22.67 26.20 L14.60 20.68 L19.25 29.28Z"/><path d="M28.23 23.77 L22.68 15.73 L23.94 25.42Z"/><path d="M34.30 23.50 L32.00 14.00 L29.70 23.50Z"/><path d="M40.06 25.42 L41.32 15.73 L35.77 23.77Z"/><path d="M44.75 29.28 L49.40 20.68 L41.33 26.20Z"/><path d="M47.75 34.56 L55.17 28.20 L45.66 30.46Z"/><path d="M48.65 40.56 L57.86 37.28 L48.17 35.99Z"/></g> <path d="M18 40a14 14 0 0 1 28 0Z" fill="#9a6500" opacity=".35" transform="translate(0,1.5)"/> <path d="M18 40a14 14 0 0 1 28 0Z" fill="url(#jrss)"/> <path d="M22.5 38.5a9.5 9.5 0 0 1 6.5-8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".95"/> <rect x="7" y="42.6" width="50" height="4.4" rx="2.2" fill="#fffdf4"/> <rect x="15" y="50" width="34" height="3.4" rx="1.7" fill="#fff4d2" opacity=".9"/>',
+    family: '<defs> <linearGradient id="jrfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3f3ff"/></linearGradient> <linearGradient id="jrfs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f9ff"/><stop offset="1" stop-color="#c9e8fc"/></linearGradient> <linearGradient id="jrfh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#f5b21a"/></linearGradient> </defs> <ellipse cx="32" cy="55.5" rx="24" ry="2.8" fill="#034a78" opacity=".28"/> <g fill="url(#jrfs)"> <circle cx="14" cy="24.5" r="6.2"/> <path d="M14 32c-6.2 0-9.8 4.3-9.8 10.8V53.5h19.6V42.8C23.8 36.3 20.2 32 14 32z"/> <circle cx="50" cy="24.5" r="6.2"/> <path d="M50 32c-6.2 0-9.8 4.3-9.8 10.8V53.5h19.6V42.8C59.8 36.3 56.2 32 50 32z"/> </g> <g fill="url(#jrfw)"> <circle cx="32" cy="19.5" r="7.4"/> <path d="M32 28.8c-7.2 0-11.3 4.9-11.3 12.3v12.4h22.6V41.1c0-7.4-4.1-12.3-11.3-12.3z"/> </g> <path d="M32 47.2c-1.4-1.3-6.3-4.3-6.3-7.9 0-2.1 1.6-3.7 3.6-3.7 1.2 0 2.2.6 2.7 1.5.5-.9 1.5-1.5 2.7-1.5 2 0 3.6 1.6 3.6 3.7 0 3.6-4.9 6.6-6.3 7.9z" fill="url(#jrfh)"/> <path d="M28.3 38.2c.2-1 1-1.6 1.9-1.6" stroke="#fff6d6" stroke-width="1" stroke-linecap="round" fill="none" opacity=".9"/>'
+  };
   var AV_LOGO = "jr:logo";
   var AV_PICKS = [[AV_LOGO, "JesusReels logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"],
-    ["jr:lion", "Lion of Judah"], ["jr:lamb", "Lamb"], ["jr:anchor", "Anchor"], ["jr:olive", "Olive branch"], ["jr:star", "Star"], ["jr:shield", "Shield of Faith"], ["jr:music", "Music"], ["jr:ark", "Ark"], ["jr:sunrise", "Sunrise"], ["jr:lamp", "Lamp"],
+    ["jr:lion", "Lion of Judah"], ["jr:lamb", "Lamb"], ["jr:anchor", "Anchor"], ["jr:olive", "Olive branch"], ["jr:star", "Star"], ["jr:shield", "Shield of Faith"], ["jr:music", "Music"], ["jr:ark", "Ark"], ["jr:sunrise", "Sunrise"], ["jr:family", "Family"], ["jr:lamp", "Lamp"],
     ["jr:staff", "Shepherd's staff"], ["jr:heart", "Heart"], ["jr:wheat", "Wheat"], ["jr:mountain", "Mountain"], ["jr:rainbow", "Rainbow"], ["jr:harp", "Harp"], ["jr:compass", "Compass"], ["jr:scroll", "Scroll"], ["jr:lighthouse", "Lighthouse"], ["jr:sword", "Sword of the Spirit"], ["jr:butterfly", "Butterfly"]];
   function avInner(icon) {
     icon = String(icon == null ? "" : icon);
     if (icon === AV_LOGO) return '<img class="av-img av-logo" src="icons/icon-192.png" alt="" draggable="false">';
+    if (icon.indexOf("jr:") === 0 && AV_RICH[icon.slice(3)]) return '<svg class="av-svg av-rich" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="none">' + AV_RICH[icon.slice(3)] + "</svg>";
     if (icon.indexOf("jr:") === 0 && AV_SVG[icon.slice(3)]) return '<svg class="av-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + AV_SVG[icon.slice(3)] + "</svg>";
     return esc(icon);   /* older saved profiles keep their emoji avatar */
   }
