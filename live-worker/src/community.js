@@ -1,3 +1,6 @@
+
+/* Security audit (Dec 25, 2026): parse a JSON body only up to 4 KB (actual bytes, not just Content-Length). */
+async function readSmallJson(req) { try { const buf = await req.arrayBuffer(); if (buf.byteLength > 4096) return null; return JSON.parse(new TextDecoder().decode(buf)); } catch { return null; } }
 /* community.js - TA-66 (?v=1218u): 100% in-house 3-tier Community Pulse + Adult Shared AI Discovery.
  *   GET  /watch/api/community?tier=adult|teen|kids   -> Live Discoveries (verified items only) + (adult) Shared Discovery Q&A
  *   POST /watch/api/community/ask    { tier:"adult", q, cid }  -> moderated; stores question + real Scripture + verified picks
@@ -262,7 +265,7 @@ export async function handleCommunity(req, env, url, op, h, json) {
     return json({ ok: true, tier, readOnly: tier !== "adult", canAsk: tier === "adult", discoveries, qa, updatedAt: Date.now() }, 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
   }
   if (op === "community/ask" && req.method === "POST") {
-    const b = (await req.json().catch(() => null)) || {};
+    const b = (await readSmallJson(req)) || {};
     const tier = String(b.tier || "");
     if (tier !== "adult") return json({ ok: false, error: "read_only_tier", message: "Questions are available on adult profiles only." }, 403, h);
     const m = moderateQuestion(b.q);
@@ -273,7 +276,7 @@ export async function handleCommunity(req, env, url, op, h, json) {
     return json(r, r.ok ? 200 : (r.status || 429), h);
   }
   if (op === "community/report" && req.method === "POST") {
-    const b = (await req.json().catch(() => null)) || {};
+    const b = (await readSmallJson(req)) || {};
     if (String(b.tier || "") !== "adult") return json({ ok: false, error: "read_only_tier" }, 403, h);
     const r = await doCall(env, "/cp/report", { id: String(b.id || "").slice(0, 24), cid: String(b.cid || "").slice(0, 40), ip });
     return json(r, r.ok ? 200 : 400, h);

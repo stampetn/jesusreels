@@ -40,7 +40,11 @@ const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [trigger
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
 export { HealingRoom, FamilyCircle, WatchHub, parseVideoUrl };
 
-const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
+const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "Permissions-Policy": "camera=(), geolocation=()" };
+/* Security audit (Dec 25, 2026): CSP for the static worker pages (welcome, privacy, rules). They load only same-origin icons and inline styles. */
+const PAGE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+/* Security audit (Dec 25, 2026): CSP for /v/<id> share pages (inline styles + official YouTube nocookie embed). */
+const SHARE_CSP = "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 /* TA-50 (?v=1218j): security headers for the /app/* bundle. CSP allows the official YouTube IFrame API + embeds, inline styles/scripts
  * used by index.html and the offline inline-SVG QR, data:/blob: images, and the APK live-update fetch of jr.vumda.workers.dev. */
 const APP_CSP = [
@@ -61,13 +65,15 @@ const APP_CSP = [
 ].join("; ");
 const APP_SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "Content-Security-Policy": APP_CSP };
 function isAdminReq(req, env) { return !!env.ADMIN_TOKEN && safeEq(req.headers.get("Authorization") || "", "Bearer " + env.ADMIN_TOKEN); }
-function html(s, extra) { return new Response(s, { headers: Object.assign({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" }, SEC, extra || {}) }); }
+function html(s, extra) { return new Response(s, { headers: Object.assign({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "Content-Security-Policy": PAGE_CSP }, SEC, extra || {}) }); }
 function allowedOrigins(env) { return (env.ALLOWED_ORIGINS || "*").split(",").map((s) => s.trim()).filter(Boolean); }
 function originOk(req, env) { const o = req.headers.get("Origin"); const l = allowedOrigins(env); return !o || l.includes("*") || l.includes(o); }
 function cors(req, env) {
   const o = req.headers.get("Origin") || ""; const list = allowedOrigins(env);
   const ok = list.includes("*") || list.includes(o);
-  return { "Access-Control-Allow-Origin": ok ? (list.includes("*") ? "*" : o) : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+  const out = { "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+  if (ok) out["Access-Control-Allow-Origin"] = list.includes("*") ? "*" : o;
+  return out;
 }
 const json = (b, s, h) => new Response(JSON.stringify(b), { status: s || 200, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "no-store" }, h || {}) });
 function safeEq(a, b) { if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
@@ -78,7 +84,15 @@ const roomStub = (env, name) => env.ROOM.get(env.ROOM.idFromName(name || "main")
 const watchStub = (env) => env.WATCH.get(env.WATCH.idFromName("global"));
 const circleStub = (env, code) => env.CIRCLE.get(env.CIRCLE.idFromName("c:" + code));
 async function call(stub, path, body) { const r = await stub.fetch(new Request("https://do" + path, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined })); let j = {}; try { j = await r.json(); } catch {} return { status: r.status, j }; }
-async function readJson(req, max) { if (Number(req.headers.get("Content-Length") || 0) > (max || 4096)) return null; try { return await req.json(); } catch { return null; } }
+async function readJson(req, max) {
+  const lim = max || 4096;
+  if (Number(req.headers.get("Content-Length") || 0) > lim) return null;
+  try {
+    const buf = await req.arrayBuffer();
+    if (buf.byteLength > lim) return null;
+    return JSON.parse(new TextDecoder().decode(buf));
+  } catch { return null; }
+}
 
 /* simple per-isolate rate limit for HTTP writes (DOs enforce the real limits) */
 const hits = new Map();
@@ -233,7 +247,7 @@ export default {
         '<p class="sub">Watch with a purpose. Christian videos, the Bible and daily encouragement.</p>' +
         (v ? '<p class="sub"><a style="color:#f1c86b" href="/app/index.html?v=' + encodeURIComponent(id) + '">Watch in your browser</a></p>' : "") +
         '</body></html>';
-      return new Response(page, { status: v ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" } });
+      return new Response(page, { status: v ? 200 : 404, headers: Object.assign({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "Content-Security-Policy": SHARE_CSP }, SEC) });
     }
     if (path === "/health") return json({ ok: true, ai: !!env.XAI_API_KEY, verify: !!env.PLAY_SA_JSON });
     if (path === "/admin") return html(ADMIN_HTML, { "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src 'self'" });
@@ -306,7 +320,7 @@ export default {
             for (const v of [].concat(((loc && loc.j && loc.j.results) || []).filter((v) => v.match !== false), ser, live)) { const k = v.vidId + (v.clip ? ":" + v.clip.start : ""); if (!v || !v.vidId || seen.has(k) || v.id === curId) continue; seen.add(k); rel.push(v); if (rel.length >= 24) break; }
             out.related = rel; out.topic = topic;
           }
-        } catch (e) { out.relatedError = String(e && e.message || e).slice(0, 80); }
+        } catch (e) { out.relatedError = "unavailable"; }
         out.videos = dropAttacks(out.videos); if (Array.isArray(out.related)) out.related = dropAttacks(out.related);   /* TA-55 */
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
@@ -332,7 +346,7 @@ export default {
         const plan = r.j && r.j.plan;
         const want = plan ? 8 : 6;
         if (!mapped && direct < want && stale && url.searchParams.get("nofill") !== "1") {
-          try { ing = await ingestForSearch(env, (r.j && r.j.q) || nq, {}); } catch (e) { ing = { error: String(e && e.message || e).slice(0, 80) }; }
+          try { ing = await ingestForSearch(env, (r.j && r.j.q) || nq, {}); } catch (e) { ing = { error: "unavailable" }; }
           r = await call(watchStub(env), "/search", { q: nq, intent });
         }
         const out = Object.assign(r.j || {}, { q });
@@ -365,8 +379,8 @@ export default {
             const sc = (v) => (good.test(v.title || "") ? 2 : 0) - (lecture.test(v.title || "") ? 2 : 0);
             out.results = out.results.map((v, i) => ({ v, i, s: sc(v) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.v);
           }
-        } catch (e) { out.liveError = String(e && e.message || e).slice(0, 80); }
-        try { await smartSearch(env, ctx, nq, out); } catch (e) { out.smartError = String(e && e.message || e).slice(0, 80); }   /* TA-32 */
+        } catch (e) { out.liveError = "unavailable"; }
+        try { await smartSearch(env, ctx, nq, out); } catch (e) { out.smartError = "unavailable"; }   /* TA-32 */
         if (ing) out.ingested = { candidates: ing.candidates, checked: ing.checked, added: ing.saved && ing.saved.added ? ing.saved.added.length : 0, error: ing.error };
         if (Array.isArray(out.results)) {
           const isArt = ARTIST_QUERY_RE.test(nq);
@@ -402,8 +416,11 @@ export default {
         return json(fp, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600" }));
       }
       if (op === "filipino/refresh" && req.method === "GET") {   /* TA-69: one-time manual refresh check (same job the 6-hour crons run) */
+        /* Security audit (Dec 25, 2026): this reruns the cron refresh jobs (many YouTube fetches + DO writes). Admin only; locked while ADMIN_TOKEN is unset. */
+        if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
         const fr = await refreshFilipinoPack(env, {});
-        fr.dialects = await refreshDialectPack(env).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
+        fr.dialects = await refreshDialectPack(env).catch(() => ({ ok: false, error: "refresh_failed" }));
         return json(fr, 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
       }
       /* TA-89: shared-link metadata (title, channel, upcoming/live/unavailable). Short edge cache; upcoming re-checked every minute. */

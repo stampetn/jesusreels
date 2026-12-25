@@ -536,7 +536,7 @@ async function quickText(url, ms) {
   try { const r = await fetch(url, { signal: ctl.signal, headers: UA }); return { status: r.status, text: r.status === 200 ? (await r.text()).slice(0, 400000) : "" }; } catch { return null; } finally { clearTimeout(to); }
 }
 export async function churchSubmit(req, env) {
-  let b = null; try { b = await req.json(); } catch {}
+  let b = null; try { const buf = await req.arrayBuffer(); if (buf.byteLength <= 4096) b = JSON.parse(new TextDecoder().decode(buf)); } catch {}   /* security audit: cap actual body size */
   if (!b || typeof b !== "object") return [{ ok: false, error: "bad_json", message: "Please paste your church's YouTube link." }, 400];
   if (b.hp) return [{ ok: true, message: SUB_MSG }, 200];   /* honeypot for bots */
   const link = parseChurchLink(b.url);

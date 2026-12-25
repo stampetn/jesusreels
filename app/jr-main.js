@@ -3649,7 +3649,7 @@
     }
     var vCard = sv ? '<button class="sr-verse" type="button" data-sr-ref="' + esc(sv.ref) + '"><div class="srv-k">📖 Scripture for ' + esc(sv.label) + '</div><div class="srv-t">“' + esc(sv.text) + '”</div><div class="srv-r">' + esc(sv.ref) + ' · Read chapter ›</div></button>' : "";
     el.innerHTML = tlSec + vCard + (ser.length ? '<h5>Series</h5><div class="shelf-row" style="padding:0">' + ser.map(function (s) { return cardHTML(s); }).join("") + "</div>" : "") +
-      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + (dmSeriesOf(v.sid) && v.m > 1 ? v.m - 1 : v.m) : "") + "</span></div></button>"; }).join("") : "") ||
+      (reels.length ? "<h5>Reels</h5>" + reels.map(function (v, i) { return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + esc(thumbOf(v.v)) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + (v.type === "clip" ? " · Part " + v.n + " of " + (dmSeriesOf(v.sid) && v.m > 1 ? v.m - 1 : v.m) : "") + "</span></div></button>"; }).join("") : "") ||
       "";
   }
   var searchHits = [];
@@ -3978,7 +3978,7 @@
     return it;
   }
   function liveRowHTML(v, i) {
-    return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>";
+    return '<button class="rrow" type="button" data-r="' + i + '"><img alt="" loading="lazy" src="' + esc(thumbOf(v.v)) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>";
   }
   function addLive(d, seq) {
     if (seq !== SQ.seq) return 0;
@@ -4037,7 +4037,7 @@
     el.insertAdjacentHTML("beforeend", '<div class="sr-fallback"><div class="sr-fb-h">No exact match for “' + esc(SQ.q) + '” — try these related videos or topics</div>' +
       '<div class="chips sr-fb-chips">' + topics.map(function (t) { return '<button type="button" data-sq="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>" +
       (P.kids ? "" : '<button class="addch-btn sr-addch" type="button"><b>➕ Add a Channel or Preacher</b><span>Looking for a pastor or ministry we don\'t have yet? Suggest them</span></button>') +
-      (picks.length ? '<h5>Related videos</h5>' + picks.map(function (v, i) { return '<button class="rrow" type="button" data-pick="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(v.v) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>"; }).join("") : "") + "</div>");
+      (picks.length ? '<h5>Related videos</h5>' + picks.map(function (v, i) { return '<button class="rrow" type="button" data-pick="' + i + '"><img alt="" loading="lazy" src="' + esc(thumbOf(v.v)) + '"><div><b>' + esc(dispTitle(v.t)) + "</b><span>" + esc(v.a) + "</span></div></button>"; }).join("") : "") + "</div>");
   }
   function watchMore() {
     var s = $("#results .sr-more"); if (!s) return;
@@ -4540,7 +4540,7 @@
     if (!v || !v.a) return;
     var items = creatorItems(v);
     var card = sheet('<div class="cr-head"><div class="cr-av">' + esc(v.a.charAt(0).toUpperCase()) + '</div><div><h3>More from ' + esc(v.a) + "</h3><p>" + items.length + " video" + (items.length === 1 ? "" : "s") + " on JesusReels</p></div></div>" +
-      '<div class="cr-grid">' + (items.length ? items.map(function (x, i) { return '<button type="button" class="cr-card" data-ci="' + i + '"><img alt="" loading="lazy" src="' + thumbOf(x.v) + '"><span class="cr-t">' + esc(x.type === "clip" ? "Part " + x.n + " · " + (x.series || "") : x.t) + "</span></button>"; }).join("") : '<div class="empty">No other videos yet.</div>') + "</div>" +
+      '<div class="cr-grid">' + (items.length ? items.map(function (x, i) { return '<button type="button" class="cr-card" data-ci="' + i + '"><img alt="" loading="lazy" src="' + esc(thumbOf(x.v)) + '"><span class="cr-t">' + esc(x.type === "clip" ? "Part " + x.n + " · " + (x.series || "") : x.t) + "</span></button>"; }).join("") : '<div class="empty">No other videos yet.</div>') + "</div>" +
       '<div class="mbtns"><button type="button" data-ci="x">Close</button></div>');
     $("#modal").classList.add("cr-modal");
     card.addEventListener("click", function (e) {
@@ -4679,7 +4679,7 @@
       : '<form class="wp-form" id="wpForm"><input id="wpPrayIn" type="text" maxlength="160" placeholder="Share a prayer or encouragement…" autocomplete="off"><button type="submit">Send</button></form>' +
         (st.isHost ? '<div class="wp-rx-note"><span>Private prayer chat is on</span><button class="wp-host-tog" data-wp="toggle-chat" type="button">🔒 Reactions Only</button></div>' : '');
     return '<div class="slide wp-slide" data-i="' + i + '">' +
-      '<div class="vbox"><img class="poster" alt="" src="' + thumbOf(v.v) + '"></div>' +
+      '<div class="vbox"><img class="poster" alt="" src="' + esc(thumbOf(v.v)) + '"></div>' +
       '<div class="wp-dock">' +
         '<div class="wp-head">' +
           '<div class="wp-head-l"><b>🎉 ' + esc(st.title || v.t || "Watch Together") + '</b><small><span id="wpViewers">' + viewerTxt + '</span><span>· Room ' + esc(st.id || v.partyId) + '</span></small></div>' +
