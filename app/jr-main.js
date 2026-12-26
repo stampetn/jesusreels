@@ -2242,44 +2242,219 @@
     host.querySelector(".pip-max").addEventListener("click", function (e) { e.stopPropagation(); switchTab("reels"); });
   })();
 
-  /* ---------- clean Bible chapter reader (the verse on every Reel opens its chapter; WEB text from /app/bible/en) ---------- */
-  var RD = { p: null, size: LS.get("jrm_rd_size", 1), wasPlaying: false, pushed: false, max: 0 };
+  /* ---------- Bible reader upgrade (cache tag 1226c): Bible Home, Books & Chapter picker, tap-a-verse Save/Share/Copy, My Verses. WEB text from /app/bible/en ---------- */
+  var RD = { p: null, px: 18, wasPlaying: false, pushed: false, max: 0, view: "read", from: "reel", sel: null, back: "home", pick: null, test: "all", q: "", chapB: null };
+  var RD_CH = { GEN: 50, EXO: 40, LEV: 27, NUM: 36, DEU: 34, JOS: 24, JDG: 21, RUT: 4, "1SA": 31, "2SA": 24, "1KI": 22, "2KI": 25, "1CH": 29, "2CH": 36, EZR: 10, NEH: 13, EST: 10, JOB: 42, PSA: 150, PRO: 31, ECC: 12, SNG: 8, ISA: 66, JER: 52, LAM: 5, EZK: 48, DAN: 12, HOS: 14, JOL: 3, AMO: 9, OBA: 1, JON: 4, MIC: 7, NAM: 3, HAB: 3, ZEP: 3, HAG: 2, ZEC: 14, MAL: 4, MAT: 28, MRK: 16, LUK: 24, JHN: 21, ACT: 28, ROM: 16, "1CO": 16, "2CO": 13, GAL: 6, EPH: 6, PHP: 4, COL: 4, "1TH": 5, "2TH": 3, "1TI": 6, "2TI": 4, TIT: 3, PHM: 1, HEB: 13, JAS: 5, "1PE": 5, "2PE": 3, "1JN": 5, "2JN": 1, "3JN": 1, JUD: 1, REV: 22 };
+  var RD_ABBR = { gen: "GEN", ge: "GEN", gn: "GEN", ex: "EXO", exo: "EXO", exod: "EXO", lev: "LEV", lv: "LEV", num: "NUM", nu: "NUM", deut: "DEU", deu: "DEU", dt: "DEU", josh: "JOS", jos: "JOS", judg: "JDG", jdg: "JDG", ru: "RUT", rut: "RUT", "1sam": "1SA", "1sa": "1SA", "2sam": "2SA", "2sa": "2SA", "1kgs": "1KI", "1ki": "1KI", "2kgs": "2KI", "2ki": "2KI", "1chr": "1CH", "1ch": "1CH", "2chr": "2CH", "2ch": "2CH", ezr: "EZR", neh: "NEH", est: "EST", jb: "JOB", ps: "PSA", psa: "PSA", psm: "PSA", pss: "PSA", prov: "PRO", pro: "PRO", prv: "PRO", eccl: "ECC", ecc: "ECC", song: "SNG", sng: "SNG", isa: "ISA", is: "ISA", jer: "JER", lam: "LAM", ezek: "EZK", ezk: "EZK", dan: "DAN", dn: "DAN", hos: "HOS", joel: "JOL", jol: "JOL", amos: "AMO", amo: "AMO", obad: "OBA", oba: "OBA", jnh: "JON", jon: "JON", mic: "MIC", nah: "NAM", nam: "NAM", hab: "HAB", zeph: "ZEP", zep: "ZEP", hag: "HAG", zech: "ZEC", zec: "ZEC", mal: "MAL", matt: "MAT", mat: "MAT", mt: "MAT", mrk: "MRK", mk: "MRK", luk: "LUK", lk: "LUK", jhn: "JHN", jn: "JHN", joh: "JHN", act: "ACT", rom: "ROM", ro: "ROM", "1cor": "1CO", "1co": "1CO", "2cor": "2CO", "2co": "2CO", gal: "GAL", eph: "EPH", phil: "PHP", php: "PHP", col: "COL", "1thess": "1TH", "1th": "1TH", "2thess": "2TH", "2th": "2TH", "1tim": "1TI", "1ti": "1TI", "2tim": "2TI", "2ti": "2TI", tit: "TIT", phlm: "PHM", phm: "PHM", heb: "HEB", jas: "JAS", "1pet": "1PE", "1pe": "1PE", "2pet": "2PE", "2pe": "2PE", "1jn": "1JN", "2jn": "2JN", "3jn": "3JN", jude: "JUD", jud: "JUD", rev: "REV" };
+  var RD_VOTD = ["John 3:16", "Psalm 23:1", "Philippians 4:13", "Jeremiah 29:11", "Romans 8:28", "Isaiah 41:10", "Proverbs 3:5", "Psalm 46:1", "Matthew 11:28", "Joshua 1:9", "Romans 15:13", "Psalm 119:105", "2 Corinthians 5:17", "Lamentations 3:22", "Psalm 34:8", "Isaiah 40:31", "John 14:6", "1 Peter 5:7", "Psalm 121:1", "Romans 12:2", "Galatians 5:22", "Hebrews 11:1", "Psalm 27:1", "Matthew 6:33", "John 16:33", "Ephesians 2:8", "Psalm 91:1", "Deuteronomy 31:6", "1 John 4:19", "Micah 6:8", "Psalm 37:4"];
+  function rdKey(base) { return base + "_" + ((P && P.id) || "x"); }
+  function rdPx() { var n = +LS.get("jrm_bible_px", 18); if (!(n >= 15 && n <= 24)) n = 18; return n; }
+  function rdLast() { var x = LS.get(rdKey("jr_bible_last"), null); if (x && x.b && RD_CH[x.b] && x.c >= 1 && x.c <= RD_CH[x.b]) return x; return { b: "JHN", c: 3 }; }
+  function rdSetLast(b, c) { LS.set(rdKey("jr_bible_last"), { b: b, c: c }); }
+  function rdMyv() { var a = LS.get(rdKey("jr_bible_myv"), []); return Array.isArray(a) ? a : []; }
+  function rdVid(b, c, v) { return b + "." + c + "." + v; }
+  function rdSaved(b, c, v) { var id = rdVid(b, c, v); return rdMyv().some(function (x) { return x.id === id; }); }
+  function rdRef(b, c, v) { return JRVerses.bookName(b) + " " + c + (v ? ":" + v : ""); }
   function readerOpen() { return !$("#reader").classList.contains("hidden"); }
-  function openReader(ref) {
-    var p = window.JRVerses && JRVerses.parse(ref); if (!p) { toast("Couldn't open that passage"); return; }
+  function rdShow() {
     RD.wasPlaying = PL.on >= 0 && PL.playing && !PL.paused;
     try { if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } catch (e) {}
-    RD.p = p; $("#reader").classList.remove("hidden"); drawReader(true);
+    RD.px = rdPx(); RD.sel = null;
+    $("#reader").classList.remove("hidden");
     if (!RD.pushed) { try { history.pushState({ jrm: "reader" }, ""); RD.pushed = true; } catch (e) {} }
   }
+  function openReader(ref) {
+    var p = window.JRVerses && JRVerses.parse(ref); if (!p) { toast("Couldn't open that passage"); return; }
+    RD.from = document.body.classList.contains("series-mode") ? "series" : (curTab === "reels" ? "reel" : "other");
+    RD.view = "read"; RD.p = p; rdShow(); drawReader(true);
+  }
+  function openBibleHome() {
+    RD.from = "home"; RD.view = "home"; RD.p = null; rdShow(); rdRender();
+  }
   function closeReader(fromPop) {
-    if (!readerOpen()) return; $("#reader").classList.add("hidden");
+    if (!readerOpen()) return; $("#reader").classList.add("hidden"); RD.sel = null;
     if (RD.pushed && !fromPop) { popSkip++; try { history.back(); } catch (e) {} } RD.pushed = false;
     if (RD.wasPlaying && PL.ready && PL.on >= 0) { try { PL.yt.playVideo(); } catch (e) {} }
   }
+  /* Back inside the Bible: sub-views step back one screen; a chapter opened from Bible Home returns to Home; otherwise close. */
+  function rdBack(fromPop) {
+    if (RD.view === "chapters") { RD.view = "books"; rdRender(); return; }
+    if (RD.view === "books" || RD.view === "verses") { RD.view = RD.back === "read" && RD.p ? "read" : "home"; rdRender(); return; }
+    if (RD.view === "read" && RD.from === "home") { RD.view = RD.back === "verses" ? "verses" : (RD.back === "books" ? "books" : "home"); RD.sel = null; rdRender(); return; }
+    closeReader(fromPop);
+  }
+  function rdOpenChapter(b, c, v1, v2, back) {
+    RD.p = { b: b, c: Math.max(1, Math.min(RD_CH[b] || 1, c || 1)), v1: v1 || 0, v2: v2 || v1 || 0 };
+    RD.from = "home";   /* reached from inside the Bible, so Back returns to Bible Home / the picker */
+    RD.back = back || "home"; RD.view = "read"; RD.sel = null; drawReader(true);
+  }
+  function rdHead() {
+    var back = $("#rdX"), title = $("#rdTitle"), sub = $("#rdSub"), tools = $("#rdTools");
+    var v = RD.view, html = "";
+    back.classList.toggle("rd-back", v !== "home");
+    if (v === "home") { back.textContent = "✕"; back.setAttribute("aria-label", "Close Bible"); title.textContent = "Bible"; sub.textContent = "World English Bible"; }
+    else {
+      var lbl = "‹ Back";
+      if (v === "read" && RD.from === "reel") lbl = "‹ Back to Reel";
+      back.textContent = lbl; back.setAttribute("aria-label", lbl.replace("‹ ", ""));
+      if (v === "read") { title.innerHTML = esc(JRVerses.bookName(RD.p.b) + " " + RD.p.c) + ' <span class="rd-caret" aria-hidden="true">▾</span>'; title.setAttribute("aria-label", "Choose book and chapter"); sub.textContent = "World English Bible"; }
+      else { title.textContent = v === "books" ? (RD.pick ? "Books" : "Books") : v === "chapters" ? JRVerses.bookName(RD.chapB) : "My Verses"; title.removeAttribute("aria-label"); sub.textContent = v === "chapters" ? "Choose a chapter" : "World English Bible"; }
+    }
+    title.disabled = v !== "read";
+    if (v === "read") html = '<button type="button" class="rd-tool" data-rd="books" aria-label="Books">📖<span>Books</span></button><button type="button" class="rd-tool" data-rd="verses" aria-label="My Verses">❤️<span>My Verses</span></button><button type="button" class="rd-fs" data-rd="minus" aria-label="Smaller text">A−</button><button type="button" class="rd-fs" data-rd="plus" aria-label="Larger text">A+</button>';
+    tools.innerHTML = html;
+  }
+  function rdRender() {
+    rdHead();
+    var body = $("#rdBody"), nav = $("#rdNav"), act = $("#rdAct");
+    body.className = "rd-body rd-v-" + RD.view; body.style.fontSize = "";
+    nav.classList.toggle("hidden", RD.view !== "read"); act.classList.add("hidden");
+    if (RD.view === "home") rdDrawHome(body);
+    else if (RD.view === "books") rdDrawBooks(body);
+    else if (RD.view === "chapters") rdDrawChapters(body);
+    else if (RD.view === "verses") rdDrawVerses(body);
+    else drawReader(true);
+  }
+  function rdDrawHome(body) {
+    var last = rdLast(), n = rdMyv().length;
+    body.innerHTML = '<div class="bh">' +
+      '<section class="bh-card bh-cont"><div class="bh-k">Continue Reading</div><div class="bh-row"><div class="bh-tx"><b id="bhLastRef">' + esc(rdRef(last.b, last.c)) + '</b><span id="bhLastPrev" class="bh-prev">…</span></div><button type="button" class="bh-btn gold" data-rd="resume">Resume</button></div></section>' +
+      '<section class="bh-card bh-votd"><div class="bh-k">Verse for Today</div><p id="bhVotd" class="bh-verse">…</p><div class="bh-ref" id="bhVotdRef"></div><div class="bh-acts"><button type="button" class="bh-btn" data-rd="votdread">Read Chapter</button><button type="button" class="bh-btn" data-rd="votdsave">Save</button></div></section>' +
+      '<div class="bh-k bh-qk">Quick Jump</div><div class="bh-chips">' +
+      [["Psalms", "PSA", 1, 0], ["Proverbs", "PRO", 1, 0], ["Gospels", "JHN", 1, 0], ["John 3:16", "JHN", 3, 16], ["Romans 8", "ROM", 8, 0], ["Genesis 1", "GEN", 1, 0]].map(function (q) { return '<button type="button" class="bh-chip" data-rd="jump" data-b="' + q[1] + '" data-c="' + q[2] + '" data-v="' + q[3] + '">' + q[0] + "</button>"; }).join("") + "</div>" +
+      '<div class="bh-two"><button type="button" class="bh-big" data-rd="books">📖 Books</button><button type="button" class="bh-big" data-rd="verses">❤️ My Verses' + (n ? ' <span class="bh-count">' + n + "</span>" : "") + "</button></div>" +
+      '<div class="rd-src">WEB (World English Bible), public domain</div></div>';
+    JRVerses.load(last.b).then(function (d) { var e = $("#bhLastPrev"); if (!e) return; var t = ((d.c[last.c - 1] || [])[0] || ""); e.textContent = t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, "") + "…" : t; }).catch(function () { var e = $("#bhLastPrev"); if (e) e.textContent = ""; });
+    var dv = RD_VOTD[Math.floor(Date.now() / 86400000) % RD_VOTD.length], dp = JRVerses.parse(dv); RD.votd = { ref: dv, p: dp, text: "" };
+    JRVerses.load(dp.b).then(function (d) { var t = ((d.c[dp.c - 1] || [])[dp.v1 - 1] || ""); RD.votd.text = t; var e = $("#bhVotd"), r = $("#bhVotdRef"), s = body.querySelector('[data-rd="votdsave"]'); if (e) e.textContent = "“" + t + "”"; if (r) r.textContent = dv; if (s) s.textContent = rdSaved(dp.b, dp.c, dp.v1) ? "Saved ✓" : "Save"; }).catch(function () { var e = $("#bhVotd"); if (e) e.textContent = dv; });
+    body.scrollTop = 0;
+  }
+  function rdMatchBook(bk, q) {
+    var name = bk[1].toLowerCase(), code = bk[0].toLowerCase();
+    if (RD_ABBR[q] === bk[0]) return true;
+    if (name.replace(/\s+/g, "").indexOf(q) === 0 || name.indexOf(q) === 0 || code.indexOf(q) === 0) return true;
+    if (/^[1-3]/.test(q)) { var qq = q.replace(/^([1-3])\s*/, "$1"); if (code.indexOf(qq) === 0 || name.replace(/\s+/g, "").indexOf(qq) === 0) return true; var ab = RD_ABBR[qq]; if (ab === bk[0]) return true; }
+    return false;
+  }
+  function rdDrawBooks(body) {
+    var keep = body.querySelector("#bkQ") ? body.querySelector("#bkQ").value : null;
+    body.innerHTML = '<div class="bk"><div class="bk-tabs" role="tablist"><button type="button" data-rd="test" data-t="all">All</button><button type="button" data-rd="test" data-t="ot">Old Testament</button><button type="button" data-rd="test" data-t="nt">New Testament</button></div>' +
+      '<input id="bkQ" class="bk-q" type="search" placeholder="Search books (e.g. jn, psa, rom)" autocomplete="off" enterkeyhint="search" aria-label="Search books">' +
+      '<div id="bkList" class="bk-list"></div></div>';
+    var inp = $("#bkQ"); if (keep != null) inp.value = keep; else inp.value = RD.q || "";
+    inp.addEventListener("input", function () { RD.q = inp.value; rdFillBooks(); });
+    rdFillBooks();
+  }
+  function rdFillBooks() {
+    var list = $("#bkList"); if (!list) return;
+    var q = String(RD.q || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+    $("#rdBody").querySelectorAll('[data-rd="test"]').forEach(function (b) { b.classList.toggle("on", b.dataset.t === RD.test); });
+    var books = JRVerses.books.filter(function (bk, i) { if (!q && RD.test === "ot" && i >= 39) return false; if (!q && RD.test === "nt" && i < 39) return false; return !q || rdMatchBook(bk, q.replace(/\s+/g, "")) || rdMatchBook(bk, q); });
+    list.innerHTML = books.length ? books.map(function (bk) { var n = RD_CH[bk[0]] || 1; return '<button type="button" class="bk-row" data-rd="book" data-b="' + bk[0] + '"><span>' + esc(bk[1]) + '</span><small>' + n + (n === 1 ? " chapter" : " chapters") + '</small><i aria-hidden="true">›</i></button>'; }).join("") : '<div class="rd-load">No book matches “' + esc(RD.q) + "”.</div>";
+  }
+  function rdDrawChapters(body) {
+    var b = RD.chapB, n = RD_CH[b] || 1, h = "";
+    for (var i = 1; i <= n; i++) h += '<button type="button" class="ch-n" data-rd="chap" data-c="' + i + '">' + i + "</button>";
+    body.innerHTML = '<div class="ch-grid">' + h + "</div>"; body.scrollTop = 0;
+  }
+  function rdDrawVerses(body) {
+    var a = rdMyv().slice().sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); });
+    if (!a.length) { body.innerHTML = '<div class="mv-empty"><div class="mv-ico" aria-hidden="true">❤️</div><p>Tap any verse while reading to save it here.</p><button type="button" class="bh-btn gold" data-rd="john1">Start in John 1</button></div>'; return; }
+    body.innerHTML = '<div class="mv-list">' + a.map(function (x) { return '<div class="mv-item"><button type="button" class="mv-open" data-rd="mvopen" data-id="' + esc(x.id) + '"><b>' + esc(rdRef(x.b, x.c, x.v)) + "</b><span>" + esc(x.text || "") + '</span></button><button type="button" class="mv-rm" data-rd="mvrm" data-id="' + esc(x.id) + '" aria-label="Remove ' + esc(rdRef(x.b, x.c, x.v)) + '">✕</button></div>'; }).join("") + "</div>";
+    body.scrollTop = 0;
+  }
   function drawReader(toVerse) {
     var p = RD.p, name = JRVerses.bookName(p.b), body = $("#rdBody");
-    $("#rdTitle").textContent = name + " " + p.c; $("#rdCh").textContent = "Chapter " + p.c;
-    body.className = "rd-body s" + RD.size; body.innerHTML = '<div class="rd-load">Opening ' + esc(name + " " + p.c) + "…</div>";
+    RD.view = "read"; rdHead();
+    $("#rdNav").classList.remove("hidden");
+    body.className = "rd-body rd-v-read"; body.style.fontSize = RD.px + "px";
+    body.innerHTML = '<div class="rd-load">Opening ' + esc(name + " " + p.c) + "…</div>";
+    rdSetLast(p.b, p.c);
     JRVerses.load(p.b).then(function (d) {
-      if (RD.p !== p) return; var ch = d.c[p.c - 1]; RD.max = d.c.length;
+      if (RD.p !== p || RD.view !== "read") return; var ch = d.c[p.c - 1]; RD.max = d.c.length;
       if (!ch) { body.innerHTML = '<div class="rd-load">That chapter isn\'t available.</div>'; return; }
-      body.innerHTML = (p.v1 ? '<div class="rd-ref">📖 ' + esc(name + " " + p.c + ":" + p.v1 + (p.v2 > p.v1 ? "–" + p.v2 : "")) + " · connected to this video</div>" : "") +
-        ch.map(function (t, k) { var n = k + 1, hl = p.v1 && n >= p.v1 && n <= p.v2; return '<p class="rv' + (hl ? " hl" : "") + '" data-n="' + n + '"><sup>' + n + "</sup>" + esc(t) + "</p>"; }).join("") +
-        '<div class="rd-src">World English Bible (WEB) · public domain</div>';
+      var savedIds = {}; rdMyv().forEach(function (x) { savedIds[x.id] = 1; });
+      body.innerHTML = (p.v1 && RD.from !== "home" ? '<div class="rd-ref">📖 ' + esc(name + " " + p.c + ":" + p.v1 + (p.v2 > p.v1 ? "–" + p.v2 : "")) + " · connected to this video</div>" : "") +
+        ch.map(function (t, k) { var n = k + 1, hl = p.v1 && n >= p.v1 && n <= p.v2; return '<p class="rv' + (hl ? " hl" : "") + (savedIds[rdVid(p.b, p.c, n)] ? " saved" : "") + '" data-n="' + n + '" tabindex="0" role="button" aria-label="Verse ' + n + '"><sup>' + n + "</sup>" + esc(t) + "</p>"; }).join("") +
+        '<div class="rd-src">WEB (World English Bible), public domain</div>';
       var bi = JRVerses.idx(p.b); $("#rdPrev").disabled = p.c <= 1 && bi <= 0; $("#rdNext").disabled = p.c >= RD.max && bi >= JRVerses.books.length - 1;
+      rdSyncAct();
       var f = body.querySelector(".rv.hl"); if (f && toVerse) setTimeout(function () { f.scrollIntoView({ block: "center" }); }, 30); else body.scrollTop = 0;
     }).catch(function () { body.innerHTML = '<div class="rd-load">Couldn\'t load this chapter. Check your connection and try again.</div>'; });
   }
   function stepChapter(dir) {
-    var p = RD.p, bi = JRVerses.idx(p.b);
+    var p = RD.p, bi = JRVerses.idx(p.b); RD.sel = null;
     if (dir > 0) { if (p.c < RD.max) RD.p = { b: p.b, c: p.c + 1, v1: 0, v2: 0 }; else if (bi < JRVerses.books.length - 1) RD.p = { b: JRVerses.books[bi + 1][0], c: 1, v1: 0, v2: 0 }; else return; drawReader(false); }
     else { if (p.c > 1) { RD.p = { b: p.b, c: p.c - 1, v1: 0, v2: 0 }; drawReader(false); } else if (bi > 0) { var nb = JRVerses.books[bi - 1][0]; JRVerses.load(nb).then(function (d) { RD.p = { b: nb, c: d.c.length, v1: 0, v2: 0 }; drawReader(false); }).catch(function () {}); } }
   }
-  $("#rdX").addEventListener("click", function () { closeReader(false); });
+  function rdVerseText(n) { var el = $("#rdBody").querySelector('.rv[data-n="' + n + '"]'); if (!el) return ""; var s = el.querySelector("sup"); return el.textContent.slice(s ? s.textContent.length : 0).trim(); }
+  function rdSyncAct() {
+    var act = $("#rdAct"), body = $("#rdBody");
+    body.querySelectorAll(".rv.sel").forEach(function (e) { e.classList.remove("sel"); });
+    if (!RD.sel || RD.view !== "read") { act.classList.add("hidden"); return; }
+    var row = body.querySelector('.rv[data-n="' + RD.sel + '"]'); if (row) row.classList.add("sel");
+    var on = rdSaved(RD.p.b, RD.p.c, RD.sel);
+    $("#rdActRef").textContent = rdRef(RD.p.b, RD.p.c, RD.sel);
+    var sb = $("#rdSave"); sb.textContent = on ? "❤️ Saved" : "🤍 Save"; sb.classList.toggle("on", on); sb.setAttribute("aria-pressed", on ? "true" : "false");
+    act.classList.remove("hidden");
+  }
+  function rdToggleSaveVerse(b, c, v, text) {
+    var a = rdMyv(), id = rdVid(b, c, v), i = -1; a.forEach(function (x, k) { if (x.id === id) i = k; });
+    if (i >= 0) { a.splice(i, 1); LS.set(rdKey("jr_bible_myv"), a); toast("Removed from My Verses"); return false; }
+    a.push({ id: id, b: b, c: c, v: v, text: text || "", ts: Date.now() }); LS.set(rdKey("jr_bible_myv"), a); toast("Saved to My Verses"); return true;
+  }
+  function rdShareVerse(ref, text) {
+    var url = "https://jesusreels.com/app/", txt = "“" + text + "” — " + ref + " (WEB)\n" + url;
+    if (navigator.share) navigator.share({ title: ref + " — JesusReels", text: txt, url: url }).catch(function () {});
+    else rdCopy(txt, "Verse + JesusReels link copied");
+  }
+  function rdCopy(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(msg); }, function () { toast(msg); });
+    else toast(msg);
+  }
+  $("#rdX").addEventListener("click", function () { rdBack(false); });
+  $("#rdTitle").addEventListener("click", function () { if (RD.view !== "read") return; RD.back = "read"; RD.q = ""; RD.view = "books"; rdRender(); });
   $("#rdPrev").addEventListener("click", function () { stepChapter(-1); });
   $("#rdNext").addEventListener("click", function () { stepChapter(1); });
-  $("#rdFont").addEventListener("click", function () { RD.size = (RD.size + 1) % 3; LS.set("jrm_rd_size", RD.size); $("#rdBody").className = "rd-body s" + RD.size; toast(["Small text", "Medium text", "Large text"][RD.size], 900); });
+  $("#rdTools").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rd]"); if (!b) return; var a = b.dataset.rd;
+    if (a === "books") { RD.back = "read"; RD.q = ""; RD.view = "books"; RD.sel = null; rdRender(); }
+    else if (a === "verses") { RD.back = "read"; RD.view = "verses"; RD.sel = null; rdRender(); }
+    else if (a === "minus" || a === "plus") { RD.px = clamp(RD.px + (a === "plus" ? 1 : -1), 15, 24); LS.set("jrm_bible_px", RD.px); if (RD.view === "read") $("#rdBody").style.fontSize = RD.px + "px"; }
+  });
+  $("#rdBody").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rd]");
+    if (b) {
+      var a = b.dataset.rd;
+      if (a === "resume") { var l = rdLast(); RD.back = "home"; rdOpenChapter(l.b, l.c, 0, 0, "home"); }
+      else if (a === "votdread") { var d = RD.votd; if (d) rdOpenChapter(d.p.b, d.p.c, d.p.v1, d.p.v1, "home"); }
+      else if (a === "votdsave") { var w = RD.votd; if (w && w.text) { rdToggleSaveVerse(w.p.b, w.p.c, w.p.v1, w.text); b.textContent = rdSaved(w.p.b, w.p.c, w.p.v1) ? "Saved ✓" : "Save"; } }
+      else if (a === "jump") { rdOpenChapter(b.dataset.b, +b.dataset.c, +b.dataset.v, +b.dataset.v, "home"); }
+      else if (a === "books") { RD.back = "home"; RD.q = ""; RD.view = "books"; rdRender(); }
+      else if (a === "verses") { RD.back = "home"; RD.view = "verses"; rdRender(); }
+      else if (a === "test") { RD.test = b.dataset.t; rdFillBooks(); }
+      else if (a === "book") { RD.chapB = b.dataset.b; RD.view = "chapters"; rdRender(); }
+      else if (a === "chap") { rdOpenChapter(RD.chapB, +b.dataset.c, 0, 0, "books"); }
+      else if (a === "john1") { rdOpenChapter("JHN", 1, 0, 0, "verses"); }
+      else if (a === "mvopen") { var it = rdMyv().filter(function (x) { return x.id === b.dataset.id; })[0]; if (it) { RD.from = "home"; rdOpenChapter(it.b, it.c, it.v, it.v, "verses"); } }
+      else if (a === "mvrm") { var arr = rdMyv().filter(function (x) { return x.id !== b.dataset.id; }); LS.set(rdKey("jr_bible_myv"), arr); rdDrawVerses($("#rdBody")); toast("Removed from My Verses"); }
+      return;
+    }
+    var rv = e.target.closest(".rv"); if (!rv || RD.view !== "read") return;
+    var n = +rv.dataset.n; RD.sel = RD.sel === n ? null : n; rdSyncAct();
+  });
+  $("#rdAct").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ra]"); if (!b || !RD.sel) return;
+    var p = RD.p, n = RD.sel, ref = rdRef(p.b, p.c, n), text = rdVerseText(n);
+    if (b.dataset.ra === "save") { var on = rdToggleSaveVerse(p.b, p.c, n, text); var row = $("#rdBody").querySelector('.rv[data-n="' + n + '"]'); if (row) row.classList.toggle("saved", on); rdSyncAct(); }
+    else if (b.dataset.ra === "share") rdShareVerse(ref, text);
+    else if (b.dataset.ra === "copy") rdCopy("“" + text + "” — " + ref + " (WEB)", "Verse copied");
+    else if (b.dataset.ra === "close") { RD.sel = null; rdSyncAct(); }
+  });
+  (function () {
+    var bb = $("#bibleBtn"); if (bb) bb.addEventListener("click", function () { openBibleHome(); });
+    $("#profileView").addEventListener("click", function (e) { if (e.target.closest('[data-p="bible"]')) openBibleHome(); });
+  })();
 
   /* ---------- rail actions ---------- */
   var amenQ = {}, amenT = 0, holdT = 0, holdIv = 0, holdFired = false;
@@ -2561,7 +2736,7 @@
   window.addEventListener("popstate", function () {
     if (document.body.classList.contains("kids-lock")) { try { history.pushState({ jrkl: 1 }, ""); } catch (e) {} return; }   /* TA-86 item 7: Kids lock blocks leaving the app */
     if (popSkip) { popSkip--; return; }
-    if (readerOpen()) return closeReader(true);
+    if (readerOpen()) return rdBack(true);
     if (PL.fs) return fsExit(true);
     if (!$("#modal").classList.contains("hidden")) return closeModal();
     if (PL.ctx) return closeSeries(true);
@@ -3962,6 +4137,7 @@
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
     el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + (!P.kids && isSupporter() ? '<span class="sup-badge">💛 Supporter</span>' : "") + "</b><span>" + (P.kids ? "🔒 Kid Mode · " + esc(kidsMixLabel()) + " · " + esc(kidsAgeLabel()) : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
+      '<button class="prow" data-p="bible" type="button">📖 Bible · Read &amp; My Verses <small>›</small></button>' +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids ? "" : volProfileCardHTML()) +
@@ -4372,7 +4548,7 @@
     try {
       /* (a) open overlays: full screen, reader, modal / sheet / creator / Manage profiles, search, series detail/sheet */
       if (PL.fs) { fsExit(false); return true; }
-      if (readerOpen()) { closeReader(false); return true; }
+      if (readerOpen()) { rdBack(false); return true; }
       if (!$("#modal").classList.contains("hidden")) { $("#modal").classList.remove("cr-modal"); closeModal(); return true; }
       var intel = document.getElementById("intelOverlay"); if (intel) { intel.remove(); return true; }
       if (window.Series && Series.sheetOpen && Series.sheetOpen()) { Series.closeSheet(); return true; }

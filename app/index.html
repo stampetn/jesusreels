@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="dns-prefetch" href="https://googlevideo.com">
-<link rel="stylesheet" href="jr-main.css?b=1226b">
+<link rel="stylesheet" href="jr-main.css?b=1226c">
 <script src="config.js?b=1224h"></script>
 <script src="jr-feed-preload.js?b=1225g"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
@@ -36,6 +36,7 @@
     <header id="topbar">
       <div class="jrmark" aria-label="JesusReels"><img src="icons/icon-192.png" alt=""><span>JesusReels</span></div>
       <div class="top-acts">
+        <button id="bibleBtn" class="top-bible-btn" type="button" aria-label="Bible" title="Bible"><span class="tb-ico" aria-hidden="true">📖</span><span class="tb-tx">Bible</span></button>
         <button id="lockBtn" class="top-lock-btn" type="button" aria-label="Screen Lock" aria-pressed="false" title="Screen Lock">🔒</button>
         <button id="pulseBtn" class="top-search-btn top-pulse-btn" type="button" aria-label="Community Pulse" title="Community Pulse">◉</button>
         <button id="searchBtn" class="top-search-btn" type="button" aria-label="Search JesusReels">🔍</button>
@@ -110,12 +111,14 @@
   </section>
 
   <!-- clean Bible chapter reader (opened from the verse on every Reel / Series part) -->
-  <div id="reader" class="reader hidden" role="dialog" aria-modal="true" aria-label="Bible reader">
-    <header class="rd-top"><button id="rdX" class="rd-x" type="button" aria-label="Back to the video">✕</button>
-      <div class="rd-title"><b id="rdTitle"></b><span>World English Bible</span></div>
-      <button id="rdFont" class="rd-font" type="button" aria-label="Text size">Aa</button></header>
-    <div id="rdBody" class="rd-body s1"></div>
-    <footer class="rd-nav"><button id="rdPrev" type="button">‹ Prev</button><span id="rdCh"></span><button id="rdNext" type="button">Next ›</button></footer>
+  <!-- Bible: Home, Books & Chapter picker, chapter reader, My Verses (opened from the top 📖 Bible button, Profile, or the verse on a Reel / Series part) -->
+  <div id="reader" class="reader hidden" role="dialog" aria-modal="true" aria-label="Bible">
+    <header class="rd-top"><button id="rdX" class="rd-x" type="button" aria-label="Close Bible">✕</button>
+      <div class="rd-title"><button id="rdTitle" class="rd-titlebtn" type="button" disabled>Bible</button><span id="rdSub">World English Bible</span></div>
+      <div id="rdTools" class="rd-tools"></div></header>
+    <div id="rdBody" class="rd-body"></div>
+    <div id="rdAct" class="rd-act hidden" role="toolbar" aria-label="Verse actions"><span id="rdActRef" class="rd-actref"></span><button id="rdSave" type="button" data-ra="save">🤍 Save</button><button type="button" data-ra="share">↗ Share</button><button type="button" data-ra="copy">⧉ Copy</button><button type="button" class="rd-actx" data-ra="close" aria-label="Close verse actions">✕</button></div>
+    <footer id="rdNav" class="rd-nav"><button id="rdPrev" type="button">‹ Prev Chapter</button><span id="rdCh">WEB (World English Bible), public domain</span><button id="rdNext" type="button">Next Chapter ›</button></footer>
   </div>
 
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modalCard"></div></div>
@@ -123,7 +126,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="verses.js?b=1224h"></script>
-<script src="jr-main.js?b=1226b"></script>
+<script src="jr-main.js?b=1226c"></script>
 <script src="growth.js?b=1224h" defer></script>
 <script src="live-update.js?b=1224h" defer></script>
 </body>

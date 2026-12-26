@@ -1851,3 +1851,87 @@ body.fs-mode #fsNav.hide button{pointer-events:none}
 /* Scrub row is independent of the button columns: the slider takes the free width, the time label keeps its full width at the right edge. */
 body.fs-mode #ctl #ctlR{grid-column:1/-1;width:auto;margin-right:calc(var(--fs-time-w,76px) + 6px)}
 body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display:flex;align-items:center;justify-content:flex-end;grid-column:auto}
+
+/* ===== Bible reader upgrade (cache tag 1226c): top 📖 Bible button, Bible Home, Books picker, verse actions, My Verses ===== */
+.top-bible-btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.45);color:#ffd166;padding:0;line-height:1}
+.top-bible-btn .tb-ico{font-size:16px;line-height:1}
+.top-bible-btn .tb-tx{font-size:9.5px;font-weight:800;letter-spacing:.2px;margin-top:2px;color:#ffe2a0}
+.top-bible-btn:active{transform:scale(.94)}
+#topbar .top-acts{gap:6px}
+@media (max-width:359px){#topbar .top-acts{gap:4px}.top-bible-btn{width:40px;min-width:40px}}
+.reader{z-index:60}
+#toast{z-index:90}
+.rd-top{gap:8px;flex-wrap:wrap}
+.rd-x{width:auto;min-width:44px;height:40px;min-height:40px;padding:0 10px;border-radius:999px;font-size:17px;white-space:nowrap;flex:none}
+.rd-x.rd-back{font-size:14px;font-weight:700;color:#ffe2a0;padding:0 12px}
+.rd-title{flex:1 1 90px;min-width:0}
+.rd-titlebtn{display:block;max-width:100%;background:none;border:0;padding:0;text-align:left;font-size:19px;color:#ffd166;font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.rd-titlebtn:disabled{opacity:1;cursor:default}
+.rd-titlebtn .rd-caret{font-size:13px;font-family:system-ui,sans-serif}
+.rd-title>span{font-size:10.5px;color:#9aa0ae;white-space:nowrap}
+.rd-tools{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+.rd-tools:empty{display:none}
+.rd-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:40px;padding:0 5px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.22);color:#ffe2a0;font-size:14px;line-height:1}
+.rd-tool span{font-size:9px;font-weight:700;margin-top:2px;white-space:nowrap}
+.rd-fs{min-width:36px;height:40px;padding:0 6px;border-radius:10px;border:1px solid rgba(245,197,66,.35);color:#ffd166;font-weight:800;font-family:Georgia,serif;font-size:14px}
+.rd-body{line-height:1.6;padding:18px 18px 34px}
+.rd-body.rd-v-home,.rd-body.rd-v-books,.rd-body.rd-v-chapters,.rd-body.rd-v-verses{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px 14px 30px}
+.rv{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rv.saved{background:rgba(232,184,75,.13);box-shadow:inset 3px 0 0 rgba(232,184,75,.75)}
+.rv.saved sup{color:#e8b84b}
+.rv.hl{background:linear-gradient(90deg,rgba(245,197,66,.22),rgba(245,197,66,.05));color:#ffe8ad;box-shadow:inset 3px 0 0 #f5c542}
+.rv.sel{background:rgba(245,197,66,.2);box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.7);color:#fff3d0}
+.rd-nav{gap:8px;flex-wrap:wrap}
+.rd-nav button{height:46px;min-height:46px;padding:0 14px;font-size:14px;white-space:nowrap;flex:none}
+.rd-nav span{flex:1 1 100%;order:3;text-align:center;font-size:11px;color:#8b8f9c;padding-top:2px}
+.rd-nav.hidden{display:none}
+.rd-act{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid rgba(245,197,66,.2);background:rgba(16,14,10,.97);flex-wrap:wrap}
+.rd-act.hidden{display:none}
+.rd-actref{flex:1 1 100%;font-size:12px;font-weight:800;color:#ffd166;padding:0 4px}
+.rd-act button{flex:1 1 0;min-width:0;height:44px;border-radius:12px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.32);color:#ffe2a0;font-weight:700;font-size:14px;white-space:nowrap}
+.rd-act button.on{background:rgba(232,184,75,.28);border-color:#e8b84b;color:#fff1c9}
+.rd-act .rd-actx{flex:none;width:44px;padding:0;font-size:14px}
+.bh{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}
+.bh-card{border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(40,31,14,.75),rgba(14,15,22,.9));border:1px solid rgba(245,197,66,.22)}
+.bh-k{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#d9b25a;margin-bottom:8px}
+.bh-row{display:flex;align-items:center;gap:12px}
+.bh-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bh-tx b{font-family:Georgia,serif;font-size:20px;color:#ffe8ad}
+.bh-prev{font-family:Georgia,serif;font-size:14px;color:#cfc9bb;line-height:1.4}
+.bh-btn{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.35);color:#ffe2a0;font-weight:700;font-size:14px;white-space:nowrap}
+.bh-btn.gold{background:linear-gradient(135deg,#f5c542,#ff9f43);border-color:transparent;color:#1c1400}
+.bh-verse{margin:0 0 6px;font-family:Georgia,serif;font-size:17.5px;line-height:1.5;color:#f1ebdd}
+.bh-ref{font-size:13px;font-weight:800;color:#ffd166;margin-bottom:10px}
+.bh-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bh-qk{margin:4px 0 -4px}
+.bh-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bh-chip{min-height:40px;padding:0 14px;border-radius:999px;background:#151821;border:1px solid rgba(245,197,66,.28);color:#e9e5db;font-size:14px;font-weight:600}
+.bh-two{display:flex;gap:10px;margin-top:4px}
+.bh-big{flex:1 1 0;min-width:0;min-height:52px;border-radius:14px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.35);color:#ffe8ad;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.bh-count{display:inline-block;min-width:22px;padding:1px 6px;border-radius:999px;background:#f5c542;color:#1c1400;font-size:12px}
+.bk{max-width:640px;margin:0 auto}
+.bk-tabs{display:flex;gap:6px;margin-bottom:10px}
+.bk-tabs button{flex:1 1 0;min-width:0;min-height:42px;border-radius:999px;background:#151821;border:1px solid #2a2e3b;color:#c9cdd8;font-weight:700;font-size:13px;padding:0 6px;white-space:nowrap}
+.bk-tabs button.on{background:linear-gradient(135deg,#f5c542,#ff9f43);color:#1c1400;border-color:transparent}
+.bk-q{width:100%;box-sizing:border-box;height:46px;border-radius:12px;background:#10121a;border:1px solid rgba(245,197,66,.3);color:#fff;font-size:16px;padding:0 14px;margin-bottom:10px}
+.bk-list{display:flex;flex-direction:column;gap:6px}
+.bk-row{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#f1ebdd;text-align:left;font-size:16px}
+.bk-row span{flex:1;min-width:0}
+.bk-row small{color:#a9a390;font-size:12.5px;white-space:nowrap}
+.bk-row i{color:#d9b25a;font-style:normal;font-size:20px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-width:640px;margin:0 auto}
+.ch-n{min-height:48px;border-radius:12px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.25);color:#ffe8ad;font-size:17px;font-weight:700}
+.mv-list{display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto}
+.mv-item{display:flex;align-items:stretch;gap:6px;border-radius:14px;background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.25)}
+.mv-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 6px 12px 14px;color:#f1ebdd;background:none;border:0}
+.mv-open b{color:#ffd166;font-size:14px}
+.mv-open span{font-family:Georgia,serif;font-size:15.5px;line-height:1.45}
+.mv-rm{flex:none;width:44px;min-width:44px;background:none;border:0;color:#b9b3a4;font-size:16px}
+.mv-empty{text-align:center;padding:50px 16px;color:#d8d2c4;display:flex;flex-direction:column;align-items:center;gap:14px}
+.mv-empty p{margin:0;font-size:16px;line-height:1.5}
+.mv-ico{font-size:36px}
+@media (orientation:landscape) and (max-height:520px){.rd-top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}.rd-body{padding-top:10px}.rd-nav button{height:40px;min-height:40px}}
+/* Narrow phones (<390px): keep the 📖 Bible button in the top bar without pushing the profile avatar off the edge */
+@media (max-width:389px){#topbar .top-acts{gap:4px}#topbar .top-lock-btn,#topbar #pulseBtn,#topbar #searchBtn,#topbar .avatar-pill{width:38px;min-width:38px;height:38px;min-height:38px}#topbar .top-bible-btn{width:38px;min-width:38px;height:40px}}
+@media (max-width:339px){#topbar{padding:0 4px}#topbar .top-acts{gap:3px}#topbar .jrmark{gap:5px}#topbar .jrmark span{font-size:15px}#topbar .jrmark img{width:26px;height:26px}#topbar .top-lock-btn,#topbar #pulseBtn,#topbar #searchBtn,#topbar .avatar-pill{width:36px;min-width:36px;height:36px;min-height:36px}#topbar .top-bible-btn{width:34px;min-width:34px}}
+@media (max-width:389px){.bk-tabs button{font-size:12px;padding:0 3px;white-space:normal;line-height:1.15}}
