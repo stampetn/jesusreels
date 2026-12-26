@@ -1160,12 +1160,11 @@ body.series-mode .sl-strip .sl-part{height:36px}
 .fz-mood-s{font-size:12.5px;color:#9aa6bb}
 .fz-pill{position:absolute;left:7px;top:7px;z-index:3;font-size:10px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:4px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .fz-new{background:#e50914;color:#fff}
-.fz-leave{background:rgba(7,10,16,.86);color:#ffd36b;border:1px solid rgba(245,197,66,.55);letter-spacing:.02em}
-.fz-drop{background:rgba(7,10,16,.86);color:#cfe6ff;border:1px solid rgba(143,196,255,.55);letter-spacing:.02em}
+.fz-gem{background:rgba(7,10,16,.86);color:#ffd36b;border:1px solid rgba(245,197,66,.55);letter-spacing:.02em}
+.fz-worth{background:rgba(7,10,16,.86);color:#cfe6ff;border:1px solid rgba(143,196,255,.55);letter-spacing:.02em}
 .pv-dia{position:absolute;left:7px;top:7px;z-index:3;font-size:10px;font-weight:800;padding:3px 7px;border-radius:4px;background:rgba(16,42,84,.9);color:#d6e8ff;border:1px solid rgba(143,196,255,.45)}
 #seriesHome .fz-soon{width:224px;flex:none;display:flex;flex-direction:column;gap:8px}
 #seriesHome .fz-soon .pv-card{width:100%!important}
-.fz-soon .fz-dim .th .th-img{filter:saturate(.75) brightness(.82)}
 .fz-save{align-self:flex-start;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#f3f5fa;font-size:13px;font-weight:800}
 .fz-save.on{background:#f5c542;border-color:#f5c542;color:#1c1400}
 .pv-dia-bar{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}

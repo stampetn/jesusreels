@@ -3298,13 +3298,6 @@
     if (day === 0) return { key: "sunday", label: "☀️ Sunday Morning Spotlight", sub: "Uplifting films, Bible stories & family picks" };
     return { key: "midweek", label: "⚡ Midweek Quick Watch", sub: "Gripping stories & cliffhanger series" };
   }
-  function fzLeaveLabel() {
-    var day = new Date().getDay();            /* 0 = Sunday */
-    var left = (7 - day) % 7;                  /* days until next Sunday midnight */
-    if (day === 0) return "Leaves tonight";
-    if (left === 1) return "Leaves Sunday";
-    return left + " days left";
-  }
   function fzSaveKey() { return "jr_coming_saved_" + ((P && P.id) || "x") + "_" + pvTier(); }
   function fzSaved() { var a = []; try { a = LS.get(fzSaveKey(), []); } catch (e) {} return Array.isArray(a) ? a : []; }
   function fzAmen(s) {
@@ -3337,14 +3330,15 @@
     return '<section class="shelf pv-shelf fz-shelf" data-shelf="' + esc(key) + '"><div class="pv-rh"><h4>' + esc(title) + "</h4>" + (sub ? '<span class="pv-count">' + esc(sub) + "</span>" : '<span class="pv-count">' + items.length + "</span>") +
       '</div><div class="shelf-row pv-row">' + items.map(function (x) { return fzCard(x, kind, labelFn(x)); }).join("") + "</div></section>";
   }
-  function fzComingRow(items, dropLabel) {
+  /* TA-127: honest weekly-rotating shelf (replaces the fake "Coming This Week" / "Drops Friday" previews). Bright, playable cards + a Save bookmark. */
+  function fzComingRow(items) {
     items = pvUniq(items); if (!items.length) return "";
     var saved = fzSaved();
-    return '<section class="shelf pv-shelf fz-shelf fz-coming" data-shelf="coming-week"><div class="pv-rh"><h4>🔔 Coming This Week</h4><span class="pv-count">Next week\'s spotlight</span></div><div class="shelf-row pv-row">' +
+    return '<section class="shelf pv-shelf fz-shelf fz-coming" data-shelf="worth-watching"><div class="pv-rh"><h4>💛 Worth Watching</h4><span class="pv-count">This week\'s picks</span></div><div class="shelf-row pv-row">' +
       items.map(function (s) {
         var on = saved.indexOf(s.id) >= 0;
-        return '<div class="pv-card fz-soon" data-soon="' + esc(s.id) + '">' + fzCard(s, "drop", dropLabel).replace('class="vcard pv-card', 'class="vcard pv-card fz-dim') +
-          '<button class="fz-save' + (on ? " on" : "") + '" type="button" data-fzsave="' + esc(s.id) + '" aria-pressed="' + on + '">' + (on ? "✓ Saved" : "🔔 Save") + "</button></div>";
+        return '<div class="pv-card fz-soon" data-soon="' + esc(s.id) + '">' + fzCard(s, "worth", "Worth Watching") +
+          '<button class="fz-save' + (on ? " on" : "") + '" type="button" data-fzsave="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Saved: " : "Save ") + esc(s.title || "") + '">' + (on ? "✓ Saved" : "🔖 Save") + "</button></div>";
       }).join("") + "</div></section>";
   }
   function fzThemeOf(s) {
@@ -3372,7 +3366,7 @@
         return pvRow("Because You Watched " + t, pick, { key: "because-watched" });
   }
   function fzEngine(C, tier) {
-    var mood = fzMood(), wk = fzWeek(), nwk = fzWeek(null, 1);
+    var mood = fzMood(), wk = fzWeek();
     var pool = [], newReal = [];
     C.rows.forEach(function (r) {
       if (r.key === "just-added") { newReal = newReal.concat(r.items || []); return; }
@@ -3419,8 +3413,10 @@
       }
     })();
     var fresh = pvEn(pvUniq(newReal.filter(function (x) { return !x.lang; }).concat(fzRotate(pool, "new|" + wk, 8)))).slice(0, 8);   /* TA-86: default Series stays English */
-    var last = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0; }), "last|" + wk, 6);
-    var coming = fzRotate(pool.filter(function (x) { return fresh.indexOf(x) < 0 && last.indexOf(x) < 0; }), "new|" + nwk, 4);
+    /* TA-127: Hidden Gems + Worth Watching rotate WEEKLY on the same fzWeek() seed as the rest of Series (stable all week, fresh each Sunday), English only. */
+    var gemsSkip = {}; fresh.forEach(function (x) { gemsSkip[x.id] = 1; }); fzSaved().forEach(function (id) { gemsSkip[id] = 1; });
+    var last = fzRotate(pool.filter(function (x) { return !gemsSkip[x.id] && !x.lang && !pvIsNonEn(x); }), "gems|" + wk, 6);
+    var coming = fzRotate(pool.filter(function (x) { return !gemsSkip[x.id] && last.indexOf(x) < 0 && !x.lang && !pvIsNonEn(x); }), "worth|" + wk, 4);
     /* saved "Coming" titles that unlocked this week pin to the front of New This Week */
     var saved = fzSaved().map(function (id) { return pvFind(id); }).filter(function (x) { return x && !x.lang && !pvIsNonEn(x); });
     fresh = pvUniq(saved.concat(fresh)).slice(0, 8);
@@ -3428,7 +3424,7 @@
     if (hero.length < 3) hero = C.hero;
     var top = null;
     C.rows.forEach(function (r) { if (r.rank) top = r; });
-    return { mood: mood, hero: hero, fresh: fresh, last: last, coming: coming, top: top ? fzTop10(top.items.concat(tier === "adult" ? pool.filter(function (x) { return x.dramaMovie; }) : []), wk) : null, leave: fzLeaveLabel(), drop: mood.key === "weekend" ? "Drops Friday" : "Drops Sunday" };
+    return { mood: mood, hero: hero, fresh: fresh, last: last, coming: coming, top: top ? fzTop10(top.items.concat(tier === "adult" ? pool.filter(function (x) { return x.dramaMovie; }) : []), wk) : null };
   }
 
   /* TA-71: English-default guard. Non-English series that arrive through the worker catalog (e.g. "The 700 Club Asia: Testimonies") never appear on default English rows. */
@@ -3670,8 +3666,8 @@
         pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
         fzRow("✨ New This Week", freshItems, "new", function () { return "NEW"; }, "new-week") +
         (topItems.length ? pvRow("Top 10 " + (tier === "adult" ? "Christian Dramas & Movies" : "This Week"), topItems, { rank: true, max: 10, key: "top10" }) : "") +
-        fzComingRow(comingItems, FZ.drop) +
-        fzRow("⏳ Last Chance This Week", lastItems, "leave", function () { return FZ.leave; }, "last-chance") +
+        fzComingRow(comingItems) +
+        fzRow("✨ Hidden Gems", lastItems, "gem", function () { return "Hidden Gem"; }, "hidden-gems", "This week's finds") +
         C.rows.filter(function (r) { return !r.rank && r.key !== "just-added"; }).map(function (r) {
           var rest = pvUniq(r.items).filter(function (x) { return !seenAll[x.id]; });
           rest.forEach(function (x) { seenAll[x.id] = 1; });
@@ -3721,7 +3717,7 @@
         var sid = sv.dataset.fzsave, arr = fzSaved(), on = arr.indexOf(sid) >= 0;
         arr = on ? arr.filter(function (x) { return x !== sid; }) : [sid].concat(arr).slice(0, 40);
         try { LS.set(fzSaveKey(), arr); } catch (er) {}
-        sv.classList.toggle("on", !on); sv.textContent = on ? "🔔 Save" : "✓ Saved"; sv.setAttribute("aria-pressed", String(!on));
+        sv.classList.toggle("on", !on); sv.textContent = on ? "🔖 Save" : "✓ Saved"; sv.setAttribute("aria-pressed", String(!on));
         if (!on) { try { var ml = LS.get("jr_mylist_" + ((P && P.id) || "x"), []); if (Array.isArray(ml) && ml.indexOf(sid) < 0) { ml.unshift(sid); LS.set("jr_mylist_" + ((P && P.id) || "x"), ml.slice(0, 100)); } } catch (er2) {} }
         return;
       }
