@@ -2008,12 +2008,12 @@
 
   /* ---------- gold control bar: ↺10 · play/pause · ↻10 · scrub · time · full screen · PiP (auto-hides after 3 s while playing) ---------- */
   var scrubbing = false;
-  function fmtT(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function fmtT(s) { s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = ("0" + (s % 60)).slice(-2); return h ? h + ":" + ("0" + m).slice(-2) + ":" + ss : m + ":" + ss; }
   function seg() { var v = PL.cur || {}, d = 0; try { d = PL.yt.getDuration() || 0; } catch (e) {} var a = PL.startFb ? 0 : (v.start || 0), b = (!PL.startFb && v.end && v.end > a) ? v.end : d; return { a: a, b: Math.max(a + 1, b) }; }
   function ctlTick(t) {
     var s = seg(), p = clamp((t - s.a) / (s.b - s.a), 0, 1);
     if (PL.playing && !PL.paused && !scrubbing) savePos(PL.cur, t, s.b, false);
-    if (!scrubbing) { rng.value = Math.round(p * 1000); rng.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); }
+    if (!scrubbing) { rng.value = Math.round(p * 1000); rng.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); syncFsTimeW(); }
     hair.style.setProperty("--p", (p * 100).toFixed(1) + "%");
   }
   function setPlayIcon() { var b = ctl.querySelector('[data-c="play"]'); if (b) { b.textContent = PL.paused ? "▶" : "❚❚"; b.setAttribute("aria-label", PL.paused ? "Play" : "Pause"); } }
@@ -2053,7 +2053,7 @@
     showCtl(PL.paused);
   });
   rng.addEventListener("pointerdown", function () { scrubbing = true; showCtl(true); });
-  rng.addEventListener("input", function () { scrubbing = true; var s = seg(), t = s.a + (s.b - s.a) * (+rng.value / 1000); rng.style.setProperty("--p", (+rng.value / 10) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); });
+  rng.addEventListener("input", function () { scrubbing = true; var s = seg(), t = s.a + (s.b - s.a) * (+rng.value / 1000); rng.style.setProperty("--p", (+rng.value / 10) + "%"); tlab.textContent = fmtT(t - s.a) + " / " + fmtT(s.b - s.a); syncFsTimeW(); });
   rng.addEventListener("change", function () { var s = seg(), t = s.a + (s.b - s.a) * (+rng.value / 1000); try { PL.yt.seekTo(t, true); } catch (e) {} PL.ended = false; scrubbing = false; showCtl(); });
   hair.addEventListener("click", function () { showCtl(); });
   $("#fsTap").addEventListener("click", function () { if (ctl.classList.contains("hide")) showCtl(); else hideCtlNow(); });
@@ -2061,6 +2061,23 @@
     if (PL.paused && PL.userPaused) return; clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
     var fn = $("#fsNav"), fs = $("#fsEpStrip"); if (fn) fn.classList.add("hide"); if (fs) fs.classList.add("hidden");
   }
+  function layoutFsTop() {
+    if (!document.body.classList.contains("fs-mode")) return;
+    var ex = $("#fsExit"), fn = $("#fsNav"), lb = $("#fsEpLabel");
+    if (!ex || !fn || !lb) return;
+    var w = ex.offsetWidth || 84;
+    document.body.style.setProperty("--fs-exit-w", w + "px");
+    fn.classList.remove("fs-nav-wrap");
+    var prev = fn.querySelector('[data-fs="prev"]'), next = fn.querySelector('[data-fs="next"]');
+    var avail = fn.clientWidth - w - 8 - (prev ? prev.offsetWidth + 6 : 0) - (next ? next.offsetWidth + 6 : 0);
+    var need = 0; try { var rg = document.createRange(); rg.selectNodeContents(lb); need = rg.getBoundingClientRect().width + 26; } catch (e) { need = lb.scrollWidth; }
+    if (need > avail) fn.classList.add("fs-nav-wrap");
+    var wasHidden = fn.classList.contains("hide");
+    var r = fn.getBoundingClientRect(), er = ex.getBoundingClientRect();
+    document.body.style.setProperty("--fs-nav-bottom", Math.round(Math.max(r.bottom, er.bottom)) + "px");
+  }
+  window.addEventListener("resize", function () { setTimeout(layoutFsTop, 60); });
+  function syncFsTimeW() { var w = tlab && tlab.offsetWidth; if (w) document.body.style.setProperty("--fs-time-w", Math.ceil(w) + "px"); }
   function syncFsNav() {
     var fn = $("#fsNav"), lb = $("#fsEpLabel"), st = $("#fsEpStrip");
     if (!fn || !lb) return;
@@ -2081,6 +2098,7 @@
       lb.textContent = "Reel " + (i + 1) + " / " + PL.items.length + " ▾";
     }
     if (st && !st.classList.contains("hidden")) renderFsEpStrip();
+    layoutFsTop();
   }
   function renderFsEpStrip() {
     var st = $("#fsEpStrip"); if (!st) return;
@@ -2148,6 +2166,7 @@
   }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement) && PL.fs) fsExit(false); }); });
   $("#fsExit").addEventListener("click", function () { fsExit(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && PL.fs) { e.preventDefault(); fsExit(false); } });
 
   /* TA-30: full screen = the WHOLE app shell (like the old /app/ fullscreen.js): chrome hidden, the scroll-snap feed stays live, so a
    * normal vertical swipe changes Reels / Series parts and the one persistent player follows the active slide (never re-muted).
@@ -2172,7 +2191,7 @@
      A transparent pad over the video catches vertical swipes anywhere (left/right sides too) and turns them into next/prev.
      A plain tap passes through as a tap on the video (controls show/hide, same as before). */
   (function () {
-    var pad = document.createElement("div"); pad.id = "fsSwipePad"; pad.setAttribute("aria-hidden", "true"); document.body.appendChild(pad);
+    var pad = document.createElement("div"); pad.id = "fsSwipePad"; pad.setAttribute("aria-hidden", "true"); (document.getElementById("app") || document.body).appendChild(pad);   /* inside #app (a stacking context), so the pad stays under the full-screen Exit / nav / controls instead of covering them */
     var sx = 0, sy = 0, st = 0, moved = false, tracking = false;
     pad.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { tracking = false; return; } tracking = true; moved = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
     pad.addEventListener("touchmove", function (e) { if (!tracking) return; var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (Math.abs(dy) > 10 || Math.abs(dx) > 10) moved = true; }, { passive: true });

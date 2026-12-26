@@ -1813,3 +1813,42 @@ body.on-reels .slide.has-series .cap .cap-foot,body.on-reels .slide.has-series .
 /* Rich filled Me (radiant sunrise) + Family (three people, gold heart) profile emblems: slightly larger than the outline icons so they carry the same weight as the Dad lion and Mom dove */
 .av-svg.av-rich{width:70%;height:70%;filter:drop-shadow(0 2px 3px rgba(0,20,45,.35))}
 .av-gold .av-svg.av-rich,.np-av.av-gold .av-svg.av-rich{filter:drop-shadow(0 1.5px 2px rgba(105,64,0,.38))}
+
+
+/* Series full screen: the swipe pad lives inside #app (a stacking context), so it stays under the Exit pill, episode nav and control bar. */
+body.fs-mode #fsExit{z-index:45}
+body.fs-mode #fsNav,body.fs-mode #fsEpStrip{z-index:45}
+
+/* Series full screen top bar: one row of [X Exit] [Prev] [episode label] [Next], no overlap; the label wraps onto its own full-width row when it cannot fit. */
+body.fs-mode #fsExit{
+  top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));
+  height:36px;min-height:36px;padding:0 13px;align-items:center;white-space:nowrap;box-sizing:border-box;
+}
+body.fs-mode #fsExit:not(.hide){display:flex}
+body.fs-mode #fsNav{
+  left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));
+  padding-left:calc(var(--fs-exit-w,84px) + 8px);
+  flex-wrap:wrap;justify-content:flex-start;gap:6px;box-sizing:border-box;min-width:0;
+}
+body.fs-mode #fsNav button{flex:0 0 auto;box-sizing:border-box}
+body.fs-mode #fsNav [data-fs="next"]{margin-left:auto}
+body.fs-mode #fsNav .fs-ep-label{
+  flex:1 1 auto;min-width:0;max-width:none;overflow:visible;white-space:nowrap;text-align:center;
+}
+body.fs-mode #fsNav.fs-nav-wrap .fs-ep-label{
+  order:3;flex:1 0 100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding-top:6px;padding-bottom:6px;
+}
+body.fs-mode #fsEpStrip{top:calc(var(--fs-nav-bottom,54px) + 8px)}
+
+/* Full screen scrub row: the slider shrinks, the time label never shrinks or spills past the bar edge. */
+body.fs-mode #ctl.ctl{grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto auto;padding-left:8px;padding-right:10px}
+#ctl #ctlT{min-width:max-content;flex-shrink:0;white-space:nowrap;overflow:visible;padding:0 4px 0 6px;box-sizing:border-box}
+body.fs-mode #ctl #ctlR{min-width:0}
+
+body.fs-mode #fsNav{pointer-events:none}
+body.fs-mode #fsNav button{pointer-events:auto}
+body.fs-mode #fsNav.hide button{pointer-events:none}
+
+/* Scrub row is independent of the button columns: the slider takes the free width, the time label keeps its full width at the right edge. */
+body.fs-mode #ctl #ctlR{grid-column:1/-1;width:auto;margin-right:calc(var(--fs-time-w,76px) + 6px)}
+body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display:flex;align-items:center;justify-content:flex-end;grid-column:auto}
