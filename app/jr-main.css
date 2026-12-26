@@ -1852,7 +1852,7 @@ body.fs-mode #fsNav.hide button{pointer-events:none}
 body.fs-mode #ctl #ctlR{grid-column:1/-1;width:auto;margin-right:calc(var(--fs-time-w,76px) + 6px)}
 body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display:flex;align-items:center;justify-content:flex-end;grid-column:auto}
 
-/* ===== Bible reader upgrade (cache tag 1226c): top 📖 Bible button, Bible Home, Books picker, verse actions, My Verses ===== */
+/* ===== Bible reader upgrade (cache tag 1226d): top 📖 Bible button, Bible Home, Books picker, verse actions, My Verses ===== */
 .top-bible-btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.45);color:#ffd166;padding:0;line-height:1}
 .top-bible-btn .tb-ico{font-size:16px;line-height:1}
 .top-bible-btn .tb-tx{font-size:9.5px;font-weight:800;letter-spacing:.2px;margin-top:2px;color:#ffe2a0}
@@ -1935,3 +1935,9 @@ body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display
 @media (max-width:389px){#topbar .top-acts{gap:4px}#topbar .top-lock-btn,#topbar #pulseBtn,#topbar #searchBtn,#topbar .avatar-pill{width:38px;min-width:38px;height:38px;min-height:38px}#topbar .top-bible-btn{width:38px;min-width:38px;height:40px}}
 @media (max-width:339px){#topbar{padding:0 4px}#topbar .top-acts{gap:3px}#topbar .jrmark{gap:5px}#topbar .jrmark span{font-size:15px}#topbar .jrmark img{width:26px;height:26px}#topbar .top-lock-btn,#topbar #pulseBtn,#topbar #searchBtn,#topbar .avatar-pill{width:36px;min-width:36px;height:36px;min-height:36px}#topbar .top-bible-btn{width:34px;min-width:34px}}
 @media (max-width:389px){.bk-tabs button{font-size:12px;padding:0 3px;white-space:normal;line-height:1.15}}
+
+/* ===== Build 1226d: right-rail 🙏 Amen merged into 🙏 This helped me; praying-hands burst + gold glow on the helped button ===== */
+.helped-btn{transition:box-shadow .25s ease,border-color .25s ease,background-color .25s ease}
+.helped-btn.on{border-color:rgba(245,197,66,.85)!important;box-shadow:0 0 14px rgba(245,197,66,.55),0 0 4px rgba(255,216,107,.6) inset!important;background:rgba(245,197,66,.18)!important;color:#ffe494!important}
+.helped-btn.hb-pop{animation:hbPop .6s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes hbPop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}

@@ -811,7 +811,7 @@
 
   /* Juicy springy floating emoji burst (works on Reels & Watch Together, even solo!) */
   var _lastBurstTs = 0, _burstStreak = 0;
-  function spawnReactionBurst(container, emoji, baseCount) {
+  function spawnReactionBurst(container, emoji, baseCount, fromEl) {
     if (!container) return;
     var now = Date.now();
     if (now - _lastBurstTs < 900) _burstStreak = Math.min(5, _burstStreak + 1);
@@ -829,7 +829,11 @@
       var sp = document.createElement("span");
       sp.className = "wp-float-em";
       sp.textContent = k === 0 ? emoji : palette[(Math.random() * palette.length) | 0];
-      sp.style.left = (14 + Math.random() * 72) + "%";
+      if (fromEl && fromEl.getBoundingClientRect) {   /* Build 1226d: start the burst at the tapped button (🙏 This helped me) */
+        var cr = container.getBoundingClientRect(), fr = fromEl.getBoundingClientRect();
+        sp.style.left = Math.max(4, Math.min(cr.width - 34, fr.left - cr.left + fr.width / 2 - 13 + (Math.random() * 24 - 12))).toFixed(0) + "px";
+        sp.style.bottom = Math.max(0, cr.bottom - fr.top - 6).toFixed(0) + "px";
+      } else sp.style.left = (14 + Math.random() * 72) + "%";
       sp.style.setProperty("--dx1", (-22 + Math.random() * 44).toFixed(0) + "px");
       sp.style.setProperty("--dx2", (-45 + Math.random() * 90).toFixed(0) + "px");
       sp.style.animationDelay = (k * 55) + "ms";
@@ -1423,7 +1427,6 @@
     var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
     var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0);
     return '<div class="rail">' +
-      '<button class="rb amen" data-a="amen" type="button"><i>🙏</i><span>' + amenLabel(v) + "</span></button>" +
       '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
       '<button class="rb down' + (dn ? " on" : "") + (dnc ? "" : " ni") + '" data-a="down" aria-label="Not interested" title="Not interested" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Not interested") + "</span></button>" +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i><svg class="rb-save-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16.2l-6.5-4.3-6.5 4.3V4.5a1 1 0 0 1 1-1z"/></svg></i><span>Save</span></button>' +
@@ -2242,7 +2245,7 @@
     host.querySelector(".pip-max").addEventListener("click", function (e) { e.stopPropagation(); switchTab("reels"); });
   })();
 
-  /* ---------- Bible reader upgrade (cache tag 1226c): Bible Home, Books & Chapter picker, tap-a-verse Save/Share/Copy, My Verses. WEB text from /app/bible/en ---------- */
+  /* ---------- Bible reader upgrade (cache tag 1226d): Bible Home, Books & Chapter picker, tap-a-verse Save/Share/Copy, My Verses. WEB text from /app/bible/en ---------- */
   var RD = { p: null, px: 18, wasPlaying: false, pushed: false, max: 0, view: "read", from: "reel", sel: null, back: "home", pick: null, test: "all", q: "", chapB: null };
   var RD_CH = { GEN: 50, EXO: 40, LEV: 27, NUM: 36, DEU: 34, JOS: 24, JDG: 21, RUT: 4, "1SA": 31, "2SA": 24, "1KI": 22, "2KI": 25, "1CH": 29, "2CH": 36, EZR: 10, NEH: 13, EST: 10, JOB: 42, PSA: 150, PRO: 31, ECC: 12, SNG: 8, ISA: 66, JER: 52, LAM: 5, EZK: 48, DAN: 12, HOS: 14, JOL: 3, AMO: 9, OBA: 1, JON: 4, MIC: 7, NAM: 3, HAB: 3, ZEP: 3, HAG: 2, ZEC: 14, MAL: 4, MAT: 28, MRK: 16, LUK: 24, JHN: 21, ACT: 28, ROM: 16, "1CO": 16, "2CO": 13, GAL: 6, EPH: 6, PHP: 4, COL: 4, "1TH": 5, "2TH": 3, "1TI": 6, "2TI": 4, TIT: 3, PHM: 1, HEB: 13, JAS: 5, "1PE": 5, "2PE": 3, "1JN": 5, "2JN": 1, "3JN": 1, JUD: 1, REV: 22 };
   var RD_ABBR = { gen: "GEN", ge: "GEN", gn: "GEN", ex: "EXO", exo: "EXO", exod: "EXO", lev: "LEV", lv: "LEV", num: "NUM", nu: "NUM", deut: "DEU", deu: "DEU", dt: "DEU", josh: "JOS", jos: "JOS", judg: "JDG", jdg: "JDG", ru: "RUT", rut: "RUT", "1sam": "1SA", "1sa": "1SA", "2sam": "2SA", "2sa": "2SA", "1kgs": "1KI", "1ki": "1KI", "2kgs": "2KI", "2ki": "2KI", "1chr": "1CH", "1ch": "1CH", "2chr": "2CH", "2ch": "2CH", ezr: "EZR", neh: "NEH", est: "EST", jb: "JOB", ps: "PSA", psa: "PSA", psm: "PSA", pss: "PSA", prov: "PRO", pro: "PRO", prv: "PRO", eccl: "ECC", ecc: "ECC", song: "SNG", sng: "SNG", isa: "ISA", is: "ISA", jer: "JER", lam: "LAM", ezek: "EZK", ezk: "EZK", dan: "DAN", dn: "DAN", hos: "HOS", joel: "JOL", jol: "JOL", amos: "AMO", amo: "AMO", obad: "OBA", oba: "OBA", jnh: "JON", jon: "JON", mic: "MIC", nah: "NAM", nam: "NAM", hab: "HAB", zeph: "ZEP", zep: "ZEP", hag: "HAG", zech: "ZEC", zec: "ZEC", mal: "MAL", matt: "MAT", mat: "MAT", mt: "MAT", mrk: "MRK", mk: "MRK", luk: "LUK", lk: "LUK", jhn: "JHN", jn: "JHN", joh: "JHN", act: "ACT", rom: "ROM", ro: "ROM", "1cor": "1CO", "1co": "1CO", "2cor": "2CO", "2co": "2CO", gal: "GAL", eph: "EPH", phil: "PHP", php: "PHP", col: "COL", "1thess": "1TH", "1th": "1TH", "2thess": "2TH", "2th": "2TH", "1tim": "1TI", "1ti": "1TI", "2tim": "2TI", "2ti": "2TI", tit: "TIT", phlm: "PHM", phm: "PHM", heb: "HEB", jas: "JAS", "1pet": "1PE", "1pe": "1PE", "2pet": "2PE", "2pe": "2PE", "1jn": "1JN", "2jn": "2JN", "3jn": "3JN", jude: "JUD", jud: "JUD", rev: "REV" };
@@ -2542,6 +2545,11 @@
         if (btn) { btn.classList.toggle("on", !!r.helped); var hT2 = sumOver(D.helped, v); btn.textContent = "🙏 This helped me" + (hT2 ? " · " + fmtCount(hT2) : ""); }
       }
     });
+    /* Build 1226d: the praying-hands burst (🙏 ✨ 💛 🕊️) moved here from the removed right-rail 🙏 Amen button. */
+    if (on && sl) {
+      try { spawnReactionBurst(sl, "🙏", 3, btn); } catch (eB) {}
+      if (btn) { btn.classList.remove("hb-pop"); void btn.offsetWidth; btn.classList.add("hb-pop"); setTimeout(function () { btn.classList.remove("hb-pop"); }, 700); }
+    }
     if (on) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
