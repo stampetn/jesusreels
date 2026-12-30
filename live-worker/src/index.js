@@ -502,6 +502,26 @@ export default {
         }
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=60" }));
       }
+      if (op === "more" && (req.method === "GET" || req.method === "POST")) {
+        /* TA-136: On-the-fly personalized tall Reels refill (/watch/api/more?did=&seen=&taste=&profile=&lane=&limit=) */
+        let payload = {};
+        if (req.method === "POST") {
+          payload = (await readJson(req, 32768)) || {};
+        } else {
+          payload = {
+            did: url.searchParams.get("did") || "",
+            seen: url.searchParams.get("seen") || "",
+            keep: url.searchParams.get("keep") || "",
+            taste: url.searchParams.get("taste") || "",
+            lane: url.searchParams.get("lane") || "foryou",
+            profile: url.searchParams.get("profile") || "adult",
+            limit: parseInt(url.searchParams.get("limit") || "24", 10) || 24,
+          };
+        }
+        const r = await call(watchStub(env), "/more", payload);
+        if (r.j && Array.isArray(r.j.videos)) r.j.videos = dropAttacks(r.j.videos);
+        return json(r.j || { ok: false, videos: [] }, r.status || 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
+      }
       if (op === "mine" && req.method === "GET") {
         const did = url.searchParams.get("did") || ""; if (!DID_RE.test(did)) return json({ error: "bad_device" }, 400, h);
         const r = await call(watchStub(env), "/mine", { uid: await uidOf(did) }); return json(r.j, r.status, h);
@@ -943,6 +963,7 @@ export default {
     if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {}))); return; }   /* TA-69: Filipino pack refresh */   /* own cron: own subrequest budget */
     if (!PHASE2_ENABLED) return;
     ctx.waitUntil(runIngest(env, {}).catch(() => {}));
+    ctx.waitUntil(call(watchStub(env), "/pool/cron").catch(() => {}));   /* TA-136: refresh trusted-channel tall Shorts + weekly bottom-10% retirement */
     ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {})));   /* TA-69: Filipino pack refresh */
   }
 };

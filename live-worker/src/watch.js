@@ -21,6 +21,7 @@ import { SENSATIONAL_RE } from "./ingest.js";
 const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
 import { TIER1 } from "./tier1-seed.js";
+import { getSeedPoolReels, getLiveCachedReels, getRetiredSet, getDeviceSeen, updateDeviceSeen, rankReelsForDevice, refillTrustedChannelsLive, runWeeklyReelRetirement, getQuotaState, REELS_POOL_META } from "./reels-pool.js";
 /* TA-50: moved from the removed grok.js (Buddy reaction prompt for the cached per-video reaction chain) */
 const REACTION_PROMPT = [
   "You write a short Christian reaction from Buddy (a friendly host and helper who always points to Jesus, and never speaks as Jesus or God) for a short video in a Bible-based app. Buddy's motto is John 3:30.",
@@ -49,7 +50,7 @@ export const SOCIAL_CONFIG = { takeawayMax: 140, takeawaysPerDay: 20, takeawaysS
 const LESSON_RE = /^[a-z]+\d{2}$/;
 function normStory(s) { if (!s) return null; const en = str(s.en || s, 80), tl = str(s.tl || s.en || s, 80); return en ? { en, tl } : null; }
 
-export const WATCH_CONFIG = { submitPerDay: 3, reportsToHide: 1, noteMax: 140, verseRefMax: 60, feedMax: 300, themes: ["love", "hope", "peace", "courage", "joy", "forgive", "prayer", "trust", "comfort", "worship", "family", "kids"] };
+export const WATCH_CONFIG = { submitPerDay: 3, reportsToHide: 1, noteMax: 140, verseRefMax: 60, feedMax: 1500, themes: ["love", "hope", "peace", "courage", "joy", "forgive", "prayer", "trust", "comfort", "worship", "family", "kids"] };
 const THEME_VERSE = { love: "jn316", hope: "jer313", peace: "mt1128", courage: "isa4110", joy: "ps11824", forgive: "col313", prayer: "jas516", trust: "pr35", comfort: "ps231", worship: "ps305", family: "jn1335", kids: "jn812" };
 const now = () => Date.now();
 const rid = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -244,7 +245,7 @@ export class WatchHub {
   async counts() { const m = {}; for (const [k, c] of await this.ctx.storage.list({ prefix: "rx:" })) m[k.slice(3)] = c; return m; }
   pub(v, cnt) {
     return { pinned: !!v.pinned, channel: v.channel || "main", story: v.story || null, lesson: v.lesson || null, id: v.id, provider: v.provider, vidId: v.vidId, url: v.url, title: v.title, author: v.author, handle: v.handle, authorUrl: v.authorUrl, thumb: v.thumb,
-      verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedBy: v.src === "community" ? v.nick : null, ts: v.approvedAt || v.ts };
+      verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedBy: v.src === "community" ? v.nick : null, ts: v.approvedAt || v.ts, vertical: v.vertical !== false, durationSec: v.durationSec || 0, category: v.category || null };
   }
   /* TA-20: rolling community engagement for Daily (24h) / Weekly (7d) Trends. Tiny time buckets, self-pruning:
    *   trh:<hourIndex> = { id: [amens, saves, completions] }  (kept 25 h)     trd:<dayIndex> = same per UTC day (kept 8 days)
@@ -408,7 +409,11 @@ export class WatchHub {
     }
 
     if (op === "feed") {
-      const list = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0))).slice(0, WATCH_CONFIG.feedMax);
+      const retiredSet = await getRetiredSet(st);
+      const baseList = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !retiredSet.has(v.id) && !retiredSet.has(v.vidId) && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0)));
+      const seenVids = new Set(baseList.map((v) => v.vidId).filter(Boolean));
+      const poolExtra = (await getLiveCachedReels(st)).concat(getSeedPoolReels()).filter((v) => v && v.vidId && !seenVids.has(v.vidId) && !retiredSet.has(v.id) && !retiredSet.has(v.vidId));
+      const list = baseList.concat(poolExtra).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
       const boosts = {}, taps = {}; for (const [k, c] of await st.list({ prefix: "bst:" })) { const id = k.slice(4); boosts[id] = (c && c.n) || 0; taps[id] = Math.max(boosts[id], (c && c.t) || 0); pop[id] = Object.assign({ views: 0, completes: 0 }, pop[id] || {}, { boosts: boosts[id] }); }
@@ -416,7 +421,63 @@ export class WatchHub {
       const inFeed = new Set(list.map((v) => v.id)); const tr = await this.trSums();
       const hotOf = (m) => Object.entries(m).filter(([id]) => inFeed.has(id)).map(([id, c]) => [id, c[0] + 2 * c[1] + c[2] + (lq[id] ? lq[id][0] : 0)]).filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
       const hot = hotOf(tr.d), hotw = hotOf(tr.w).filter((id) => !hot.includes(id)).slice(0, 6);
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, taps, hot, hotw });
+      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, taps, hot, hotw, poolSize: REELS_POOL_META.total });
+    }
+    if (op === "more") {
+      /* TA-136: On-the-fly personalized tall Reels refill with 7-day no-repeat & quota guard */
+      const did = str(b.did || "", 40);
+      const profile = str(b.profile || "adult", 16).toLowerCase();
+      const lane = str(b.lane || "foryou", 30).toLowerCase();
+      const limit = Math.max(1, Math.min(60, Number(b.limit) || 24));
+      const clientSeen = Array.isArray(b.seen) ? b.seen : String(b.seen || "").split(",").filter(Boolean);
+      const clientKeep = Array.isArray(b.keep) ? b.keep : String(b.keep || "").split(",").filter(Boolean);
+      if (did && (clientSeen.length || clientKeep.length)) {
+        await updateDeviceSeen(st, did, clientSeen, clientKeep);
+      }
+      const { seenSet, keepSet } = await getDeviceSeen(st, did);
+      for (const s of clientSeen) if (s) seenSet.add(String(s).slice(0, 40));
+      for (const k of clientKeep) if (k) keepSet.add(String(k).slice(0, 40));
+
+      const retiredSet = await getRetiredSet(st);
+      const lq = {};
+      for (const [k, c] of await st.list({ prefix: "lq:" })) {
+        const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1;
+        const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff;
+        const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3);
+        lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10];
+      }
+      const approved = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && v.provider === "youtube" && v.vidId && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v));
+      let liveCache = await getLiveCachedReels(st);
+      const seedPool = getSeedPoolReels();
+      let allCandidates = liveCache.concat(approved, seedPool);
+
+      let ranked = rankReelsForDevice(allCandidates, { seenSet, keepSet, retiredSet, taste: b.taste, qualityMap: lq, profile, lane, limit });
+      let refilled = 0;
+      if (profile === "adult" && (ranked.items.length < limit || ranked.remainingUnseen < 15)) {
+        const rf = await refillTrustedChannelsLive(this.env, st, { taste: b.taste, maxChannels: 4 });
+        refilled = (rf && rf.added && rf.added.length) || 0;
+        if (refilled > 0) {
+          liveCache = await getLiveCachedReels(st);
+          allCandidates = liveCache.concat(approved, seedPool);
+          ranked = rankReelsForDevice(allCandidates, { seenSet, keepSet, retiredSet, taste: b.taste, qualityMap: lq, profile, lane, limit });
+        }
+      }
+      const cm = await this.counts();
+      const { state: qState } = await getQuotaState(st);
+      return j({
+        ok: true,
+        videos: ranked.items.map((v) => this.pub(v, cm[v.id])),
+        remainingUnseen: ranked.remainingUnseen,
+        tallAvailable: ranked.tallAvailable,
+        poolSize: seedPool.length + liveCache.length,
+        refilled,
+        quotaUsedToday: qState.used || 0
+      });
+    }
+    if (op === "pool/cron") {
+      const rf = await refillTrustedChannelsLive(this.env, st, { maxChannels: 6 });
+      const rt = await runWeeklyReelRetirement(st);
+      return j({ ok: true, refilled: (rf.added || []).length, quotaUsed: rf.quotaUsed || 0, retirement: rt });
     }
     if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
       const tr = await this.trSums();
