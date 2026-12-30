@@ -1,0 +1,110 @@
+/* curation.js - Build 1231c: improvement-pass blocklist, default-English guard, Togi cap, title cleanup.
+ * Applied when serving (feed, more/refill, search, creator, trends) and when the refill/ingest stores new pool items,
+ * so removed videos cannot come back through the crons or the live refill. */
+
+export const BLOCKED_1231C = new Set([
+  /* 19 broken feed videos (deleted/private or region-blocked in US/PH) */
+  "e5e881d36dc2", "bHG55eM-Q3w", "d5816ca187de", "Sffx1q3kW88", "96d20b9a45bd", "7FPmc8L_IQE", "e04c044d4a89", "H-4fQ2HWLzg",
+  "a370ac7d604b", "sbz_JaK3PNg", "45845d950e7e", "RN4ezNJVTQk", "06b98ba5bab9", "R6aDUhe9fIg", "52af74af645a", "KuBuO-Fv4C0",
+  "81853a6fb785", "MIyIXOFFFRo", "d8cf9dfdd87c", "DFcq-aIrIug", "aaadb5e05cd9", "1KlGGx9Zjyc", "dd42adc7bc71", "4MA4drHuzbo",
+  "cadece91e9c6", "F3GuYkgIsdE", "921a89d6480f", "UfmFPSZd7B0", "0c2e158e277c", "XGndrBqgfLY", "baf28cea1453", "Vrpdjjmd9_M",
+  "82ea7b6b4244", "mhOEJrtTjHY", "1b1634a2c207", "6cnBGeE2OSQ", "4440e7a96760", "mH5J2HzvCr4",
+  /* 3 broken approved-pool videos */
+  "bbd24bfecdde", "zdU4_bMwkDk", "08456438984c", "M6CO3JX8MlE", "f5101937ea7e", "dwt9mIkl7rQ",
+  /* deleted kids video, US-blocked music track */
+  "wxhFR0TCUvI", "2ZjUTnbxAFQ",
+  /* 5 Spanish video-game streams from a different channel named "Crowder" */
+  "2b537b3ef168", "rxkLQ_oWAIY", "4097107ce949", "9HWz4G6mCVM", "a9efeeb977da", "VoNep8CFpUE", "6b49bbb0c0c4", "vY5k9MiiNcg", "83a7615858e9", "kCgJ-oqSRc4",
+  /* 3 AI-labeled videos */
+  "731f425b38c4", "46FAdAEw0fg", "c29d27a79ab2", "EOt_Db8AGEI", "b120b9cc5466", "OpHBZJAYqNw",
+  /* 2 political-angle Greg Laurie replays */
+  "rp_IOj9kYrPUtU", "IOj9kYrPUtU", "rp_f2aWolwgXCw", "f2aWolwgXCw"
+]);
+
+/* Non-English videos moved out of default English Reels into opt-in language packs (app/filipino-pack.json). */
+export const NON_EN_DEFAULT = new Set([
+  "009adeb39a9e", "E4Qi8KHL3kg", "030268a14c3b", "DwiQTqbrkV4", "fd245af8cf7e", "CHrN-FEpq4c", "0ff23f53d16f", "TVvAeTa2E-k",
+  "23f010fb5ed1", "z6z06KnuadQ", "444e46b8e374", "LdCRkdmQRKs", "5c27ea759f70", "zirLPlM5A7M", "d25d57e5b099", "hf63N2SczkM",
+  "e2c80f5690bd", "xLXFL_Y1uYg", "f81a5c473392", "pDt-R8VMWXg",
+  "c1dc0b9309c7", "IF4aAJ-sgYg",
+  "d7f5b3888726", "L0w7BgMUDro", "d5c3444b2264", "5cg5GdArzUU", "8d6e8fee913f", "EHULlKEOZ94", "0f34b3967df0", "02j3GDdn0Jw",
+  "3ea1528da077", "KhNXc9dhmY0", "a9f1d3e098b4", "gb28SPjipIs", "b8629c3deceb", "PAsK75IMeCs",
+  "b46bf0045bca", "j--_EuZTKyQ",
+  /* review item whose title is French */
+  "306379f03502", "S6Sx2YAqQfA"
+]);
+
+/* Togi cluster: keep the 2 strongest testimonies, hold the other 33 out of rotation. */
+export const TOGI_KEEP = new Set(["742fedc8defb", "oIC9IylUdJ0", "87c0a5ea1231", "QwQ3rGbj50I"]);
+export const TOGI_HOLD = new Set([
+  "5217e09098bd", "Pe-aCWNQE8c", "0fc6d7c79c8a", "C5PBZhH4U60", "6deca6bb4764", "n2nqJVm2gsQ", "83df251a0c44", "pphWAhGxN58",
+  "9f3d5a58b844", "4FwNMeDrlwk", "e017bbe1a571", "mPGbyIWVNdY", "dbdbd891d150", "O4zJM4vWsA4", "7a9c61a26117", "eBrkeBU1HGQ",
+  "e2c4741a37b9", "ceeel1r_AJc", "ad2dae53d213", "X0bqORPu_uY", "c42acba341cb", "vKx7bNeGAYU", "74122d9339c8", "aPYrUSRwNyc",
+  "1bc52dd04787", "H5hZnlqetQA", "c9056186bb95", "Mw-KjlvBjE0", "507c3e056b63", "aMbp9tRFyo4", "f32418439dfc", "jvDQPMaZA7Q",
+  "ce0ffa2d8d8f", "cPlMO-cwl_w", "61a2b351b463", "GQf-50CpZIQ", "0c8a42168bac", "g6mw0RdfB0I", "3ea4a03769b5", "D7uvudX-iqQ",
+  "f305f735882b", "1APHfQkQWqg", "4d653ada51b7", "znsUY3MdqXQ", "2592b4841fa9", "k8qL_wMITAc", "4df96238933c", "9LrtNs9AxO8",
+  "5658ab2b6d6a", "kOsephmYslw", "64a96e69b746", "EWDlFM6bih8", "684cd3cdf607", "DH4XQtMsC2g", "69dbf9bf025f", "aabS6foPItg",
+  "86db07315a98", "7r-pqbkOeEk", "8de3d92feade", "qUNNL1-9AIU", "9874f0475acc", "AjJQO6r6dqY", "d4a449e00154", "JelkaK8IjTc",
+  "e049a30a10de", "fsADmZq346I"
+]);
+
+export function isCuratedOut(v) {
+  if (!v) return false;
+  const id = String(v.id || ""), vid = String(v.vidId || v.v || "");
+  return BLOCKED_1231C.has(id) || (vid && BLOCKED_1231C.has(vid)) || NON_EN_DEFAULT.has(id) || (vid && NON_EN_DEFAULT.has(vid)) || TOGI_HOLD.has(id) || (vid && TOGI_HOLD.has(vid));
+}
+export function isBlockedVid(vid) { return !!vid && BLOCKED_1231C.has(String(vid)); }
+export function dropCurated(arr) { return Array.isArray(arr) ? arr.filter((v) => !isCuratedOut(v)) : arr; }
+
+/* ---------- title cleanup (display + ingest) ---------- */
+const SMALL = new Set(["a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "for", "with", "at", "by", "from", "is", "as", "vs"]);
+const KEEP_UPPER = new Set(["KJV", "NIV", "ESV", "NKJV", "NLT", "NASB", "AMP", "TV", "USA", "US", "UK", "II", "III", "IV", "VI", "VII", "VIII", "IX", "BT", "HD", "DJ", "CCM", "OT", "NT"]);
+const SACRED = { god: "God", gods: "God's", jesus: "Jesus", "jesus's": "Jesus's", christ: "Christ", "christ's": "Christ's", lord: "Lord", "lord's": "Lord's", holy: "Holy", spirit: "Spirit", bible: "Bible", biblical: "Biblical", christmas: "Christmas", gospel: "Gospel", savior: "Savior", messiah: "Messiah", father: "Father" };
+
+function capWord(w, first) {
+  const bare = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’]+$/gu, "");
+  if (KEEP_UPPER.has(bare)) return w;
+  if (bare.length >= 2 && bare.length <= 3 && bare === bare.toUpperCase() && /\p{L}/u.test(bare) && !SMALL.has(bare.toLowerCase()) && !/^(THE|AND|FOR|YOU|WHO|BUT|NOT|ALL|HIS|OUR|ARE|WAS|HAS|HAD|CAN|MAY|OUT|NOW|WAY|DAY|MAN|SON|ONE|TWO|SEE|GET|LET|SAY|WHY|HOW|DID|ITS|SHE|HER|HIM|USE|OWN|YET|TOO|ANY|NEW|OLD|BIG|TOP|END|JOY|SIN|WAR|RUN|GOD|NO|ME|MY|WE|US|IT|BE|DO|GO|SO|IF|OR|ON|IN|TO|OF|AT|BY|UP|OH|HE|AS|IS|AM|AN)$/.test(bare)) return w;
+  let lw = w.toLowerCase();
+  lw = lw.replace(/\p{L}[\p{L}'’]*/gu, (m) => (SACRED[m] ? SACRED[m] : m));
+  if (!first && SMALL.has(bare.toLowerCase())) return lw;
+  return lw.replace(/\p{L}/u, (c) => c.toUpperCase());
+}
+
+export function cleanTitle(raw) {
+  let t = String(raw == null ? "" : raw);
+  const orig = t;
+  t = t.replace(/[\u{1D400}-\u{1D7FF}]/gu, (ch) => { try { return ch.normalize("NFKC"); } catch (e) { return ch; } });
+  t = t.replace(/^\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)?title\s*:\s*/iu, "");
+  /* hashtags (keep "#2106"-style episode numbers) */
+  t = t.replace(/#[^\s#|,)\]]+/gu, (m, off, s) => { if (/^#\d+$/.test(m)) return m; const prev = off > 0 ? s[off - 1] : ""; return prev && !/\s/.test(prev) && /[\p{L}\p{N}\p{Extended_Pictographic}\uFE0F.!?:)\]'"]/u.test(prev) ? "" : ""; });
+  t = t.replace(/\(\s*\)|\[\s*\]/g, "");
+  /* repeated "ft. X" suffix */
+  const ft = t.match(/\bft\.?\s+([\w.&' ]+?)\s*(?:\(|$)/i);
+  if (ft) {
+    const name = ft[1].trim();
+    const re = new RegExp("\\bft\\.?\\s+" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+    let n = 0;
+    t = t.replace(re, (m) => (++n > 1 ? "" : m));
+    t = t.replace(/\s{2,}(?=\()/g, " ");
+  }
+  /* ALL CAPS -> title case (only when the title is mostly capitals) */
+  const letters = t.replace(/[^\p{L}]/gu, "");
+  const upper = letters.replace(/[^\p{Lu}]/gu, "");
+  const capsWords = (t.match(/\b\p{Lu}[\p{Lu}'’]{2,}\b/gu) || []).length;
+  if (letters.length >= 6 && (upper.length / letters.length >= 0.8 || (capsWords >= 3 && upper.length / letters.length >= 0.5))) {
+    let first = true;
+    t = t.split(/(\s+)/).map((w) => {
+      if (/^\s+$/.test(w) || !w) return w;
+      const parts = w.split(/([|:\-\u2013\u2014])/);
+      const out = parts.map((p) => { if (!p || /^[|:\-\u2013\u2014]$/.test(p)) { if (p) first = true; return p; } const r = capWord(p, first); if (/\p{L}/u.test(p)) first = false; return r; });
+      return out.join("");
+    }).join("");
+    t = t.replace(/([.!?]\s+)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+  }
+  /* emoji spam: keep at most 2 emoji */
+  let emo = 0;
+  t = t.replace(/(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu, (m) => (++emo > 3 ? "" : m));
+  t = t.replace(/\s{2,}/g, " ").replace(/\s+([|,.!?])/g, (m, p) => (p === "|" ? " |" : p)).replace(/[\s|\-\u2013\u2014,:;]+$/u, "").replace(/^[\s|\-\u2013\u2014,:;]+/u, "").trim();
+  return t || orig;
+}

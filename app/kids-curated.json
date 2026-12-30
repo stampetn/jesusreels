@@ -1893,21 +1893,6 @@
    }
   },
   {
-   "v": "wxhFR0TCUvI",
-   "t": "Christian Toddler Learning | Ms. Faith Kids Website Tour for Parents",
-   "a": "Ms. Faith - Christian Toddler Learning",
-   "cid": "UC-hPHnipKionfhccX7AewCw",
-   "kind": "faith",
-   "subkind": "early",
-   "ageBand": "little",
-   "theme": "early",
-   "dur": 54,
-   "verse": {
-    "ref": "Psalm 118:24",
-    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
-   }
-  },
-  {
    "v": "xeFhK9xl94I",
    "t": "Count 1-7 Blessings! 🎁 Christmas Song for Kids #shorts #christmassongsforkids",
    "a": "Ms. Faith - Christian Toddler Learning",
@@ -4459,19 +4444,11 @@
    "kind": "faith",
    "subkind": "early",
    "ageBand": "little",
-   "count": 7,
-   "poster": "https://i.ytimg.com/vi/wxhFR0TCUvI/hqdefault.jpg",
+   "count": 6,
+   "poster": "https://i.ytimg.com/vi/xeFhK9xl94I/hqdefault.jpg",
    "audience": "kids",
    "local": true,
    "episodes": [
-    {
-     "v": "wxhFR0TCUvI",
-     "t": "Christian Toddler Learning | Ms. Faith Kids Website Tour for Parents",
-     "start": 0,
-     "end": 0,
-     "verse": "Psalm 118:24",
-     "a": "Ms. Faith - Christian Toddler Learning"
-    },
     {
      "v": "xeFhK9xl94I",
      "t": "Count 1-7 Blessings! 🎁 Christmas Song for Kids #shorts #christmassongsforkids",

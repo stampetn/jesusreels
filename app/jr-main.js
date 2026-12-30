@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1231b", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1231c", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -105,10 +105,12 @@
     var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
     return id ? ("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg") : String(v || "");
   }
+  var FB_POSTER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2740"/><stop offset="1" stop-color="#07080c"/></linearGradient></defs><rect width="360" height="640" fill="url(#g)"/><g fill="none" stroke="#f5c542" stroke-width="14" stroke-linecap="round"><path d="M180 170v190"/><path d="M125 235h110"/></g><circle cx="180" cy="420" r="46" fill="rgba(245,197,66,.16)" stroke="#f5c542" stroke-width="4"/><path d="M166 396l40 24-40 24z" fill="#f5c542"/><text x="180" y="520" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffe9a8">JesusReels</text></svg>');
   function thumbImgHTML(vidOrUrl, cls, eager, deferredSrc, forceLight) {
     var id = /^[\w-]{11}$/.test(String(vidOrUrl || "")) ? String(vidOrUrl) : ytIdFromUrl(vidOrUrl);
     var src = id ? (forceLight ? thumbLight(id) : thumbOf(id)) : String(vidOrUrl || "");
     var fb = id && !forceLight && !isDataSaver() ? thumbFb(id) : "";
+    if (!id && !/^(https?:)?\/\/|^data:|^blob:/.test(src)) { src = FB_POSTER; fb = ""; }   /* Build 1231c: Facebook Reels (numeric ids, empty thumb) get a branded poster instead of a broken image */
     var attr = deferredSrc ? (' data-src="' + esc(src) + '"') : (' src="' + esc(src) + '"');
     return '<img class="' + esc(cls || "yt-th-img") + '" alt="" decoding="async" loading="' + (eager ? "eager" : "lazy") + '"' + attr + (fb ? ' data-yt-fb="' + esc(fb) + '"' : "") + ">";
   }
@@ -313,6 +315,101 @@
   }
 
   /* ---------- quality gates: hard block, kid-safe, tiers ---------- */
+  /* ===== Build 1231c: blocklist + default-English guard + Togi cap + title cleanup (mirrors live-worker/src/curation.js) ===== */
+  var JR_BLOCK_1231C = new Set([
+  /* 19 broken feed videos (deleted/private or region-blocked in US/PH) */
+  "e5e881d36dc2", "bHG55eM-Q3w", "d5816ca187de", "Sffx1q3kW88", "96d20b9a45bd", "7FPmc8L_IQE", "e04c044d4a89", "H-4fQ2HWLzg",
+  "a370ac7d604b", "sbz_JaK3PNg", "45845d950e7e", "RN4ezNJVTQk", "06b98ba5bab9", "R6aDUhe9fIg", "52af74af645a", "KuBuO-Fv4C0",
+  "81853a6fb785", "MIyIXOFFFRo", "d8cf9dfdd87c", "DFcq-aIrIug", "aaadb5e05cd9", "1KlGGx9Zjyc", "dd42adc7bc71", "4MA4drHuzbo",
+  "cadece91e9c6", "F3GuYkgIsdE", "921a89d6480f", "UfmFPSZd7B0", "0c2e158e277c", "XGndrBqgfLY", "baf28cea1453", "Vrpdjjmd9_M",
+  "82ea7b6b4244", "mhOEJrtTjHY", "1b1634a2c207", "6cnBGeE2OSQ", "4440e7a96760", "mH5J2HzvCr4",
+  /* 3 broken approved-pool videos */
+  "bbd24bfecdde", "zdU4_bMwkDk", "08456438984c", "M6CO3JX8MlE", "f5101937ea7e", "dwt9mIkl7rQ",
+  /* deleted kids video, US-blocked music track */
+  "wxhFR0TCUvI", "2ZjUTnbxAFQ",
+  /* 5 Spanish video-game streams from a different channel named "Crowder" */
+  "2b537b3ef168", "rxkLQ_oWAIY", "4097107ce949", "9HWz4G6mCVM", "a9efeeb977da", "VoNep8CFpUE", "6b49bbb0c0c4", "vY5k9MiiNcg", "83a7615858e9", "kCgJ-oqSRc4",
+  /* 3 AI-labeled videos */
+  "731f425b38c4", "46FAdAEw0fg", "c29d27a79ab2", "EOt_Db8AGEI", "b120b9cc5466", "OpHBZJAYqNw",
+  /* 2 political-angle Greg Laurie replays */
+  "rp_IOj9kYrPUtU", "IOj9kYrPUtU", "rp_f2aWolwgXCw", "f2aWolwgXCw"
+]);
+  var JR_NONEN_1231C = new Set([
+  "009adeb39a9e", "E4Qi8KHL3kg", "030268a14c3b", "DwiQTqbrkV4", "fd245af8cf7e", "CHrN-FEpq4c", "0ff23f53d16f", "TVvAeTa2E-k",
+  "23f010fb5ed1", "z6z06KnuadQ", "444e46b8e374", "LdCRkdmQRKs", "5c27ea759f70", "zirLPlM5A7M", "d25d57e5b099", "hf63N2SczkM",
+  "e2c80f5690bd", "xLXFL_Y1uYg", "f81a5c473392", "pDt-R8VMWXg",
+  "c1dc0b9309c7", "IF4aAJ-sgYg",
+  "d7f5b3888726", "L0w7BgMUDro", "d5c3444b2264", "5cg5GdArzUU", "8d6e8fee913f", "EHULlKEOZ94", "0f34b3967df0", "02j3GDdn0Jw",
+  "3ea1528da077", "KhNXc9dhmY0", "a9f1d3e098b4", "gb28SPjipIs", "b8629c3deceb", "PAsK75IMeCs",
+  "b46bf0045bca", "j--_EuZTKyQ",
+  /* review item whose title is French */
+  "306379f03502", "S6Sx2YAqQfA"
+]);
+  var JR_TOGI_HOLD_1231C = new Set([
+  "5217e09098bd", "Pe-aCWNQE8c", "0fc6d7c79c8a", "C5PBZhH4U60", "6deca6bb4764", "n2nqJVm2gsQ", "83df251a0c44", "pphWAhGxN58",
+  "9f3d5a58b844", "4FwNMeDrlwk", "e017bbe1a571", "mPGbyIWVNdY", "dbdbd891d150", "O4zJM4vWsA4", "7a9c61a26117", "eBrkeBU1HGQ",
+  "e2c4741a37b9", "ceeel1r_AJc", "ad2dae53d213", "X0bqORPu_uY", "c42acba341cb", "vKx7bNeGAYU", "74122d9339c8", "aPYrUSRwNyc",
+  "1bc52dd04787", "H5hZnlqetQA", "c9056186bb95", "Mw-KjlvBjE0", "507c3e056b63", "aMbp9tRFyo4", "f32418439dfc", "jvDQPMaZA7Q",
+  "ce0ffa2d8d8f", "cPlMO-cwl_w", "61a2b351b463", "GQf-50CpZIQ", "0c8a42168bac", "g6mw0RdfB0I", "3ea4a03769b5", "D7uvudX-iqQ",
+  "f305f735882b", "1APHfQkQWqg", "4d653ada51b7", "znsUY3MdqXQ", "2592b4841fa9", "k8qL_wMITAc", "4df96238933c", "9LrtNs9AxO8",
+  "5658ab2b6d6a", "kOsephmYslw", "64a96e69b746", "EWDlFM6bih8", "684cd3cdf607", "DH4XQtMsC2g", "69dbf9bf025f", "aabS6foPItg",
+  "86db07315a98", "7r-pqbkOeEk", "8de3d92feade", "qUNNL1-9AIU", "9874f0475acc", "AjJQO6r6dqY", "d4a449e00154", "JelkaK8IjTc",
+  "e049a30a10de", "fsADmZq346I"
+]);
+  function jrOut1231c(v) { if (!v) return false; var id = String(v.id || ""), vid = String(v.vidId || v.v || ""); return JR_BLOCK_1231C.has(id) || JR_BLOCK_1231C.has(vid) || JR_NONEN_1231C.has(id) || JR_NONEN_1231C.has(vid) || JR_TOGI_HOLD_1231C.has(id) || JR_TOGI_HOLD_1231C.has(vid); }
+  const SMALL = new Set(["a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "for", "with", "at", "by", "from", "is", "as", "vs"]);
+  const KEEP_UPPER = new Set(["KJV", "NIV", "ESV", "NKJV", "NLT", "NASB", "AMP", "TV", "USA", "US", "UK", "II", "III", "IV", "VI", "VII", "VIII", "IX", "BT", "HD", "DJ", "CCM", "OT", "NT"]);
+  const SACRED = { god: "God", gods: "God's", jesus: "Jesus", "jesus's": "Jesus's", christ: "Christ", "christ's": "Christ's", lord: "Lord", "lord's": "Lord's", holy: "Holy", spirit: "Spirit", bible: "Bible", biblical: "Biblical", christmas: "Christmas", gospel: "Gospel", savior: "Savior", messiah: "Messiah", father: "Father" };
+  
+  function capWord(w, first) {
+    const bare = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’]+$/gu, "");
+    if (KEEP_UPPER.has(bare)) return w;
+    if (bare.length >= 2 && bare.length <= 3 && bare === bare.toUpperCase() && /\p{L}/u.test(bare) && !SMALL.has(bare.toLowerCase()) && !/^(THE|AND|FOR|YOU|WHO|BUT|NOT|ALL|HIS|OUR|ARE|WAS|HAS|HAD|CAN|MAY|OUT|NOW|WAY|DAY|MAN|SON|ONE|TWO|SEE|GET|LET|SAY|WHY|HOW|DID|ITS|SHE|HER|HIM|USE|OWN|YET|TOO|ANY|NEW|OLD|BIG|TOP|END|JOY|SIN|WAR|RUN|GOD|NO|ME|MY|WE|US|IT|BE|DO|GO|SO|IF|OR|ON|IN|TO|OF|AT|BY|UP|OH|HE|AS|IS|AM|AN)$/.test(bare)) return w;
+    let lw = w.toLowerCase();
+    lw = lw.replace(/\p{L}[\p{L}'’]*/gu, (m) => (SACRED[m] ? SACRED[m] : m));
+    if (!first && SMALL.has(bare.toLowerCase())) return lw;
+    return lw.replace(/\p{L}/u, (c) => c.toUpperCase());
+  }
+  
+  function cleanTitle(raw) {
+    let t = String(raw == null ? "" : raw);
+    const orig = t;
+    t = t.replace(/[\u{1D400}-\u{1D7FF}]/gu, (ch) => { try { return ch.normalize("NFKC"); } catch (e) { return ch; } });
+    t = t.replace(/^\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)?title\s*:\s*/iu, "");
+    /* hashtags (keep "#2106"-style episode numbers) */
+    t = t.replace(/#[^\s#|,)\]]+/gu, (m, off, s) => { if (/^#\d+$/.test(m)) return m; const prev = off > 0 ? s[off - 1] : ""; return prev && !/\s/.test(prev) && /[\p{L}\p{N}\p{Extended_Pictographic}\uFE0F.!?:)\]'"]/u.test(prev) ? "" : ""; });
+    t = t.replace(/\(\s*\)|\[\s*\]/g, "");
+    /* repeated "ft. X" suffix */
+    const ft = t.match(/\bft\.?\s+([\w.&' ]+?)\s*(?:\(|$)/i);
+    if (ft) {
+      const name = ft[1].trim();
+      const re = new RegExp("\\bft\\.?\\s+" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+      let n = 0;
+      t = t.replace(re, (m) => (++n > 1 ? "" : m));
+      t = t.replace(/\s{2,}(?=\()/g, " ");
+    }
+    /* ALL CAPS -> title case (only when the title is mostly capitals) */
+    const letters = t.replace(/[^\p{L}]/gu, "");
+    const upper = letters.replace(/[^\p{Lu}]/gu, "");
+    const capsWords = (t.match(/\b\p{Lu}[\p{Lu}'’]{2,}\b/gu) || []).length;
+    if (letters.length >= 6 && (upper.length / letters.length >= 0.8 || (capsWords >= 3 && upper.length / letters.length >= 0.5))) {
+      let first = true;
+      t = t.split(/(\s+)/).map((w) => {
+        if (/^\s+$/.test(w) || !w) return w;
+        const parts = w.split(/([|:\-\u2013\u2014])/);
+        const out = parts.map((p) => { if (!p || /^[|:\-\u2013\u2014]$/.test(p)) { if (p) first = true; return p; } const r = capWord(p, first); if (/\p{L}/u.test(p)) first = false; return r; });
+        return out.join("");
+      }).join("");
+      t = t.replace(/([.!?]\s+)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+    }
+    /* emoji spam: keep at most 2 emoji */
+    let emo = 0;
+    t = t.replace(/(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu, (m) => (++emo > 3 ? "" : m));
+    t = t.replace(/\s{2,}/g, " ").replace(/\s+([|,.!?])/g, (m, p) => (p === "|" ? " |" : p)).replace(/[\s|\-\u2013\u2014,:;]+$/u, "").replace(/^[\s|\-\u2013\u2014,:;]+/u, "").trim();
+    return t || orig;
+  }
+  
+  /* ===== end Build 1231c block ===== */
   var DEAD = new Set(["mhOEJrtTjHY", "rT2KmD4dxOI"].concat(LS.get("jrm_dead", [])));
   function markDeadId(v) { if (!v || DEAD.has(v)) return; DEAD.add(v); var l = LS.get("jrm_dead", []); l.push(v); LS.set("jrm_dead", l.slice(-300)); }
   var SPAM_AUTHOR = /^(yem edits|stories of the bible)$|\bedits?\b|\bquotes?\b|clickbait|motivation daily/i;
@@ -345,7 +442,7 @@
   var ADULT_WEAK_A = /^(bible streak|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
   function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
   var ATTACK_UI_RE = /\b(false (?:teachers?|prophets?|apostles?|pastors?|preachers?|gospels?|teaching)|fake (?:teachers?|pastors?|prophets?|preachers?)|heresy|heretic\w*|exposes|exposed|call[- ]?outs?|why (?:i|we) (?:don't|dont|do not|no longer|stopped) (?:listen|listening) to)\b|#falseteachers?\b|#heresy\b/i;
-  function blocked(v) { var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || ATTACK_UI_RE.test(v.t || "") || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
+  function blocked(v) { if (v && (JR_BLOCK_1231C.has(String(v.v || "")) || JR_BLOCK_1231C.has(String(v.id || "")))) return true; var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || ATTACK_UI_RE.test(v.t || "") || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
   function isKidLearning(v) {
     if (!v) return false;
     return v.kind === "learning" || KID_LEARNING_CH.test((v.a || "") + " " + (v.series || ""));
@@ -376,7 +473,7 @@
   }
   function applyFeedPayload(F) {
     if (!F || !Array.isArray(F.videos)) return;
-    D.reels = F.videos.filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(mapFeedReel);
+    D.reels = F.videos.filter(function (x) { return x.provider === "youtube" && x.vidId && !jrOut1231c(x); }).map(mapFeedReel);   /* Build 1231c */
     if (F.lq) D.lq = F.lq;
     if (F.popular) D.pop = F.popular;
     (F.hot || []).concat(F.hotw || []).forEach(function (id) { D.hot.add(id); });
@@ -560,6 +657,13 @@
         var tlReels = (FP && Array.isArray(FP.reels)) ? FP.reels : [];
         D.tlReels = tlReels.filter(function (x) { return x && okV(x.v); }).map(function (x) {
           return { type: "reel", id: "tl:" + x.v, v: x.v, t: x.t || "", a: x.a || "Filipino Ministry", h: "", theme: "hope", vertical: true, durationSec: x.dur || 0, lang: "tl", ts: Date.now() };
+        });
+        /* Build 1231c: Spanish / Telugu / Hindi Reels moved out of default English Reels into opt-in packs */
+        ["es", "te", "hi"].forEach(function (lc) {
+          var arr = (FP && Array.isArray(FP[lc + "Reels"])) ? FP[lc + "Reels"] : [];
+          D[lc + "Reels"] = arr.filter(function (x) { return x && okV(x.v); }).map(function (x) {
+            return { type: "reel", id: lc + ":" + x.v, v: x.v, t: x.t || "", a: x.a || "", h: "", theme: "hope", vertical: true, durationSec: x.dur || 0, lang: lc, ts: Date.now() };
+          });
         });
         var tlSeries = (FP && Array.isArray(FP.series)) ? FP.series : [];
         tlSeries.forEach(function (s) {
@@ -1484,11 +1588,8 @@
   function scoreOf(v) { return { up: sumOver(D.votes && D.votes.scores, v, "up"), down: sumOver(D.votes && D.votes.scores, v, "down") }; }
   function amenCount(v) { var c = sumOver(D.amens, v); return Math.max(c, S.am[v.id] || 0); }
   /* Build 1224c: hide YouTube hashtags (#shorts, #jesus ...) when a title is shown. Display only; stored titles are unchanged. */
-  function dispTitle(t) {
-    t = String(t == null ? "" : t);
-    var out = t.replace(/(^|[\s|\-\u2013\u2014(\[])#[^\s#|]+/g, "$1").replace(/[\s|\-\u2013\u2014]+$/, "").replace(/\s{2,}/g, " ").trim();
-    return out || t;
-  }
+  function dispTitle(t) { try { return cleanTitle(t); } catch (e) { return String(t == null ? "" : t); } }   /* Build 1231c */
+
   function amenLabel(v) { var n = amenCount(v); return n ? fmtCount(n) : "Amen"; }
   function fmtCount(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
   function refreshRails() {
@@ -1865,7 +1966,7 @@
   }
   function mount(i) {
     var v = PL.items[i], sl = feedEl.children[i]; if (!v || !sl || v.type === "vibe" || v.type === "end") return;
-    PL.on = i; PL.cur = v; PL.ended = false; watchBox(i); PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
+    PL.on = i; PL.cur = v; PL.ended = false; PL.yt5Retries = 0; watchBox(i); PL.playing = false; PL.paused = false; PL.userPaused = false; PL.rebuilds = 0; PL.iosUnmuteAt = 0; PL.startFb = false;
     host.classList.remove("on"); placeHost(); if (PL.fs) fsLandscape();
     /* TA-86 item 12: a new Reel starts clean (no control bar after a swipe); controls appear only on tap */
     clearTimeout(PL.ctlT); ctl.classList.add("hide"); $("#fsExit").classList.add("hide");
@@ -2034,6 +2135,14 @@
       var su = PL.cur; su.unavailable = true; su.notStarted = false; su.missedStart = false; sharedRepaint(su); return;
     }   /* TA-89: keep the honest state on a shared upcoming/unavailable video; never auto-skip away from the shared link */
     if (!(code === 2 || code === 100 || code === 101 || code === 150 || code === 153)) {
+      /* Build 1231c: iPhone yt_5 (HTML5 player error) - rebuild the player once right away instead of waiting for the 4 s auto-skip */
+      if (code === 5 && !PL.ctx && (PL.yt5Retries || 0) < 1 && PL.cur) {
+        PL.yt5Retries = (PL.yt5Retries || 0) + 1;
+        try { intelSend("play_err", PL.cur.v || PL.cur.id, "", { code: "yt_5_retry" }); } catch (e0) {}
+        var rv = PL.cur;
+        setTimeout(function () { if (PL.on !== i || PL.cur !== rv) return; try { recreatePlayer(); } catch (e1) { scheduleFailSkip(i, "yt_5"); } }, 250);
+        return;
+      }
       lpError();
       if (code === 5 && !PL.ctx) scheduleFailSkip(i, "yt_5");   /* Build 1231b: don't hang on an HTML5 error */
       return;
@@ -2263,7 +2372,7 @@
       var havePL = {}; PL.items.forEach(function (x) { if (x && x.v) havePL[x.v] = 1; });
       var fresh = [];
       res.videos.forEach(function (raw) {
-        if (!raw || raw.provider !== "youtube" || !raw.vidId) return;
+        if (!raw || raw.provider !== "youtube" || !raw.vidId || jrOut1231c(raw)) return;   /* Build 1231c */
         var mapped = mapFeedReel(raw);
         if (!haveD[mapped.v]) { D.reels.push(mapped); haveD[mapped.v] = 1; }
         if (!havePL[mapped.v] && !isReelSeen(mapped, seenM) && okForProfile(mapped)) {
@@ -3532,11 +3641,14 @@
     bisaya: { label: "Bisaya", native: "Bisaya / Cebuano", flag: "🇵🇭" },
     ilocano: { label: "Ilocano", native: "Ilocano", flag: "🇵🇭" },
     kapampangan: { label: "Kapampangan", native: "Kapampangan", flag: "🇵🇭" },
-    es: { label: "Spanish", native: "Español", flag: "🇪🇸" }
+    es: { label: "Spanish", native: "Español", flag: "🇪🇸" },
+    te: { label: "Telugu", native: "తెలుగు", flag: "🇮🇳" },
+    hi: { label: "Hindi", native: "हिन्दी", flag: "🇮🇳" }
   };
   var COUNTRY_PACKS = { PH: ["tl", "bisaya", "ilocano", "kapampangan"], ES: ["es"], MX: ["es"], US: [], AR: ["es"], CO: ["es"], PE: ["es"], CL: ["es"] };
   function langPackItems(code) {
     if (code === "tl") return (D.tlReels || []).map(function (x) { return x; });
+    if (code === "es" || code === "te" || code === "hi") return (D[code + "Reels"] || []).map(function (x) { return x; });   /* Build 1231c */
     if (D.dialectMusic && D.dialectMusic[code]) return D.dialectMusic[code].map(function (t) { return { type: "reel", id: code + ":" + t.v, v: t.v, t: t.t || "", a: t.a || "", h: "", theme: "worship", lang: code, dialect: code, music: true }; });
     return [];
   }
@@ -3581,6 +3693,7 @@
     out.splice(1, 0, { gi: true, label: "💛 Get Involved" });
     out.push({ browse: true, label: "▦ Browse" });
     out.push({ tv: true, label: "📺 TV" });
+    out.push({ tv: "homeschool", label: "🏫 Homeschool" });
     return out;
   }
   function moreSheetOpen() {
@@ -3589,7 +3702,7 @@
     s.innerHTML = '<div class="jr-sheet-card" role="menu" aria-label="More Reels lanes"><div class="jr-sheet-h"><b>More</b><button type="button" class="jr-sheet-x" data-sheetclose="1" aria-label="Close">✕</button></div>' +
       moreLaneList().map(function (o) {
         var on = o.lane && S.lane === o.lane;
-        return '<button type="button" class="jr-sheet-row' + (on ? " on" : "") + '" role="menuitem"' + (o.gi ? ' data-gi="1"' : o.browse ? ' data-rbbrowse="1"' : o.tv ? ' data-open-tv="1"' : ' data-lane="' + o.lane + '"') + '><span class="jr-sheet-tx"><b>' + esc(o.label) + '</b></span><span class="jr-sheet-ck" aria-hidden="true">' + (on ? "✓" : "") + "</span></button>";
+        return '<button type="button" class="jr-sheet-row' + (on ? " on" : "") + '" role="menuitem"' + (o.gi ? ' data-gi="1"' : o.browse ? ' data-rbbrowse="1"' : o.tv ? ' data-open-tv="' + (o.tv === true ? '1' : o.tv) + '"' : ' data-lane="' + o.lane + '"') + '><span class="jr-sheet-tx"><b>' + esc(o.label) + '</b></span><span class="jr-sheet-ck" aria-hidden="true">' + (on ? "✓" : "") + "</span></button>";
       }).join("") + "</div>";
     ($("#main") || document.body).appendChild(s);
   }
@@ -4609,8 +4722,8 @@
   var TL_QUERY_RE = /\b(tagalog|pilipino|filipino|filipina|pinoy|pilat|bisaya|cebuano|ilocano|kapampangan)\b/i;
   function langKey() { return "jr_lang_" + ((P && P.id) || "dad"); }
   function tlOptIn() { try { return tlAllowedProfile() && langPref() === "tl"; } catch (e) { return false; } }
-  function langPref() { var v = LS.get(langKey(), "en"); return /^(tl|bisaya|ilocano|kapampangan|es)$/.test(v) ? v : "en"; }   /* Build 1231b: language packs */
-  function setLangPref(v) { LS.set(langKey(), /^(tl|bisaya|ilocano|kapampangan|es)$/.test(v) ? v : "en"); }
+  function langPref() { var v = LS.get(langKey(), "en"); return /^(tl|bisaya|ilocano|kapampangan|es|te|hi)$/.test(v) ? v : "en"; }   /* Build 1231b: language packs */
+  function setLangPref(v) { LS.set(langKey(), /^(tl|bisaya|ilocano|kapampangan|es|te|hi)$/.test(v) ? v : "en"); }
   function tlAllowedProfile() { return !(P && P.kids); }
   function isTlItem(x) { if (!x) return false; if (x.lang === "tl" || x.dialect || x.lang === "bisaya" || x.lang === "ceb") return true; return /\b(tagalog|filipino|pinoy|pilipino|bisaya|ilocano|cbn asia)\b/i.test((x.title || x.t || "") + " " + (x.channel || x.a || "") + " " + (x.category || "")); }
   function tlSectionHTML(q) {
@@ -4774,6 +4887,7 @@
       '<button class="prow" data-p="versebar" type="button">📖 Bible verse bar <small>' + (verseOff() ? "Off" : "On") + " ›</small></button>" +
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="tv" type="button">📺 TV <small>›</small></button>' +
+      '<button class="prow" data-p="homeschool" type="button">🏫 Homeschool <small>›</small></button>' +
       '<button class="prow" data-p="rateapp" type="button">⭐ Rate JesusReels <small>›</small></button>' +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
       '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
@@ -4814,6 +4928,7 @@
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "tv") { if (window.JRTV) JRTV.open(); }
+    else if (a === "homeschool") { if (window.JRTV) JRTV.open({ guide: "homeschool" }); }
     else if (a === "rateapp") {
       var native = !!(window.JRPlayReview && typeof window.JRPlayReview.requestReview === "function");
       if (native) { try { sessionStorage.setItem("jr_review_session", "1"); } catch (e) {} try { window.JRPlayReview.requestReview(); } catch (e) { window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer"); } }
@@ -6691,7 +6806,7 @@
       sharevid: { ico: "📤", title: "Did a video help you this week?", body: "Share a YouTube video, Short, or series that blessed you so it can encourage someone else.", cta: "📤 Share a video", act: "sharevid", where: "Find this anytime in Profile → Share a video" },
       share: { ico: "📤", title: "Share JesusReels", body: "Know someone who needs hope today? Share JesusReels with a friend or family member — always free, no account needed.", cta: "Share JesusReels", act: "share" },
       feedback: { ico: "💬", title: "Help Us Make It Better", body: "Have an idea, spot a bug, or want to share encouragement? Send a quick note directly to the JesusReels team.", cta: "Send feedback", act: "feedback" },
-      rate: { ico: "⭐", title: "Enjoying JesusReels?", body: "If JesusReels has blessed you, a quick rating on Google Play helps more people find uplifting Christian videos.", cta: "Rate on Google Play", act: "rate" }
+      rate: { ico: "⭐", title: "⭐ Rate JesusReels on Google Play", body: "A rating on Google Play helps more people find uplifting Christian videos.", cta: "Rate on Google Play", act: "rate" }   /* Build 1231c: neutral wording, no sentiment question before rating */
     }[v.gi] || { ico: "💛", title: "Get Involved", body: "Help share the love of Jesus — partner, volunteer, share, or send feedback.", cta: "Open Get Involved", act: "hub" };
     return '<div class="slide vibe gi-slide" data-i="' + i + '" data-gi-card="' + esc(v.gi) + '">' +
       '<div class="gi-scard">' +
@@ -6863,8 +6978,8 @@
 
         var rateBlock = showAndroidRate
           ? '<div class="gi-card">' +
-              '<h4>⭐ Enjoying JesusReels?</h4>' +
-              '<p>If the app has been a blessing, a quick rating on Google Play helps more people discover uplifting Christian videos.</p>' +
+              '<h4>⭐ Rate JesusReels on Google Play</h4>' +
+              '<p>A rating on Google Play helps more people discover uplifting Christian videos.</p>' +
               '<button class="gi-secondary" type="button" data-gi-rate="1">Rate us on Google Play</button>' +
             '</div>'
           : "";

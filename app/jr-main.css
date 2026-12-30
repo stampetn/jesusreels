@@ -2153,3 +2153,33 @@ body.fs-mode #upNext.reel-next{display:flex!important;bottom:calc(12px + env(saf
   #main #jrDock .jr-daily .jr-daily-x{grid-column:3!important;grid-row:1;justify-self:end}
   #main #jrDock .jr-daily .jr-daily-pick{grid-column:2;grid-row:1}
 }
+
+/* ===== Build 1231c: improvement pass ===== */
+/* "Not interested" rail label on one line (was wrapping to two lines on 360-390px screens) */
+.rail .rb.down.ni span{white-space:nowrap!important;max-width:none!important;font-size:8.5px!important;letter-spacing:-.1px;line-height:1.15}
+body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{font-size:8px!important}
+/* iPhone landscape: "Today's pick" sat on top of the "Today on JesusReels" title and the X. Stack the pick under the verse instead. */
+@media (orientation:landscape) and (max-height:520px){
+  #main #jrDock .jr-daily{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important}
+  #main #jrDock .jr-daily .jr-daily-h{grid-column:1!important;grid-row:1!important;display:flex;align-items:center;justify-content:space-between;min-width:0}
+  #main #jrDock .jr-daily .jr-daily-h .jr-daily-x{grid-column:auto!important;grid-row:auto!important;flex:none}
+  #main #jrDock .jr-daily .jr-daily-v{grid-column:1 / -1!important;grid-row:2!important}
+  #main #jrDock .jr-daily .jr-daily-pick{grid-column:1 / -1!important;grid-row:3!important;width:100%!important;max-width:none!important;margin-top:4px!important;justify-self:stretch}
+}
+/* Tap targets at least 44px (audit): chips, top-bar buttons, verse close, helped, world pill */
+.pv-pill,.live-fpill,.mt-chip,.kmix-pill{min-height:44px!important}
+#lockBtn.top-lock-btn,#pulseBtn.top-search-btn,#searchBtn.top-search-btn,#bibleBtn.top-bible-btn{min-width:44px;min-height:44px}
+.lane.lane-world{min-width:44px!important}
+.vx{min-width:44px!important;min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
+.helped-btn{min-height:44px!important}
+.who{min-height:44px;display:inline-flex;align-items:center}
+.live-add,.pv-see{min-height:44px!important}
+.pv-hn.pv-prev,.pv-hn.pv-next{min-width:44px!important;min-height:44px!important}
+.pv-dot{position:relative}
+.pv-dot::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:28px;transform:translate(-50%,-50%)}
+/* Series rows on phones: size cards so two full cards fit and the next card peeks as a thumbnail only,
+   so a peeking card's title is never sliced mid-word by the screen edge. Series layout otherwise unchanged. */
+@media (max-width:699px) and (orientation:portrait){
+  #seriesHome .pv-card{width:calc((100vw - 44px) / 2)!important}
+  #seriesHome .fz-soon .pv-card{width:100%!important}
+}

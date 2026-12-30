@@ -1,3 +1,4 @@
+import { isCuratedOut, cleanTitle } from "./curation.js";   /* Build 1231c */
 /**
  * Tampo backend - one Worker (workers.dev, free plan, SQLite Durable Objects):
  *   GET  /  /privacy  /rules  /c/<CODE>       landing, privacy policy, rules, circle invite page
@@ -26,7 +27,7 @@ const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS, AI_MUSIC_RE } from "./ingest.js";
 import { discoverLiveChurches } from "./livechurches.js";
 import { isAttackVideoObj } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
-const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v)) : arr;
+const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v) && !isCuratedOut(v)).map((v) => (v && typeof v.title === "string" ? Object.assign({}, v, { title: cleanTitle(v.title) }) : v)) : arr;   /* Build 1231c: + blocklist, title cleanup */
 import { buildPulse } from "./pulse.js";
 import { handleCommunity } from "./community.js";   /* TA-66 */
 import { ingestForSearch, liveChristianSearch, creatorLive, topicOf, ARTIST_QUERY_RE, COOKING_OFFTOPIC_RE, OFFICIAL_MUSIC_CH } from "./searchlive.js";

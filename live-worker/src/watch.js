@@ -12,6 +12,7 @@ import { AI_MUSIC_RE } from "./ingest.js";
 import { cleanText, hasBad, findBlocked } from "./moderation.js";
 import { videoKey } from "./video.js";
 import { shortsFarmSpam, SPAM_PURGE } from "./ingest.js";
+import { isCuratedOut, cleanTitle } from "./curation.js";   /* Build 1231c: blocklist, non-English default guard, Togi cap, title cleanup */
 import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";
 import { communityDoOp } from "./community.js";   /* TA-66 */   /* TA-55: no attack / callout / drama videos */
 import * as C from "./core.js";
@@ -244,7 +245,7 @@ export class WatchHub {
   }
   async counts() { const m = {}; for (const [k, c] of await this.ctx.storage.list({ prefix: "rx:" })) m[k.slice(3)] = c; return m; }
   pub(v, cnt) {
-    return { pinned: !!v.pinned, channel: v.channel || "main", story: v.story || null, lesson: v.lesson || null, id: v.id, provider: v.provider, vidId: v.vidId, url: v.url, title: v.title, author: v.author, handle: v.handle, authorUrl: v.authorUrl, thumb: v.thumb,
+    return { pinned: !!v.pinned, channel: v.channel || "main", story: v.story || null, lesson: v.lesson || null, id: v.id, provider: v.provider, vidId: v.vidId, url: v.url, title: cleanTitle(v.title), author: v.author, handle: v.handle, authorUrl: v.authorUrl, thumb: v.thumb,
       verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedByViewer: !!(v.sharedByViewer || v.src === "viewer"), sharedBy: (v.sharedByViewer || v.src === "viewer") ? (v.sharedBy || "") : (v.src === "community" ? v.nick : null), sharedNote: v.sharedNote || null, sharedAt: v.sharedAt || null, weeklyHelpful: !!v.weeklyHelpful, ts: v.approvedAt || v.ts, vertical: v.vertical !== false, durationSec: v.durationSec || 0, category: v.category || null };
   }
   /* TA-20: rolling community engagement for Daily (24h) / Weekly (7d) Trends. Tiny time buckets, self-pruning:
@@ -473,9 +474,9 @@ export class WatchHub {
 
     if (op === "feed") {
       const retiredSet = await getRetiredSet(st);
-      const baseList = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !retiredSet.has(v.id) && !retiredSet.has(v.vidId) && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0)));
+      const baseList = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && !retiredSet.has(v.id) && !retiredSet.has(v.vidId) && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v) && !isCuratedOut(v)).sort((x, y) => ((y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)) || ((x.pinOrder || 0) - (y.pinOrder || 0)) || ((y.approvedAt || 0) - (x.approvedAt || 0)));
       const seenVids = new Set(baseList.map((v) => v.vidId).filter(Boolean));
-      const poolExtra = (await getLiveCachedReels(st)).concat(getSeedPoolReels()).filter((v) => v && v.vidId && !seenVids.has(v.vidId) && !retiredSet.has(v.id) && !retiredSet.has(v.vidId));
+      const poolExtra = (await getLiveCachedReels(st)).concat(getSeedPoolReels()).filter((v) => v && v.vidId && !seenVids.has(v.vidId) && !retiredSet.has(v.id) && !retiredSet.has(v.vidId) && !isCuratedOut(v));
       const list = baseList.concat(poolExtra).slice(0, WATCH_CONFIG.feedMax);
       const cm = await this.counts(); const pop = {}; for (const [k, c] of await st.list({ prefix: "pop:" })) pop[k.slice(4)] = c;
       const lq = {}; for (const [k, c] of await st.list({ prefix: "lq:" })) { const ff = c.ts ? Math.pow(0.5, Math.max(0, Date.now() - c.ts) / (14 * 86400000)) : 1; const v = (c.v || 0) * ff, co = (c.c || 0) * ff, kk = (c.k || 0) * ff, r = (c.r || 0) * ff, h = (c.h || 0) * ff, l = (c.l || 0) * ff; const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3); lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10]; }   /* learning feed: [quality, decayed views] per video */
@@ -522,7 +523,7 @@ export class WatchHub {
         const comp = (co + 1.2) / (v + 3), skip = (kk + 0.6) / (v + 3), share = (h + 0.15) / (v + 3), rep = (r + 0.15) / (v + 3), like = (l + 0.15) / (v + 3);
         lq[k.slice(3)] = [Math.round(Math.max(0, Math.min(1, 0.40 + 0.9 * (comp - 0.40) + 1.2 * share + 0.5 * rep + 0.4 * like - 0.8 * (skip - 0.20))) * 1000) / 1000, Math.round(v * 10) / 10];
       }
-      const approved = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && v.provider === "youtube" && v.vidId && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v));
+      const approved = (await this.all()).filter((v) => v.status === "approved" && !v.hidden && v.provider === "youtube" && v.vidId && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v) && !isCuratedOut(v));
       let liveCache = await getLiveCachedReels(st);
       const seedPool = getSeedPoolReels();
       let allCandidates = liveCache.concat(approved, seedPool);
@@ -558,7 +559,7 @@ export class WatchHub {
     }
     if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
       const tr = await this.trSums();
-      const ok = (v) => v && v.status === "approved" && !v.hidden && v.channel !== "cartoons" && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v);
+      const ok = (v) => v && v.status === "approved" && !v.hidden && v.channel !== "cartoons" && !SPAM_PURGE.has(v.id) && !shortsFarmSpam(v.title, v.author) && !isAttackVideoObj(v) && !isCuratedOut(v);
       const lite = (v) => ({ id: v.id, provider: v.provider, vidId: v.vidId, title: v.title, author: v.author, handle: v.handle, thumb: v.thumb, ts: v.approvedAt || v.ts || 0 });
       const ids = [...new Set([...Object.keys(tr.d), ...Object.keys(tr.w)].filter((id) => !id.includes(":")))].slice(0, 120);
       const vids = {}; if (ids.length) for (const [, v] of await st.get(ids.map((id) => "v:" + id))) if (ok(v)) vids[v.id] = lite(v);
@@ -1161,6 +1162,7 @@ export class WatchHub {
       for (const d of (b.decisions || []).slice(0, 50)) {
         const id = String(d.vidId || ""); if (!/^[\w-]{6,20}$/.test(id)) continue;
         if (d.pass && isAttackOrDramaVideo(d.title, d.creator, d.channelId, id)) { d.pass = false; d.reason = "attack_or_drama"; }   /* TA-55 */
+        if (d.pass && isCuratedOut({ vidId: id })) { d.pass = false; d.reason = "blocklist_1231c"; }
         if (await st.get("k:youtube:" + id)) { res.duplicate.push(id); if (!b.dryRun) await st.put("ing:" + id, { s: "dup", t: now() }); continue; }
         if (!d.pass) { res.rejected.push({ id, title: d.title, creator: d.creator, reason: d.reason }); if (!b.dryRun) await st.put("ing:" + id, { s: "reject", r: d.reason, t: now() }); continue; }
         const ck = "ingday:" + day + ":" + normTerm(d.creator);
@@ -1169,7 +1171,7 @@ export class WatchHub {
         if (!b.dryRun) {
           const vid = rid();
           const v = { id: vid, status: "approved", src: "auto", channel: d.kids ? "cartoons" : "main", story: null, lesson: null, ts: now(), approvedAt: now(), reports: [], provider: "youtube", vidId: id,
-            url: "https://www.youtube.com/shorts/" + id, title: str(d.title, 160), author: str(d.creator, 80), handle: str(d.handle || "", 60), authorUrl: d.handle ? "https://www.youtube.com/" + str(d.handle, 60) : "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+            url: "https://www.youtube.com/shorts/" + id, title: cleanTitle(str(d.title, 160)), author: str(d.creator, 80), handle: str(d.handle || "", 60), authorUrl: d.handle ? "https://www.youtube.com/" + str(d.handle, 60) : "", thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
             verse: normVerse(d.verse), searchKeys: Array.isArray(d.searchKeys) ? d.searchKeys.map((x) => str(x, 40)).slice(0, 4) : undefined, quiz: null, theme: (d.topics || []).find((t) => WATCH_CONFIG.themes.includes(t)) || null, caption: null };
           v.reaction = fallbackReaction(v);
           await st.put("v:" + vid, v); await st.put("k:youtube:" + id, vid);

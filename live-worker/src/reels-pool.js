@@ -6,6 +6,7 @@
 import { REELS_POOL_COMPACT, TRUSTED_REEL_CHANNELS, REELS_POOL_META } from "./reels-pool-seed.js";
 import { isAttackVideoObj } from "./attack.js";
 import { shortsFarmSpam, AI_SLOP_RE, AI_MUSIC_RE, SENSATIONAL_RE } from "./ingest.js";
+import { isCuratedOut, isBlockedVid, cleanTitle } from "./curation.js";   /* Build 1231c */
 import { hasYtApiKey, parseIsoDuration } from "./ytapi.js";
 
 export const SEEN_TTL_MS = 7 * 86400000;            /* 7-day no-repeat window */
@@ -140,6 +141,7 @@ export function isReelSafe(v) {
   const combo = String(v.title || "") + " " + String(v.author || "");
   if (AI_SLOP_RE.test(combo) || AI_MUSIC_RE.test(combo) || SENSATIONAL_RE.test(String(v.title || ""))) return false;
   if (!isEnglishReel(v.title, "", "", "")) return false;
+  if (isCuratedOut(v)) return false;   /* Build 1231c blocklist */
   return true;
 }
 
@@ -483,6 +485,7 @@ export async function refillTrustedChannelsLive(env, st, opts = {}) {
       const sn = it.snippet || {}, cd = it.contentDetails || {}, status = it.status || {}, stats = it.statistics || {};
       if (status.embeddable !== true || status.privacyStatus !== "public" || status.uploadStatus !== "processed") continue;
       if (sn.liveBroadcastContent !== "none" || (cd.contentRating && cd.contentRating.ytRating)) continue;
+      if (isBlockedVid(it.id)) continue;   /* Build 1231c blocklist */
       const dur = parseIsoDuration(cd.duration);
       if (dur < 5 || dur > 180) continue;
       const ch = candById.get(it.id);
@@ -494,7 +497,7 @@ export async function refillTrustedChannelsLive(env, st, opts = {}) {
         provider: "youtube",
         vidId: it.id,
         url: "https://www.youtube.com/shorts/" + it.id,
-        title,
+        title: cleanTitle(title),
         author,
         channelId: sn.channelId || (ch && ch.id) || "",
         handle: (ch && ch.handle) || "",

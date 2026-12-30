@@ -370,7 +370,7 @@
     lsSet("jrg_happy_until", Date.now() + 14 * DAY);
     var c = document.createElement("div"); c.id = "grHappy"; c.className = "gr-happy"; c.setAttribute("role", "status");
     var canReview = !!(window.JRPlayReview && typeof JRPlayReview.requestReview === "function");
-    c.innerHTML = '<div class="gr-happy-txt">Enjoying JesusReels? Help someone find it 🙏</div><div class="gr-happy-acts">' +
+    c.innerHTML = '<div class="gr-happy-txt">⭐ Rate JesusReels on Google Play, or share it with a friend 🙏</div><div class="gr-happy-acts">' +
       '<button type="button" data-gr-h="rate">⭐ Rate JesusReels</button>' +
       '<button type="button" data-gr-h="share">📣 Share with a Friend</button>' +
       '<button type="button" class="gr-h-later" data-gr-h="later">Not Now</button></div>';

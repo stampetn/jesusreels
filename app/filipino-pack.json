@@ -1,5 +1,5 @@
 {
- "v": "1231b",
+ "v": "1231c",
  "stories": [
   {
    "id": "dm-C-8Eb5FQrSk",
@@ -1125,6 +1125,86 @@
    "dur": 37,
    "vertical": true,
    "lang": "tl"
+  },
+  {
+   "v": "E4Qi8KHL3kg",
+   "t": "Immanuel: God With Us | Mag-isa ka ba ngayong Pasko?",
+   "a": "One Minute Bible Stories",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "DwiQTqbrkV4",
+   "t": "1 John 3:17-18 | Bible Verse Tagalog",
+   "a": "BIBLE MODE TV",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "CHrN-FEpq4c",
+   "t": "Hindi nalilimutan ng Diyos ang maya | Lucas 12:6-7",
+   "a": "Mga Kuwento ng Bibliya Filipino",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "TVvAeTa2E-k",
+   "t": "Sino ang Umawit sa Bilangguan? | Bible Trivia Tagalog",
+   "a": "New Worship Revival Band",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "z6z06KnuadQ",
+   "t": "Matusalem (Methuselah) | Kilalanin Natin ang mga Tauhan sa Bibliya | Genesis",
+   "a": "Give Thanks To The Holy One",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "LdCRkdmQRKs",
+   "t": "Kapag nanghihina ka, kumapit ka sa Diyos—tutulungan ka Niyang bumangon | Awit 73:26",
+   "a": "Every Day With God",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "zirLPlM5A7M",
+   "t": "Pagbasa ngayong araw: 1 Mga Taga-Corinto 15:1–58",
+   "a": "Biblive · Ang buhay na salita",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "hf63N2SczkM",
+   "t": "Tatayo ang ugat ni Jesse bilang watawat | Isaiah 11:9-10",
+   "a": "ManyBibles — Tagalog",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "xLXFL_Y1uYg",
+   "t": "Jeremiah 33:3 | 1 minute BIBLE DEVOTION - (Tagalog)",
+   "a": "Simpleng Kristyano",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
+  },
+  {
+   "v": "pDt-R8VMWXg",
+   "t": "Ang Arka ni Noe: Ang uwak at ang kalapati | Genesis 8:6-8",
+   "a": "Mga Kuwento ng Bibliya Filipino",
+   "dur": 60,
+   "vertical": true,
+   "lang": "tl"
   }
  ],
  "series": [
@@ -1957,6 +2037,84 @@
      "dur": 170
     }
    ]
+  }
+ ],
+ "esReels": [
+  {
+   "v": "L0w7BgMUDro",
+   "t": "Si nadie te lo ha dicho hoy: Dios te ama, y lo demostró en la cruz",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "5cg5GdArzUU",
+   "t": "Vino a entrenar. Dios tenía otro plan",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "EHULlKEOZ94",
+   "t": "Él no te está castigando, Te está pidiendo que se lo entregues",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "02j3GDdn0Jw",
+   "t": "Ella solo paró a echar gasolina. No sabía que Dios la estaba esperando ahí",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "KhNXc9dhmY0",
+   "t": "Él sabe lo que no has dicho en voz alta.",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "gb28SPjipIs",
+   "t": "Hay gente que no necesita un sermón. Necesita que alguien se siente con ellos",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  },
+  {
+   "v": "PAsK75IMeCs",
+   "t": "Mira su cara cuando por fin se vio en el espejo",
+   "a": "Richard Lorenzo Jr. Español",
+   "dur": 60,
+   "vertical": true,
+   "lang": "es"
+  }
+ ],
+ "teReels": [
+  {
+   "v": "IF4aAJ-sgYg",
+   "t": "Miyav Miyav Kutti Pilli Yesunu Neevu Chusava | Telugu Christian Children Songs",
+   "a": "Mark 317 Kidz",
+   "dur": 60,
+   "vertical": true,
+   "lang": "te"
+  }
+ ],
+ "hiReels": [
+  {
+   "v": "j--_EuZTKyQ",
+   "t": "Jesus ko support karo",
+   "a": "Vishal Sharma",
+   "dur": 60,
+   "vertical": true,
+   "lang": "hi"
   }
  ]
 }
