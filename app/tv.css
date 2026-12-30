@@ -118,3 +118,6 @@ body.tv-open{overflow:hidden}
   .tv-gpv-t{-webkit-line-clamp:2}
   .tv-gpv-d{display:none}
 }
+/* Build 1231d: program continued from before the guide window */
+.tv-gp.cont{padding-left:2px}
+.tv-cont{flex:0 0 auto;font-style:normal;font-size:10px;color:#f5c542;margin-right:2px;line-height:1}

@@ -1,4 +1,4 @@
-/* JesusReels TV — Build 1231c. 30 English channels + Homeschool block + opt-in Tagalog, clock-synced schedule, cable-style Guide with preview. Official YouTube iframe only, no masks. */
+/* JesusReels TV — Build 1231d. 30 English channels + Homeschool block + opt-in Tagalog, clock-synced schedule, cable-style Guide with preview. Official YouTube iframe only, no masks. */
 (function () {
   var API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var TV = { open: false, ch: 2, idx: 0, playing: false, muted: false, yt: null, ready: false, lock: null, chans: [], live: [], kids: false, tl: false, guide: false, loaded: null, cur: null, hl: null, bannerT: null, tick: null, wantStart: 0, errs: 0 };
@@ -34,7 +34,7 @@
   }
   function loadLists() {
     if (TV.loaded) return TV.loaded;
-    TV.loaded = Promise.all([getJSON("tv-channels.json?b=1231c"), getJSON(API + "live-churches")]).then(function (rs) {
+    TV.loaded = Promise.all([getJSON("tv-channels.json?b=1231d"), getJSON(API + "live-churches")]).then(function (rs) {
       var data = rs[0] || { channels: [] }, live = rs[1] || {};
       var tier = profileTier();
       TV.kids = tier === "kids" || tier === "teen";
@@ -97,7 +97,7 @@
     el.id = "jrTv";
     el.hidden = true;
     el.innerHTML =
-      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><div class="tv-brand"><b>JesusReels TV</b><span id="tvSub">LIVE CHANNELS</span></div><button type="button" class="tv-guidebtn" data-tv="guide">☰ Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
+      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><div class="tv-brand"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide">☰ Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-screen"><div id="tvPlayer"></div><div class="tv-banner" id="tvBanner" hidden></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">OFF AIR</div><div class="tv-off-h">Stay Tuned</div><p id="tvOffMsg"></p></div></div>' +
@@ -282,7 +282,7 @@
       }
       lastGrp = c.grp;
       html += '<div class="tv-grow" data-ci="' + ci + '"><div class="tv-gch' + (String(c.n) === String(TV.ch) ? " on" : "") + '"><b>' + esc(chLabel(c.n)) + '</b><small>' + esc(c.name) + '</small></div><div class="tv-gprogs" style="width:' + (slotW * 3) + 'px">';
-      var progs = upcoming(c, w.now, w.end);
+      var progs = upcoming(c, w.start, w.end);   /* Build 1231d: include programs that began before the window so every row is filled from the left edge */
       if (pxMin < 12 && progs.length && !c.live) {
         var merged = [], k = 0;
         while (k < progs.length) {
@@ -300,7 +300,8 @@
         var s = Math.max(p.start, w.start), e = Math.min(p.end, w.end);
         var left = (s - w.start) / 60 * pxMin, width = Math.max(8, (e - s) / 60 * pxMin - 2);
         var on = String(c.n) === String(TV.ch) && p.start <= w.now && w.now < p.end;
-        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px"><span>' + esc(p.item.t) + '</span></button>';
+        var cont = !p.live && p.start < w.start - 1;
+        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + '<span>' + esc(p.item.t) + '</span></button>';
       });
       html += '</div></div>';
     });
@@ -313,10 +314,11 @@
       wrap.scrollLeft = 0;
       TV.gscrolled = true;
     }
+    g.querySelectorAll(".tv-gp").forEach(function (b) { var s = b.querySelector("span"); if (s && b.clientWidth < 44) s.style.visibility = "hidden"; });
     nudgeTitles();
     if (!TV.hl) {
       var ci = TV.chans.findIndex(function (c) { return String(c.n) === String(TV.ch); });
-      TV.hl = { ci: Math.max(0, ci), pi: 0 };
+      TV.hl = { ci: Math.max(0, ci), pi: currentPi(Math.max(0, ci)) };
     }
     highlight(TV.hl.ci, TV.hl.pi, true);
   }
@@ -335,7 +337,7 @@
     });
   }
   function guideProgs(c, w) {
-    var progs = upcoming(c, w.now, w.end);
+    var progs = upcoming(c, w.start, w.end);   /* Build 1231d: include programs that began before the window so every row is filled from the left edge */
     var pxMin = TV.pxMin || 22;
     if (pxMin < 12 && progs.length && !c.live) {
       var merged = [], k = 0;
@@ -350,6 +352,12 @@
       progs = merged;
     }
     return progs;
+  }
+  function currentPi(ci) {
+    var c = TV.chans[ci]; if (!c) return 0;
+    var w = guideWindow(), ps = guideProgs(c, w);
+    for (var i = 0; i < ps.length; i++) { var p = ps[i]; if (p.start <= w.now && w.now < p.end) return i; if (p.members && p.members.some(function (x) { return x.start <= w.now && w.now < x.end; })) return i; }
+    return 0;
   }
   function progFor(ci, pi) {
     var c = TV.chans[ci]; if (!c) return null;
@@ -425,8 +433,8 @@
     if (TV.guide) {
       if (!TV.hl) return;
       var ci = TV.hl.ci, pi = TV.hl.pi;
-      if (k === "ArrowDown") ci = Math.min(TV.chans.length - 1, ci + 1), pi = 0;
-      else if (k === "ArrowUp") ci = Math.max(0, ci - 1), pi = 0;
+      if (k === "ArrowDown") ci = Math.min(TV.chans.length - 1, ci + 1), pi = currentPi(ci);
+      else if (k === "ArrowUp") ci = Math.max(0, ci - 1), pi = currentPi(ci);
       else if (k === "ArrowRight") pi = pi + 1;
       else if (k === "ArrowLeft") pi = Math.max(0, pi - 1);
       else if (k === "Enter") { var b = $('#tvGpvInfo [data-tv="watch"]'); if (b) b.click(); return; }
