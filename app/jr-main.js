@@ -370,12 +370,13 @@
 
   /* ---------- live data ---------- */
   var D = { dramaLocal: {}, dramaClips: [], dramaCats: [], fastReady: false, ready: false, reels: [], kidReels: [], kidLocal: {}, clips: [], series: [], rows: [], kidsSeries: [], kidsRows: [], kidParts: [], teenReels: [], teenLocal: {}, teenSeries: [], music: [], musicShorts: [], community: null, communityLocal: {}, communityClips: [], bibleStories: null, bibleLocal: {}, bibleClips: [], kidsBibleClips: [], watchParties: [], partiesFetchedAt: 0, intelBoosts: { boost: {}, demote: {} }, helped: {}, liveChurches: null, liveFetchedAt: 0, pulse: null, pulseFetchedAt: 0, mt: null, mtSearch: [], trends: { daily: [], weekly: [] }, votes: { scores: {}, hidden: [] }, lq: {}, hot: new Set(), pop: {}, full: {} };
+  function mapFeedReel(x) {
+    var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
+    return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || x.authorUrl || "", theme: x.theme || "", category: x.category || "", vertical: x.vertical !== false, durationSec: x.durationSec || 0, cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr, sharedByViewer: !!x.sharedByViewer, sharedBy: x.sharedBy || "", sharedNote: x.sharedNote || "", weeklyHelpful: !!x.weeklyHelpful };
+  }
   function applyFeedPayload(F) {
     if (!F || !Array.isArray(F.videos)) return;
-    D.reels = F.videos.filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
-      var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
-      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || x.authorUrl || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr, sharedByViewer: !!x.sharedByViewer, sharedBy: x.sharedBy || "", sharedNote: x.sharedNote || "", weeklyHelpful: !!x.weeklyHelpful };
-    });
+    D.reels = F.videos.filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(mapFeedReel);
     if (F.lq) D.lq = F.lq;
     if (F.popular) D.pop = F.popular;
     (F.hot || []).concat(F.hotw || []).forEach(function (id) { D.hot.add(id); });
@@ -730,11 +731,37 @@
     }
     return queue.shift();
   }
-  /* ---------- TA-51 (?v=1218k): Seen-reel freshness (never repeat #1 Brock Purdy / same reel on reload) ---------- */
-  var SEEN_REELS_KEY = "jr_seen_reels_v1", LAST_FIRST_KEY = "jr_last_first_reel_v1";
+  /* ---------- TA-51 / TA-136: 7-day Seen-reel freshness (helped/shared exempt, never loops back to start) ---------- */
+  var SEEN_REELS_KEY = "jr_seen_reels_v1", KEEP_REELS_KEY = "jr_keep_reels_v1", LAST_FIRST_KEY = "jr_last_first_reel_v1";
+  var SEEN_TTL_MS = 7 * 86400000;
+  function getKeepReels() {
+    var k = LS.get(KEEP_REELS_KEY, {});
+    return (k && typeof k === "object" && !Array.isArray(k)) ? k : {};
+  }
+  function markReelKeep(v) {
+    if (!v) return;
+    var k = getKeepReels(), now = Date.now();
+    if (v.id) k[v.id] = now;
+    if (v.v) k[v.v] = now;
+    var keys = Object.keys(k);
+    if (keys.length > 400) {
+      keys.sort(function (a, b) { return (k[b] || 0) - (k[a] || 0); });
+      var trimmed = {};
+      keys.slice(0, 400).forEach(function (x) { trimmed[x] = k[x]; });
+      k = trimmed;
+    }
+    LS.set(KEEP_REELS_KEY, k);
+  }
   function getSeenReels() {
     var m = LS.get(SEEN_REELS_KEY, {});
-    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+    if (!m || typeof m !== "object" || Array.isArray(m)) return {};
+    var now = Date.now(), out = {}, pruned = false;
+    Object.keys(m).forEach(function (k) {
+      if (now - (m[k] || 0) <= SEEN_TTL_MS) out[k] = m[k];
+      else pruned = true;
+    });
+    if (pruned) LS.set(SEEN_REELS_KEY, out);
+    return out;
   }
   function markReelSeen(v) {
     if (!v || v.type === "vibe" || v.type === "end" || v.type === "party") return;
@@ -744,17 +771,21 @@
     m[id] = now;
     if (v.v && v.v !== id) m[v.v] = now;
     var keys = Object.keys(m);
-    if (keys.length > 120) {
+    if (keys.length > 2000) {
       keys.sort(function (a, b) { return (m[b] || 0) - (m[a] || 0); });
       var trimmed = {};
-      keys.slice(0, 120).forEach(function (k) { trimmed[k] = m[k]; });
+      keys.slice(0, 2000).forEach(function (k) { trimmed[k] = m[k]; });
       m = trimmed;
     }
     LS.set(SEEN_REELS_KEY, m);
   }
   function isReelSeen(v, seenMap) {
     if (!v || !seenMap) return false;
-    return !!(seenMap[v.id] || (v.v && seenMap[v.v]));
+    var keep = getKeepReels();
+    if (keep[v.id] || (v.v && keep[v.v])) return false;
+    var now = Date.now();
+    var ts = Math.max(seenMap[v.id] || 0, (v.v && seenMap[v.v]) || 0);
+    return ts > 0 && (now - ts <= SEEN_TTL_MS);
   }
   function shuffleTopWindow(arr, win) {
     var out = arr.slice(), n = Math.min(out.length, win || 18);
@@ -765,7 +796,7 @@
     return out;
   }
   var DATED_OPENER_RE = /\b(19[789]\d|charles stanley|billy graham classic|vintage|archive|in touch ministries)\b/i;
-  function prioritizeUnseen(arr, seenMap, win) {
+  function prioritizeUnseen(arr, seenMap, win, opts) {
     var unseen = [], seen = [];
     arr.forEach(function (v) { (isReelSeen(v, seenMap) ? seen : unseen).push(v); });
     if (unseen.length > 1) {
@@ -793,6 +824,7 @@
       });
       seen = shuffleTopWindow(seen, Math.min(12, seen.length));
     }
+    if (opts && opts.hideSeen && unseen.length > 0) return unseen;
     return unseen.concat(seen);
   }
   function ensureFreshOpener(list) {
@@ -1111,17 +1143,25 @@
     mPool.sort(function (a, b) { return b.score - a.score; });
     var musicQ = prioritizeUnseen(rotateBy(mPool, function (m) { return (m.a || "").toLowerCase(); }), seenMap, 14);
 
+    var isAdultReels = !(P && P.kids) && !isTeen();
     var otherBase = (isTeen() ? D.teenReels : D.reels).filter(function (v) { return !ex[v.id] && okForProfile(v); }).map(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); v.score = scoreOf(v); return v; });
-    otherBase.sort(function (a, b) { return (intelRank(b) - intelRank(a)) || (b.score - a.score); });
+    otherBase.sort(function (a, b) {
+      /* TA-136: Tall-first for Adult Reels (vertical Shorts first, wide videos rarely in Reels) */
+      if (isAdultReels) {
+        var va = a.vertical !== false ? 1 : 0, vb = b.vertical !== false ? 1 : 0;
+        if (vb !== va) return vb - va;
+      }
+      return (intelRank(b) - intelRank(a)) || (b.score - a.score);
+    });
     var om = [], orst = [], olow = [];
     otherBase.forEach(function (v) { if (v.tier === 3) olow.push(v); else (inLane(v, lane) ? om : orst).push(v); });
-    var otherQ = prioritizeUnseen(om.concat(orst).concat(olow), seenMap, 16);
+    var otherQ = prioritizeUnseen(om.concat(orst).concat(olow), seenMap, 16, { hideSeen: isAdultReels });
 
     if (lane === "dramas" && !isTeen()) { seriesQ = seriesQ.filter(reelIsDrama); musicQ = []; otherQ = otherQ.filter(reelIsDrama); }
     seriesQ = seriesQ.filter(function (c) { return !reelNonEnDeep(c); });
     otherQ = otherQ.filter(function (c) { return !reelNonEnDeep(c); }); musicQ = musicQ.filter(function (c) { return !reelNonEnDeep(c); });   /* TA-76: Adult + Teen default English */
-    /* Interleave pattern (5-slot cycle = 60% Series Shorts + 20% Music Chorus-Drop Shorts + 20% Other/Fresh = 80% original Shorts) */
-    var pattern = ["s", "s", "m", "s", "o"];
+    /* TA-136: Adult Reels lead with tall vertical Shorts (wide videos stay primarily in Series & Music); Teen keeps its safe lane mix */
+    var pattern = (isAdultReels && otherQ.length >= 6 && lane !== "dramas") ? ["o", "o", "o", "o", "s"] : ["s", "s", "m", "s", "o"];
     var out = [], seenKey = {}, lastSid = "", lastArtist = "", safety = 0;
     var target = Math.min(120, seriesQ.length + musicQ.length + otherQ.length);
     while (out.length < target && safety++ < 400 && (seriesQ.length || musicQ.length || otherQ.length)) {
@@ -1653,8 +1693,9 @@
     var v = PL.items[PL.active]; if (!v || v.type === "vibe" || v.type === "end" || !PL.t0) return;
     var dwell = (Date.now() - PL.t0) / 1000;
     if (!PL.ctx && dwell >= 0.4) markReelSeen(v);
-    if (dwell >= 10 && !v._t10) { v._t10 = 1; recordTaste(v, 2); }
-    else if (dwell >= 0.25 && dwell < 2.5 && v.type !== "party" && !v._t10) { recordTaste(v, -2); }
+    if (dwell >= 15 && !v._t10) { v._t10 = 1; recordTaste(v, 3); scheduleTailAdapt(); }
+    else if (dwell >= 10 && !v._t10) { v._t10 = 1; recordTaste(v, 2); }
+    else if (dwell >= 0.25 && dwell < 3.0 && v.type !== "party" && !v._t10) { recordTaste(v, -2.5); PL.fastSkips = (PL.fastSkips || 0) + 1; if (PL.fastSkips >= 2) { PL.fastSkips = 0; scheduleTailAdapt(); } }
     if (dwell >= 20 && !v._icomp) { v._icomp = 1; intelSend("complete", v.v || v.id); }
     else if (dwell >= 0.4 && dwell < 4 && v.type !== "party") { intelSend("skip", v.v || v.id); }
     if (dwell > 4) { trainLanes(v.lanes || lanesOf(v), 1); S.seen[v.id] = 1; S.hist.unshift({ id: v.id, v: v.v, t: v.t, a: v.a, ts: Date.now() }); S.hist = S.hist.slice(0, 200); save(); PL.tick++; }
@@ -1681,7 +1722,8 @@
     if (PL.fs) { fsLandscape(); syncFsNav(); }
     setTimeout(nativeReport, 0);
     if (!PL.ctx && !D.ready && i >= Math.max(8, PL.items.length - 6)) ensureSecondaryData();
-    if (!PL.ctx && S.lane === "foryou" && PL.tick >= 5) { PL.tick = 0; refreshTail(); }
+    if (!PL.ctx && S.lane === "foryou" && PL.tick >= 3) { PL.tick = 0; refreshTail(); }
+    if (!PL.ctx && !(P && P.kids) && !isTeen() && curTab === "reels") maybeFetchMoreReels();
   }
   /* lay the one player over the active slide's video box (follows the swipe; skipped in PiP / full screen) */
   function placeHost() {
@@ -1978,6 +2020,60 @@
     var tail = buildFeed(ex); while (feedEl.children.length > keep) feedEl.lastChild.remove();
     PL.items = PL.items.slice(0, keep).concat(tail);
     feedEl.insertAdjacentHTML("beforeend", tail.map(function (v, k) { return slideHTML(v, keep + k); }).join("")); bindPosters();
+  }
+  var _adaptT = 0;
+  function scheduleTailAdapt() {
+    if (PL.ctx || curTab !== "reels" || (P && P.kids)) return;
+    clearTimeout(_adaptT);
+    _adaptT = setTimeout(function () { if (!PL.ctx && curTab === "reels") refreshTail(); }, 350);
+  }
+  var _moreBusy = false, _moreEmptyAt = 0;
+  function countUnseenAhead() {
+    var seenM = getSeenReels(), n = 0;
+    for (var j = PL.active + 1; j < PL.items.length; j++) {
+      var it = PL.items[j];
+      if (!it || it.type === "vibe" || it.type === "end" || it.gi) continue;
+      if (!isReelSeen(it, seenM)) n++;
+    }
+    return n;
+  }
+  function maybeFetchMoreReels() {
+    if (_moreBusy || PL.ctx || (P && P.kids) || isTeen()) return;
+    if (_moreEmptyAt && Date.now() - _moreEmptyAt < 30000) return;
+    if (countUnseenAhead() >= 10) return;
+    _moreBusy = true;
+    var seenM = getSeenReels(), keepM = getKeepReels();
+    var body = {
+      did: DID,
+      seen: Object.keys(seenM).slice(0, 400),
+      keep: Object.keys(keepM).slice(0, 200),
+      taste: loadTaste(),
+      lane: S.lane || "foryou",
+      profile: "adult",
+      limit: 24
+    };
+    postJSON("/watch/api/more", body).then(function (res) {
+      _moreBusy = false;
+      if (!res || !Array.isArray(res.videos) || !res.videos.length) { _moreEmptyAt = Date.now(); return; }
+      var haveD = {}; D.reels.forEach(function (x) { if (x && x.v) haveD[x.v] = 1; });
+      var havePL = {}; PL.items.forEach(function (x) { if (x && x.v) havePL[x.v] = 1; });
+      var fresh = [];
+      res.videos.forEach(function (raw) {
+        if (!raw || raw.provider !== "youtube" || !raw.vidId) return;
+        var mapped = mapFeedReel(raw);
+        if (!haveD[mapped.v]) { D.reels.push(mapped); haveD[mapped.v] = 1; }
+        if (!havePL[mapped.v] && !isReelSeen(mapped, seenM) && okForProfile(mapped)) {
+          mapped.lanes = lanesOf(mapped); mapped.tier = tierOf(mapped); mapped.score = scoreOf(mapped);
+          havePL[mapped.v] = 1;
+          fresh.push(mapped);
+        }
+      });
+      if (!fresh.length) { _moreEmptyAt = Date.now(); return; }
+      var baseIdx = PL.items.length;
+      PL.items = PL.items.concat(fresh);
+      feedEl.insertAdjacentHTML("beforeend", fresh.map(function (v, k) { return slideHTML(v, baseIdx + k); }).join(""));
+      bindPosters();
+    }).catch(function () { _moreBusy = false; });
   }
   function iosTapPlay() {   /* TA-32 iPhone: a tap on the video is a user gesture -> start it (muted if sound is off) or turn sound on, synchronously */
     if (!IS_IOS || !PL.ready || PL.on < 0) return;
@@ -2672,12 +2768,12 @@
     if (a === "amen") { if (holdFired) { holdFired = false; return; } amen(sl, 1); recordTaste(v, 3); }
     else if (a === "up") { vote(sl, 1); recordTaste(v, 3); }
     else if (a === "down") vote(sl, -1);
-    else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else { S.saved.unshift(Object.assign({}, v)); recordTaste(v, 3); } save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
-    else if (a === "share") { recordTaste(v, 3); share(v); }
+    else if (a === "save") { var ix = S.saved.findIndex(function (x) { return x.id === v.id; }); if (ix >= 0) S.saved.splice(ix, 1); else { S.saved.unshift(Object.assign({}, v)); recordTaste(v, 3); scheduleTailAdapt(); } save(); b.classList.toggle("on", ix < 0); toast(ix < 0 ? "🔖 Saved to " + P.name + "'s list" : "Removed from list"); }
+    else if (a === "share") { recordTaste(v, 4); markReelKeep(v); scheduleTailAdapt(); share(v); }
     else if (a === "watchparty") startWatchParty(v);
     else if (a === "snext") stepSeriesPart(v, 1);
     else if (a === "sprev") stepSeriesPart(v, -1);
-    else if (a === "helped") helpedToggle(sl);
+    else if (a === "helped") { recordTaste(v, 4); markReelKeep(v); scheduleTailAdapt(); helpedToggle(sl); }
     else if (a === "verse") { if (sl && sl.classList.contains("aj-top")) { try { ajTapThrough(sl); } catch (e3) {} } openReader(b.dataset.ref); }   /* Build 1224h: verse tap on the Accept Jesus Reel also starts the guide */
     else if (a === "vspd") { e.stopPropagation(); cycleVSpeed(); }
     else if (a === "vx") { e.stopPropagation(); setVerseOff(true); toast("Bible verse hidden · tap 📖 to show it"); }
