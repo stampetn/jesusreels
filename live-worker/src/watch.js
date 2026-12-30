@@ -520,7 +520,8 @@ export class WatchHub {
       try { for (const [k, c] of await st.list({ prefix: "bst:", limit: 3000 })) { const n = Math.max((c && c.t) || 0, (c && c.n) || 0); if (n > 0) amens[k.slice(4)] = n; } } catch {}
       return j({ ok: true, scores, hidden, amens });
     }
-    /* TA-42 (?v=1218c): "This helped me" counter (idempotent per voter+clip; persisted in WatchHub DO) */
+    /* TA-42 (?v=1218c): "This helped me" counter (idempotent per voter+clip; persisted in WatchHub DO)
+     * Build 1230a: combo mode. b.n >= 1 = add that many taps (batched by the app), never toggles off. Old apps without n keep the old toggle. */
     if (op === "helped") {
       const id = str(b.id, 60), voter = str(b.voter, 32);
       if (!voter || !/^[\w:.-]{3,60}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
@@ -529,6 +530,15 @@ export class WatchHub {
       const had = !!got.get(uk);
       const cur = got.get(ck) || { n: 0, ts: 0 };
       let helped = had;
+      const addN = Math.max(0, Math.min(100, Number(b.n) | 0));
+      if (addN > 0) {
+        cur.n = Math.min(1e7, (cur.n | 0) + addN);
+        cur.ts = now();
+        helped = true;
+        if (had) await st.put(ck, cur); else await st.put({ [uk]: 1, [ck]: cur });
+        if (!had) { try { await this.trBump({ [id]: [1, 0, 0] }); } catch {} }
+        return j({ ok: true, id, count: cur.n | 0, helped });
+      }
       if (!had) {
         cur.n = Math.min(1e7, (cur.n | 0) + 1);
         cur.ts = now();
@@ -987,6 +997,9 @@ export class WatchHub {
           reactionsOnly: typeof p.reactionsOnly === "boolean" ? p.reactionsOnly : (p.isPublic !== false),
           isHost: !!(sid && p.hostSid && sid === p.hostSid),
           startedAt: p.startedAt, elapsedSec: Math.max(0, Math.floor((now - p.startedAt) / 1000)),
+          pos: typeof p.syncPos === "number" ? Math.round((p.syncPos + (p.syncPlaying ? Math.max(0, Math.min(60, (now - (p.syncAt || now)) / 1000)) : 0)) * 10) / 10 : undefined,
+          playing: typeof p.syncPos === "number" ? !!p.syncPlaying : undefined,
+          posAge: 0,
           viewers: vc,
           reactions: { amen: rx.amen | 0, fire: rx.fire | 0, praise: rx.praise | 0, love: rx.love | 0 },
           recentReactions: (p.recentReactions || []).filter((x) => now - x.ts < 20000).slice(-15),
@@ -1067,6 +1080,12 @@ export class WatchHub {
       if (op === "party/state") {
         p.lastActive = now;
         if (sid) { p.viewersMap = p.viewersMap || {}; p.viewersMap[sid] = now; }
+        /* Build 1230a: host playback position piggybacks on the host's existing poll write (no extra writes) */
+        if (sid && p.hostSid && sid === p.hostSid && typeof b.pos === "number" && isFinite(b.pos)) {
+          p.syncPos = Math.max(0, Math.min(86400, b.pos));
+          p.syncPlaying = !!b.playing;
+          p.syncAt = now;
+        }
         pruneViewers(p);
         await st.put("party:" + pid, p);
         return j({ ok: true, party: pubParty(p, sid) });

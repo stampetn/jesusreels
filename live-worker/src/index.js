@@ -525,7 +525,8 @@ export default {
         if (!/^[a-f0-9]{32,64}(:[a-z0-9_-]{1,24})?$/.test(hd)) return json({ ok: false, error: "bad_device" }, 400, h);
         const voter = await uidOf(hd);
         if (tooFast("wh|" + voter, 300, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
-        const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle });
+        const hn = Math.max(0, Math.min(100, Number(hb.n) | 0));
+        const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle, n: hn });
         return json(r.j, r.status, h);
       }
       if (op === "volunteer/queue" && req.method === "GET") {
@@ -618,7 +619,9 @@ export default {
         const pid = String(url.searchParams.get("id") || "").trim().toUpperCase().slice(0, 12);
         const sid = String(url.searchParams.get("sid") || "").trim().slice(0, 40);
         if (!/^[A-Z0-9]{4,12}$/.test(pid)) return json({ ok: false, error: "bad_party" }, 400, h);
-        const r = await call(watchStub(env), "/party/state", { id: pid, sid });
+        const posRaw = url.searchParams.get("pos");
+        const pos = posRaw != null && posRaw !== "" && isFinite(Number(posRaw)) ? Math.max(0, Math.min(86400, Number(posRaw))) : undefined;
+        const r = await call(watchStub(env), "/party/state", { id: pid, sid, pos, playing: url.searchParams.get("playing") === "1" });
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store" }));
       }
       if (op === "party/react" && req.method === "POST") {

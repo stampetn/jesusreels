@@ -1941,3 +1941,21 @@ body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display
 .helped-btn.on{border-color:rgba(245,197,66,.85)!important;box-shadow:0 0 14px rgba(245,197,66,.55),0 0 4px rgba(255,216,107,.6) inset!important;background:rgba(245,197,66,.18)!important;color:#ffe494!important}
 .helped-btn.hb-pop{animation:hbPop .6s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes hbPop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* ===== Build 1230a: no text selection / Android Copy-Select all popup on rapid taps of 🙏 This helped me ===== */
+.helped-btn,.helped-btn *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+
+/* ===== Build 1230a: Watch Together header - the room title gets its own full-width line (2 lines max) instead of being cut to "Wh..." beside the buttons ===== */
+.wp-slide .wp-head{flex-wrap:wrap}
+.wp-slide .wp-head .wp-head-l{flex:1 1 100%;min-width:0}
+.wp-slide .wp-head .wp-head-l b{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.25}
+.wp-slide .wp-head .wp-head-acts{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}
+.wp-slide .wp-head .wp-head-l small{flex-wrap:wrap}
+/* Landscape phones: plenty of width, so keep title + buttons on one row to leave room for the chat */
+@media (orientation:landscape) and (max-height:520px){
+.wp-slide .wp-head .wp-head-l{flex:1 1 auto}
+.wp-slide .wp-head .wp-head-acts{flex:0 0 auto}
+}
+@media (orientation:landscape) and (max-height:520px){
+body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch}
+}

@@ -1420,7 +1420,7 @@
       var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
       var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Not interested"; dnb.parentNode.classList.toggle("ni", !dnc); }
       var a = sl.querySelector('.rb[data-a="amen"] span'); if (a) a.textContent = amenLabel(v);
-      var h = sl.querySelector('.helped-btn'); if (h) { var hOn = !!(S.helped && S.helped[v.id]), hn = sumOver(D.helped, v), hc = hn + (hOn && !hn ? 1 : 0); h.textContent = "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
+      var h = sl.querySelector('.helped-btn'); if (h) { h.textContent = helpedLabelFor(v); }
     });
   }
   function railHTML(v) {
@@ -1539,8 +1539,8 @@
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
-    var hOn = !!(S.helped && S.helped[v.id]), hBase = sumOver(D.helped, v), hCnt = hBase + (hOn && !hBase ? 1 : 0);
-    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">🙏 This helped me' + (hCnt ? " · " + hCnt : "") + "</button>" : "";
+    var hOn = !!(S.helped && S.helped[v.id]);
+    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">' + helpedLabelFor(v) + "</button>" : "";
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
@@ -2524,33 +2524,88 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Verse + JesusReels link copied ✝"); });
     else toast(url);
   }
+  /* Build 1230a: 🙏 This helped me is a combo counter like the old Amen button: every tap adds 1 (never toggles off).
+   * Taps are batched per clip and sent ~1.2 s after the last tap (one write per burst, free-tier friendly). Unsent taps stay in
+   * localStorage and are retried; when the page is hidden they are flushed with keepalive. */
+  var helpedT = 0, helpedBusy = false, helpedRetry = 0;
+  var HELPED_PEND_KEY = "jrm_helped_pend";
+  function helpedPendLoad() { var q = LS.get(HELPED_PEND_KEY, null); return q && typeof q === "object" ? q : {}; }
+  function helpedPendSave(q) { Object.keys(q).forEach(function (k) { if (!(q[k] > 0)) delete q[k]; }); LS.set(HELPED_PEND_KEY, Object.keys(q).length ? q : {}); }
+  function helpedPendingFor(v) { var q = helpedPendLoad(), n = 0; aliasIds(v).forEach(function (k) { n += q[k] | 0; }); return n; }
+  function helpedShown(v) {
+    var hOn = !!(S.helped && S.helped[v.id]), hn = sumOver(D.helped, v);
+    var pend = helpedPendingFor(v);
+    if (hn) return hn + pend;
+    if (pend) return pend + (hOn > pend ? hOn - pend : 0);   /* taps not yet saved on the server */
+    return hOn ? 1 : 0;   /* marked helped earlier, server count not loaded yet */
+  }
+  function helpedLabelFor(v) { var hc = helpedShown(v); return "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
+  function paintHelped(id) {
+    document.querySelectorAll(".slide .helped-btn").forEach(function (btn) {
+      var sl = btn.closest(".slide"); if (!sl) return;
+      var v = PL.items[slideIndex(sl)]; if (!v || aliasIds(v).indexOf(id) < 0) return;
+      var on = !!(S.helped && S.helped[v.id]);
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = helpedLabelFor(v);
+    });
+  }
+  function flushHelped(leaving) {
+    clearTimeout(helpedT); helpedT = 0;
+    if (helpedBusy) return;   /* an in-flight send still owns its taps; it reschedules the rest */
+    var q = helpedPendLoad(), ids = Object.keys(q).filter(function (k) { return q[k] > 0; });
+    if (!ids.length || !P) return;
+    var id = ids[0], n = Math.min(100, q[id] | 0), who = DID + ":" + P.id;
+    if (leaving) {
+      /* take the taps out now so a reload cannot send them twice; put them back if the request fails while still alive */
+      q[id] = (q[id] | 0) - n; helpedPendSave(q);
+      try {
+        fetch(API + "helped", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ did: who, id: id, n: n }), keepalive: true })
+          .then(function (r) { return r.json(); }).then(function (r) { if (!(r && (r.ok || r.error === "bad_request"))) throw new Error("no"); if (ids.length > 1) flushHelped(true); })
+          .catch(function () { var q3 = helpedPendLoad(); q3[id] = (q3[id] | 0) + n; helpedPendSave(q3); });
+      } catch (e) {}
+      return;
+    }
+    helpedBusy = true;
+    postJSON("helped", { did: who, id: id, n: n }).then(function (r) {
+      helpedBusy = false;
+      var more = false;
+      if (r && (r.ok || r.error === "bad_request")) {
+        helpedRetry = 0;
+        var q2 = helpedPendLoad(); q2[id] = (q2[id] | 0) - n; helpedPendSave(q2);
+        D.helped[id] = r.count | 0;
+        paintHelped(id);
+        var left = helpedPendLoad(); more = Object.keys(left).some(function (k) { return left[k] > 0; });
+        if (more) helpedT = setTimeout(function () { flushHelped(false); }, 400);
+      } else {
+        helpedRetry = Math.min(6, helpedRetry + 1);
+        helpedT = setTimeout(function () { flushHelped(false); }, 5000 * helpedRetry);
+      }
+    });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flushHelped(true); });
+  window.addEventListener("pagehide", function () { flushHelped(true); });
+  setTimeout(function () { flushHelped(false); }, 6000);   /* retry taps left unsent from a previous visit */
   function helpedToggle(sl) {
     var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
     S.helped = S.helped || {};
-    var on = !S.helped[v.id];
-    if (on) S.helped[v.id] = 1; else delete S.helped[v.id];
-    D.helped[v.id] = Math.max(0, (D.helped[v.id] | 0) + (on ? 1 : -1));
+    var first = !S.helped[v.id];
+    S.helped[v.id] = (S.helped[v.id] | 0) + 1;
+    var pq = helpedPendLoad(); pq[v.id] = (pq[v.id] | 0) + 1; helpedPendSave(pq);
     save();
     var btn = sl.querySelector(".helped-btn");
     if (btn) {
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      var hT = sumOver(D.helped, v); btn.textContent = "🙏 This helped me" + (hT ? " · " + fmtCount(hT) : "");
+      btn.classList.add("on");
+      btn.setAttribute("aria-pressed", "true");
+      btn.textContent = helpedLabelFor(v);
     }
-    postJSON("helped", { did: DID + ":" + P.id, id: v.id, toggle: true }).then(function (r) {
-      if (r && r.ok) {
-        D.helped[v.id] = r.count | 0;
-        if (r.helped) S.helped[v.id] = 1; else delete S.helped[v.id];
-        save();
-        if (btn) { btn.classList.toggle("on", !!r.helped); var hT2 = sumOver(D.helped, v); btn.textContent = "🙏 This helped me" + (hT2 ? " · " + fmtCount(hT2) : ""); }
-      }
-    });
-    /* Build 1226d: the praying-hands burst (🙏 ✨ 💛 🕊️) moved here from the removed right-rail 🙏 Amen button. */
-    if (on && sl) {
+    clearTimeout(helpedT); helpedT = setTimeout(function () { flushHelped(false); }, 1200);
+    /* Build 1226d: the praying-hands burst (🙏 ✨ 💛 🕊️) moved here from the removed right-rail 🙏 Amen button. Build 1230a: plays on EVERY tap. */
+    if (sl) {
       try { spawnReactionBurst(sl, "🙏", 3, btn); } catch (eB) {}
       if (btn) { btn.classList.remove("hb-pop"); void btn.offsetWidth; btn.classList.add("hb-pop"); setTimeout(function () { btn.classList.remove("hb-pop"); }, 700); }
     }
-    if (on) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
+    if (first) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a],[data-vp],.vcard");
@@ -4598,7 +4653,12 @@
   }
   function consumeDeepLink() {
     var d = DL; DL = null; if (!d || !P) return false;
-    if (d.party) { cleanPartyUrl(); return false; }
+    if (d.party) {   /* Build 1230a: shared Watch Together invite links (?party=CODE) were dropped here while loading */
+      if (P.kids) { cleanPartyUrl(); return false; }
+      switchTab("reels", true); render(buildFeed(), 0);
+      openWatchParty(d.party);
+      return true;
+    }
     if (d.sid && /^[A-Za-z0-9_-]{2,48}$/.test(d.sid)) { render(buildFeed(), 0); openSeries(d.sid, d.part - 1, !!P.kids); return true; }
     if (!d.v) return false;
     var vid = cleanVidId(d.v);
@@ -5243,8 +5303,35 @@
       if (atBot) pr.scrollTop = pr.scrollHeight;
     }
   }
-  function renderWatchParty(st) {
+  /* Build 1230a: playback sync. The host's player position rides along on its normal state poll (no extra requests or writes);
+   * guests (and a host who reloaded) follow it: seek when more than 3 s off, pause/resume with the host. */
+  function partyPosQuery() {
+    try {
+      if (!WP.state || !WP.state.isHost || WP.state.isLive || !PL.ready || !PL.yt || PL.on < 0) return "";
+      var cur = PL.items[PL.active]; if (!cur || cur.type !== "party") return "";
+      var t = PL.yt.getCurrentTime(); if (typeof t !== "number" || !isFinite(t)) return "";
+      var ps = PL.yt.getPlayerState ? PL.yt.getPlayerState() : -1;
+      if (ps === 3 || ps === -1 || ps === 5) return "";   /* buffering / unstarted: don't publish a stale position */
+      return "&pos=" + t.toFixed(1) + "&playing=" + (ps === 1 ? 1 : 0);
+    } catch (e) { return ""; }
+  }
+  function partyFollowHost(st) {
+    try {
+      if (!st || st.isLive || typeof st.pos !== "number") return;
+      if (st.isHost && !WP.rejoin) return;   /* the active host is the clock; a host who reloaded rejoins at the saved position once */
+      if (!PL.ready || !PL.yt || PL.on < 0) return;
+      var cur = PL.items[PL.active]; if (!cur || cur.type !== "party" || cur.v !== st.videoId) return;
+      var target = st.pos + (st.playing ? Math.max(0, Math.min(30, st.posAge || 0)) : 0);
+      var t = PL.yt.getCurrentTime() || 0;
+      var ps = PL.yt.getPlayerState ? PL.yt.getPlayerState() : -1;
+      if (Math.abs(t - target) > 3) PL.yt.seekTo(target, true);
+      if (st.playing && ps !== 1 && ps !== 3) PL.yt.playVideo();
+      if (!st.playing && ps === 1) PL.yt.pauseVideo();
+    } catch (e) {}
+  }
+  function renderWatchParty(st, rejoin) {
     stopPartyPoll();
+    WP.rejoin = !!rejoin;
     WP.id = st.id; WP.state = st; WP.synced = false;
     if (!PL.ctx) { PL.feedItems = PL.items; PL.feedIdx = Math.max(0, PL.active); }
     PL.ctx = { party: true, partyId: st.id, from: curTab };
@@ -5263,8 +5350,8 @@
     intelSend("party_join", st.videoId);
     WP.timer = setInterval(function () {
       if (!WP.id || !PL.ctx || !PL.ctx.party) { stopPartyPoll(); return; }
-      getJSON("party/state?id=" + encodeURIComponent(WP.id) + "&sid=" + encodeURIComponent(JR_SID)).then(function (r) {
-        if (r && r.ok && r.party) updatePartyDom(r.party);
+      getJSON("party/state?id=" + encodeURIComponent(WP.id) + "&sid=" + encodeURIComponent(JR_SID) + partyPosQuery()).then(function (r) {
+        if (r && r.ok && r.party) { updatePartyDom(r.party); partyFollowHost(r.party); }
       });
     }, isDataSaver() ? 15000 : 5000);
   }
@@ -5293,7 +5380,8 @@
     if (!pid) return;
     getJSON("party/state?id=" + encodeURIComponent(pid) + "&sid=" + encodeURIComponent(JR_SID)).then(function (r) {
       if (!r || !r.ok || !r.party) { toast((r && r.message) || "Watch Together room has ended"); cleanPartyUrl(); render(buildFeed(), 0); return; }
-      renderWatchParty(r.party);
+      renderWatchParty(r.party, true);
+      setTimeout(function () { if (WP.id === r.party.id) { partyFollowHost(WP.state || r.party); WP.rejoin = false; } }, 2500);
     });
   }
   feedEl.addEventListener("click", function (e) {
