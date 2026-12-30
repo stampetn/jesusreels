@@ -1,5 +1,5 @@
 {
- "v": "1231a",
+ "v": "1231b",
  "stories": [
   {
    "id": "dm-C-8Eb5FQrSk",
@@ -1254,6 +1254,707 @@
      "t": "AKLAT NI JUAN / COMPLETE",
      "a": "READ SCRIPTURES",
      "dur": 9197
+    }
+   ]
+  },
+  {
+   "id": "tl-ccf-tagalog",
+   "title": "CCF Tagalog Messages",
+   "channel": "Christ's Commission Fellowship",
+   "episodes": [
+    {
+     "v": "ZpExf1-5OuY",
+     "t": "When Disillusioned, Focus On God",
+     "a": "Christ's Commission Fellowship",
+     "dur": 3029
+    },
+    {
+     "v": "bkInpHSGysQ",
+     "t": "Do You Want To Be Truly Free?",
+     "a": "Christ's Commission Fellowship",
+     "dur": 3007
+    },
+    {
+     "v": "xyyVVTwrhUQ",
+     "t": "Our Extraordinary God Is Our Shepherd, Follow Him",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2739
+    },
+    {
+     "v": "o2wKkJ95Fgw",
+     "t": "Experience Our Extraordinary God By Faith",
+     "a": "Christ's Commission Fellowship",
+     "dur": 3262
+    },
+    {
+     "v": "Ts1tYlQlF3Y",
+     "t": "God's Compassion Is Mission",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2807
+    },
+    {
+     "v": "zUQ7Wy1inhc",
+     "t": "Worship God With Your Whole Being",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2994
+    },
+    {
+     "v": "BaS4AwlpSXA",
+     "t": "Worship God Wholeheartedly",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2728
+    },
+    {
+     "v": "R6njLiESxqk",
+     "t": "Worship The True God: Honor His Name; Honor His Sabbath Day",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2913
+    },
+    {
+     "v": "hTw07n9-LLQ",
+     "t": "Worship The True God",
+     "a": "Christ's Commission Fellowship",
+     "dur": 2769
+    },
+    {
+     "v": "7MW_CfCN2PM",
+     "t": "The Significance of the Resurrection",
+     "a": "Christ's Commission Fellowship",
+     "dur": 3129
+    }
+   ]
+  },
+  {
+   "id": "tl-feast-come-and-see",
+   "title": "Feast Taglish: Come and See",
+   "channel": "The Feast (Feast Light)",
+   "episodes": [
+    {
+     "v": "21K9k5PnoOY",
+     "t": "Talk 1: Come & See",
+     "a": "The Feast",
+     "dur": 3414
+    },
+    {
+     "v": "32GC3jmDBVo",
+     "t": "Talk 2: Wedding at CANA",
+     "a": "The Feast",
+     "dur": 3135
+    },
+    {
+     "v": "KLBrQdEuzxc",
+     "t": "Talk 4: God Meets You Where You Are",
+     "a": "The Feast",
+     "dur": 3855
+    },
+    {
+     "v": "_biH6ZceWaU",
+     "t": "Talk 5: Waters of Bethesda",
+     "a": "The Feast",
+     "dur": 4079
+    },
+    {
+     "v": "bkw-VTEUfZg",
+     "t": "Talk 6: Healing The Spiritually Blind",
+     "a": "The Feast",
+     "dur": 3455
+    },
+    {
+     "v": "Kd7gZBvSEgM",
+     "t": "Talk 8: The foot washer who got betrayed",
+     "a": "The Feast",
+     "dur": 2621
+    },
+    {
+     "v": "eAdfUnoxo0I",
+     "t": "Talk 9: The Greatest Act of Divine Love",
+     "a": "The Feast",
+     "dur": 4469
+    },
+    {
+     "v": "a1txo4Z7kzA",
+     "t": "Big Talk: You are meant to shine",
+     "a": "The Feast",
+     "dur": 2804
+    }
+   ]
+  },
+  {
+   "id": "tl-feast-clash",
+   "title": "Feast Taglish: The Clash",
+   "channel": "The Feast (Feast Light)",
+   "episodes": [
+    {
+     "v": "dVnki8C8WGc",
+     "t": "Talk 1: Prophet vs. Provocateur",
+     "a": "The Feast",
+     "dur": 1700
+    },
+    {
+     "v": "3k3QUt-jmwI",
+     "t": "Talk 3: Greed vs Generosity",
+     "a": "The Feast",
+     "dur": 2215
+    },
+    {
+     "v": "WFRBF6sJGIM",
+     "t": "Talk 4: Invited vs Chosen",
+     "a": "The Feast",
+     "dur": 2050
+    },
+    {
+     "v": "WISwJU12h9c",
+     "t": "Talk 5: God vs Emperor",
+     "a": "The Feast",
+     "dur": 2081
+    },
+    {
+     "v": "HxzqVvOPovM",
+     "t": "Talk 6: Death vs Resurrection",
+     "a": "The Feast",
+     "dur": 2352
+    },
+    {
+     "v": "4yu-vXY9ypY",
+     "t": "Talk 7: Love vs Love",
+     "a": "The Feast",
+     "dur": 2182
+    },
+    {
+     "v": "y5DVHwMctrs",
+     "t": "Talk 8: Master vs Servant",
+     "a": "The Feast",
+     "dur": 2176
+    },
+    {
+     "v": "uAAFv5ga9HM",
+     "t": "Talk 9: Superficial Spirituality & Genuine Humility",
+     "a": "The Feast",
+     "dur": 2256
+    },
+    {
+     "v": "fg0usS4sg7E",
+     "t": "Talk 10: Tearing Down vs Coming Down",
+     "a": "The Feast",
+     "dur": 2257
+    },
+    {
+     "v": "jgSK5rNjQfs",
+     "t": "Talk 11: Foolish vs Wise",
+     "a": "The Feast",
+     "dur": 2554
+    }
+   ]
+  },
+  {
+   "id": "tl-feast-good-life",
+   "title": "Feast Taglish: The Good Life",
+   "channel": "The Feast (Feast Light)",
+   "episodes": [
+    {
+     "v": "Z9a_RFwzFis",
+     "t": "Talk 2: Salt & Light",
+     "a": "The Feast",
+     "dur": 2788
+    },
+    {
+     "v": "XPXmu1Z2prk",
+     "t": "Talk 3: Lord, Help Me Forgive",
+     "a": "The Feast",
+     "dur": 3116
+    },
+    {
+     "v": "j3HZ_uUZXvM",
+     "t": "Talk 4: Lust Kills",
+     "a": "The Feast",
+     "dur": 3420
+    },
+    {
+     "v": "Iffc8wT_9xc",
+     "t": "Talk 5: Pursue Peace",
+     "a": "The Feast",
+     "dur": 3448
+    },
+    {
+     "v": "XC_caELYXcQ",
+     "t": "Talk 6: Habits of Love",
+     "a": "The Feast",
+     "dur": 2462
+    },
+    {
+     "v": "wx58Gju3o74",
+     "t": "Talk 7: The Prayer of the Revolution",
+     "a": "The Feast",
+     "dur": 3322
+    },
+    {
+     "v": "ngxuGL6WpOg",
+     "t": "Talk 8: Wealth & Worry",
+     "a": "The Feast",
+     "dur": 3526
+    },
+    {
+     "v": "gWYNH0hmP8E",
+     "t": "Talk 10: Build Your House On Rock",
+     "a": "The Feast",
+     "dur": 3722
+    }
+   ]
+  },
+  {
+   "id": "tl-feast-closer",
+   "title": "Feast Taglish: Closer",
+   "channel": "The Feast (Feast Light)",
+   "episodes": [
+    {
+     "v": "0OcVxxGqt-o",
+     "t": "Talk 1: Go Back to the Garden",
+     "a": "The Feast",
+     "dur": 2975
+    },
+    {
+     "v": "zo9riIqg1qo",
+     "t": "Talk 2: Sacrifice is Good",
+     "a": "The Feast",
+     "dur": 3048
+    },
+    {
+     "v": "owRLLgU9qWk",
+     "t": "Talk 3: God is courting you",
+     "a": "The Feast",
+     "dur": 3201
+    },
+    {
+     "v": "hg5zb0oq1r4",
+     "t": "Talk 4: God is our oxygen",
+     "a": "The Feast",
+     "dur": 2984
+    },
+    {
+     "v": "WDJybz016_g",
+     "t": "Talk 6: You can start over",
+     "a": "The Feast",
+     "dur": 2149
+    },
+    {
+     "v": "oV5vbxuJlso",
+     "t": "Talk 7: God Wants You To Live A Full Life",
+     "a": "The Feast",
+     "dur": 3444
+    },
+    {
+     "v": "m4-SqrFBhIE",
+     "t": "Talk 8: Love Rules",
+     "a": "The Feast",
+     "dur": 2654
+    },
+    {
+     "v": "QV88Lslwbqk",
+     "t": "Talk 9: Live a Sabbath Life",
+     "a": "The Feast",
+     "dur": 3760
+    }
+   ]
+  },
+  {
+   "id": "tl-tanglaw-devotional",
+   "title": "Tanglaw Devotional (CBN Asia)",
+   "channel": "CBN Asia",
+   "episodes": [
+    {
+     "v": "kZAIgWa8Xus",
+     "t": "Life That Is Truly Life",
+     "a": "CBN Asia",
+     "dur": 176
+    },
+    {
+     "v": "gvmulKtdIYI",
+     "t": "When The Future Feels Scary",
+     "a": "CBN Asia",
+     "dur": 224
+    },
+    {
+     "v": "tGSScyqy11k",
+     "t": "Wonderful Gift",
+     "a": "CBN Asia",
+     "dur": 244
+    },
+    {
+     "v": "GaAp2DHGWyE",
+     "t": "Parenting Unscripted",
+     "a": "CBN Asia",
+     "dur": 184
+    },
+    {
+     "v": "DDd4Gsn2B8s",
+     "t": "Pananampalataya ng Munting Puso",
+     "a": "CBN Asia",
+     "dur": 180
+    },
+    {
+     "v": "toE91f8znyM",
+     "t": "Not by Chance Christmas",
+     "a": "CBN Asia",
+     "dur": 203
+    },
+    {
+     "v": "f3I6_LO8CTk",
+     "t": "Kapanganakan sa Sabsaban",
+     "a": "CBN Asia",
+     "dur": 212
+    },
+    {
+     "v": "yInODUsywgc",
+     "t": "O Holy Night",
+     "a": "CBN Asia",
+     "dur": 192
+    },
+    {
+     "v": "zpdBIwPTceg",
+     "t": "Balikbayan Box",
+     "a": "CBN Asia",
+     "dur": 201
+    },
+    {
+     "v": "q43WQuDU2f8",
+     "t": "Panalangin ng Isang Matanda",
+     "a": "CBN Asia",
+     "dur": 163
+    }
+   ]
+  },
+  {
+   "id": "tl-700club-testimonies",
+   "title": "700 Club Asia Testimonies",
+   "channel": "CBN Asia",
+   "episodes": [
+    {
+     "v": "4wFmICO-bp0",
+     "t": "The Love that Never Runs Out: Mazy Anne Dizon Story",
+     "a": "CBN Asia",
+     "dur": 1436
+    },
+    {
+     "v": "UGlBLbirZ9E",
+     "t": "From Pain to Peace with God: Myla Lim Story",
+     "a": "CBN Asia",
+     "dur": 1409
+    },
+    {
+     "v": "KXOdzECXw6g",
+     "t": "God Can Heal Your Darkest Past: Reymark Mena Story",
+     "a": "CBN Asia",
+     "dur": 980
+    },
+    {
+     "v": "dnutvWrJdMA",
+     "t": "Chained by Addiction, Redeemed by God’s Grace: Enrico Caspe Story",
+     "a": "CBN Asia",
+     "dur": 1599
+    },
+    {
+     "v": "CH9hYKDp5OI",
+     "t": "When Home Hurts, God Heals: Cris Lomotan Story",
+     "a": "CBN Asia",
+     "dur": 1311
+    },
+    {
+     "v": "yxCJRtyte6c",
+     "t": "In God, a New Beginning Is Possible: Allan Sobrevega Story",
+     "a": "CBN Asia",
+     "dur": 1004
+    },
+    {
+     "v": "y_6s145FUv0",
+     "t": "God Restored What Drugs and Love Destroyed: Niña Recio Story",
+     "a": "CBN Asia",
+     "dur": 1993
+    },
+    {
+     "v": "5kB1dhWbzkw",
+     "t": "From Giving Up to Living for God: RC Paraso Story",
+     "a": "CBN Asia",
+     "dur": 1160
+    },
+    {
+     "v": "hNaZG5cM64M",
+     "t": "Will You Still Praise God After Tragedy?: Mary Joy Dacasin Story",
+     "a": "CBN Asia",
+     "dur": 1455
+    },
+    {
+     "v": "e3Zr-8CMGDE",
+     "t": "Discovering God’s Love After Heartbreak: Cindy Aguilar Story",
+     "a": "CBN Asia",
+     "dur": 1023
+    }
+   ]
+  },
+  {
+   "id": "tl-jil-www",
+   "title": "JIL Worship, Word & Wonders",
+   "channel": "Jesus Is Lord Church Worldwide",
+   "episodes": [
+    {
+     "v": "21byuK1CjG0",
+     "t": "Worship Symposium 2022: Spiritual Act of Worship by Ptr. Joey Crisostomo",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 3870
+    },
+    {
+     "v": "rnyqmHfhcCE",
+     "t": "Biblical Tests in Making Wise Decisions · Ptr. Joey Crisostomo",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 3483
+    },
+    {
+     "v": "MMCf_w_jMVs",
+     "t": "Scriptural Views Concerning Christ's Death · Ptr. Joey Crisostomo",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 3393
+    },
+    {
+     "v": "YU3XdNmP5wA",
+     "t": "Worship 24/7 - JIL DNA · Bro. Eddie Villanueva · Part 4 of 4",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 5247
+    },
+    {
+     "v": "ddJC28BkbbQ",
+     "t": "Worship 24/7 - JIL DNA · Ptr. Virgie Hernandez · Part 3 of 4",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 4986
+    },
+    {
+     "v": "kWP0S-FBFhc",
+     "t": "Worship 24/7 - JIL DNA · Ptr. Alex Garcia · Part 2 of 4",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 5311
+    },
+    {
+     "v": "nkR-ZNqVsxA",
+     "t": "Worship 24/7 - JIL DNA · Ptr. Bobot Bernardo · Part 1 of 4",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 5017
+    },
+    {
+     "v": "YHWk4dpXgus",
+     "t": "What is Needed in Worship · Ptr. Noel Casimpoy",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 4440
+    },
+    {
+     "v": "QGOsLj1qEBQ",
+     "t": "JIL Worship Empowerment 2021",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 6541
+    },
+    {
+     "v": "5lAAmV6k84I",
+     "t": "The Story of Lazarus · Ptr. Beng Magallanes",
+     "a": "Jesus Is Lord Church Worldwide",
+     "dur": 5202
+    }
+   ]
+  },
+  {
+   "id": "tl-jesusfilm-birth",
+   "title": "Jesus Film Tagalog: Birth & Ministry",
+   "channel": "Jesus Film",
+   "episodes": [
+    {
+     "v": "GJ8VbMHuB6A",
+     "t": "Birth of Jesus",
+     "a": "Jesus Film",
+     "dur": 224
+    },
+    {
+     "v": "1oB49slHPZc",
+     "t": "Childhood of Jesus",
+     "a": "Jesus Film",
+     "dur": 136
+    },
+    {
+     "v": "a5Gw5pgBkU4",
+     "t": "Baptism of Jesus by John",
+     "a": "Jesus Film",
+     "dur": 228
+    },
+    {
+     "v": "4wPmUbYcpWw",
+     "t": "The Devil Tempts Jesus",
+     "a": "Jesus Film",
+     "dur": 143
+    },
+    {
+     "v": "-DRenQhydXo",
+     "t": "Jesus Proclaims Fulfillment of the Scriptures",
+     "a": "Jesus Film",
+     "dur": 188
+    },
+    {
+     "v": "hVPCsZfvHZg",
+     "t": "Parable of the Pharisee and Tax Collector",
+     "a": "Jesus Film",
+     "dur": 63
+    },
+    {
+     "v": "SpeJJms-wNI",
+     "t": "Miraculous Catch of Fish",
+     "a": "Jesus Film",
+     "dur": 122
+    },
+    {
+     "v": "5uJCX6G7E5k",
+     "t": "Jairus's Daughter Brought Back to Life",
+     "a": "Jesus Film",
+     "dur": 135
+    },
+    {
+     "v": "P1_9e692je8",
+     "t": "Disciples Chosen",
+     "a": "Jesus Film",
+     "dur": 191
+    },
+    {
+     "v": "J5pVKTrsC6s",
+     "t": "Beatitudes",
+     "a": "Jesus Film",
+     "dur": 63
+    }
+   ]
+  },
+  {
+   "id": "tl-jesusfilm-teachings",
+   "title": "Jesus Film Tagalog: Miracles & Parables",
+   "channel": "Jesus Film",
+   "episodes": [
+    {
+     "v": "O6mU-f1IhXk",
+     "t": "The Transfiguration",
+     "a": "Jesus Film",
+     "dur": 106
+    },
+    {
+     "v": "hufSCSM-ydE",
+     "t": "Jesus Heals Boy from Evil Spirit",
+     "a": "Jesus Film",
+     "dur": 136
+    },
+    {
+     "v": "4ZN0CWRsttw",
+     "t": "Teaching About Prayer and Faith",
+     "a": "Jesus Film",
+     "dur": 144
+    },
+    {
+     "v": "df6S4PYxzsY",
+     "t": "Healing on the Sabbath",
+     "a": "Jesus Film",
+     "dur": 118
+    },
+    {
+     "v": "6hRQ8lPjytE",
+     "t": "Parable of the Good Samaritan",
+     "a": "Jesus Film",
+     "dur": 99
+    },
+    {
+     "v": "fi5Qvj7436M",
+     "t": "Healing of Bartimaeus",
+     "a": "Jesus Film",
+     "dur": 105
+    },
+    {
+     "v": "FSpwg4k8Csc",
+     "t": "Jesus and Zaccheus",
+     "a": "Jesus Film",
+     "dur": 142
+    },
+    {
+     "v": "IljQzmVmlrQ",
+     "t": "Jesus's Triumphal Entry",
+     "a": "Jesus Film",
+     "dur": 71
+    },
+    {
+     "v": "NWgZhd_KNWY",
+     "t": "Jesus Weeps Over Jerusalem",
+     "a": "Jesus Film",
+     "dur": 61
+    },
+    {
+     "v": "FEgY7poDBbg",
+     "t": "Jesus Drives Out Money Changers",
+     "a": "Jesus Film",
+     "dur": 112
+    }
+   ]
+  },
+  {
+   "id": "tl-jesusfilm-easter",
+   "title": "Jesus Film Tagalog: Cross & Resurrection",
+   "channel": "Jesus Film",
+   "episodes": [
+    {
+     "v": "5_6BWkftGJE",
+     "t": "The Last Supper",
+     "a": "Jesus Film",
+     "dur": 176
+    },
+    {
+     "v": "shqX37ObZqM",
+     "t": "Upper Room Teaching",
+     "a": "Jesus Film",
+     "dur": 150
+    },
+    {
+     "v": "aYBYtE7tTQQ",
+     "t": "Jesus is Betrayed and Arrested",
+     "a": "Jesus Film",
+     "dur": 263
+    },
+    {
+     "v": "aY51zLictsc",
+     "t": "Peter Disowns Jesus",
+     "a": "Jesus Film",
+     "dur": 144
+    },
+    {
+     "v": "x5hHurpMnhc",
+     "t": "Jesus is Mocked and Questioned",
+     "a": "Jesus Film",
+     "dur": 119
+    },
+    {
+     "v": "eab1zsjrOLE",
+     "t": "Jesus is Brought To Pilate",
+     "a": "Jesus Film",
+     "dur": 104
+    },
+    {
+     "v": "DRA4RdR-t3g",
+     "t": "Jesus is Brought to Herod",
+     "a": "Jesus Film",
+     "dur": 85
+    },
+    {
+     "v": "jhWXs26WoK4",
+     "t": "Jesus is Sentenced",
+     "a": "Jesus Film",
+     "dur": 177
+    },
+    {
+     "v": "rSLYvtGStr8",
+     "t": "Jesus Carries His Cross",
+     "a": "Jesus Film",
+     "dur": 215
+    },
+    {
+     "v": "JW2EC_sW_9Y",
+     "t": "Jesus is Crucified",
+     "a": "Jesus Film",
+     "dur": 170
     }
    ]
   }

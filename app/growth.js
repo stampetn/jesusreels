@@ -493,50 +493,156 @@
     pushKeyCheck(function (key) { if (!key || !hsAllowed()) return; hsShown = false; hsShow(); });
   }
   setInterval(function () { try { if (!hsShown && firstReelPlaying()) { if (IS_IOS && isStandalone()) hsStandaloneAsk(); else hsShow(); } if (kidsNow()) hsRemove(); var st0 = st(); if ($("#grHome") && st0 && st0.tab !== "reels") hsRemove(); } catch (e) {} }, 1500);   /* hide off the Reels tab (it covered the Search box) */
-  /* ---------- Build 1224c: gentle daily moment - today's verse + one moving pick, once per day, docked under the top bar (never over the video, verse or title) ---------- */
+  /* ---------- Build 1224c: gentle daily moment - today's verse + one moving pick, once per day, docked under the top bar (never over the video, verse or title) ----------
+     Build 1231b: auto-dismiss after 5 s (gold countdown bar + grab handle), swipe the card up to close, closes the moment the Reels feed is swiped,
+     X stays (44px), timer pauses while the card is touched, at most once per day per device, never stacked with other cards,
+     Today's pick from proven ministry / testimony / worship episodes (never podcast or celebrity clips), clean titles with a 2-line clamp. */
   function dmDay() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
-  var dmTried = false;
+  var dmTried = false, DM_MS = 5000;
+  var DM_SKIP_SERIES = /^(uv-joe-rogan|uv-kid-rock|uv-mainstream)$/i;   /* podcast / celebrity interview series */
+  var DM_SKIP_TEXT = /\b(joe rogan|jre|kid rock|podcast|interview|celebrity|celebrities|actors?|rockers?|athletes)\b/i;
+  var DM_GOOD_TEXT = /\b(testimon\w*|ministry|ministries|worship|sermon|preach\w*|pastor|prayer|pray\w*|deliver\w*|jesus|god|christ|gospel|bible|biblical|saved|hope|faith|grace|healing|freedom)\b/i;
+  function dmCleanTitle(t) {
+    t = String(t == null ? "" : t);
+    t = t.replace(/(^|\s)#[^\s#|]*[^\s#|\d][^\s#|]*/g, "$1");                 /* hashtags incl. #shorts; "(JRE #2106)" keeps its number */
+    t = t.replace(/\s*\|\s*/g, " | ").replace(/\s{2,}/g, " ").trim();
+    /* drop an unbalanced "(" or "[" (and what follows it), or an unmatched closer */
+    var open = [], cut = -1;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (ch === "(" || ch === "[") open.push(i);
+      else if (ch === ")" || ch === "]") { if (open.length) open.pop(); else { t = t.slice(0, i) + t.slice(i + 1); i--; } }
+    }
+    if (open.length) { cut = open[0]; t = t.slice(0, cut); }
+    t = t.replace(/[\s|\-\u2013\u2014,:;]+$/, "").replace(/^[\s|\-\u2013\u2014,:;]+/, "").replace(/\s{2,}/g, " ").trim();
+    return t;
+  }
+  function dmScore(sx, e, i, helped) {
+    var n = 0;
+    try { n += (helped["cs:" + sx.id + ":" + i] | 0) + (helped[e.v] | 0); } catch (er) {}
+    return n;
+  }
   function dmPick(cb) {
-    fetch("community-series.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    Promise.all([getJSON("community-series.json"), getJSON(API_BASE() + "helped")]).then(function (rs) {
+      var d = rs[0], helped = (rs[1] && rs[1].counts) || {};
       var list = (d && d.series) || [];
       var pool = [];
       list.forEach(function (sx) {
         if (!sx || !Array.isArray(sx.episodes) || sx.audience === "kids") return;
-        sx.episodes.forEach(function (e, i) { if (e && e.v && e.verse && e.verse.ref) pool.push({ sid: sx.id, part: i + 1, t: e.t || sx.title, a: sx.channel || e.a || "" }); });
+        if (DM_SKIP_SERIES.test(String(sx.id || ""))) return;
+        if (DM_SKIP_TEXT.test(String(sx.title || "") + " " + String(sx.channel || ""))) return;
+        sx.episodes.forEach(function (e, i) {
+          if (!e || !e.v || !e.verse || !e.verse.ref) return;
+          var t = dmCleanTitle(e.t || sx.title);
+          if (!t || DM_SKIP_TEXT.test(t + " " + String(e.a || ""))) return;
+          var good = DM_GOOD_TEXT.test(t + " " + String(sx.title || "") + " " + String(sx.shelf || "")) ? 1 : 0;
+          pool.push({ sid: sx.id, part: i + 1, t: t, a: e.a || sx.channel || "", score: dmScore(sx, e, i, helped), good: good });
+        });
       });
       if (!pool.length) return cb(null);
+      var best = Math.max.apply(null, pool.map(function (p) { return p.score; }));
+      var top = pool.filter(function (p) { return p.score === best && (best > 0 || p.good); });
+      if (!top.length) top = pool;
       var day = dmDay(), h = 2166136261; for (var k = 0; k < day.length; k++) { h ^= day.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
-      cb(pool[h % pool.length]);
+      cb(top[h % top.length]);
     }).catch(function () { cb(null); });
   }
+  function API_BASE() { try { return (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/"; } catch (e) { return "/watch/api/"; } }
   function escH(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
+  function dmOtherCard() { return !!($("#grHome") || $("#grHappy") || $("#grBanner")); }
+  /* timer that can pause while the card is touched */
+  var dmT = { left: DM_MS, started: 0, id: 0, paused: false };
+  function dmArm() { clearTimeout(dmT.id); dmT.started = Date.now(); dmT.id = setTimeout(function () { dmClose(true); }, dmT.left); }
+  function dmPause() { var c = $("#jrDaily"); if (!c || dmT.paused || c.dataset.closing) return; dmT.paused = true; clearTimeout(dmT.id); dmT.left = Math.max(0, dmT.left - (Date.now() - dmT.started)); c.classList.add("jr-daily-hold"); }
+  function dmResume() { var c = $("#jrDaily"); if (!c || !dmT.paused || c.dataset.closing) return; dmT.paused = false; c.classList.remove("jr-daily-hold"); dmArm(); }
+  function dmClose(animate) {
+    var c = $("#jrDaily"); if (!c || c.dataset.closing) return;
+    c.dataset.closing = "1"; clearTimeout(dmT.id);
+    var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (animate && !reduce) { c.classList.add("jr-daily-out"); setTimeout(function () { if (c.parentNode) c.remove(); }, 280); }
+    else c.remove();
+  }
+  function dmFeedTop() { var fd = $("#feed"); return fd ? fd.scrollTop : 0; }
   function dmShow() {
     if (dmTried || kidsNow() || !inApp()) return;
     var s0 = st(); if (!s0 || s0.tab !== "reels" || s0.series) return;
     if (sharedLinkOpen()) { return; }
     if (lsGet("jrg_daily_" + dmDay())) { dmTried = true; return; }
+    if (dmOtherCard()) return;   /* never stacked with the Home Screen banner or Rate card: try again on the next tick */
     if (!firstReelPlaying()) return;
     dmTried = true;
     dmPick(function (pick) {
-      if (kidsNow()) return;
+      if (kidsNow() || $("#jrDaily")) return;
+      if (dmOtherCard()) { dmTried = false; return; }
+      var s2 = st(); if (!s2 || s2.tab !== "reels" || s2.series) { dmTried = false; return; }
       var v = todayVerse();
-      var clean = function (t) { return String(t || "").replace(/(^|[\s|\-\u2013\u2014(\[])#[^\s#|]+/g, "$1").replace(/\s{2,}/g, " ").trim(); };
       var c = document.createElement("div"); c.id = "jrDaily"; c.className = "jr-daily"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Today on JesusReels");
-      c.innerHTML = '<div class="jr-daily-h"><b>\u2600\uFE0F Today on JesusReels</b><button type="button" class="jr-daily-x" data-dm="close" aria-label="Close">\u2715</button></div>' +
+      c.innerHTML = '<span class="jr-daily-handle" aria-hidden="true"></span>' +
+        '<div class="jr-daily-h"><b>\u2600\uFE0F Today on JesusReels</b><button type="button" class="jr-daily-x" data-dm="close" aria-label="Close">\u2715</button></div>' +
         '<div class="jr-daily-v">\u201C' + escH(v.text) + '\u201D <span>' + escH(v.ref) + '</span></div>' +
-        (pick ? '<button type="button" class="jr-daily-pick" data-dm="pick">\u25B6 Today\u2019s pick: ' + escH(clean(pick.t)) + (pick.a ? ' <small>\u00B7 ' + escH(pick.a) + '</small>' : '') + '</button>' : '');
+        (pick ? '<button type="button" class="jr-daily-pick" data-dm="pick"><span class="jr-daily-pick-t">\u25B6 Today\u2019s pick: ' + escH(pick.t) + '</span>' + (pick.a && String(pick.t).toLowerCase().indexOf(String(pick.a).toLowerCase()) < 0 ? ' <small>\u00B7 ' + escH(pick.a) + '</small>' : '') + '</button>' : '');
+      c.insertAdjacentHTML("beforeend", '<span class="jr-daily-bar" aria-hidden="true"><i></i></span>');
       c._pick = pick;
       ($("#main") || document.body).appendChild(c);
       lsSet("jrg_daily_" + dmDay(), "1");
+      dmT.left = DM_MS; dmT.paused = false; dmArm();
+      c._feedTop = dmFeedTop(); c._shownAt = Date.now();
+      setTimeout(function () { if (c.parentNode && !c._userMoved) c._feedTop = dmFeedTop(); }, 900);   /* dock resize re-snaps the feed: re-baseline once settled */
+      dmBindSwipe(c);
     });
   }
+  function dmBindSwipe(c) {
+    var y0 = 0, x0 = 0, active = false, pid = null, dy = 0;
+    c.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      active = true; pid = e.pointerId; y0 = e.clientY; x0 = e.clientX; dy = 0; c._dragged = false;
+      dmPause();
+    });
+    c.addEventListener("pointermove", function (e) {
+      if (!active || e.pointerId !== pid) return;
+      dy = e.clientY - y0; var dx = e.clientX - x0;
+      if (dy < -6 && Math.abs(dy) > Math.abs(dx)) {
+        c._dragged = true; c.classList.add("jr-daily-drag");
+        c.style.transform = "translateY(" + Math.max(dy, -160) + "px)";
+        try { if (!c.hasPointerCapture(pid)) c.setPointerCapture(pid); } catch (er) {}
+      }
+    });
+    function end(e) {
+      if (!active || (e && e.pointerId !== pid)) return;
+      active = false;
+      c.classList.remove("jr-daily-drag"); c.style.transform = "";
+      var up = -dy;
+      if (c._dragged && up >= 40) { dmClose(true); return; }
+      dmResume();
+    }
+    c.addEventListener("pointerup", end);
+    c.addEventListener("pointercancel", end);
+    c.addEventListener("lostpointercapture", function (e) { if (active) end(e); });
+  }
+  /* a tap that ended a drag must not open Today's pick */
+  document.addEventListener("click", function (e) {
+    var c = $("#jrDaily"); if (c && c._dragged && e.target.closest && e.target.closest("#jrDaily")) { c._dragged = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-dm]"); if (!b) return;
     var c = $("#jrDaily"); if (!c) return;
-    if (b.dataset.dm === "pick" && c._pick && window.JRM && JRM.openSeries) { var pk = c._pick; c.remove(); try { JRM.openSeries(pk.sid, pk.part - 1); } catch (er) {} return; }
-    c.remove();
+    if (b.dataset.dm === "pick" && c._pick && window.JRM && JRM.openSeries) { var pk = c._pick; dmClose(false); try { JRM.openSeries(pk.sid, pk.part - 1); } catch (er) {} return; }
+    dmClose(true);
   });
-  setInterval(function () { try { dmShow(); var c = $("#jrDaily"), s1 = st(); var fd = $("#feed"); if (c && (kidsNow() || (s1 && s1.tab !== "reels") || (fd && fd.clientHeight && fd.scrollTop > fd.clientHeight * 0.5))) c.remove();   /* the daily moment steps aside after the first swipe */ } catch (e) {} }, 1800);
+  /* the card steps aside the moment the Reels feed is swiped (next or previous Reel) */
+  function dmFeedMoved() {
+    var c = $("#jrDaily"); if (!c || c.dataset.closing) return;
+    if (Math.abs(dmFeedTop() - (c._feedTop || 0)) > 24) { c._userMoved = true; dmClose(true); }
+  }
+  var dmGestureAt = 0;
+  ["touchstart", "touchmove", "wheel", "pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest("#feed") && !e.target.closest("#jrDaily")) dmGestureAt = Date.now(); }, { passive: true, capture: true }); });
+  document.addEventListener("scroll", function (e) { var fd = $("#feed"); if (fd && e.target === fd && Date.now() - dmGestureAt < 1500) dmFeedMoved(); }, true);   /* only user swipes, never the dock's own re-snap */
+  document.addEventListener("wheel", function (e) { if (e.target.closest && e.target.closest("#feed") && Math.abs(e.deltaY) > 4) { var c = $("#jrDaily"); if (c) dmClose(true); } }, { passive: true, capture: true });
+  var dmTouchY = null;
+  document.addEventListener("touchstart", function (e) { dmTouchY = (e.target.closest && e.target.closest("#feed") && !e.target.closest("#jrDaily")) ? e.touches[0].clientY : null; }, { passive: true, capture: true });
+  document.addEventListener("touchmove", function (e) { if (dmTouchY != null && Math.abs(e.touches[0].clientY - dmTouchY) > 30) { var c = $("#jrDaily"); if (c) { c._userMoved = true; dmClose(true); } dmTouchY = null; } }, { passive: true, capture: true });
+  setInterval(function () { try { dmShow(); var c = $("#jrDaily"), s1 = st(); var fd = $("#feed"); if (c && (kidsNow() || (s1 && s1.tab !== "reels") || (s1 && s1.series) || (fd && fd.clientHeight && Math.abs(fd.scrollTop - (c._feedTop || 0)) > fd.clientHeight * 0.5))) dmClose(false); } catch (e) {} }, 1800);
 
   /* ---------- Build 1224c: dock strip - daily moment / Home Screen banner / Rate card sit between the topic pills and the Reels ---------- */
   var dockLast = "";
@@ -545,7 +651,8 @@
     var dock = $("#jrDock");
     if (!dock) { dock = document.createElement("div"); dock.id = "jrDock"; main.appendChild(dock); }
     var d = $("#jrDaily"), h = $("#grHome"), hp = $("#grHappy");
-    if (d && h) h.style.display = "none"; else if (h && h.style.display === "none") h.style.display = "";   /* one prompt at a time: daily moment first */
+    if (d && h) h.style.display = "none"; else if (h && h.style.display === "none") h.style.display = "";
+    if (d && hp) hp.style.display = "none"; else if (hp && hp.style.display === "none") hp.style.display = "";   /* Build 1231b: never stacked with the Rate card */   /* one prompt at a time: daily moment first */
     [d, h, hp].forEach(function (el) { if (el && el.parentNode !== dock) dock.appendChild(el); });
     var on = !!(dock.children.length) && document.body.classList.contains("on-reels");
     var lb = $("#lanesBar"); var lh = lb && lb.offsetParent !== null ? lb.offsetHeight : 0;

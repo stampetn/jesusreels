@@ -279,6 +279,69 @@ export class WatchHub {
     for (const [k, m] of await st.list({ prefix: "trd:" })) if (+k.slice(4) > D - 7) add(w, m);
     return { d, w };
   }
+  /* ---------- Build 1231b: Netflix-style "Top 10 in <Country>" (rolling 7 days, per country, each device once per video per signal).
+     Stores only a short device id + video id + country code. Never stores IP addresses. ---------- */
+  async top10Record(country, vid, metric, dev) {
+    try {
+      const st = this.ctx.storage;
+      country = /^[A-Z]{2}$/.test(String(country || "")) ? String(country) : "XX";
+      vid = String(vid || "").trim().slice(0, 60); dev = String(dev || "").trim().slice(0, 64);
+      if (!vid || !/^[A-Za-z0-9_:.-]{2,60}$/.test(vid) || !dev || !["c", "h", "s", "a"].includes(metric)) return;
+      const D = Math.floor(Date.now() / 86400000);
+      const uk = "t10u:" + country + ":" + metric + ":" + vid + ":" + dev;
+      const prev = await st.get(uk);
+      if (prev && D - (+prev) < 7) return;
+      await st.put(uk, D);
+      for (const cc of [country, "ZZ"]) {
+        const ck = "t10c:" + D + ":" + cc;
+        const row = (await st.get(ck)) || {};
+        const x = row[vid] || (row[vid] = [0, 0, 0, 0]);
+        x["chsa".indexOf(metric)]++;
+        await st.put(ck, row);
+        const dk = "t10d:" + D + ":" + cc;
+        const dv = (await st.get(dk)) || {};
+        if (!dv[dev] && Object.keys(dv).length < 5000) { dv[dev] = 1; await st.put(dk, dv); }
+      }
+      if (Math.random() < 0.02) {
+        const del = [];
+        for (const [k, d] of await st.list({ prefix: "t10u:" })) if (D - (+d) >= 7) del.push(k);
+        for (const pre of ["t10c:", "t10d:"]) for (const [k] of await st.list({ prefix: pre })) { const dd = +k.slice(pre.length, k.lastIndexOf(":")); if (dd < D - 7) del.push(k); }
+        for (let i = 0; i < del.length; i += 128) await st.delete(del.slice(i, i + 128));
+      }
+    } catch (e) {}
+  }
+  async top10Agg(cc, D) {
+    const st = this.ctx.storage, vids = {}, devs = new Set();
+    for (let d = D - 6; d <= D; d++) {
+      const row = (await st.get("t10c:" + d + ":" + cc)) || {};
+      for (const [id, x] of Object.entries(row)) { const y = vids[id] || (vids[id] = [0, 0, 0, 0]); for (let i = 0; i < 4; i++) y[i] += x[i] | 0; }
+      const dv = (await st.get("t10d:" + d + ":" + cc)) || {};
+      for (const k of Object.keys(dv)) devs.add(k);
+    }
+    const score = (x) => x[0] * 2 + x[1] * 3 + x[2] * 3 + x[3] * 1;
+    const list = Object.entries(vids).map(([id, x]) => ({ id, finishes: x[0], helped: x[1], shares: x[2], amen: x[3], score: score(x) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || b.helped - a.helped);
+    return { list, devices: devs.size };
+  }
+  async top10Get(country) {
+    country = /^[A-Z]{2}$/.test(String(country || "")) ? String(country) : "XX";
+    const D = Math.floor(Date.now() / 86400000);
+    const c = await this.top10Agg(country, D), g = await this.top10Agg("ZZ", D);
+    const out = [], seen = new Set();
+    const push = (x, src) => { if (out.length < 40 && !seen.has(x.id)) { seen.add(x.id); out.push(Object.assign({ src }, x)); } };
+    c.list.forEach((x) => push(x, "country"));
+    const filled = c.devices < 30 || out.length < 10;
+    if (filled) g.list.forEach((x) => push(x, "global"));
+    if (out.length < 10) {
+      const sc = {};
+      const add = (id, n) => { if (id) sc[id] = (sc[id] || 0) + n; };
+      try { for (const [k, t] of await this.ctx.storage.list({ prefix: "hlp:", limit: 2500 })) if (t && t.n) add(k.slice(4), (t.n | 0) * 3); } catch {}
+      try { for (const [k, b] of await this.ctx.storage.list({ prefix: "bst:", limit: 2500 })) if (b) add(k.slice(4), ((b.k && (b.k.amen | 0)) || (b.n | 0))); } catch {}
+      try { const vm = (await this.ctx.storage.get("intel:vids")) || {}; for (const [id, v] of Object.entries(vm)) add(id, (v.completes | 0) * 2 + (v.shares | 0) * 2); } catch {}
+      Object.entries(sc).map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score).forEach((x) => push(x, "alltime"));
+    }
+    return { ok: true, country, devices: c.devices, filledFromGlobal: filled, items: out, updatedAt: new Date().toISOString() };
+  }
+
   async fetch(req) {
     const url = new URL(req.url); const op = url.pathname.replace(/^\/+/, "");
     let b = {}; if (req.method === "POST") { try { b = await req.json(); } catch {} }
@@ -615,8 +678,10 @@ export class WatchHub {
     }
     /* TA-42 (?v=1218c): "This helped me" counter (idempotent per voter+clip; persisted in WatchHub DO)
      * Build 1230a: combo mode. b.n >= 1 = add that many taps (batched by the app), never toggles off. Old apps without n keep the old toggle. */
+    if (op === "top10") { return j(await this.top10Get(url.searchParams.get("country") || "XX")); }
     if (op === "helped") {
       const id = str(b.id, 60), voter = str(b.voter, 32);
+      try { if (b.country && voter) await this.top10Record(b.country, id, "h", voter); } catch {}
       if (!voter || !/^[\w:.-]{3,60}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
       const uk = "hlpu:" + id + ":" + voter, ck = "hlp:" + id;
       const got = await st.get([uk, ck]);
@@ -725,7 +790,8 @@ export class WatchHub {
       const role = str(b.role || "", 40);
       const fbType = ["idea", "bug", "praise"].includes(b.fbType) ? b.fbType : "idea";
       if (kind === "partner" && (!name || !org || !email || !message)) return j({ ok: false, error: "missing_fields" }, 400);
-      if (kind === "feedback" && !message) return j({ ok: false, error: "missing_message" }, 400);
+      const emoji = ["😍", "🙂", "😐", "😕"].includes(b.emoji) ? b.emoji : "";
+      if (kind === "feedback" && !message && !emoji) return j({ ok: false, error: "missing_message" }, 400);
       if (kind === "volunteer" && !role && !message) return j({ ok: false, error: "missing_fields" }, 400);
       const list = (await st.get("gi:submissions")) || [];
       const entry = {
@@ -739,6 +805,10 @@ export class WatchHub {
         message,
         country: str(b.country || "XX", 4),
         version: str(b.version || "", 16),
+        emoji,
+        platform: str(b.platform || "", 16),
+        profileType: str(b.profileType || "", 12),
+        source: str(b.source || "", 16),
         ts: now()
       };
       const next = [entry].concat(list).slice(0, 500);
@@ -939,7 +1009,7 @@ export class WatchHub {
       await st.put("vol:queue", q);
       return j({ ok: true, item: found });
     }
-    if (op === "boost") {
+    if (op === "boost") { try { if (b.country && uid && (b.k || "amen") === "amen") await this.top10Record(b.country, id, "a", uid); } catch {}
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
       const n = Math.max(1, Math.min(60, Math.floor(Number(b.n) || 1)));   /* TA-23: raw joyful taps per ~1.2 s batch (unlimited total) */
       if (!uid || !id) return j({ ok: false, error: "bad_request" }, 400);
@@ -1575,6 +1645,7 @@ export class WatchHub {
         }
         // Per-video engagement counters
         const vid = str(b.vid, 60);
+        if (vid && mode === "adult" && (ev === "complete" || ev === "share")) { try { await this.top10Record(country, vid, ev === "complete" ? "c" : "s", str(b.did, 64) || sid); } catch {} }
         if (vid && (ev === "play" || ev === "complete" || ev === "skip" || ev === "share" || ev === "helped")) {
           const vm = (await st.get("intel:vids")) || {};
           const cur = vm[vid] || { views: 0, completes: 0, skips: 0, shares: 0, helped: 0, ts: now };

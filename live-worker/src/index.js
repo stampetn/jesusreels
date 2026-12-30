@@ -536,6 +536,25 @@ export default {
         return json(r.j, r.status, h);
       }
       /* TA-42 (?v=1218c): "This helped me" counter + JesusReels Volunteer Team endpoints */
+      /* Build 1231b: Top 10 in <Country>. Country from Cloudflare request.cf.country (never stored with an IP). Edge-cached ~10 min per country. */
+      if (op === "top" && req.method === "GET") {
+        const reqCC = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 2);
+        const qCC = String(url.searchParams.get("country") || "").toUpperCase();
+        const cc = /^[A-Z]{2}$/.test(qCC) ? qCC : (/^[A-Z]{2}$/.test(reqCC) ? reqCC : "XX");
+        const cache = caches.default;
+        const cKey = new Request("https://jr-cache.internal/watch/api/top?v=1231b&country=" + cc);
+        const hit = await cache.match(cKey);
+        if (hit) { const rh = new Headers(hit.headers); for (const [k, v] of Object.entries(h)) rh.set(k, v); rh.set("X-JR-Country", reqCC); return new Response(hit.body, { status: 200, headers: rh }); }
+        const tr = await watchStub(env).fetch(new Request("https://do/top10?country=" + cc));
+        let tj = {}; try { tj = await tr.json(); } catch {}
+        tj.reqCountry = reqCC;
+        const resp = json(tj, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=600", "X-JR-Country": reqCC }));
+        ctx.waitUntil(cache.put(cKey, resp.clone()).catch(() => {}));
+        return resp;
+      }
+      if (op === "geo" && req.method === "GET") {   /* Build 1231b: country code only, for ordering the language list. Nothing stored. */
+        return json({ ok: true, country: String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 2) }, 200, Object.assign({}, h, { "Cache-Control": "private, max-age=3600" }));
+      }
       if (op === "helped" && req.method === "GET") {
         const r = await call(watchStub(env), "/helped-list", {});
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=20" }));
@@ -546,7 +565,8 @@ export default {
         const voter = await uidOf(hd);
         if (tooFast("wh|" + voter, 300, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
         const hn = Math.max(0, Math.min(100, Number(hb.n) | 0));
-        const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle, n: hn });
+        const hcountry = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
+        const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle, n: hn, country: hcountry });
         return json(r.j, r.status, h);
       }
       /* TA-75: Get Involved hub submissions (partner, feedback, volunteer) + admin-only read */
@@ -566,11 +586,23 @@ export default {
           fbType: String(ib.fbType || "idea").trim().toLowerCase().slice(0, 16),
           message: String(ib.message || "").trim().slice(0, 600),
           version: String(ib.version || "").trim().slice(0, 16),
+          emoji: String(ib.emoji || "").trim().slice(0, 4),
+          platform: String(ib.platform || "").trim().slice(0, 16),
+          profileType: String(ib.profileType || "").trim().slice(0, 12),
+          source: String(ib.source || "").trim().slice(0, 16),
           country
         });
         return json(r.j, r.status, h);
       }
-      if (op === "involve/list" && req.method === "GET") {
+      if ((op === "gi/feedback" || op === "involve/list") && req.method === "GET") {
+        if (op === "gi/feedback") {
+          if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
+          if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
+          const fr = await call(watchStub(env), "/involve/list", {});
+          const all = (fr.j && fr.j.submissions) || [];
+          const feedback = all.filter(function (x) { return x && x.kind === "feedback"; });
+          return json({ ok: true, count: feedback.length, feedback: feedback }, 200, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
+        }
         if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
         if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
         const r = await call(watchStub(env), "/involve/list", {});
@@ -822,6 +854,7 @@ export default {
         const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
         const r = await call(watchStub(env), "/intel/event", {
           sid: String(ib.sid || "").trim().slice(0, 40),
+          did: String(ib.did || "").trim().slice(0, 64),   /* Build 1231b: anonymous device id for Top 10 dedupe */
           platform: String(ib.platform || "web").toLowerCase().slice(0, 16),
           mode: String(ib.mode || "adult").toLowerCase().slice(0, 12),
           ev: String(ib.ev || "").toLowerCase().slice(0, 20),
@@ -879,7 +912,7 @@ export default {
       const uid = await uidOf(b.did);
       if (op === "report") { if (tooFast("wr|" + uid, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/report", { uid, id: String(b.id || ""), reason: String(b.reason || ""), note: String(b.note || "").slice(0, 240) }); return json(r.j, r.status, h); }
       if (op === "sboost") { if (tooFast("wsb|" + uid, 1500, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/sboost", { uid, id: String(b.id || ""), n: Number(b.n) || 0, save: Number(b.save) || 0 }); return json(r.j, r.status, h); }
-      if (op === "boost") { if (tooFast("wb|" + uid, 1500, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/boost", { uid, id: String(b.id || ""), n: Number(b.n) || 1, k: String(b.k || "") }); return json(r.j, r.status, h); }
+      if (op === "boost") { if (tooFast("wb|" + uid, 1500, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/boost", { uid, id: String(b.id || ""), n: Number(b.n) || 1, k: String(b.k || ""), country: String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4) }); return json(r.j, r.status, h); }
       if (op === "pop" && req.method === "POST") { if (tooFast("wp|" + uid, 400, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/pop", { id: String(b.id || ""), k: String(b.k || "") }); return json(r.j, r.status, h); }
       if (op === "social") { if (tooFast("wx|" + uid, 240, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/social", { uid, id: String(b.id || "") }); return json(r.j, r.status, h); }
       if (op === "react") { if (tooFast("wa|" + uid, 120, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h); const r = await call(watchStub(env), "/react", { uid, id: String(b.id || ""), k: String(b.k || "") }); return json(r.j, r.status, h); }

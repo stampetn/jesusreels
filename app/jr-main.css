@@ -2064,3 +2064,92 @@ body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch
 
 .gi-skicker{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffe082}
 .gi-sbtn-big{width:100%;padding:12px 16px;font-size:14px;font-weight:800}
+
+/* ===== Build 1231b: "Today on JesusReels" auto-dismiss (5 s) with grab handle, gold countdown bar, swipe-up to close, 44px X, 2-line Today's pick ===== */
+#main .jr-daily,#main #jrDock .jr-daily{position:relative;overflow:hidden;touch-action:none;transition:transform .28s ease,opacity .28s ease}
+#main #jrDock .jr-daily{padding-top:12px!important}
+.jr-daily-handle{position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:999px;background:rgba(255,209,102,.75);pointer-events:none}
+.jr-daily .jr-daily-x{min-width:44px!important;min-height:44px!important;display:inline-flex;align-items:center;justify-content:center;padding:0;margin:-6px -6px -6px 0;border-radius:999px;font-size:17px;cursor:pointer}
+.jr-daily-pick .jr-daily-pick-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.jr-daily-pick small{display:block;white-space:normal;overflow-wrap:break-word}
+.jr-daily-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,209,102,.16);pointer-events:none;border-radius:0 0 16px 16px;overflow:hidden}
+.jr-daily-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f5c542,#ffd166);transform-origin:left center;animation:jrDailyBar 5s linear forwards}
+.jr-daily.jr-daily-hold .jr-daily-bar i{animation-play-state:paused}
+.jr-daily.jr-daily-drag{transition:none!important}
+#main .jr-daily.jr-daily-out,#main #jrDock .jr-daily.jr-daily-out{transform:translateY(calc(-100% - 24px))!important;opacity:0;pointer-events:none}
+@keyframes jrDailyBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){
+ .jr-daily-bar i{animation:none;transform:scaleX(1)}
+ #main .jr-daily,#main #jrDock .jr-daily{transition:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #main #jrDock .jr-daily{padding-top:8px!important;padding-bottom:5px!important}
+ #main #jrDock .jr-daily .jr-daily-x{min-height:44px!important;min-width:44px!important}
+ #main #jrDock .jr-daily .jr-daily-pick{max-width:340px}
+ #main #jrDock .jr-daily .jr-daily-pick small{display:inline}
+}
+
+
+/* ===== Build 1231b: slim adult Reels lanes, 🌍 language picker sheet, More sheet, Top 10 lane ===== */
+.jr-sheet{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.jr-sheet-card{width:100%;max-width:520px;max-height:82%;overflow-y:auto;background:#11131a;border:1px solid rgba(245,197,66,.45);border-radius:18px 18px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));color:#f3f4f7;box-shadow:0 -8px 30px #000a}
+@media (min-width:700px){.jr-sheet{align-items:center}.jr-sheet-card{border-radius:18px}}
+.jr-sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffd166;font-size:16px;padding:2px 2px 6px}
+.jr-sheet-x{min-width:44px;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#f6e7b8;font-size:17px}
+.jr-sheet-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;margin:4px 0;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#181b24;color:#f3f4f7;text-align:left;font:inherit;font-size:15px}
+.jr-sheet-row.on{border-color:rgba(245,197,66,.7);background:rgba(245,197,66,.12)}
+.jr-sheet-flag{font-size:20px;flex:none}
+.jr-sheet-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.jr-sheet-tx b{font-weight:700;white-space:normal;overflow-wrap:break-word}
+.jr-sheet-tx small{color:#c9b98a;font-size:12.5px}
+.jr-sheet-ck{flex:none;width:24px;text-align:center;color:#ffd166;font-weight:900;font-size:18px}
+.jr-sheet-note{margin:8px 4px 0;color:#9aa0ae;font-size:12.5px}
+#lanes .lane-world{min-width:44px;padding-left:10px;padding-right:10px;font-size:16px}
+#lanes .lane-top10,#lanes .lane-more,#lanes .lane-temp{white-space:nowrap}
+#lanes .lane-temp{border-color:rgba(245,197,66,.8)}
+body.on-reels .lanes-bar .lane{min-height:44px;display:inline-flex;align-items:center}
+body.on-reels .lanes-bar{height:48px}
+@media (max-width:430px){body.on-reels .lanes-bar{padding-left:6px;padding-right:6px} body.on-reels .lanes-bar .lanes{gap:5px} body.on-reels .lanes-bar .lane{padding-left:9px;padding-right:9px;font-size:12px} body.on-reels .lanes-bar .lane-world{padding-left:8px;padding-right:8px}}
+
+/* Build 1231b: standalone Reel auto-next bar */
+.up-next.reel-next{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 8px);padding:2px 4px 2px 14px;gap:8px;max-width:calc(100% - 24px);z-index:13}
+.up-next.reel-next .rn-tx{white-space:nowrap}
+.up-next.reel-next button{min-width:44px;min-height:44px;padding:0 14px;font-size:14px;font-weight:800;color:#1a1404;background:linear-gradient(180deg,#ffd76a,#f5c542);border:0}
+.up-next.reel-next .bar{animation-duration:2s;left:12px;right:12px;bottom:3px}
+body.fs-mode #upNext.reel-next{display:flex!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media (max-width:370px){
+  body.on-reels .lanes-bar{padding-left:4px;padding-right:4px}
+  body.on-reels .lanes-bar .lanes{gap:4px}
+  body.on-reels .lanes-bar .lane{padding-left:7px;padding-right:7px;font-size:11.5px}
+  body.on-reels .lanes-bar .lane-world{padding-left:6px;padding-right:6px;min-width:40px}
+}
+
+/* Build 1231b: idle cue player stays offscreen at a real size so YouTube can cue it; never shown, never plays */
+.yt-host.yt-cue{position:fixed!important;left:-10000px!important;top:0!important;width:320px!important;height:180px!important;opacity:0!important;pointer-events:none!important;transform:none!important;clip-path:none!important;z-index:-1!important}
+.yt-host.yt-live{z-index:5}
+/* Build 1231b: How's JesusReels for you? */
+.fb-card{position:relative;text-align:center}
+.fb-card h2{margin:8px 36px 12px;font-size:22px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.fb-emos{display:flex;justify-content:center;gap:10px;margin:8px 0 12px}
+.fb-emo{width:56px;height:56px;min-width:44px;min-height:44px;border-radius:16px;border:1px solid rgba(245,197,66,.45);background:#181b24;font-size:28px;line-height:1}
+.fb-emo.on{border-color:#f5c542;background:rgba(245,197,66,.18)}
+.fb-more{display:none;flex-direction:column;gap:8px;margin-top:6px}
+.fb-more.open{display:flex}
+.fb-lab{color:#f6e7b8;font-size:14px;text-align:left}
+.fb-text{width:100%;min-height:72px;resize:none;border-radius:12px;border:1px solid rgba(245,197,66,.35);background:#0d0f15;color:#f3f4f7;padding:10px;font:inherit;font-size:15px}
+.fb-send{min-height:44px;align-self:stretch}
+.fb-thanks{color:#ffd166;font-weight:800;margin:8px 0}
+
+#lanes.lanes-tight{gap:3px!important}
+#lanes.lanes-tight .lane{padding-left:6px!important;padding-right:6px!important;font-size:11.5px!important}
+#lanes.lanes-tight .lane-world{min-width:40px!important;padding-left:5px!important;padding-right:5px!important}
+@media (max-width:389px){#topbar .avatar-pill{width:44px;min-width:44px;height:44px;min-height:44px}}
+/* Build 1231b: keep the auto-next bar above the verse card */
+.up-next.reel-next{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 132px)}
+@media (orientation:landscape) and (max-height:520px){
+  .up-next.reel-next{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 78px)}
+  #main #jrDock .jr-daily .jr-daily-h{white-space:nowrap}
+  #main #jrDock .jr-daily .jr-daily-h b{white-space:nowrap}
+  #main #jrDock .jr-daily .jr-daily-x{grid-column:3!important;grid-row:1;justify-self:end}
+  #main #jrDock .jr-daily .jr-daily-pick{grid-column:2;grid-row:1}
+}
