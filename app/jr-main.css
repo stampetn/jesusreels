@@ -2011,3 +2011,10 @@ body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch
   .gi-sacts{flex-direction:row}
   .gi-sbtn{padding:9px 12px;font-size:13px}
 }
+
+/* ===== Build 1230e: 🙏 This helped me warm gold left-to-right fill (1% per tap, max 100, fixed label, subtle glow when full) ===== */
+.helped-btn{position:relative;overflow:hidden;isolation:isolate;background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.35);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);transition:box-shadow .22s ease,border-color .22s ease}
+.helped-btn::before{content:"";position:absolute;inset:0;width:var(--fill,0%);background:linear-gradient(90deg,rgba(245,197,66,.72),rgba(230,158,28,.88));z-index:-1;transition:width .16s ease-out;pointer-events:none}
+.helped-btn.on{border-color:rgba(245,197,66,.7);color:#fff}
+.helped-btn.full{border-color:#ffe082;box-shadow:0 0 14px rgba(245,197,66,.55),0 0 4px rgba(255,224,130,.75) inset}
+@media (prefers-reduced-motion:reduce){.helped-btn,.helped-btn::before{transition:none}}

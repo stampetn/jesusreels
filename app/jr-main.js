@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1230d", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1230e", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -1540,8 +1540,8 @@
     var dn = v.type === "clip" && v.donate && /^https:\/\//.test(v.donate.url || "") ? v.donate : null;   /* TA-28: data-driven charity pill (series.donate only) */
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
-    var hOn = !!(S.helped && S.helped[v.id]);
-    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">' + helpedLabelFor(v) + "</button>" : "";
+    var hMine = helpedMine(v), hOn = hMine > 0;
+    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + (hMine >= 100 ? " full" : "") + '" data-a="helped" data-mine="' + hMine + '" style="--fill:' + hMine + '%" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">' + helpedLabelFor() + "</button>" : "";
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
@@ -2541,15 +2541,19 @@
     if (pend) return pend + (hOn > pend ? hOn - pend : 0);   /* taps not yet saved on the server */
     return hOn ? 1 : 0;   /* marked helped earlier, server count not loaded yet */
   }
-  function helpedLabelFor(v) { var hc = helpedShown(v); return "🙏 This helped me" + (hc ? " · " + fmtCount(hc) : ""); }
+  function helpedMine(v) { var n = (S.helped && v && S.helped[v.id]) ? (S.helped[v.id] === true ? 1 : (S.helped[v.id] | 0)) : 0; return Math.max(0, Math.min(100, n)); }
+  function helpedLabelFor() { return "🙏 This helped me"; }
   function paintHelped(id) {
     document.querySelectorAll(".slide .helped-btn").forEach(function (btn) {
       var sl = btn.closest(".slide"); if (!sl) return;
       var v = PL.items[slideIndex(sl)]; if (!v || aliasIds(v).indexOf(id) < 0) return;
-      var on = !!(S.helped && S.helped[v.id]);
+      var mine = helpedMine(v), on = mine > 0;
       btn.classList.toggle("on", on);
+      btn.classList.toggle("full", mine >= 100);
+      btn.style.setProperty("--fill", mine + "%");
       btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.textContent = helpedLabelFor(v);
+      btn.setAttribute("data-mine", String(mine));
+      btn.textContent = helpedLabelFor();
     });
   }
   function flushHelped(leaving) {
@@ -2591,17 +2595,24 @@
   function helpedToggle(sl) {
     var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
     S.helped = S.helped || {};
-    var first = !S.helped[v.id];
-    S.helped[v.id] = (S.helped[v.id] | 0) + 1;
-    var pq = helpedPendLoad(); pq[v.id] = (pq[v.id] | 0) + 1; helpedPendSave(pq);
-    save();
+    var prev = helpedMine(v);
+    var first = prev === 0;
+    var next = prev < 100 ? prev + 1 : 100;
+    if (prev < 100) {
+      S.helped[v.id] = next;
+      var pq = helpedPendLoad(); pq[v.id] = (pq[v.id] | 0) + 1; helpedPendSave(pq);
+      save();
+      clearTimeout(helpedT); helpedT = setTimeout(function () { flushHelped(false); }, 1200);
+    }
     var btn = sl.querySelector(".helped-btn");
     if (btn) {
       btn.classList.add("on");
+      btn.classList.toggle("full", next >= 100);
+      btn.style.setProperty("--fill", next + "%");
       btn.setAttribute("aria-pressed", "true");
-      btn.textContent = helpedLabelFor(v);
+      btn.setAttribute("data-mine", String(next));
+      btn.textContent = helpedLabelFor();
     }
-    clearTimeout(helpedT); helpedT = setTimeout(function () { flushHelped(false); }, 1200);
     /* Build 1226d: the praying-hands burst (🙏 ✨ 💛 🕊️) moved here from the removed right-rail 🙏 Amen button. Build 1230a: plays on EVERY tap. */
     if (sl) {
       try { spawnReactionBurst(sl, "🙏", 3, btn); } catch (eB) {}

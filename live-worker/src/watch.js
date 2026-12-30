@@ -148,6 +148,23 @@ export class WatchHub {
       await st.put(ATK, { ts: now(), removed: removed.length, items: removed.slice(0, 300) });
     }
     /* TA-39 (?v=1217y): purge previously ingested AI-music farm videos from WatchHub DO (idempotent) */
+    /* Build 1230e: purge non-Christian, secular EDM/rave, AI slop farms, and off-topic channels from WatchHub DO (idempotent) */
+    const NCPK = "purge:non-christian-1230e";
+    if (!(await st.get(NCPK))) {
+      const removed = [];
+      for (const [k, v] of await st.list({ prefix: "v:" })) {
+        if (!v) continue;
+        if (isBlockedNonChristian(v) || isAttackVideoObj(v)) {
+          removed.push({ id: v.id, vidId: v.vidId, title: String(v.title || "").slice(0, 120), author: String(v.author || "").slice(0, 60) });
+          await st.delete(k);
+          if (v.provider && v.vidId) {
+            await st.delete("k:" + v.provider + ":" + v.vidId);
+            await st.put("ing:" + v.vidId, { s: "reject", r: "non_christian_1230e", t: now() });
+          }
+        }
+      }
+      await st.put(NCPK, { ts: now(), removed: removed.length, items: removed.slice(0, 300) });
+    }
     const AIPK = "purge:ai-music-1217y";
     if (!(await st.get(AIPK))) {
       let removed = 0;
@@ -527,17 +544,23 @@ export class WatchHub {
       if (!voter || !/^[\w:.-]{3,60}$/.test(id)) return j({ ok: false, error: "bad_request" }, 400);
       const uk = "hlpu:" + id + ":" + voter, ck = "hlp:" + id;
       const got = await st.get([uk, ck]);
-      const had = !!got.get(uk);
+      const prevRaw = got.get(uk);
+      const prevMine = prevRaw ? Math.max(1, Number(prevRaw) | 0) : 0;   /* legacy value 1 stays 1 */
+      const had = prevMine > 0;
       const cur = got.get(ck) || { n: 0, ts: 0 };
       let helped = had;
-      const addN = Math.max(0, Math.min(100, Number(b.n) | 0));
-      if (addN > 0) {
-        cur.n = Math.min(1e7, (cur.n | 0) + addN);
-        cur.ts = now();
-        helped = true;
-        if (had) await st.put(ck, cur); else await st.put({ [uk]: 1, [ck]: cur });
-        if (!had) { try { await this.trBump({ [id]: [1, 0, 0] }); } catch {} }
-        return j({ ok: true, id, count: cur.n | 0, helped });
+      const reqN = Math.max(0, Math.min(100, Number(b.n) | 0));
+      if (reqN > 0) {
+        const allow = Math.max(0, Math.min(reqN, 100 - prevMine));
+        const nextMine = Math.min(100, prevMine + allow);
+        if (allow > 0) {
+          cur.n = Math.min(1e7, (cur.n | 0) + allow);
+          cur.ts = now();
+          helped = true;
+          await st.put({ [uk]: nextMine, [ck]: cur });
+          if (!had) { try { await this.trBump({ [id]: [1, 0, 0] }); } catch {} }
+        }
+        return j({ ok: true, id, count: cur.n | 0, helped: nextMine > 0, mine: nextMine, added: allow, capped: nextMine >= 100 });
       }
       if (!had) {
         cur.n = Math.min(1e7, (cur.n | 0) + 1);

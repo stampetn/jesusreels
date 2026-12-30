@@ -88,9 +88,35 @@ export function shortsFarmSpam(title, author) {
   if (letters.length >= 6 && letters === letters.toUpperCase() && emoji >= 1 && /#/.test(t)) return true;
   return false;
 }
+/* Build 1230e: block non-Christian artists, secular EDM/rave/techno, AI slop farms, non-English farms, and attack channels */
+export const BLOCKED_NON_CHRISTIAN_RE = /\b(gui brazil|adnan rashid|fabiosa|lifehacks|easy drawing|eternal ai vision|repent or perish|empiremind|untold historia|ancient atoms|aaj ka vachan|secretos b[ií]blicos|r[eé]cits bibliques|cri d'epaphras|lynnspamming|dhufvjr|fabbits|clipistry|pambinedits|ayeebestie|bible mythbusters|christian blankets|kathlenferraz|maria murillo|eduardo enrique|elison desefer|serioussamwich|suno ai|udio ai|ai bible|original mix|yearmix|techno mix|hardstyle mix)\b/i;
+export const BLOCKED_AUTHORS_EXACT = new Set([
+  "gui brazil", "adnan rashid", "fabiosa best lifehacks", "easy drawing umang",
+  "eternal ai vision", "repent or perish!", "empiremind quotes", "untold historia ph",
+  "ancient atoms accelerated", "aaj ka vachan", "secretos bíblicos",
+  "christeo | récits bibliques animés", "cri d'epaphras", "cri d'epaphras worship",
+  "agart", "lynnspamming", "dhufvjr stevheh", "fabbits", "clipistrytv",
+  "pambinedits", "ayeebestie", "bible mythbusters", "christian blankets",
+  "kathlenferraz", "maria murillo", "eduardo enrique", "elison desefer",
+  "epic world", "pieces of my heart", "gitte", "serioussamwich", "austin huang",
+  "𝕍𝕋𝕙𝕚𝕘𝕙𝕝𝕚𝕘𝕙𝕥𝕤"
+]);
+export function isBlockedNonChristian(v) {
+  if (!v) return false;
+  const author = String(v.author || v.creator || "").trim().toLowerCase();
+  if (BLOCKED_AUTHORS_EXACT.has(author)) return true;
+  const hay = (String(v.title || "") + " " + String(v.desc || "") + " " + author + " " + String(v.handle || "")).trim();
+  return BLOCKED_NON_CHRISTIAN_RE.test(hay);
+}
+export function christianContentGate(title, desc, creator) {
+  if (isBlockedNonChristian({ title, desc, creator })) return { pass: false, reason: "non_christian_or_blocked" };
+  return keywordGate(title, desc, creator);
+}
+
 export function keywordGate(title, desc, creator) {
   title = stripCreator(title, creator);
   const t = title + " " + desc;
+  if (isBlockedNonChristian({ title, desc, creator })) return { pass: false, reason: "non_christian_or_blocked" };
   if (REJECT_RE.test(title)) return { pass: false, reason: "reject_keyword" };
   if (shortsFarmSpam(title, creator)) return { pass: false, reason: "shorts_farm_spam" };
   if (FAITH_RE.test(t)) return { pass: true, reason: "faith_keyword" };

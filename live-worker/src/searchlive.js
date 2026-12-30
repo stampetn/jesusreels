@@ -3,7 +3,7 @@
  * for that search, run every candidate through the per-clip gate (keyword rules + AI gate), store the passing ones with
  * search keys, and return. Searches never end empty: related faith videos fill the rest. */
 import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
-import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE, shortsFarmSpam, AI_MUSIC_RE } from "./ingest.js";
+import { keywordGate, aiGate, pickVerse, norm, SENSATIONAL_RE, shortsFarmSpam, AI_MUSIC_RE, isBlockedNonChristian } from "./ingest.js";
 import { hasYtApiKey, ytSearchHybrid, ytVideosBatch } from "./ytapi.js";
 
 /* ---------- text ---------- */
@@ -143,6 +143,9 @@ export async function ingestForSearch(env, q, opts = {}) {
     if (plan && plan.need && !plan.need.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "off_topic_for_search", topics: [], skipMark: true })); return; }
     if (plan && plan.block && plan.block.test(hay)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_offtopic", topics: [] })); return; }
     if (isAttackOrDramaVideo(it.title, it.creator, "", it.vidId)) { decisions.push(Object.assign({}, it, { pass: false, reason: "attack_or_drama", topics: [] })); return; }   /* TA-55 */
+    if (isBlockedNonChristian({ title: it.title, desc: it.desc || "", creator: it.creator })) { decisions.push(Object.assign({}, it, { pass: false, reason: "non_christian_blocked", topics: [] })); return; }
+    const chVerified = OFFICIAL_MUSIC_CH.test(String(it.creator || "")) || /\b(church|ministries|ministry|pastor|gospel|bible|jesus|christ|worship|chapel|fellowship|christian|superbook|veggietales|saddleback|crossroads|bibleproject|elevation|hillsong|bethel|passion|maverick city|craig groeschel|life\.church|billy graham|joyce meyer|tony evans|john piper|desiring god|gotquestions|spoken gospel|refuge ranch|ct townsend|rodney howard|eric.*briones)\b/i.test(String(it.creator || ""));
+    if (!chVerified) { decisions.push(Object.assign({}, it, { pass: false, reason: "unverified_channel", topics: [] })); return; }
     if (SENSATIONAL_RE.test(hay) || SENSATIONAL_EXTRA.test(hay) || AI_JUNK.test(hay) || AI_MUSIC_RE.test(hay + " " + it.creator)) { decisions.push(Object.assign({}, it, { pass: false, reason: "sensational_or_ai", topics: [] })); return; }
     const k = keywordGate(it.title, it.desc, it.creator);
     if (k.pass === false) { decisions.push(Object.assign({}, it, { pass: false, reason: k.reason, topics: [] })); return; }
