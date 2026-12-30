@@ -1959,3 +1959,55 @@ body.fs-mode #ctl #ctlT{position:absolute;right:10px;top:6px;height:32px;display
 @media (orientation:landscape) and (max-height:520px){
 body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch}
 }
+
+/* ===== TA-75 (Build 1230b): Get Involved Hub + Gentle In-Feed Cards ===== */
+.lane.lane-gi{background:linear-gradient(135deg,rgba(245,197,66,.22),rgba(245,197,66,.1));border:1px solid rgba(245,197,66,.55);color:#ffe494;font-weight:700}
+.lane.lane-gi:hover,.lane.lane-gi:active{background:rgba(245,197,66,.3);color:#fff}
+.prow.prow-gi{border:1px solid rgba(245,197,66,.38);background:linear-gradient(135deg,rgba(245,197,66,.14),rgba(20,24,42,.92))}
+.gi-hub{display:flex;flex-direction:column;gap:12px;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.gi-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.gi-head h3{margin:0;font-size:19px;line-height:1.25;color:#fff}
+.gi-sub{margin:3px 0 0;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.72)}
+.gi-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gi-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (min-width:460px){.gi-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gi-tabs button{padding:8px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(255,255,255,.84);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.gi-tabs button.on{background:rgba(245,197,66,.22);border-color:rgba(245,197,66,.65);color:#ffe494}
+.gi-body{display:flex;flex-direction:column;gap:10px}
+.gi-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:9px}
+.gi-card h4{margin:0;font-size:15px;line-height:1.3;color:#fff}
+.gi-card p{margin:0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.78)}
+.gi-btn-col{display:flex;flex-direction:column;gap:8px}
+.gi-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 14px;border-radius:11px;border:none;background:linear-gradient(135deg,#f5c542,#e0a522);color:#141005;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box;text-align:center}
+.gi-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 14px;border-radius:11px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.12);color:#ffe494;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;text-align:center}
+.gi-inline-links{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.gi-linkbtn{background:none;border:none;padding:4px 0;color:#f5c542;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gi-mail{color:#f5c542;font-weight:600}
+.gi-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gi-chip{padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.86);font-size:12px;font-weight:600;cursor:pointer}
+.gi-chip.on{background:rgba(245,197,66,.22);border-color:rgba(245,197,66,.7);color:#ffe494}
+.gi-form{display:flex;flex-direction:column;gap:9px}
+.gi-form label{display:flex;flex-direction:column;gap:4px}
+.gi-form label span{font-size:12px;font-weight:600;color:rgba(255,255,255,.8)}
+.gi-form input,.gi-form textarea{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(8,12,26,.9);color:#fff;font:inherit;font-size:13.5px}
+.gi-form textarea{resize:vertical;min-height:66px}
+.gi-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+/* Gentle full-slide Get Involved card in Reels feed */
+.slide.gi-slide{display:flex;align-items:center;justify-content:center;padding:24px 18px;box-sizing:border-box;background:radial-gradient(circle at 50% 25%,rgba(245,197,66,.16),rgba(10,16,40,.98) 65%)}
+.gi-scard{width:100%;max-width:360px;background:rgba(16,22,46,.9);border:1px solid rgba(245,197,66,.35);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.gi-sico{font-size:36px;line-height:1}
+.gi-scard h2{margin:0;font-size:21px;line-height:1.25;color:#fff}
+.gi-sbody{margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.84)}
+.gi-sacts{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.gi-sbtn{width:100%;padding:12px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#f5c542,#e0a522);color:#141005;font-size:14.5px;font-weight:700;cursor:pointer}
+.gi-sbtn.sec{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:13.5px}
+.gi-snote{margin:0;font-size:12px;color:rgba(245,197,66,.88)}
+@media (max-height:460px) and (orientation:landscape){
+  .gi-hub{max-height:86dvh;gap:8px}
+  .gi-scard{padding:14px 16px;gap:7px;max-width:440px}
+  .gi-sico{font-size:24px}
+  .gi-scard h2{font-size:17px}
+  .gi-sbody{font-size:12.5px;line-height:1.35}
+  .gi-sacts{flex-direction:row}
+  .gi-sbtn{padding:9px 12px;font-size:13px}
+}

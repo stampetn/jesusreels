@@ -615,6 +615,41 @@ export class WatchHub {
       }
       return j({ ok: true, entry, stats });
     }
+    /* TA-75: Get Involved submissions (partner, feedback, volunteer) - low-write single key in WatchHub DO */
+    if (op === "involve/submit") {
+      const kind = ["partner", "feedback", "volunteer"].includes(b.kind) ? b.kind : "";
+      if (!kind) return j({ ok: false, error: "bad_kind" }, 400);
+      const message = str(b.message || "", 600);
+      const name = str(b.name || "", 80);
+      const org = str(b.org || "", 120);
+      const email = str(b.email || "", 120);
+      const role = str(b.role || "", 40);
+      const fbType = ["idea", "bug", "praise"].includes(b.fbType) ? b.fbType : "idea";
+      if (kind === "partner" && (!name || !org || !email || !message)) return j({ ok: false, error: "missing_fields" }, 400);
+      if (kind === "feedback" && !message) return j({ ok: false, error: "missing_message" }, 400);
+      if (kind === "volunteer" && !role && !message) return j({ ok: false, error: "missing_fields" }, 400);
+      const list = (await st.get("gi:submissions")) || [];
+      const entry = {
+        id: rid(),
+        kind,
+        name,
+        org,
+        email,
+        role,
+        fbType: kind === "feedback" ? fbType : "",
+        message,
+        country: str(b.country || "XX", 4),
+        version: str(b.version || "", 16),
+        ts: now()
+      };
+      const next = [entry].concat(list).slice(0, 500);
+      await st.put("gi:submissions", next);
+      return j({ ok: true, id: entry.id });
+    }
+    if (op === "involve/list") {
+      const list = (await st.get("gi:submissions")) || [];
+      return j({ ok: true, count: list.length, submissions: list });
+    }
     if (op === "volunteer/queue") {
       const q = (await st.get("vol:queue")) || [];
       const pending = q.filter((x) => x.status === "pending").length;

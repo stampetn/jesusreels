@@ -529,6 +529,33 @@ export default {
         const r = await call(watchStub(env), "/helped", { voter, id: String(hb.id || "").slice(0, 60), toggle: !!hb.toggle, n: hn });
         return json(r.j, r.status, h);
       }
+      /* TA-75: Get Involved hub submissions (partner, feedback, volunteer) + admin-only read */
+      if (op === "involve" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("inv|" + ip, 8, 600000) || tooFast("invd|" + ip, 30, 86400000)) return json({ ok: false, error: "slow_down", message: "Please wait a moment before sending another note." }, 429, h);
+        const ib = await readJson(req, 3072);
+        if (!ib || typeof ib !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        if (ib.hp) return json({ ok: true }, 200, h);   /* honeypot */
+        const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
+        const r = await call(watchStub(env), "/involve/submit", {
+          kind: String(ib.kind || "").trim().toLowerCase(),
+          name: String(ib.name || "").trim().slice(0, 80),
+          org: String(ib.org || "").trim().slice(0, 120),
+          email: String(ib.email || "").trim().slice(0, 120),
+          role: String(ib.role || "").trim().slice(0, 40),
+          fbType: String(ib.fbType || "idea").trim().toLowerCase().slice(0, 16),
+          message: String(ib.message || "").trim().slice(0, 600),
+          version: String(ib.version || "").trim().slice(0, 16),
+          country
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "involve/list" && req.method === "GET") {
+        if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        const r = await call(watchStub(env), "/involve/list", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
+      }
       if (op === "volunteer/queue" && req.method === "GET") {
         const adm = isAdminReq(req, env);   /* TA-50: names/notes/reasons only with Bearer ADMIN_TOKEN; public gets counts + sanitized items */
         const r = await call(watchStub(env), "/volunteer/queue", { admin: adm });
