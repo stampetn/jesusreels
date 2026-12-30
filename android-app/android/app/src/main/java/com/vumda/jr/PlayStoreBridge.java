@@ -41,11 +41,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlayStoreBridge implements PurchasesUpdatedListener {
 
     public static final List<String> INAPP_SKUS = Arrays.asList(
-            "jr_gift_299", "jr_gift_999", "jr_gift_2499",
+            "jr_pay_it_forward", "jr_gift_299", "jr_gift_999", "jr_gift_2499",
             "jr_gift_9999", "jr_gift_24999", "jr_gift_99999"
     );
     public static final List<String> SUBS_SKUS = Arrays.asList(
-            "jr_supporter_299", "jr_supporter_999", "jr_supporter_2499",
+            "jr_supporter_monthly", "jr_supporter_299", "jr_supporter_999", "jr_supporter_2499",
             "jr_supporter_9999", "jr_supporter_99999"
     );
 
@@ -103,7 +103,6 @@ public class PlayStoreBridge implements PurchasesUpdatedListener {
                 } catch (Exception ignored) {}
             });
         }
-    }
 
         /** Play 1.0.19: manual "Rate JesusReels" opens the Play Store listing directly (In-App Review shows nothing on testing tracks). */
         @JavascriptInterface
@@ -124,6 +123,7 @@ public class PlayStoreBridge implements PurchasesUpdatedListener {
                 }
             });
         }
+    }
 
     /** window.JRPlayBillingNative */
     public class BillingJs {
