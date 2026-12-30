@@ -41,12 +41,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlayStoreBridge implements PurchasesUpdatedListener {
 
     public static final List<String> INAPP_SKUS = Arrays.asList(
-            "jr_pay_it_forward", "jr_gift_299", "jr_gift_999", "jr_gift_2499",
-            "jr_gift_9999", "jr_gift_24999", "jr_gift_99999"
+            "jr_pif_199", "jr_pif_499", "jr_pif_999", "jr_pif_2499",
+            "jr_pif_4999", "jr_pif_9999", "jr_pif_24999", "jr_pif_49999", "jr_pif_99999"
     );
     public static final List<String> SUBS_SKUS = Arrays.asList(
-            "jr_supporter_monthly", "jr_supporter_299", "jr_supporter_999", "jr_supporter_2499",
-            "jr_supporter_9999", "jr_supporter_99999"
+            "jr_sup_199", "jr_sup_999", "jr_sup_2499", "jr_sup_4999",
+            "jr_sup_9999", "jr_sup_24999", "jr_sup_49999", "jr_sup_99999"
     );
 
     private final Activity activity;
@@ -183,6 +183,18 @@ public class PlayStoreBridge implements PurchasesUpdatedListener {
                     }
                 });
             }, () -> resolveError(callbackId, "billing_unavailable"));
+        }
+
+        @JavascriptInterface
+        public void openSubscriptions() {
+            activity.runOnUiThread(() -> {
+                String pkg = activity.getPackageName();
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?package=" + pkg));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(i);
+                } catch (Exception ignored) {}
+            });
         }
 
         @JavascriptInterface

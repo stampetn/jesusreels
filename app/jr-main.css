@@ -2012,9 +2012,52 @@ body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch
   .gi-sbtn{padding:9px 12px;font-size:13px}
 }
 
-/* ===== Build 1230e: 🙏 This helped me warm gold left-to-right fill (1% per tap, max 100, fixed label, subtle glow when full) ===== */
+/* ===== Build 1230h: 🙏 This helped me warm gold left-to-right fill (1% per tap, max 100, fixed label, subtle glow when full) ===== */
 .helped-btn{position:relative;overflow:hidden;isolation:isolate;background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.35);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);transition:box-shadow .22s ease,border-color .22s ease}
 .helped-btn::before{content:"";position:absolute;inset:0;width:var(--fill,0%);background:linear-gradient(90deg,rgba(245,197,66,.72),rgba(230,158,28,.88));z-index:-1;transition:width .16s ease-out;pointer-events:none}
 .helped-btn.on{border-color:rgba(245,197,66,.7);color:#fff}
 .helped-btn.full{border-color:#ffe082;box-shadow:0 0 14px rgba(245,197,66,.55),0 0 4px rgba(255,224,130,.75) inset}
 @media (prefers-reduced-motion:reduce){.helped-btn,.helped-btn::before{transition:none}}
+
+/* TA-137 (1230h): Viewer-shared Reels tag, Weekly Most Helpful badge, 100% helped share bar, Share Video tab & Support tiers */
+.vs-weekly{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;margin-bottom:5px;border-radius:999px;background:linear-gradient(135deg,rgba(255,213,79,.28),rgba(255,160,0,.24));border:1px solid rgba(255,213,79,.55);color:#fff6d6;font-size:11px;font-weight:800;letter-spacing:.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-bottom:5px;max-width:100%}
+.vs-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,213,79,.18);border:1px solid rgba(255,213,79,.42);color:#ffe89e;font-size:11px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-note{font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;word-break:break-word}
+.hb-sharebar{position:absolute;left:12px;right:12px;bottom:calc(var(--safe-b,0px) + 74px);z-index:26;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(20,18,28,.94);border:1px solid rgba(255,213,79,.45);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12.5px;font-weight:600}
+.hb-sharebar span{flex:1;min-width:0;line-height:1.25}
+.hb-sharebar .hb-sgo{flex:0 0 auto;border:0;border-radius:999px;padding:6px 13px;background:linear-gradient(135deg,#ffd54f,#ffb300);color:#1a1200;font-weight:800;font-size:12px;cursor:pointer}
+.hb-sharebar .hb-sx{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.7);font-size:14px;padding:4px 6px;cursor:pointer}
+.helped-btn.hb-mile{animation:hbPulse .65s ease-out}
+.helped-btn.hb-finish{animation:hbFinish .95s ease-out}
+@keyframes hbPulse{0%{box-shadow:0 0 0 0 rgba(255,213,79,.7)}100%{box-shadow:0 0 0 14px rgba(255,213,79,0)}}
+@keyframes hbFinish{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,213,79,.85)}35%{transform:scale(1.06);box-shadow:0 0 18px 6px rgba(255,213,79,.65)}100%{transform:scale(1);box-shadow:0 0 12px 2px rgba(255,213,79,.35)}}
+@media (prefers-reduced-motion:reduce){.helped-btn.hb-mile,.helped-btn.hb-finish{animation:none}}
+.prow-sv{border-color:rgba(255,213,79,.32)}
+.gi-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gi-tabs button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:7px 8px;font-size:12px}
+.gi-swhere{font-size:12px;font-weight:700;color:#ffe082;margin:8px 0 2px}
+.gi-sv-msg{margin-top:8px;font-size:12.5px;line-height:1.35;color:#ffd580;min-height:16px}
+.gi-sv-msg.ok{color:#a8f0c6}
+.gi-sv-find{margin:10px 0 0;font-size:11.5px;color:rgba(255,255,255,.68)}
+.gi-perks{font-size:12px;color:#ffe89e;margin:0 0 10px;line-height:1.35}
+.gi-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.gi-tiers-extra{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+.gi-tier{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:center;min-width:0}
+.gi-tier.pop{border-color:rgba(255,213,79,.75);background:linear-gradient(180deg,rgba(255,213,79,.18),rgba(255,179,0,.08))}
+.gi-pop-tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#ffd54f;color:#1a1200;font-size:9.5px;font-weight:800;white-space:nowrap}
+.gi-t-name{font-size:11.5px;font-weight:700;line-height:1.2;word-break:break-word}
+.gi-t-price{font-size:12px;font-weight:800;color:#ffe082;line-height:1.2}
+.gi-more-btn{width:100%;margin:4px 0 6px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(255,255,255,.22);background:transparent;color:rgba(255,255,255,.86);font-size:12px;font-weight:700;cursor:pointer}
+.gi-dot{color:rgba(255,255,255,.35);margin:0 4px}
+@media (max-width:375px){.gi-tiers{grid-template-columns:1fr}.gi-tier{flex-direction:row;justify-content:space-between;padding:10px 12px}.gi-pop-tag{position:static;transform:none;margin-right:4px}}
+
+.gi-tiers-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 8px}
+.gi-tier-sub{align-items:stretch;text-align:left;padding:10px 12px;gap:3px}
+.gi-t-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gi-pop-inline{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:#ffd54f;color:#1a1200;font-size:10px;font-weight:800;font-style:normal;vertical-align:middle}
+.gi-t-verse{font-size:11px;color:#ffe89e;font-style:italic;line-height:1.3}
+.gi-t-desc{font-size:11.5px;color:rgba(255,255,255,.84);line-height:1.3}
+
+.gi-scard{position:relative}
+.gi-sx{position:absolute;top:6px;right:6px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font-size:18px;font-weight:700;cursor:pointer}

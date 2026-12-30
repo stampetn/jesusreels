@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1230e", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1230h", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -374,7 +374,7 @@
     if (!F || !Array.isArray(F.videos)) return;
     D.reels = F.videos.filter(function (x) { return x.provider === "youtube" && x.vidId; }).map(function (x) {
       var rq = x.reaction || {}, vx = x.verse || {}, vr = rq.ref && rq.quote && rq.quote.en ? { ref: rq.ref, text: rq.quote.en } : (vx.ref && vx.en ? { ref: vx.ref, text: vx.en } : null);
-      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || x.authorUrl || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr };
+      return { type: "reel", id: x.id, v: x.vidId, t: x.title || "", a: x.author || "", h: x.handle || x.authorUrl || "", theme: x.theme || "", cartoon: x.channel === "cartoons", ts: x.ts || 0, verse: vr, sharedByViewer: !!x.sharedByViewer, sharedBy: x.sharedBy || "", sharedNote: x.sharedNote || "", weeklyHelpful: !!x.weeklyHelpful };
     });
     if (F.lq) D.lq = F.lq;
     if (F.popular) D.pop = F.popular;
@@ -1546,7 +1546,16 @@
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
     return '<div class="slide' + (ajBar || showSeriesBar || showMusicBar ? " has-series" : "") + (v.ajTop ? " aj-top" : "") + (v.ajGuide ? " aj-guide" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + (ajBar || seriesBar) + railHTML(v) +
-      '<div class="cap">' + pill + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
+      (function () {
+          var vsHtml = "";
+          if (v.weeklyHelpful) vsHtml += '<div class="vs-weekly">✨ This week&apos;s most helpful</div>';
+          if (v.sharedByViewer) {
+            var whoShared = v.sharedBy ? ("💛 Shared by " + esc(String(v.sharedBy).slice(0, 24))) : "💛 Shared by a viewer";
+            var noteShort = v.sharedNote ? ('<span class="vs-note">“' + esc(String(v.sharedNote).slice(0, 110)) + '”</span>') : "";
+            vsHtml += '<div class="vs-wrap"><span class="vs-tag">' + whoShared + '</span>' + noteShort + '</div>';
+          }
+          return '<div class="cap">' + pill + vsHtml + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
+        })()
   }
   function render(items, start, keepFs) {
     setTimeout(tuneVerses, 60);
@@ -2592,6 +2601,21 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) flushHelped(true); });
   window.addEventListener("pagehide", function () { flushHelped(true); });
   setTimeout(function () { flushHelped(false); }, 6000);   /* retry taps left unsent from a previous visit */
+  function showHelpedFullShare(sl, v) {
+    if (!sl || !v) return;
+    var old = sl.querySelector(".hb-sharebar");
+    if (old) old.remove();
+    var bar = document.createElement("div");
+    bar.className = "hb-sharebar";
+    bar.innerHTML = '<span>💛 Send this to someone who needs it</span><button type="button" class="hb-sgo">Share</button><button type="button" class="hb-sx" aria-label="Dismiss">✕</button>';
+    bar.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (ev.target.closest(".hb-sgo")) { bar.remove(); recordTaste(v, 3); share(v); }
+      else if (ev.target.closest(".hb-sx")) { bar.remove(); }
+    });
+    sl.appendChild(bar);
+    setTimeout(function () { if (bar && bar.isConnected) bar.remove(); }, 9500);
+  }
   function helpedToggle(sl) {
     var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
     S.helped = S.helped || {};
@@ -2613,10 +2637,24 @@
       btn.setAttribute("data-mine", String(next));
       btn.textContent = helpedLabelFor();
     }
-    /* Build 1226d: the praying-hands burst (🙏 ✨ 💛 🕊️) moved here from the removed right-rail 🙏 Amen button. Build 1230a: plays on EVERY tap. */
+    /* Build 1226d/1230f: praying-hands burst on EVERY tap + 25/50/75 milestone pulse + 100% finish & JesusReels share prompt */
     if (sl) {
-      try { spawnReactionBurst(sl, "🙏", 3, btn); } catch (eB) {}
-      if (btn) { btn.classList.remove("hb-pop"); void btn.offsetWidth; btn.classList.add("hb-pop"); setTimeout(function () { btn.classList.remove("hb-pop"); }, 700); }
+      var reduced = false;
+      try { reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (eM) {}
+      var isMile = prev < next && (next === 25 || next === 50 || next === 75);
+      var hitFull = prev < 100 && next === 100;
+      try { spawnReactionBurst(sl, hitFull ? "🕊️" : "🙏", hitFull ? 6 : (isMile ? 5 : 3), btn); } catch (eB) {}
+      if (btn && !reduced) {
+        btn.classList.remove("hb-pop", "hb-mile", "hb-finish");
+        void btn.offsetWidth;
+        btn.classList.add(hitFull ? "hb-finish" : (isMile ? "hb-mile" : "hb-pop"));
+        setTimeout(function () { btn.classList.remove("hb-pop", "hb-mile", "hb-finish"); }, hitFull ? 1100 : 750);
+      }
+      if (hitFull && btn) {
+        btn.textContent = "🙏 Amen! This helped me";
+        setTimeout(function () { if (btn && btn.isConnected) btn.textContent = helpedLabelFor(); }, 2200);
+        showHelpedFullShare(sl, v);
+      }
     }
     if (first) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
   }
@@ -4222,6 +4260,7 @@
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids || isTeen() ? "" : '<button class="prow prow-gi" data-p="getinvolved" type="button">💛 Get Involved <small>Partner, feedback &amp; support ›</small></button>') +
+      (P.kids || isTeen() ? "" : '<button class="prow prow-sv" data-p="sharevid" type="button">📤 Share a video that helped you <small>Submit a YouTube link ›</small></button>') +
       (P.kids ? "" : volProfileCardHTML()) +
       (P.kids || isTeen() ? "" : pifProfileCardHTML()) +
       (isTeen() ? "" : '<div class="psec">' + (P.kids ? "Kids Feed Balance" : "Kids &amp; Parental Settings") + "</div>" + kidsControlsCardHTML()) +
@@ -4269,6 +4308,7 @@
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "getinvolved") openGetInvolved("support");
+    else if (a === "sharevid") openGetInvolved("sharevid");
     else if (a === "pif") openPayItForwardModal();
     else if (a === "pif-restore") restorePayItForward();
     else if (a === "switch") requestSwitch();
@@ -5031,11 +5071,13 @@
   function sheet(html) { openModal('<div class="ac jr-sheet">' + html + "</div>", function () { $("#modal").classList.remove("ac-modal"); }); $("#modal").classList.add("ac-modal"); return $("#modalCard"); }
   function openMore(v) {
     if (!v) return;
+    var canShareVid = !(P && (P.kids || isTeen()));
     var card = sheet("<h3>" + esc((v.t || "This video").slice(0, 60)) + "</h3>" +
       '<div class="sh-list">' + (v.a ? '<button type="button" data-sh="creator"><i>👤</i><span>More from ' + esc(v.a) + "</span></button>" : "") +
+      (canShareVid ? '<button type="button" data-sh="sharevid"><i>📤</i><span>Share a video that helped you</span></button>' : "") +
       '<button type="button" data-sh="report"><i>🚩</i><span>Report video</span></button></div>' +
       '<div class="mbtns"><button type="button" data-sh="x">Cancel</button></div>');
-    card.addEventListener("click", function (e) { var b = e.target.closest("[data-sh]"); if (!b) return; var k = b.dataset.sh; if (k === "x") return closeModal(); if (k === "creator") return openCreator(v); if (k === "report") return openReport(v); });
+    card.addEventListener("click", function (e) { var b = e.target.closest("[data-sh]"); if (!b) return; var k = b.dataset.sh; if (k === "x") return closeModal(); if (k === "creator") return openCreator(v); if (k === "sharevid") { closeModal(); return openGetInvolved("sharevid"); } if (k === "report") return openReport(v); });
   }
   var RP_REASONS = [["misleading", "Not Bible-based / misleading"], ["ai", "AI-generated or fake"], ["family", "Not family-safe"], ["hate", "Hateful or harassing"], ["spam", "Spam or clickbait"], ["broken", "Video won't play"], ["other", "Something else"]];
   function openReport(v) {
@@ -5753,25 +5795,42 @@
             cbs[id] = resolve;
             try { window.JRPlayBillingNative.restorePurchases(id); } catch (e) { delete cbs[id]; resolve({ ok: false, active: false, products: [] }); }
           });
+        },
+        openSubscriptions: function () {
+          try {
+            if (window.JRPlayBillingNative && typeof window.JRPlayBillingNative.openSubscriptions === "function") {
+              window.JRPlayBillingNative.openSubscriptions();
+              return true;
+            }
+          } catch (e) {}
+          window.open("https://play.google.com/store/account/subscriptions", "_blank", "noopener,noreferrer");
+          return false;
         }
       };
     }
   })();
 
-  var PIF_INAPP = [
-    { id: "jr_gift_299", price: "$2.99", label: "Spark Gift" },
-    { id: "jr_gift_999", price: "$9.99", label: "Friend Gift" },
-    { id: "jr_gift_2499", price: "$24.99", label: "Family Gift" },
-    { id: "jr_gift_9999", price: "$99.99", label: "Church Gift" },
-    { id: "jr_gift_24999", price: "$249.99", label: "Mission Gift" },
-    { id: "jr_gift_99999", price: "$999.99", label: "Kingdom Gift" }
-  ];
+  /* Google Play Billing tiers (localized prices come ONLY from Play ProductDetails — never hardcoded) */
   var PIF_SUBS = [
-    { id: "jr_supporter_299", price: "$2.99/mo", label: "Supporter" },
-    { id: "jr_supporter_999", price: "$9.99/mo", label: "Builder" },
-    { id: "jr_supporter_2499", price: "$24.99/mo", label: "Partner" },
-    { id: "jr_supporter_9999", price: "$99.99/mo", label: "Church Partner" },
-    { id: "jr_supporter_99999", price: "$999.99/mo", label: "Kingdom Partner" }
+    { id: "jr_sup_199", label: "Kingdom Friend", verse: 'John 15:15 "I have called you friends"', desc: "Keep every Reel, song and Amen free for the next person.", featured: true },
+    { id: "jr_sup_999", label: "Kingdom Sower", verse: 'Mark 4:14 "The sower sows the word"', desc: "Plant the Word in new feeds through ads.", featured: true, popular: true },
+    { id: "jr_sup_2499", label: "Cheerful Giver", verse: '2 Corinthians 9:7 "God loves a cheerful giver"', desc: "Give with joy so people find Jesus who'd never search for Him.", featured: true },
+    { id: "jr_sup_4999", label: "Kingdom Fisher", verse: 'Matthew 4:19 "I will make you fishers of men"', desc: "Cast the net wider with ads that bring new people in." },
+    { id: "jr_sup_9999", label: "Harvest Worker", verse: 'Matthew 9:37 "The harvest is plentiful, but the laborers are few"', desc: "Help build new ways to share Jesus on JesusReels." },
+    { id: "jr_sup_24999", label: "Kingdom Shepherd", verse: 'John 21:16 "Tend my sheep"', desc: "Keep Live Church and prayer open for the hurting and lost." },
+    { id: "jr_sup_49999", label: "Kingdom Messenger", verse: 'Romans 10:15 "How beautiful are the feet of those who bring good news"', desc: "Carry the Gospel to new nations through ads and new features." },
+    { id: "jr_sup_99999", label: "KINGDOM HEAVEN SENT", verse: 'John 20:21 "As the Father has sent me, I also send you"', desc: "Sent with Jesus to reach the whole world, one Reel at a time." }
+  ];
+  var PIF_INAPP = [
+    { id: "jr_pif_199", label: "Seed Gift", featured: true },
+    { id: "jr_pif_499", label: "Blessing Gift" },
+    { id: "jr_pif_999", label: "Encourager Gift", featured: true, popular: true },
+    { id: "jr_pif_2499", label: "Builder Gift", featured: true },
+    { id: "jr_pif_4999", label: "Kingdom Gift" },
+    { id: "jr_pif_9999", label: "Mission Gift" },
+    { id: "jr_pif_24999", label: "Founding Gift" },
+    { id: "jr_pif_49999", label: "Legacy Gift" },
+    { id: "jr_pif_99999", label: "Vision Gift" }
   ];
   var pifPriceCache = {};
 
@@ -5799,7 +5858,8 @@
       '</div>';
   }
 
-  function openPayItForwardModal() {
+  function openPayItForwardModal() { return openGetInvolved("support"); }
+  function _legacyOpenPayItForwardModalUnused() {
     if (P && (P.kids || isTeen())) return;
     if (!hasPlayBilling()) { toast("Available in the Google Play app 💛"); return; }
     var mode = "inapp";
@@ -5898,11 +5958,27 @@
     if (!s || s.day !== d) s = { day: d, shown: 0, cursor: (s && typeof s.cursor === "number") ? s.cursor : 0 };
     return s;
   }
+  var GI_SUP_DISMISS_KEY = "jr_sup_dismiss_until";
+  function giSupportSuppressed() {
+    try { return Date.now() < (Number(LS.get(GI_SUP_DISMISS_KEY, 0)) || 0); } catch (e) { return false; }
+  }
+  function giDismissSupportCards(sl) {
+    LS.set(GI_SUP_DISMISS_KEY, Date.now() + 7 * 86400000);
+    toast("Got it — we won't ask again for a week ✝");
+    if (sl) {
+      var idx = slideIndex(sl);
+      if (idx >= 0 && idx + 1 < PL.items.length) goTo(idx + 1);
+    }
+  }
   function giEligibleCards() {
     if (P && (P.kids || isTeen())) return [];
-    if (hasPlayBilling()) return ["payitforward", "support", "partner", "share", "feedback", "rate"];
-    if (isAndroidDevice()) return ["partner", "share", "feedback", "rate"];
-    return ["partner", "share", "feedback"];
+    if (hasPlayBilling()) {
+      var cards = ["sharevid", "partner", "share", "feedback", "rate"];
+      if (!giSupportSuppressed()) cards.splice(1, 0, "payitforward", "support");
+      return cards;
+    }
+    if (isAndroidDevice()) return ["sharevid", "partner", "share", "feedback", "rate"];
+    return ["sharevid", "partner", "share", "feedback"];
   }
   function insertGiSlides(list) {
     if (!list || !list.length || (P && (P.kids || isTeen()))) return list;
@@ -5976,12 +6052,14 @@
       payitforward: { ico: "💛", title: "Pay It Forward", body: "JesusReels is 100% free & ad-free for everyone. Optionally Pay It Forward through Google Play to help keep it free worldwide.", cta: "💛 Pay It Forward", act: "pif" },
       support: { ico: "✝", title: "Support JesusReels", body: "Every video, song & church service stays 100% free. Become a monthly Supporter through Google Play to help reach more hearts.", cta: "💛 Become a Supporter", act: "sub" },
       partner: { ico: "🤝", title: "Partner with JesusReels", body: "Lead a church, ministry, or Christian channel? Partner with us to share uplifting videos with families worldwide.", cta: "Partner with us", act: "partner" },
+      sharevid: { ico: "📤", title: "Did a video help you this week?", body: "Share a YouTube video, Short, or series that blessed you so it can encourage someone else.", cta: "📤 Share a video", act: "sharevid", where: "Find this anytime in Profile → Share a video" },
       share: { ico: "📤", title: "Share JesusReels", body: "Know someone who needs hope today? Share JesusReels with a friend or family member — always free, no account needed.", cta: "Share JesusReels", act: "share" },
       feedback: { ico: "💬", title: "Help Us Make It Better", body: "Have an idea, spot a bug, or want to share encouragement? Send a quick note directly to the JesusReels team.", cta: "Send feedback", act: "feedback" },
       rate: { ico: "⭐", title: "Enjoying JesusReels?", body: "If JesusReels has blessed you, a quick rating on Google Play helps more people find uplifting Christian videos.", cta: "Rate on Google Play", act: "rate" }
     }[v.gi] || { ico: "💛", title: "Get Involved", body: "Help share the love of Jesus — partner, volunteer, share, or send feedback.", cta: "Open Get Involved", act: "hub" };
     return '<div class="slide vibe gi-slide" data-i="' + i + '" data-gi-card="' + esc(v.gi) + '">' +
       '<div class="gi-scard">' +
+        ((v.gi === "support" || v.gi === "payitforward") ? '<button class="gi-sx" type="button" data-gi-act="dismiss-sup" aria-label="Dismiss support card">✕</button>' : '') +
         '<div class="gi-sico" aria-hidden="true">' + meta.ico + '</div>' +
         '<h2>' + esc(meta.title) + '</h2>' +
         '<p class="gi-sbody">' + esc(meta.body) + '</p>' +
@@ -5989,6 +6067,7 @@
           '<button class="gi-sbtn" type="button" data-gi-act="' + esc(meta.act) + '">' + esc(meta.cta) + '</button>' +
           '<button class="gi-sbtn sec" type="button" data-gi-act="hub">All ways to help</button>' +
         '</div>' +
+        (meta.where ? '<p class="gi-swhere">' + esc(meta.where) + '</p>' : '') +
         '<p class="gi-snote">All videos stay 100% free &amp; ad-free</p>' +
         '<p class="hint">↑ Swipe up to keep watching Reels</p>' +
       '</div></div>';
@@ -5997,10 +6076,11 @@
     var b = e.target.closest && e.target.closest("[data-gi-act]");
     if (!b) return;
     var act = b.dataset.giAct;
+    if (act === "dismiss-sup") { giDismissSupportCards(b.closest(".slide")); return; }
     if (act === "share") giShareApp();
+    else if (act === "sharevid") openGetInvolved("sharevid");
     else if (act === "rate") giOpenRate();
-    else if (act === "sub") giPurchaseSku("jr_supporter_monthly", "subs");
-    else if (act === "pif") giPurchaseSku("jr_pay_it_forward", "inapp");
+    else if (act === "sub" || act === "pif") openGetInvolved("support");
     else if (act === "partner") openGetInvolved("partner");
     else if (act === "feedback") openGetInvolved("feedback");
     else openGetInvolved("support");
@@ -6011,13 +6091,46 @@
     var tab = initialTab || "support";
     var fbType = "idea";
     var volRole = "suggest";
+    var supMode = "subs";
+    var showMoreTiers = false;
     var nativePlay = hasPlayBilling();
     var showAndroidRate = isAndroidDevice();
     var sup = isSupporter();
+    var pricesLoaded = Object.keys(pifPriceCache).length > 0;
+
+    function loadPlayPrices() {
+      if (!nativePlay || !window.JRPlayBilling || typeof window.JRPlayBilling.queryProducts !== "function") return;
+      window.JRPlayBilling.queryProducts().then(function (r) {
+        if (r && r.ok && Array.isArray(r.products)) {
+          r.products.forEach(function (p) { if (p && p.id && p.price) pifPriceCache[p.id] = p.price; });
+        }
+        pricesLoaded = true;
+        if (!$("#modal").classList.contains("hidden") && tab === "support") draw();
+      }).catch(function () { pricesLoaded = true; });
+    }
+    if (nativePlay && !pricesLoaded) loadPlayPrices();
+
+    function tierBtnHtml(item, type) {
+      var locPrice = pifPriceCache[item.id] || (pricesLoaded ? "Price in Play" : "Loading…");
+      var priceText = esc(locPrice) + (type === "subs" && pifPriceCache[item.id] && !/\//.test(pifPriceCache[item.id]) ? '/mo' : '');
+      if (type === "subs") {
+        return '<button class="gi-tier gi-tier-sub' + (item.popular ? ' pop' : '') + '" type="button" data-gi-sku="' + esc(item.id) + '" data-gi-type="subs">' +
+          '<div class="gi-t-top"><span class="gi-t-name">' + esc(item.label) + (item.popular ? ' <em class="gi-pop-inline">Most chosen</em>' : '') + '</span><span class="gi-t-price">' + priceText + '</span></div>' +
+          (item.verse ? '<div class="gi-t-verse">' + esc(item.verse) + '</div>' : '') +
+          (item.desc ? '<div class="gi-t-desc">' + esc(item.desc) + '</div>' : '') +
+        '</button>';
+      }
+      return '<button class="gi-tier' + (item.popular ? ' pop' : '') + '" type="button" data-gi-sku="' + esc(item.id) + '" data-gi-type="' + esc(type) + '">' +
+        (item.popular ? '<span class="gi-pop-tag">Most chosen</span>' : '') +
+        '<span class="gi-t-name">' + esc(item.label) + '</span>' +
+        '<span class="gi-t-price">' + priceText + '</span>' +
+      '</button>';
+    }
 
     function draw() {
       var tabsHtml =
         '<div class="gi-tabs" role="tablist">' +
+          '<button type="button" role="tab" data-gi-tab="sharevid" class="' + (tab === "sharevid" ? "on" : "") + '">📤 Share Video</button>' +
           '<button type="button" role="tab" data-gi-tab="support" class="' + (tab === "support" ? "on" : "") + '">💛 Support</button>' +
           '<button type="button" role="tab" data-gi-tab="partner" class="' + (tab === "partner" ? "on" : "") + '">🤝 Partner</button>' +
           '<button type="button" role="tab" data-gi-tab="volunteer" class="' + (tab === "volunteer" ? "on" : "") + '">🙌 Give Time</button>' +
@@ -6025,20 +6138,47 @@
         '</div>';
 
       var bodyHtml = "";
-      if (tab === "support") {
+      if (tab === "sharevid") {
+        bodyHtml =
+          '<div class="gi-card">' +
+            '<h4>📤 Share a video that helped you</h4>' +
+            '<p>Paste a YouTube video, Short, or playlist/series link that encouraged your faith. Trusted Christian channels go live right away; others are reviewed quickly.</p>' +
+            '<form id="giShareForm" class="gi-form" novalidate>' +
+              '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
+              '<label><span>YouTube link (Short, video, or playlist) *</span><input name="url" type="url" maxlength="320" required placeholder="https://youtube.com/shorts/... or watch?v=..."></label>' +
+              '<label><span>One line on why it helped you *</span><input name="note" type="text" maxlength="140" required placeholder="e.g. Reminded me God is close in hard seasons"></label>' +
+              '<label><span>First name or initial (optional)</span><input name="name" type="text" maxlength="24" placeholder="e.g. Sarah or M."></label>' +
+              '<button class="gi-primary" type="submit">📤 Share with JesusReels</button>' +
+              '<div id="giShareMsg" class="gi-sv-msg" role="status"></div>' +
+            '</form>' +
+            '<p class="gi-sv-find">Find this anytime in Profile → Share a video, or any Reel&apos;s ⋯ More menu.</p>' +
+          '</div>';
+      } else if (tab === "support") {
+        var list = supMode === "subs" ? PIF_SUBS : PIF_INAPP;
+        var primaryTiers = list.filter(function (x) { return x.featured; });
+        var extraTiers = list.filter(function (x) { return !x.featured; });
+
         var supportBlock = nativePlay
           ? '<div class="gi-card">' +
-              '<h4>💛 Support JesusReels' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
-              '<p>All videos, music, Bible &amp; church services stay 100% free &amp; ad-free for everyone. Optionally support the mission right through Google Play:</p>' +
-              '<div class="gi-btn-col">' +
-                '<button class="gi-primary" type="button" data-gi-buy="sub">💛 Support JesusReels · Monthly Supporter</button>' +
-                '<button class="gi-secondary" type="button" data-gi-buy="pif">🎁 Pay It Forward · One-Time Gift</button>' +
+              '<h4>💛 Help us cast a wider net.' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
+              '<p>Your support reaches new people and builds what&apos;s next. Every supporter gets the same thanks, and everything stays free.</p>' +
+              '<p class="gi-perks">Same appreciation at every level · 💛 Supporter badge · Zero paywalls, ever.</p>' +
+              '<div class="gi-chips">' +
+                '<button type="button" class="gi-chip' + (supMode === "subs" ? " on" : "") + '" data-gi-supmode="subs">Monthly Supporter</button>' +
+                '<button type="button" class="gi-chip' + (supMode === "inapp" ? " on" : "") + '" data-gi-supmode="inapp">Pay It Forward (One-Time)</button>' +
               '</div>' +
-              '<div class="gi-inline-links"><button class="gi-linkbtn" type="button" data-gi-buy="restore">Restore Google Play purchases</button></div>' +
+              '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers') + '">' + primaryTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' +
+              '<button class="gi-more-btn" type="button" data-gi-moretiers="1" aria-expanded="' + (showMoreTiers ? "true" : "false") + '">' + (showMoreTiers ? 'Hide extra levels ▲' : 'Want to give more? ▼') + '</button>' +
+              (showMoreTiers ? '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers gi-tiers-extra') + '">' + extraTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' : '') +
+              '<div class="gi-inline-links">' +
+                '<button class="gi-linkbtn" type="button" data-gi-buy="manage">Manage / Cancel subscription</button>' +
+                '<span class="gi-dot">·</span>' +
+                '<button class="gi-linkbtn" type="button" data-gi-buy="restore">Restore purchases</button>' +
+              '</div>' +
             '</div>'
           : '<div class="gi-card">' +
-              '<h4>💛 Support JesusReels in our Android App</h4>' +
-              '<p>All videos stay 100% free &amp; ad-free for everyone. Optional monthly Support JesusReels &amp; Pay It Forward options are available exclusively through Google Play inside our Android app.</p>' +
+              '<h4>💛 Help us cast a wider net.</h4>' +
+              '<p>Your support reaches new people and builds what&apos;s next. Every supporter gets the same thanks, and everything stays free. Optional Monthly Supporter &amp; Pay It Forward levels are available exclusively through Google Play inside our Android app.</p>' +
               '<a class="gi-primary gi-a" href="' + PLAY_STORE_URL + '" target="_blank" rel="noopener noreferrer">Get JesusReels on Google Play ↗</a>' +
             '</div>';
 
@@ -6053,7 +6193,7 @@
         var shareBlock =
           '<div class="gi-card">' +
             '<h4>📤 Share JesusReels</h4>' +
-            '<p>Can&apos;t give money? Sharing JesusReels with one friend or church group is a huge help.</p>' +
+            '<p>Can&apos;t give financially? Sharing JesusReels with one friend or church group is a huge help.</p>' +
             '<button class="gi-secondary" type="button" data-gi-share="1">Share jesusreels.com/app/</button>' +
           '</div>';
 
@@ -6068,45 +6208,42 @@
               '<label><span>Your name *</span><input name="name" type="text" maxlength="80" required placeholder="Pastor / Leader / Creator name"></label>' +
               '<label><span>Church, ministry, or channel *</span><input name="org" type="text" maxlength="120" required placeholder="Name or YouTube @handle"></label>' +
               '<label><span>Email *</span><input name="email" type="email" maxlength="120" required placeholder="you@church.org"></label>' +
-              '<label><span>How would you like to partner? *</span><textarea name="message" rows="3" maxlength="600" required placeholder="Live services, sermon series, testimony clips, prayer partnership…"></textarea></label>' +
-              '<button class="gi-primary" type="submit">Send partnership note</button>' +
+              '<label><span>How would you like to partner? *</span><textarea name="message" rows="3" maxlength="600" required placeholder="Feature our church stream, share sermon clips, promote JesusReels…"></textarea></label>' +
+              '<button class="gi-primary" type="submit">Send partnership request</button>' +
             '</form>' +
           '</div>';
       } else if (tab === "volunteer") {
         var roles = [
-          ["suggest", "🎬 Suggest a church or video"],
-          ["curate", "✂️ Help curate clips"],
-          ["translate", "🌐 Help translate (opt-in languages)"],
-          ["pray", "🙏 Pray for the mission"],
-          ["tech", "🛠️ Tech help"]
+          ["suggest", "📹 Suggest great videos"],
+          ["promote", "📣 Promote / Share with church"],
+          ["translate", "🌍 Translation / Subtitles"],
+          ["dev", "💻 Tech / Design / QA"],
+          ["pray", "🙏 Prayer team"]
         ];
         bodyHtml =
           '<div class="gi-card">' +
-            '<h4>🙌 Give Time or Promote</h4>' +
-            '<p>You don&apos;t need to give money to help share the love of Jesus. Pick how you&apos;d like to help:</p>' +
+            '<h4>🙌 Give Time or Help Spread the Word</h4>' +
+            '<p>You don&apos;t need to give money to make an impact. Pick how you&apos;d love to help:</p>' +
             '<div class="gi-chips">' + roles.map(function (r) { return '<button type="button" class="gi-chip' + (volRole === r[0] ? " on" : "") + '" data-gi-role="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>' +
             '<form id="giForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
-              '<label><span>Your name</span><input name="name" type="text" maxlength="80" placeholder="Optional"></label>' +
-              '<label><span>Email (so we can reach back)</span><input name="email" type="email" maxlength="120" placeholder="Optional"></label>' +
-              '<label><span>Note or church / video suggestion</span><textarea name="message" rows="3" maxlength="600" placeholder="Share a link, language, skill, or how you want to help…"></textarea></label>' +
+              '<label><span>Your name *</span><input name="name" type="text" maxlength="80" required placeholder="Your name"></label>' +
+              '<label><span>Email *</span><input name="email" type="email" maxlength="120" required placeholder="you@example.com"></label>' +
+              '<label><span>How would you like to help?</span><textarea name="message" rows="3" maxlength="600" placeholder="Optional note — your church, skills, or availability"></textarea></label>' +
               '<button class="gi-primary" type="submit">Count me in</button>' +
             '</form>' +
-            '<div class="gi-inline-links">' +
-              '<button class="gi-linkbtn" type="button" data-gi-vollink="1">Have a YouTube link ready? Submit a video/channel ›</button>' +
-              '<button class="gi-linkbtn" type="button" data-gi-share="1">📤 Share JesusReels with a friend</button>' +
-            '</div>' +
+            '<div class="gi-inline-links"><button class="gi-linkbtn" type="button" data-gi-tab="sharevid">Or share a YouTube video right now →</button></div>' +
           '</div>';
       } else {
-        var fbs = [["idea", "💡 Idea"], ["bug", "🐛 Bug"], ["praise", "🙏 Praise"]];
+        var fbs = [["idea", "💡 Idea"], ["bug", "🐞 Bug"], ["encouragement", "🙏 Encouragement"]];
         bodyHtml =
           '<div class="gi-card">' +
             '<h4>💬 Direct Feedback</h4>' +
-            '<p>Tell us what you love, what broke, or what would make JesusReels better for you.</p>' +
+            '<p>Tell us what&apos;s working, what&apos;s broken, or what would bless your family most.</p>' +
             '<div class="gi-chips">' + fbs.map(function (f) { return '<button type="button" class="gi-chip' + (fbType === f[0] ? " on" : "") + '" data-gi-fb="' + f[0] + '">' + f[1] + '</button>'; }).join("") + '</div>' +
             '<form id="giForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
-              '<label><span>Message *</span><textarea name="message" rows="4" maxlength="600" required placeholder="Share your idea, bug, or encouragement…"></textarea></label>' +
+              '<label><span>Your message *</span><textarea name="message" rows="4" maxlength="600" required placeholder="Write your idea, bug report, or note…"></textarea></label>' +
               '<label><span>Email (optional)</span><input name="email" type="email" maxlength="120" placeholder="Optional, if you want a reply"></label>' +
               '<button class="gi-primary" type="submit">Send feedback</button>' +
             '</form>' +
@@ -6127,22 +6264,73 @@
         if (ev.target.closest("[data-gi-close]")) { closeModal(); return; }
         var tb = ev.target.closest("[data-gi-tab]");
         if (tb) { tab = tb.dataset.giTab; draw(); return; }
+        var sm = ev.target.closest("[data-gi-supmode]");
+        if (sm) { supMode = sm.dataset.giSupmode; showMoreTiers = false; draw(); return; }
+        if (ev.target.closest("[data-gi-moretiers]")) { showMoreTiers = !showMoreTiers; draw(); return; }
+        var skuBtn = ev.target.closest("[data-gi-sku]");
+        if (skuBtn) { giPurchaseSku(skuBtn.dataset.giSku, skuBtn.dataset.giType || "subs"); return; }
         var rl = ev.target.closest("[data-gi-role]");
         if (rl) { volRole = rl.dataset.giRole; draw(); return; }
         var fb = ev.target.closest("[data-gi-fb]");
         if (fb) { fbType = fb.dataset.giFb; draw(); return; }
         if (ev.target.closest("[data-gi-share]")) { giShareApp(); return; }
         if (ev.target.closest("[data-gi-rate]")) { giOpenRate(); return; }
-        if (ev.target.closest("[data-gi-vollink]")) { closeModal(); openVolunteerModal("video"); return; }
         var by = ev.target.closest("[data-gi-buy]");
         if (by) {
           var k = by.dataset.giBuy;
-          if (k === "sub") giPurchaseSku("jr_supporter_monthly", "subs");
-          else if (k === "pif") giPurchaseSku("jr_pay_it_forward", "inapp");
-          else restorePayItForward();
+          if (k === "manage") {
+            if (window.JRPlayBilling && typeof window.JRPlayBilling.openSubscriptions === "function") window.JRPlayBilling.openSubscriptions();
+            else window.open("https://play.google.com/store/account/subscriptions", "_blank", "noopener,noreferrer");
+          } else {
+            restorePayItForward();
+          }
           return;
         }
       };
+
+      var svForm = card.querySelector("#giShareForm");
+      if (svForm) {
+        svForm.onsubmit = function (ev) {
+          ev.preventDefault();
+          var fd = new FormData(svForm);
+          var urlVal = String(fd.get("url") || "").trim();
+          var noteVal = String(fd.get("note") || "").trim();
+          var nameVal = String(fd.get("name") || "").trim();
+          var msgEl = card.querySelector("#giShareMsg");
+          if (!urlVal || noteVal.length < 3) {
+            if (msgEl) msgEl.textContent = "Please paste a YouTube link and write a short line on why it helped.";
+            return;
+          }
+          var btn = svForm.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; btn.textContent = "Checking video…"; }
+          if (msgEl) msgEl.textContent = "";
+          fetch(API + "share/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              did: DID,
+              url: urlVal,
+              note: noteVal,
+              name: nameVal,
+              hp: String(fd.get("hp") || "")
+            })
+          }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (res) {
+            if (res && res.ok) {
+              toast(res.message || "💛 Thank you for sharing!");
+              svForm.reset();
+              if (msgEl) { msgEl.className = "gi-sv-msg ok"; msgEl.textContent = res.message || "💛 Thank you for sharing!"; }
+            } else {
+              var m = (res && res.message) || "Thanks! This one isn't a fit for JesusReels";
+              if (msgEl) { msgEl.className = "gi-sv-msg"; msgEl.textContent = m; }
+              toast(m);
+            }
+          }).catch(function () {
+            if (msgEl) { msgEl.className = "gi-sv-msg"; msgEl.textContent = "Connection error — please try again."; }
+          }).finally(function () {
+            if (btn) { btn.disabled = false; btn.textContent = "📤 Share with JesusReels"; }
+          });
+        };
+      }
 
       var form = card.querySelector("#giForm");
       if (form) {
@@ -6150,45 +6338,42 @@
           ev.preventDefault();
           var fd = new FormData(form);
           var payload = {
-            kind: tab === "partner" ? "partner" : tab === "volunteer" ? "volunteer" : "feedback",
+            kind: tab,
             name: String(fd.get("name") || "").trim(),
             org: String(fd.get("org") || "").trim(),
             email: String(fd.get("email") || "").trim(),
             message: String(fd.get("message") || "").trim(),
-            role: tab === "volunteer" ? volRole : "",
-            fbType: tab === "feedback" ? fbType : "",
+            role: volRole,
+            fbType: fbType,
             hp: String(fd.get("hp") || ""),
             version: BUILD
           };
-          if (payload.kind === "partner" && (!payload.name || !payload.org || !payload.email || !payload.message)) {
-            toast("Please fill in name, ministry, email & message"); return;
-          }
-          if (payload.kind === "feedback" && !payload.message) {
-            toast("Please write a short message first"); return;
-          }
+          if (tab === "partner" && (!payload.name || !payload.org || !payload.email || !payload.message)) { toast("Please fill in all fields"); return; }
+          if (tab === "volunteer" && (!payload.name || !payload.email)) { toast("Please enter your name and email"); return; }
+          if (tab === "feedback" && !payload.message) { toast("Please write your message first"); return; }
           var btn = form.querySelector('button[type="submit"]');
           if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
-          fetch(API + "involve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-            .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
-            .then(function (r) {
-              if (r && r.ok) {
-                toast(payload.kind === "partner" ? "🤝 Partnership note sent — thank you!" : payload.kind === "volunteer" ? "🙌 Thank you for stepping up!" : "💬 Feedback sent — thank you!");
-                closeModal();
-              } else {
-                if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
-                toast((r && r.message) || "Couldn't send right now — please try again");
-              }
-            })
-            .catch(function () {
+          fetch(API + "involve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (res) {
+            if (res && res.ok) {
+              toast("💛 Received! Thank you for reaching out.");
+              closeModal();
+            } else {
+              toast((res && res.message) || "Please check your details and try again");
               if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
-              toast("Couldn't send — check connection");
-            });
+            }
+          }).catch(function () {
+            toast("Connection error — please try again");
+            if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
+          });
         };
       }
     }
     draw();
   }
-
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },

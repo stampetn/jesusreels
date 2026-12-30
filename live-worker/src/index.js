@@ -556,6 +556,92 @@ export default {
         const r = await call(watchStub(env), "/involve/list", {});
         return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
       }
+      /* TA-137: Viewer-shared YouTube videos (Shorts, videos, playlists/series) + admin pending queue */
+      if (op === "share/submit" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        const sb = await readJson(req, 3072);
+        if (!sb || typeof sb !== "object") return json({ ok: false, error: "bad_request" }, 400, h);
+        if (sb.hp) return json({ ok: true, status: "pending", message: "💛 Thank you for sharing!" }, 200, h);
+        const did = String(sb.did || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || ip;
+        if (tooFast("vs|" + did, 5, 600000) || tooFast("vsd|" + did, 15, 86400000) || tooFast("vsip|" + ip, 8, 600000)) {
+          return json({ ok: false, error: "slow_down", message: "Please wait a moment before sharing another video." }, 429, h);
+        }
+        const rawUrl = String(sb.url || "").trim().slice(0, 320);
+        const note = String(sb.note || "").trim().slice(0, 140);
+        const name = String(sb.name || "").trim().slice(0, 24);
+        if (!rawUrl || note.length < 3) {
+          return json({ ok: false, error: "missing_fields", message: "Please paste a YouTube link and write a short line on why it helped." }, 400, h);
+        }
+        /* Parse YouTube Shorts, video, or playlist/series URL */
+        let uObj = null;
+        try { uObj = new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : ("https://" + rawUrl)); } catch {}
+        const host = uObj ? uObj.hostname.toLowerCase().replace(/^www\./, "") : "";
+        const isYt = host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be" || host === "music.youtube.com";
+        if (!uObj || !isYt) {
+          return json({ ok: false, error: "not_youtube", message: "Please paste a valid YouTube video, Short, or playlist link." }, 400, h);
+        }
+        let vidId = "", listId = "";
+        if (host === "youtu.be") {
+          const m = uObj.pathname.match(/^\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+          if (m) vidId = m[1];
+        } else {
+          const vParam = uObj.searchParams.get("v") || "";
+          if (/^[A-Za-z0-9_-]{11}$/.test(vParam)) vidId = vParam;
+          else {
+            const pm = uObj.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+            if (pm) vidId = pm[1];
+          }
+        }
+        const lp = uObj.searchParams.get("list") || "";
+        if (/^[A-Za-z0-9_-]{12,64}$/.test(lp)) listId = lp;
+        const kind = (!vidId && listId) ? "playlist" : "video";
+        if (!vidId && !listId) {
+          return json({ ok: false, error: "not_youtube", message: "Could not find a YouTube video or playlist ID in that link." }, 400, h);
+        }
+        const canonicalUrl = kind === "playlist"
+          ? ("https://www.youtube.com/playlist?list=" + encodeURIComponent(listId))
+          : ("https://www.youtube.com/watch?v=" + encodeURIComponent(vidId));
+        /* YouTube oEmbed check: must return HTTP 200 and be embeddable */
+        let oe = null;
+        try {
+          const oeRes = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(canonicalUrl) + "&format=json", {
+            headers: { "User-Agent": "Mozilla/5.0 JesusReels" }
+          });
+          if (oeRes.ok) oe = await oeRes.json();
+        } catch {}
+        if (!oe || !oe.title || !oe.html || !/<iframe\b/i.test(String(oe.html))) {
+          return json({ ok: false, error: "not_a_fit", message: "Thanks! This one isn't a fit for JesusReels" }, 200, h);
+        }
+        const title = String(oe.title || "").trim().slice(0, 160);
+        const author = String(oe.author_name || "").trim().slice(0, 100);
+        const authorUrl = String(oe.author_url || "").trim().slice(0, 220);
+        const thumb = String(oe.thumbnail_url || "").trim().slice(0, 260);
+        /* English-only check: reject non-Latin scripts and clearly non-English titles */
+        const NON_LATIN_RE = /[\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+        const NON_EN_WORDS_RE = /\b(dios|jesucristo|oraci[oó]n|predicaci[oó]n|iglesia|alabanza|cristiana|evang[eé]lica|milagro|salmo|deus|ora[cç][aã]o|louvor|igreja|prega[cç][aã]o|esp[ií]rito|pri[eè]re|[eé]glise|dieu|j[eé]sus[- ]christ|panginoon|diyos|panalangin|papuri|simbahan|tuhan|doa|gereja|khotbah|gebet|kirche|predigt)\b/i;
+        if (NON_LATIN_RE.test(title) || NON_LATIN_RE.test(author) || NON_EN_WORDS_RE.test(title)) {
+          return json({ ok: false, error: "not_a_fit", message: "Thanks! This one isn't a fit for JesusReels" }, 200, h);
+        }
+        const country = String((req.cf && req.cf.country) || "XX").toUpperCase().slice(0, 4);
+        const r = await call(watchStub(env), "/share/submit", {
+          kind, vidId, listId, url: canonicalUrl, title, author, authorUrl, thumb, note, name, country
+        });
+        return json(r.j, r.status, h);
+      }
+      if (op === "share/pending" && req.method === "GET") {
+        if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        const r = await call(watchStub(env), "/share/pending", {});
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
+      }
+      if ((op === "share/approve" || op === "share/skip") && req.method === "POST") {
+        if (!env.ADMIN_TOKEN) return json({ ok: false, error: "admin_disabled" }, 503, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        if (!isAdminReq(req, env)) return json({ ok: false, error: "unauthorized" }, 401, Object.assign({}, h, { "Cache-Control": "no-store" }));
+        const ab = await readJson(req, 1024);
+        if (!ab || typeof ab !== "object" || !ab.id) return json({ ok: false, error: "bad_id" }, 400, h);
+        const r = await call(watchStub(env), "/" + op, { id: String(ab.id).trim().slice(0, 40) });
+        return json(r.j, r.status, Object.assign({}, h, { "Cache-Control": "no-store", "Vary": "Authorization" }));
+      }
       if (op === "volunteer/queue" && req.method === "GET") {
         const adm = isAdminReq(req, env);   /* TA-50: names/notes/reasons only with Bearer ADMIN_TOKEN; public gets counts + sanitized items */
         const r = await call(watchStub(env), "/volunteer/queue", { admin: adm });

@@ -1,4 +1,4 @@
-import { isBlockedNonChristian } from "./ingest.js";
+import { isBlockedNonChristian, christianContentGate, BLOCKED_VOL_RE, AI_SLOP_RE } from "./ingest.js";
 import { publicLearned } from "./intellearn.js";   /* TA-85 */
 import { AI_MUSIC_RE } from "./ingest.js";
 /**
@@ -16,7 +16,7 @@ import { isAttackVideoObj, isAttackOrDramaVideo } from "./attack.js";
 import { communityDoOp } from "./community.js";   /* TA-66 */   /* TA-55: no attack / callout / drama videos */
 import * as C from "./core.js";
 import { SYNONYMS as SYN, edit1 as edit1s, norm as normS2 } from "./ingest.js";
-import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA } from "./searchlive.js";
+import { planFor, PLANS, fuzzyEq, lev, distinctWords, SENSATIONAL_EXTRA, OFFICIAL_MUSIC_CH } from "./searchlive.js";
 import { SENSATIONAL_RE } from "./ingest.js";
 const STOP = new Set(["the", "a", "an", "of", "and", "to", "in", "on", "for", "video", "videos"]);
 import { CARTOONS, CARTOON_OFFICIAL } from "./cartoons.js";
@@ -244,7 +244,7 @@ export class WatchHub {
   async counts() { const m = {}; for (const [k, c] of await this.ctx.storage.list({ prefix: "rx:" })) m[k.slice(3)] = c; return m; }
   pub(v, cnt) {
     return { pinned: !!v.pinned, channel: v.channel || "main", story: v.story || null, lesson: v.lesson || null, id: v.id, provider: v.provider, vidId: v.vidId, url: v.url, title: v.title, author: v.author, handle: v.handle, authorUrl: v.authorUrl, thumb: v.thumb,
-      verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedBy: v.src === "community" ? v.nick : null, ts: v.approvedAt || v.ts };
+      verse: v.verse || { vid: THEME_VERSE[v.theme] || "jn316" }, quiz: v.quiz || null, theme: v.theme || null, reaction: v.reaction || fallbackReaction(v), rx: cnt || { amen: 0, pray: 0, bless: 0, heart: 0 }, caption: v.caption || null, sharedByViewer: !!(v.sharedByViewer || v.src === "viewer"), sharedBy: (v.sharedByViewer || v.src === "viewer") ? (v.sharedBy || "") : (v.src === "community" ? v.nick : null), sharedNote: v.sharedNote || null, sharedAt: v.sharedAt || null, weeklyHelpful: !!v.weeklyHelpful, ts: v.approvedAt || v.ts };
   }
   /* TA-20: rolling community engagement for Daily (24h) / Weekly (7d) Trends. Tiny time buckets, self-pruning:
    *   trh:<hourIndex> = { id: [amens, saves, completions] }  (kept 25 h)     trd:<dayIndex> = same per UTC day (kept 8 days)
@@ -416,7 +416,20 @@ export class WatchHub {
       const inFeed = new Set(list.map((v) => v.id)); const tr = await this.trSums();
       const hotOf = (m) => Object.entries(m).filter(([id]) => inFeed.has(id)).map(([id, c]) => [id, c[0] + 2 * c[1] + c[2] + (lq[id] ? lq[id][0] : 0)]).filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
       const hot = hotOf(tr.d), hotw = hotOf(tr.w).filter((id) => !hot.includes(id)).slice(0, 6);
-      return j({ videos: list.map((v) => this.pub(v, cm[v.id])), popular: pop, lq, boosts, taps, hot, hotw });
+      /* TA-137: Weekly "This week's most helpful" pick among viewer-shared Reels (7d window, fallback to highest helped) */
+      let weeklyHelpfulId = null;
+      const viewerVids = list.filter((v) => v && (v.sharedByViewer || v.src === "viewer"));
+      if (viewerVids.length) {
+        const weekAgo = now() - 7 * 86400000;
+        const hlpMap = {};
+        for (const [k, c] of await st.list({ prefix: "hlp:" })) hlpMap[k.slice(4)] = (c && c.n) || 0;
+        const scoreOf = (v) => (hlpMap[v.id] || 0);
+        const recent = viewerVids.filter((v) => (v.sharedAt || v.approvedAt || v.ts || 0) >= weekAgo);
+        const pool = recent.length ? recent : viewerVids;
+        pool.sort((a, b) => (scoreOf(b) - scoreOf(a)) || ((b.sharedAt || b.approvedAt || 0) - (a.sharedAt || a.approvedAt || 0)));
+        if (pool[0]) weeklyHelpfulId = pool[0].id;
+      }
+      return j({ videos: list.map((v) => { const p = this.pub(v, cm[v.id]); if (weeklyHelpfulId && p.id === weeklyHelpfulId) p.weeklyHelpful = true; return p; }), popular: pop, lq, boosts, taps, hot, hotw, weeklyHelpfulId });
     }
     if (op === "trends/get") {   /* TA-20: raw rolling sums + Reel metadata; ranking lives in series.js handleTrendsApi */
       const tr = await this.trSums();
@@ -673,6 +686,162 @@ export class WatchHub {
     if (op === "involve/list") {
       const list = (await st.get("gi:submissions")) || [];
       return j({ ok: true, count: list.length, submissions: list });
+    }
+    /* TA-137: Viewer-shared videos (auto-live for trusted channels, pending queue for others, admin approve/skip) */
+    if (op === "share/submit") {
+      const kind = b.kind === "playlist" ? "playlist" : "video";
+      const vidId = str(b.vidId || "", 20);
+      const listId = str(b.listId || "", 64);
+      const url = str(b.url || "", 260);
+      const title = str(b.title || "", 160);
+      const author = str(b.author || "", 100);
+      const authorUrl = str(b.authorUrl || "", 220);
+      const thumb = str(b.thumb || "", 260);
+      const note = str(b.note || "", 140);
+      const name = str(b.name || "", 24);
+      const country = str(b.country || "XX", 4);
+      if (!url || !title || !note) return j({ ok: false, error: "missing_fields", message: "Please include a YouTube link and a short line on why it helped." }, 400);
+      if (hasBad(note) || hasBad(name) || hasBad(title)) return j({ ok: false, error: "not_a_fit", message: "Thanks! This one isn't a fit for JesusReels" }, 200);
+      const checkObj = { title, author, handle: authorUrl, desc: note };
+      const hay = title + " " + author + " " + authorUrl + " " + note;
+      if (
+        isAttackVideoObj(checkObj) ||
+        isBlockedNonChristian(checkObj) ||
+        AI_MUSIC_RE.test(hay) ||
+        AI_SLOP_RE.test(hay) ||
+        BLOCKED_VOL_RE.test(hay) ||
+        shortsFarmSpam(title, author) ||
+        christianContentGate(title, note, author).pass !== true
+      ) {
+        return j({ ok: false, error: "not_a_fit", message: "Thanks! This one isn't a fit for JesusReels" }, 200);
+      }
+      /* Check if channel is already trusted (cfg:trusted, TIER1.channels, or OFFICIAL_MUSIC_CH) */
+      const normCh = (s) => String(s || "").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9]+/g, "");
+      const aNorm = normCh(author);
+      const hMatch = String(authorUrl || "").match(/youtube\.com\/(?:@|channel\/|c\/|user\/)([^/?#]+)/i);
+      const hNorm = hMatch ? normCh(hMatch[1]) : "";
+      const trustedList = (await st.get("cfg:trusted")) || [];
+      const inTrusted = trustedList.some((c) => {
+        if (!c) return false;
+        const cn = normCh(c.name), ci = normCh(c.id);
+        return (aNorm && cn && (aNorm === cn || cn.includes(aNorm) || aNorm.includes(cn))) || (hNorm && ci && hNorm === ci);
+      });
+      const inTier1 = (TIER1.channels || []).some((c) => {
+        if (!c) return false;
+        const cn = normCh(c.name), ch = normCh(c.handle), ci = normCh(c.id);
+        return (aNorm && cn && (aNorm === cn || cn.includes(aNorm) || aNorm.includes(cn))) || (hNorm && ((ch && hNorm === ch) || (ci && hNorm === ci)));
+      });
+      const inOfficialMusic = OFFICIAL_MUSIC_CH.test(author) || OFFICIAL_MUSIC_CH.test(authorUrl);
+      const isTrusted = !!(inTrusted || inTier1 || inOfficialMusic);
+
+      /* Dedupe against existing live catalog for single videos */
+      if (kind === "video" && vidId) {
+        const existingId = await st.get("k:youtube:" + vidId);
+        if (existingId) {
+          const ex = await st.get("v:" + existingId);
+          if (ex && ex.status === "approved" && !ex.hidden) {
+            if (!ex.sharedByViewer) {
+              ex.sharedByViewer = true;
+              ex.sharedBy = name || ex.sharedBy || "";
+              ex.sharedNote = note;
+              ex.sharedAt = now();
+              await st.put("v:" + existingId, ex);
+            }
+            return j({ ok: true, status: "live", id: existingId, title: ex.title, author: ex.author, alreadyLive: true, message: "💛 This video is already live on JesusReels — thank you for sharing!" });
+          }
+        }
+      }
+
+      if (kind === "video" && vidId && isTrusted) {
+        const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+        const ts = now();
+        const handle = hMatch ? "@" + hMatch[1] : "";
+        const item = {
+          id, status: "approved", src: "viewer", channel: "main",
+          provider: "youtube", vidId, url: "https://www.youtube.com/watch?v=" + vidId,
+          title, author, handle, authorUrl,
+          thumb: thumb || ("https://i.ytimg.com/vi/" + vidId + "/hqdefault.jpg"),
+          verse: { vid: "jn316" }, theme: "hope",
+          sharedByViewer: true, sharedBy: name, sharedNote: note, sharedAt: ts,
+          ts, approvedAt: ts, country
+        };
+        await st.put("v:" + id, item);
+        await st.put("k:youtube:" + vidId, id);
+        return j({ ok: true, status: "live", id, title, author, trusted: true, message: "💛 Live on JesusReels! Thank you for sharing a video that helped you." });
+      }
+
+      /* Otherwise queue in WatchHub low-write pending list (capped at 250) */
+      const q = (await st.get("share:pending")) || [];
+      const dedupeKey = kind === "playlist" ? ("pl:" + listId) : ("yt:" + vidId);
+      if (q.some((x) => x && x.dedupeKey === dedupeKey)) {
+        return j({ ok: true, status: "pending", duplicate: true, message: "💛 Already in review — thank you for sharing!" });
+      }
+      const entry = {
+        id: "vs_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12),
+        dedupeKey, kind, vidId, listId, url, title, author, authorUrl,
+        thumb: thumb || (vidId ? "https://i.ytimg.com/vi/" + vidId + "/hqdefault.jpg" : ""),
+        note, name, country, trusted: isTrusted, ts: now()
+      };
+      const next = [entry].concat(q).slice(0, 250);
+      await st.put("share:pending", next);
+      return j({ ok: true, status: "pending", id: entry.id, title, author, message: "💛 Thank you! Your video is in review and will appear in Reels once approved." });
+    }
+    if (op === "share/pending") {
+      const q = (await st.get("share:pending")) || [];
+      return j({ ok: true, count: q.length, items: q });
+    }
+    if (op === "share/approve") {
+      const id = str(b.id || "", 40);
+      if (!id) return j({ ok: false, error: "bad_id" }, 400);
+      const q = (await st.get("share:pending")) || [];
+      const idx = q.findIndex((x) => x && x.id === id);
+      if (idx < 0) return j({ ok: false, error: "not_found" }, 404);
+      const entry = q[idx];
+      q.splice(idx, 1);
+      await st.put("share:pending", q);
+      if (entry.kind === "video" && entry.vidId) {
+        const existingId = await st.get("k:youtube:" + entry.vidId);
+        const ts = now();
+        if (existingId) {
+          const ex = await st.get("v:" + existingId);
+          if (ex) {
+            ex.status = "approved"; ex.hidden = false;
+            ex.sharedByViewer = true; ex.sharedBy = entry.name || ex.sharedBy || "";
+            ex.sharedNote = entry.note || ex.sharedNote || ""; ex.sharedAt = ts; ex.approvedAt = ts;
+            await st.put("v:" + existingId, ex);
+            return j({ ok: true, approved: true, id: existingId, kind: "video", title: ex.title });
+          }
+        }
+        const vidKey = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+        const hMatch = String(entry.authorUrl || "").match(/youtube\.com\/(?:@|channel\/|c\/|user\/)([^/?#]+)/i);
+        const item = {
+          id: vidKey, status: "approved", src: "viewer", channel: "main",
+          provider: "youtube", vidId: entry.vidId, url: "https://www.youtube.com/watch?v=" + entry.vidId,
+          title: entry.title, author: entry.author, handle: hMatch ? "@" + hMatch[1] : "", authorUrl: entry.authorUrl || "",
+          thumb: entry.thumb || ("https://i.ytimg.com/vi/" + entry.vidId + "/hqdefault.jpg"),
+          verse: { vid: "jn316" }, theme: "hope",
+          sharedByViewer: true, sharedBy: entry.name || "", sharedNote: entry.note || "", sharedAt: ts,
+          ts, approvedAt: ts, country: entry.country || "XX"
+        };
+        await st.put("v:" + vidKey, item);
+        await st.put("k:youtube:" + entry.vidId, vidKey);
+        return j({ ok: true, approved: true, id: vidKey, kind: "video", title: item.title });
+      }
+      /* Playlist/series approval record */
+      const pls = (await st.get("share:approved_playlists")) || [];
+      const rec = Object.assign({}, entry, { approvedAt: now() });
+      await st.put("share:approved_playlists", [rec].concat(pls).slice(0, 100));
+      return j({ ok: true, approved: true, id: entry.id, kind: "playlist", title: entry.title, listId: entry.listId });
+    }
+    if (op === "share/skip") {
+      const id = str(b.id || "", 40);
+      if (!id) return j({ ok: false, error: "bad_id" }, 400);
+      const q = (await st.get("share:pending")) || [];
+      const idx = q.findIndex((x) => x && x.id === id);
+      if (idx < 0) return j({ ok: false, error: "not_found" }, 404);
+      const removed = q.splice(idx, 1)[0];
+      await st.put("share:pending", q);
+      return j({ ok: true, skipped: true, id, title: removed && removed.title });
     }
     if (op === "volunteer/queue") {
       const q = (await st.get("vol:queue")) || [];
