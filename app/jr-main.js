@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1230h", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1231a", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -557,6 +557,19 @@
           D.dramaLocal[id] = { id: id, title: m.title, channel: m.channel || "CBN Asia", poster: "https://i.ytimg.com/vi/" + m.v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: "Filipino Real-Life Stories", kind: "series_ep", summary: m.summary || "", fullLabel: "Watch Full Episode", lang: "tl" };
         });
         if (D.dramaCats.indexOf("Filipino Real-Life Stories") < 0) D.dramaCats.push("Filipino Real-Life Stories");
+        var tlReels = (FP && Array.isArray(FP.reels)) ? FP.reels : [];
+        D.tlReels = tlReels.filter(function (x) { return x && okV(x.v); }).map(function (x) {
+          return { type: "reel", id: "tl:" + x.v, v: x.v, t: x.t || "", a: x.a || "Filipino Ministry", h: "", theme: "hope", vertical: true, durationSec: x.dur || 0, lang: "tl", ts: Date.now() };
+        });
+        var tlSeries = (FP && Array.isArray(FP.series)) ? FP.series : [];
+        tlSeries.forEach(function (s) {
+          if (!s || !s.id || !Array.isArray(s.episodes) || !s.episodes.length) return;
+          var eps = s.episodes.filter(function (e) { return e && okV(e.v); }).map(function (e, idx) {
+            return { v: e.v, t: e.t || s.title, a: e.a || s.channel || "", start: 0, end: 0, cid: s.id + ":" + idx };
+          });
+          if (!eps.length) return;
+          D.dramaLocal[s.id] = { id: s.id, title: s.title, channel: s.channel || eps[0].a || "Filipino Ministry", poster: "https://i.ytimg.com/vi/" + eps[0].v + "/hqdefault.jpg", count: eps.length, episodes: eps, audience: "adult", dramaMovie: true, category: "Filipino Real-Life Stories", kind: "series_ep", lang: "tl", shelfOnly: true };
+        });
         var base = (FP && FP.music && FP.music.tracks) || [];
         var extra = (FC && FC.music) || [];
         var seenM = {}, tracks = [];
@@ -1215,6 +1228,19 @@
     out.forEach(function (v, i) { fin.push(v); if ((i + 1) % 11 === 0) fin.push({ type: "vibe", id: "vibe-" + i }); });
     if (!(P && P.kids) && (!lane || lane === "foryou")) fin = spreadTogi(fin);
     if (!(P && P.kids) && !isTeen()) fin = spreadDramaMovies(fin);   /* 1225c: sliced movie clips from the same movie never play back-to-back in Dramas or For You */
+    if (tlOptIn() && D.tlReels && D.tlReels.length && !P.kids) {
+      var tlSeen = {}, tlAdd = [];
+      D.tlReels.forEach(function (x) { if (x && !ex[x.id] && !tlSeen[x.v]) { tlSeen[x.v] = 1; tlAdd.push(x); } });
+      if (tlAdd.length) {
+        var enRest = fin.filter(function (x) { return !x || !tlSeen[x.v]; });
+        var mixed = [];
+        for (var ti = 0; ti < tlAdd.length; ti++) {
+          mixed.push(tlAdd[ti]);
+          if (enRest[ti]) mixed.push(enRest[ti]);
+        }
+        fin = mixed.concat(enRest.slice(tlAdd.length));
+      }
+    }
     if (!(P && P.kids) && !isTeen()) fin = insertGiSlides(fin);
     return fin;   /* Build 1225a: For You is the normal algorithm again; Accept Jesus lives in its own top tab */
   }
@@ -2449,7 +2475,7 @@
   function rdDrawBooks(body) {
     var keep = body.querySelector("#bkQ") ? body.querySelector("#bkQ").value : null;
     body.innerHTML = '<div class="bk"><div class="bk-tabs" role="tablist"><button type="button" data-rd="test" data-t="all">All</button><button type="button" data-rd="test" data-t="ot">Old Testament</button><button type="button" data-rd="test" data-t="nt">New Testament</button></div>' +
-      '<input id="bkQ" class="bk-q" type="search" placeholder="Search books (e.g. jn, psa, rom)" autocomplete="off" enterkeyhint="search" aria-label="Search books">' +
+      '<input id="bkQ" class="bk-q" type="search" placeholder="Search books (jn, psa)" autocomplete="off" enterkeyhint="search" aria-label="Search books">' +
       '<div id="bkList" class="bk-list"></div></div>';
     var inp = $("#bkQ"); if (keep != null) inp.value = keep; else inp.value = RD.q || "";
     inp.addEventListener("input", function () { RD.q = inp.value; rdFillBooks(); });
@@ -3262,7 +3288,7 @@
     if (giPill) laneBtns.splice(Math.min(2, laneBtns.length), 0, giPill);
     $("#lanes").innerHTML = laneBtns.join("") +
       '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>' +
-      (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap for English">🇵🇭 Tagalog ✓</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
+      (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap to switch back to English">🇵🇭 Tagalog · Switch to English</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
   }
   (function () { var lb = $("#lanesBar"); if (!lb) return; var tb = document.createElement("button"); tb.type = "button"; tb.id = "lanesToggle"; tb.className = "lanes-toggle"; tb.setAttribute("aria-label", "Show topics"); tb.textContent = "\u2630 Topics";
     tb.addEventListener("click", function () { document.body.classList.remove("lanes-collapsed"); }); lb.appendChild(tb); })();
@@ -3271,8 +3297,8 @@
     if (e.target.closest("[data-rbbrowse]")) { openReelBrowse(); return; }
     if (e.target.closest("[data-tlchip]")) {   /* TA-86 item 2 */
       var on = langPref() !== "tl"; setLangPref(on ? "tl" : "en"); LS.set(langKey() + "_asked", true);
-      renderLanes(); if (!PL.ctx) refreshTail();
-      toast(on ? "🇵🇭 Tagalog & Filipino added for " + P.name : "🌐 Back to English for " + P.name); return;
+      renderLanes(); if (!PL.ctx) render(buildFeed(), 0);
+      toast(on ? "🇵🇭 Tagalog & Filipino on for " + P.name : "🌐 Switched back to English for " + P.name); return;
     }
     var b = e.target.closest(".lane"); if (!b) return;
     var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou" && lane !== AJ_LANE) trainLanes([lane], 2); if (lane === AJ_LANE) AJ.on = true; save();
@@ -4791,7 +4817,10 @@
   /* ---------- JesusReels share / deep links: /app/?v=<id>, /app/?series=<id>&part=N, /app/v/<id>, JRDeepLink.open(id) ---------- */
   var DL = (function () {
     try {
-      var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v"), party = q.get("party");
+      var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v"), party = q.get("party"), langTl = q.get("lang") === "tl";
+      if (langTl) {
+        try { window.__JR_LANG_TL_LINK = true; } catch (eL) {}
+      }
       if (!v) { var m = location.pathname.match(/\/v\/([\w:.-]{4,60})/); if (m) v = m[1]; }
       /* TA-74 (?v=1220a): ?v=<build> cache-busters (e.g. ?v=1219b, ?v=1220a) are NOT shared-video links. Only a real YouTube id
          (11 chars, optionally prefixed replay:/live:/yt:/ms:/vid:/clip: or x:<11>) opens as a deep link; otherwise show Who's watching? so the profile tap unlocks sound. */
@@ -4799,7 +4828,7 @@
       if (v) v = cleanVidId(v);
       if (v && !/^[\w:.-]{4,60}$/.test(v)) v = null;
       if (party && !/^[A-Za-z0-9]{4,12}$/.test(party)) party = null;
-      return party || sid || v ? { party: party ? party.toUpperCase() : null, sid: sid, part: Math.max(1, parseInt(q.get("part") || "1", 10) || 1), v: v } : null;
+      return party || sid || v || langTl ? { party: party ? party.toUpperCase() : null, sid: sid, part: Math.max(1, parseInt(q.get("part") || "1", 10) || 1), v: v, langTl: langTl } : null;
     } catch (e) { return null; }
   })();
   function defaultAdultProfile() {
@@ -4809,6 +4838,12 @@
   }
   function consumeDeepLink() {
     var d = DL; DL = null; if (!d || !P) return false;
+    if (d.langTl && !P.kids) {
+      setLangPref("tl"); LS.set(langKey() + "_asked", true);
+      renderLanes();
+      toast("🇵🇭 Tagalog on · tap Switch to English anytime");
+      if (!d.party && !d.sid && !d.v) { switchTab("reels", true); render(buildFeed(), 0); return true; }
+    }
     if (d.party) {   /* Build 1230a: shared Watch Together invite links (?party=CODE) were dropped here while loading */
       if (P.kids) { cleanPartyUrl(); return false; }
       switchTab("reels", true); render(buildFeed(), 0);
@@ -5007,7 +5042,7 @@
       if (tab === "video") {
         body =
           '<label class="vol-lbl" for="volUrl">YouTube video or church channel URL</label>' +
-          '<input id="volUrl" class="vol-in" type="url" placeholder="https://www.youtube.com/watch?v=... or /@church" autocomplete="off">' +
+          '<input id="volUrl" class="vol-in" type="url" placeholder="Paste a YouTube link" autocomplete="off">' +
           '<label class="vol-lbl" for="volCat">Category</label>' +
           '<select id="volCat" class="vol-sel">' +
             ["Adult", "Teen", "Kids", "Music", "Live Church"].map(function (c) { return '<option value="' + c + '"' + (c === defCat ? " selected" : "") + '>' + c + "</option>"; }).join("") +
@@ -5015,14 +5050,14 @@
           '<label class="vol-lbl" for="volName">Your first name (optional · for "Shared by" credit)</label>' +
           '<input id="volName" class="vol-in" type="text" maxlength="40" value="' + esc(vs.name || "") + '" placeholder="e.g. Mark">' +
           '<label class="vol-lbl" for="volNote">Note (optional)</label>' +
-          '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="Sunday service, testimony, worship song…">';
+          '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="Service, testimony, song…">';
       } else if (tab === "verse") {
         body =
           (curTitle ? '<p class="sub" style="margin:0 0 6px">Current clip: <b>' + esc(curTitle) + "</b></p>" : "") +
           '<label class="vol-lbl" for="volVid">Video ID or URL</label>' +
           '<input id="volVid" class="vol-in" type="text" value="' + esc(curId) + '" placeholder="YouTube ID or link">' +
           '<label class="vol-lbl" for="volRef">Better Bible verse reference</label>' +
-          '<input id="volRef" class="vol-in" type="text" maxlength="60" placeholder="e.g. Psalm 23:1 or Matthew 11:28">' +
+          '<input id="volRef" class="vol-in" type="text" maxlength="60" placeholder="e.g. Psalm 23:1">' +
           '<label class="vol-lbl" for="volNote">Why this verse fits (optional)</label>' +
           '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="Optional note">';
       } else {
@@ -5122,7 +5157,7 @@
       '<input id="acUrl" class="ac-in" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="@yourchurch  or  youtube.com/@pastor">' +
       '<div id="acHint" class="ac-hint"></div>' +
       '<input id="acName" class="ac-in" type="text" maxlength="80" placeholder="Name (optional)">' +
-      '<textarea id="acNote" class="ac-in" rows="2" maxlength="200" placeholder="Why should families watch them? (optional)"></textarea>' +
+      '<textarea id="acNote" class="ac-in" rows="2" maxlength="200" placeholder="Why recommend? (optional)"></textarea>' +
       '<label class="ac-perm" for="acPerm"><input id="acPerm" type="checkbox"><span>I own or represent this channel and give JesusReels permission to share clips on social media with credit.</span></label>' +
       '<div id="acPermBox" class="ac-permbox hidden"><label class="ac-l" for="acContact">Your handle or email for credit (optional)</label><input id="acContact" class="ac-in" type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourhandle or email@church.org"></div>' +
       '<input id="acHp" class="ac-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -5181,7 +5216,7 @@
     var reason = "";
     var card = sheet('<div class="ac-ic">🚩</div><h3>Report this video</h3><p>' + esc((v.t || "").slice(0, 80)) + (v.a ? " · " + esc(v.a) : "") + "</p>" +
       '<div class="rp-list" role="radiogroup">' + RP_REASONS.map(function (r) { return '<button type="button" role="radio" data-rp="' + r[0] + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" +
-      '<textarea id="rpNote" class="ac-in" rows="2" maxlength="240" placeholder="Anything else we should know? (optional)"></textarea>' +
+      '<textarea id="rpNote" class="ac-in" rows="2" maxlength="240" placeholder="Optional details"></textarea>' +
       '<div id="rpMsg" class="ac-msg" role="status"></div>' +
       '<div class="mbtns"><button type="button" data-rpa="x">Cancel</button><button type="button" class="pri" data-rpa="go" disabled>Report</button></div>');
     var go = card.querySelector('[data-rpa="go"]');
@@ -6055,8 +6090,20 @@
     return s;
   }
   var GI_SUP_DISMISS_KEY = "jr_sup_dismiss_until";
+  var GI_SHARE_DISMISS_KEY = "jr_sharecard_dismiss_until";
+  var GI_SHARE_IDX_KEY = "jr_sharecard_idx";
+  var FRIEND_SHARE_CARDS = [
+    { ico: "✨", title: "Swipe into hope", body: "Swipe uplifting faith videos, worship and live church. Free, no sign-up." },
+    { ico: "⛪", title: "Watch live church free", body: "Join real church services live, plus sermons and Bible stories." },
+    { ico: "🎵", title: "Christian music and Reels", body: "Official Christian artists, short faith videos and series. Free to watch." },
+    { ico: "✝", title: "Stories of Jesus that move you", body: "Testimonies, prayer and Bible stories that point people to Jesus." },
+    { ico: "💛", title: "Help us cast a wider net", body: "Share JesusReels so more people can find Jesus. Everything stays free." }
+  ];
   function giSupportSuppressed() {
     try { return Date.now() < (Number(LS.get(GI_SUP_DISMISS_KEY, 0)) || 0); } catch (e) { return false; }
+  }
+  function giShareSuppressed() {
+    try { return Date.now() < (Number(LS.get(GI_SHARE_DISMISS_KEY, 0)) || 0); } catch (e) { return false; }
   }
   function giDismissSupportCards(sl) {
     LS.set(GI_SUP_DISMISS_KEY, Date.now() + 7 * 86400000);
@@ -6066,15 +6113,34 @@
       if (idx >= 0 && idx + 1 < PL.items.length) goTo(idx + 1);
     }
   }
+  function giDismissShareCards(sl) {
+    LS.set(GI_SHARE_DISMISS_KEY, Date.now() + 7 * 86400000);
+    toast("Got it — we won't show share cards for a week ✝");
+    if (sl) {
+      var idx = slideIndex(sl);
+      if (idx >= 0 && idx + 1 < PL.items.length) goTo(idx + 1);
+    }
+  }
+  function giShareFriendCard(cardIdx) {
+    var c = FRIEND_SHARE_CARDS[(cardIdx | 0) % FRIEND_SHARE_CARDS.length] || FRIEND_SHARE_CARDS[0];
+    var title = "JesusReels · " + c.title;
+    if (navigator.share) {
+      navigator.share({ title: title, text: c.body, url: GI_APP_SHARE_URL }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(GI_APP_SHARE_URL).then(function () { toast("Link copied: jesusreels.com/app/ ✝"); }).catch(function () { toast(GI_APP_SHARE_URL); });
+    } else {
+      toast(GI_APP_SHARE_URL);
+    }
+  }
   function giEligibleCards() {
     if (P && (P.kids || isTeen())) return [];
-    if (hasPlayBilling()) {
-      var cards = ["sharevid", "partner", "share", "feedback", "rate"];
-      if (!giSupportSuppressed()) cards.splice(1, 0, "payitforward", "support");
-      return cards;
-    }
-    if (isAndroidDevice()) return ["sharevid", "partner", "share", "feedback", "rate"];
-    return ["sharevid", "partner", "share", "feedback"];
+    var cards = ["sharevid", "partner", "feedback"];
+    if (!giShareSuppressed()) cards.splice(0, 0, "share");
+    if (isAndroidDevice()) cards.push("rate");
+    if (hasPlayBilling() && !giSupportSuppressed()) cards.splice(1, 0, "payitforward", "support");
+    return cards;
   }
   function insertGiSlides(list) {
     if (!list || !list.length || (P && (P.kids || isTeen()))) return list;
@@ -6108,6 +6174,10 @@
     st.shown = Math.min(2, (st.shown | 0) + 1);
     st.cursor = cards.length ? ((st.cursor | 0) + 1) % cards.length : 0;
     LS.set(GI_FEED_KEY, st);
+    if (v.gi === "share") {
+      var nextSi = ((Number(LS.get(GI_SHARE_IDX_KEY, 0)) || 0) + 1) % FRIEND_SHARE_CARDS.length;
+      LS.set(GI_SHARE_IDX_KEY, nextSi);
+    }
   }
   function giShareApp() {
     var title = "JesusReels";
@@ -6144,6 +6214,24 @@
     });
   }
   function giSlideHTML(v, i) {
+    if (v.gi === "share") {
+      var sIdx = (Number(LS.get(GI_SHARE_IDX_KEY, 0)) || 0) % FRIEND_SHARE_CARDS.length;
+      if (v.shareIdx == null) v.shareIdx = sIdx;
+      var sc = FRIEND_SHARE_CARDS[v.shareIdx % FRIEND_SHARE_CARDS.length];
+      return '<div class="slide vibe gi-slide" data-i="' + i + '" data-gi-card="share" data-share-idx="' + (v.shareIdx % FRIEND_SHARE_CARDS.length) + '">' +
+        '<div class="gi-scard">' +
+          '<button class="gi-sx" type="button" data-gi-act="dismiss-share" aria-label="Dismiss share card">✕</button>' +
+          '<div class="gi-sico" aria-hidden="true">' + sc.ico + '</div>' +
+          '<p class="gi-skicker">Send JesusReels to a friend</p>' +
+          '<h2>' + esc(sc.title) + '</h2>' +
+          '<p class="gi-sbody">' + esc(sc.body) + '</p>' +
+          '<div class="gi-sacts">' +
+            '<button class="gi-sbtn gi-sbtn-big" type="button" data-gi-act="share-friend" data-sidx="' + (v.shareIdx % FRIEND_SHARE_CARDS.length) + '">📤 Share JesusReels</button>' +
+          '</div>' +
+          '<p class="gi-snote">jesusreels.com · Always 100% free &amp; ad-free</p>' +
+          '<p class="hint">↑ Swipe up to keep watching Reels</p>' +
+        '</div></div>';
+    }
     var meta = {
       payitforward: { ico: "💛", title: "Pay It Forward", body: "JesusReels is 100% free & ad-free for everyone. Optionally Pay It Forward through Google Play to help keep it free worldwide.", cta: "💛 Pay It Forward", act: "pif" },
       support: { ico: "✝", title: "Support JesusReels", body: "Every video, song & church service stays 100% free. Become a monthly Supporter through Google Play to help reach more hearts.", cta: "💛 Become a Supporter", act: "sub" },
@@ -6173,6 +6261,8 @@
     if (!b) return;
     var act = b.dataset.giAct;
     if (act === "dismiss-sup") { giDismissSupportCards(b.closest(".slide")); return; }
+    if (act === "dismiss-share") { giDismissShareCards(b.closest(".slide")); return; }
+    if (act === "share-friend") { giShareFriendCard(Number(b.dataset.sidx || 0)); return; }
     if (act === "share") giShareApp();
     else if (act === "sharevid") openGetInvolved("sharevid");
     else if (act === "rate") giOpenRate();
@@ -6241,8 +6331,8 @@
             '<p>Paste a YouTube video, Short, or playlist/series link that encouraged your faith. Trusted Christian channels go live right away; others are reviewed quickly.</p>' +
             '<form id="giShareForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
-              '<label><span>YouTube link (Short, video, or playlist) *</span><input name="url" type="url" maxlength="320" required placeholder="https://youtube.com/shorts/... or watch?v=..."></label>' +
-              '<label><span>One line on why it helped you *</span><input name="note" type="text" maxlength="140" required placeholder="e.g. Reminded me God is close in hard seasons"></label>' +
+              '<label><span>YouTube link (Short, video, or playlist) *</span><input name="url" type="url" maxlength="320" required placeholder="Paste a YouTube link"></label>' +
+              '<label><span>One line on why it helped you *</span><input name="note" type="text" maxlength="140" required placeholder="e.g. God met me in a hard time"></label>' +
               '<label><span>First name or initial (optional)</span><input name="name" type="text" maxlength="24" placeholder="e.g. Sarah or M."></label>' +
               '<button class="gi-primary" type="submit">📤 Share with JesusReels</button>' +
               '<div id="giShareMsg" class="gi-sv-msg" role="status"></div>' +
@@ -6301,10 +6391,10 @@
             '<p>For churches, ministries, and Christian creators. Tell us about your ministry below, or email <a class="gi-mail" href="mailto:support@vumda.com">support@vumda.com</a>.</p>' +
             '<form id="giForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
-              '<label><span>Your name *</span><input name="name" type="text" maxlength="80" required placeholder="Pastor / Leader / Creator name"></label>' +
-              '<label><span>Church, ministry, or channel *</span><input name="org" type="text" maxlength="120" required placeholder="Name or YouTube @handle"></label>' +
+              '<label><span>Your name *</span><input name="name" type="text" maxlength="80" required placeholder="Your name"></label>' +
+              '<label><span>Church, ministry, or channel *</span><input name="org" type="text" maxlength="120" required placeholder="Church or @channel"></label>' +
               '<label><span>Email *</span><input name="email" type="email" maxlength="120" required placeholder="you@church.org"></label>' +
-              '<label><span>How would you like to partner? *</span><textarea name="message" rows="3" maxlength="600" required placeholder="Feature our church stream, share sermon clips, promote JesusReels…"></textarea></label>' +
+              '<label><span>How would you like to partner? *</span><textarea name="message" rows="3" maxlength="600" required placeholder="How can we partner?"></textarea></label>' +
               '<button class="gi-primary" type="submit">Send partnership request</button>' +
             '</form>' +
           '</div>';
@@ -6325,7 +6415,7 @@
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
               '<label><span>Your name *</span><input name="name" type="text" maxlength="80" required placeholder="Your name"></label>' +
               '<label><span>Email *</span><input name="email" type="email" maxlength="120" required placeholder="you@example.com"></label>' +
-              '<label><span>How would you like to help?</span><textarea name="message" rows="3" maxlength="600" placeholder="Optional note — your church, skills, or availability"></textarea></label>' +
+              '<label><span>How would you like to help?</span><textarea name="message" rows="3" maxlength="600" placeholder="Optional note or skills"></textarea></label>' +
               '<button class="gi-primary" type="submit">Count me in</button>' +
             '</form>' +
             '<div class="gi-inline-links"><button class="gi-linkbtn" type="button" data-gi-tab="sharevid">Or share a YouTube video right now →</button></div>' +
@@ -6339,8 +6429,8 @@
             '<div class="gi-chips">' + fbs.map(function (f) { return '<button type="button" class="gi-chip' + (fbType === f[0] ? " on" : "") + '" data-gi-fb="' + f[0] + '">' + f[1] + '</button>'; }).join("") + '</div>' +
             '<form id="giForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
-              '<label><span>Your message *</span><textarea name="message" rows="4" maxlength="600" required placeholder="Write your idea, bug report, or note…"></textarea></label>' +
-              '<label><span>Email (optional)</span><input name="email" type="email" maxlength="120" placeholder="Optional, if you want a reply"></label>' +
+              '<label><span>Your message *</span><textarea name="message" rows="4" maxlength="600" required placeholder="Write your idea or note…"></textarea></label>' +
+              '<label><span>Email (optional)</span><input name="email" type="email" maxlength="120" placeholder="Optional email for reply"></label>' +
               '<button class="gi-primary" type="submit">Send feedback</button>' +
             '</form>' +
           '</div>';

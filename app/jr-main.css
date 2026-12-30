@@ -2012,14 +2012,14 @@ body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch
   .gi-sbtn{padding:9px 12px;font-size:13px}
 }
 
-/* ===== Build 1230h: 🙏 This helped me warm gold left-to-right fill (1% per tap, max 100, fixed label, subtle glow when full) ===== */
+/* ===== Build 1231a: 🙏 This helped me warm gold left-to-right fill (1% per tap, max 100, fixed label, subtle glow when full) ===== */
 .helped-btn{position:relative;overflow:hidden;isolation:isolate;background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.35);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);transition:box-shadow .22s ease,border-color .22s ease}
 .helped-btn::before{content:"";position:absolute;inset:0;width:var(--fill,0%);background:linear-gradient(90deg,rgba(245,197,66,.72),rgba(230,158,28,.88));z-index:-1;transition:width .16s ease-out;pointer-events:none}
 .helped-btn.on{border-color:rgba(245,197,66,.7);color:#fff}
 .helped-btn.full{border-color:#ffe082;box-shadow:0 0 14px rgba(245,197,66,.55),0 0 4px rgba(255,224,130,.75) inset}
 @media (prefers-reduced-motion:reduce){.helped-btn,.helped-btn::before{transition:none}}
 
-/* TA-137 (1230h): Viewer-shared Reels tag, Weekly Most Helpful badge, 100% helped share bar, Share Video tab & Support tiers */
+/* TA-137 (1231a): Viewer-shared Reels tag, Weekly Most Helpful badge, 100% helped share bar, Share Video tab & Support tiers */
 .vs-weekly{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;margin-bottom:5px;border-radius:999px;background:linear-gradient(135deg,rgba(255,213,79,.28),rgba(255,160,0,.24));border:1px solid rgba(255,213,79,.55);color:#fff6d6;font-size:11px;font-weight:800;letter-spacing:.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vs-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-bottom:5px;max-width:100%}
 .vs-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,213,79,.18);border:1px solid rgba(255,213,79,.42);color:#ffe89e;font-size:11px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2061,3 +2061,6 @@ body.wp-mode .wp-slide .wp-dock{overflow-y:auto;-webkit-overflow-scrolling:touch
 
 .gi-scard{position:relative}
 .gi-sx{position:absolute;top:6px;right:6px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font-size:18px;font-weight:700;cursor:pointer}
+
+.gi-skicker{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffe082}
+.gi-sbtn-big{width:100%;padding:12px 16px;font-size:14px;font-weight:800}
