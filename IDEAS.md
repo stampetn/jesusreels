@@ -16,3 +16,6 @@ Ideas: (1) feature their own church and sermons, then tell them "your sermon is 
 
 ## Optional sign-in (Dec 31, 2026)
 Owner agreed: no login wall, ever. The app opens straight into TV. Possible later: an optional sign-in tucked in Profile to sync Saves, Follows and Amens across devices. Logged only.
+
+## ASL / sign-language channel (Dec 31, 2026)
+Sign-language videos were removed from CH 13, where they did not fit. A separate opt-in ASL Bible channel could serve Deaf viewers later. Logged only.
