@@ -1981,6 +1981,20 @@
       try { CUE.yt.mute(); CUE.yt.cueVideoById({ videoId: v.v, startSeconds: st }); } catch (e) {}
     } catch (e) {}
   }
+  /* Build 1231f: warm the poster frames of the next 2 Reels so a swipe never shows a blank slide; keep at most 3 YouTube iframes alive. */
+  var posterWarm = {};
+  function warmNextPosters() {
+    try {
+      for (var k = 1; k <= 2; k++) {
+        var v = PL.items[PL.active + k];
+        if (!v || !v.v || posterWarm[v.v]) continue;
+        posterWarm[v.v] = 1;
+        var im = new Image(); im.decoding = "async"; im.src = "https://i.ytimg.com/vi/" + v.v + "/hqdefault.jpg";
+      }
+      var frames = document.querySelectorAll("#ytHost iframe, #ytCueHost iframe, #jrTv iframe");
+      if (frames.length > 3) { for (var j = 0; j < frames.length && document.querySelectorAll("#ytHost iframe, #ytCueHost iframe, #jrTv iframe").length > 3; j++) { var fr = frames[j]; if (fr && fr.closest && fr.closest(".away") && !fr.closest("#jrTv")) { fr.remove(); } } }
+    } catch (e) {}
+  }
   function promoteCue(v) {
     if (PL.tvHold) return false;
     if (!v || !CUE.yt || !CUE.ready || !cueHost || PL.ctx || PL.pip) return false;
@@ -7406,7 +7420,7 @@
     var el = $("#loadPill"); if (el) { el.classList.remove("show", "btn"); }
   }
   function lpState(d) {
-    if (d === 1) { lpHide(); setTimeout(cueNext, 600); return; }
+    if (d === 1) { lpHide(); setTimeout(cueNext, 600); setTimeout(warmNextPosters, 300); return; }
     if (LP.state === "off") return;
     if (d === 3) { /* buffering: keep showing */ }
   }
