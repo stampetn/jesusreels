@@ -802,7 +802,7 @@
     ensureDom();
     var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }
     var wasOpen = TV.open;
-    if (!wasOpen) showSting();
+    /* Build 1231g: TV sting replaced by the app-launch opening in jr-1231g.js */
     TV.open = true;
     TV.tabMode = !!opts.tab || (wasOpen && TV.tabMode);
     $("#jrTv").classList.toggle("tv-tab", !!TV.tabMode);

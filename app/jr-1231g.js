@@ -71,3 +71,54 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   setInterval(labelButtons, 8000);
 })();
+
+/* Build 1231g: Netflix-style app opening. Gold heart-and-play logo from the app icon glows in on navy, "JesusReels" reveals in gold, original synth pad. Once per launch, ~2s, tap to skip. */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var el = document.createElement("div");
+  el.id = "jrOpening";
+  el.className = "jr-opening" + (reduce ? " reduce" : "");
+  el.setAttribute("role", "presentation");
+  el.innerHTML = '<div class="jr-op-glow"></div><img class="jr-op-logo" src="icons/heart-play.png" alt=""><div class="jr-op-name">JesusReels</div>';
+  document.body.appendChild(el);
+  document.documentElement.style.background = "#0a1230";
+  var done = false;
+  function end() { if (done) return; done = true; el.classList.add("out"); setTimeout(function () { el.remove(); }, 320); }
+  el.addEventListener("pointerdown", end);
+  el.addEventListener("click", end);
+  setTimeout(end, reduce ? 600 : 2000);
+  /* Original warm worship pad: D add9 (D3 A3 D4 F#4 E5), soft attack, generated with Web Audio. Silent if autoplay is blocked. */
+  if (!reduce) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ac = new AC();
+        var start = function () {
+          if (ac.state !== "running") return;
+          var t = ac.currentTime;
+          var master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.exponentialRampToValueAtTime(0.16, t + 0.55);
+          master.gain.setValueAtTime(0.16, t + 1.2);
+          master.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+          var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800; lp.Q.value = 0.6;
+          master.connect(lp); lp.connect(ac.destination);
+          [146.83, 220.0, 293.66, 369.99, 659.25].forEach(function (f, i) {
+            [0, 1].forEach(function (d) {
+              var o = ac.createOscillator();
+              o.type = i < 2 ? "sine" : "triangle";
+              o.frequency.value = f;
+              o.detune.value = d ? 6 : -6;
+              var g = ac.createGain(); g.gain.value = i === 4 ? 0.12 : 0.3;
+              o.connect(g); g.connect(master);
+              o.start(t); o.stop(t + 2.05);
+            });
+          });
+          setTimeout(function () { try { ac.close(); } catch (e) {} }, 2400);
+        };
+        if (ac.state === "running") start(); else ac.resume().then(start).catch(function () {});
+      }
+    } catch (e) {}
+  }
+})();
