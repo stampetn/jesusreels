@@ -1,3 +1,52 @@
+
+/* Build 1231i: bigger YouTube captions via YouTube's own caption fontSize option (no overlay, nothing masked). */
+(function () {
+  "use strict";
+  function size() {
+    var large = document.documentElement.classList.contains("jr-large");
+    if (large) return 3;
+    var portrait = window.innerHeight >= window.innerWidth;
+    if (portrait && window.innerWidth < 400) return 1;
+    return 2;
+  }
+  function apply(p) {
+    try { if (p && p.setOption) { p.setOption("captions", "fontSize", size()); p.setOption("cc", "fontSize", size()); } } catch (e) {}
+  }
+  var known = [];
+  function wrap() {
+    if (!(window.YT && YT.Player) || YT.Player.__jrCaps) return !!(window.YT && YT.Player);
+    var O = YT.Player;
+    var W = function (id, opts) {
+      opts = opts || {};
+      var ev = opts.events = opts.events || {};
+      var or = ev.onReady, api = ev.onApiChange;
+      ev.onReady = function (e) { try { known.push(e.target); apply(e.target); } catch (x) {} if (or) return or.apply(this, arguments); };
+      ev.onApiChange = function (e) { try { apply(e.target); } catch (x) {} if (api) return api.apply(this, arguments); };
+      var p = new O(id, opts);
+      try {
+        if (p && p.loadVideoById && !p.__jrCaps) {
+          p.__jrCaps = 1;
+          var lv = p.loadVideoById, cv = p.cueVideoById;
+          p.loadVideoById = function () { var r = lv.apply(p, arguments); setTimeout(function () { apply(p); }, 800); setTimeout(function () { apply(p); }, 2500); return r; };
+          if (cv) p.cueVideoById = function () { var r = cv.apply(p, arguments); setTimeout(function () { apply(p); }, 800); return r; };
+        }
+        known.push(p);
+      } catch (x) {}
+      return p;
+    };
+    W.prototype = O.prototype;
+    for (var k in O) { try { W[k] = O[k]; } catch (e) {} }
+    W.__jrCaps = 1;
+    window.YT.Player = W;
+    return true;
+  }
+  var iv = setInterval(function () { if (wrap()) clearInterval(iv); }, 30);
+  function reapply() { known.forEach(apply); }
+  window.addEventListener("resize", function () { setTimeout(reapply, 200); });
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#jrLargeText")) setTimeout(reapply, 50); });
+  window.JRCaptionSize = function () { return size(); };
+})();
+
 /* Build 1231g: real-number counters, accessibility (larger text, focus, labels), TV "New this week" row. */
 (function () {
   "use strict";

@@ -93,3 +93,56 @@ html{background:#0a1230}
 @media (min-width:900px){
   #jrTv:not(.guide-open) .tv-screen{width:min(100%, calc((100dvh - 440px) * 16 / 9));margin-left:auto;margin-right:auto}
 }
+/* Build 1231i: TV Amen */
+.tv-amen{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #d4af37;background:#1a1408;color:#ffe9a8;font-weight:800;font-size:14px;white-space:nowrap}
+.tv-amen[hidden]{display:none!important}
+.tv-amen-n{color:#ffd45a}
+.tv-amen.pop{animation:tvAmenPop .35s ease}
+@keyframes tvAmenPop{50%{transform:scale(1.12)}}
+.tv-amen-guide{align-self:flex-start;margin-top:6px}
+#tvGpvInfo{flex-wrap:wrap}
+/* Build 1231i: TV action row under the player, never over it */
+.tv-acts{display:flex;gap:6px;justify-content:space-between;align-items:stretch;padding:2px 0;flex:0 0 auto;max-width:100%}
+.tv-acts[hidden]{display:none!important}
+.tv-act{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-radius:12px;border:1px solid #caa84a;background:#101a36;color:#ffe9a8;font-weight:700;font-size:11px;line-height:1.15}
+.tv-act i{font-style:normal;font-size:18px;line-height:1}
+.tv-act .tv-act-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.tv-act.on{background:#f5c542;color:#1a1404;border-color:#ffd166}
+.tv-act-amen b{color:#ffd45a;font-size:11px}
+.tv-act.on b{color:#1a1404}
+.tv-acts-guide{margin-top:6px;width:100%}
+.tv-acts-guide .tv-act{flex-direction:row;gap:6px;min-height:44px;font-size:13px}
+#jrTv.guide-open .tv-acts-watch{display:none!important}
+@media (orientation:landscape) and (max-height:520px){.tv-acts-watch{display:none}}
+/* Build 1231i: CC button sits in the player layer's top-left corner area, above the picture controls row; small */
+.jr-cc-btn{position:static;flex:none;min-height:32px;padding:4px 10px;border-radius:16px;border:1px solid rgba(212,175,55,.8);background:rgba(8,14,30,.78);color:#ffe9a8;font-weight:800;font-size:12px;pointer-events:auto}
+.jr-cc-btn.off{opacity:.8}
+
+/* Build 1231i: short landscape TV. Side-by-side Guide, TV fills the screen, app nav hidden, compact header. */
+@media (orientation:landscape) and (max-height:520px){
+  body.tv-open #tabs{display:none!important}
+  body.tv-open #jrTv, body.tv-open #jrTv.tv-tab{bottom:0!important;padding-bottom:max(4px, env(safe-area-inset-bottom,0px))!important}
+  #jrTv .tv-top{min-height:34px!important;height:34px;padding:0!important}
+  #jrTv .tv-top button{min-height:32px!important}
+  #jrTv .tv-brand span{display:none!important}
+  #jrTv .tv-brand b{font-size:15px!important}
+  #jrTv.guide-open .tv-guide{top:38px!important;bottom:4px!important}
+  #jrTv.guide-open .tv-gpv{height:auto!important;flex:0 0 auto!important;max-height:58%}
+  #jrTv.guide-open .tv-gpv-pip{height:min(46vh, calc((100vw - 40px) * 0.42 * 9 / 16))!important;width:auto!important}
+  #jrTv.guide-open .tv-gpv-d{-webkit-line-clamp:1!important;max-height:1.3em}
+  #jrTv:not(.guide-open){overflow:hidden!important;gap:3px!important}
+  #jrTv:not(.guide-open) .tv-set{flex:1 1 auto!important;min-height:0!important}
+  #jrTv:not(.guide-open) .tv-screen{flex:1 1 auto!important;width:100%!important;height:auto!important;aspect-ratio:auto!important;padding-top:0!important}
+  #jrTv:not(.guide-open) .tv-ctrl{flex:0 0 auto}
+  #jrTv:not(.guide-open) .tv-set-h,#jrTv:not(.guide-open) .tv-set-f{flex:0 0 auto}
+}
+/* Build 1231i: short landscape Series/Music player. The episode strip and caption squeezed the video to ~55px. Hide the app nav, make the strip one compact row, and keep the video at least 200px tall (YouTube minimum) with the caption beside it. */
+@media (orientation:landscape) and (max-height:520px){
+  body.series-mode #tabs{display:none!important}
+  body.series-mode #seriesLane{max-height:44px!important;overflow:hidden!important}
+  body.series-mode #feed, body.series-mode .slide{height:calc(100dvh - 92px)!important}
+  body.series-mode .slide:not(.vibe):not(.endcard){grid-template-columns:minmax(0,1fr) minmax(0,34%) 96px!important;grid-template-rows:minmax(0,1fr)!important}
+  body.series-mode .slide:not(.vibe):not(.endcard) .vbox{grid-column:1!important;grid-row:1!important;height:100%!important;align-self:stretch!important;margin:0!important}
+  body.series-mode .slide:not(.vibe):not(.endcard) .cap{grid-column:2!important;grid-row:1!important;height:auto!important;max-height:100%!important;overflow:hidden!important;align-self:center!important}
+  body.series-mode .slide:not(.vibe):not(.endcard) .rail{grid-column:3!important;grid-row:1!important}
+}

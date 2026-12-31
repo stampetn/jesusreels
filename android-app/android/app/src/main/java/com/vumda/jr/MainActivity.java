@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
     private final PipBridge pipBridge = new PipBridge();
     private PlayStoreBridge playStoreBridge = null;
     private boolean pipRequested = false;
+    private JRWebChromeClient fsClient = null;
     /** Play build 1.0.18: Picture-in-Picture disabled (YouTube embeds must pause when the app is hidden). */
     private static final boolean PIP_ENABLED = false;
 
@@ -62,6 +63,11 @@ public class MainActivity extends BridgeActivity {
         // Play 1.0.19: Android 15/16 (targetSdk 36) draws edge-to-edge. Pad the WebView's parent by the status bar,
         // gesture/nav bar and display cutout so the app header never sits under the clock, Wi-Fi or battery icons.
         applySystemBarInsets();
+        // Play 1.0.21: real HTML5 fullscreen for YouTube embeds (Capacitor cancels onShowCustomView by default).
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            fsClient = new JRWebChromeClient(getBridge(), this);
+            getBridge().getWebView().setWebChromeClient(fsClient);
+        }
         // Autoplay: let embedded players start without a tap. The web app starts them with sound in the native app.
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -92,6 +98,7 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 final WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                if (fsClient != null && fsClient.exitFullscreen()) return;   // Play 1.0.21: Back leaves video fullscreen first
                 if (wv == null) { leaveApp(this); return; }
                 // Play 1.0.19: prefer window.__jrHandleBack() (overlays -> Series/Music player -> other tab -> previous Reel -> double Back to exit).
                 wv.evaluateJavascript("(function(){ try { var f = window.__jrHandleBack || window.jrHandleBack; return f ? !!f() : false; } catch(e) { return false; } })()", value -> {

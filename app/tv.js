@@ -53,7 +53,7 @@
       TV.chans = (data.channels || []).filter(function (c) {
         if (TV.kids) return c.kid;
         if (c.grp === "tl") return TV.tl;
-        return true;
+        return true;   /* Build 1231i: adult profiles see every non-Tagalog channel (kid = family-safe, not kids-only), so Worship, Bible Stories, Family Movies, Youth, Kids and Homeschool appear in the approved lineup */
       }).map(function (c) {
         var items = (c.items || []).filter(function (x) { return vidOk(x.v); });
         var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
@@ -85,7 +85,7 @@
         }
       } catch (eD) {}
       /* Build 1231g: library = every channel allowed for this profile tier (opt-in pool included). */
-      TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : !c.kid; }).map(function (c) {
+      TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : (c.grp !== "tl" || TV.tl); }).map(function (c) {
         var items = (c.items || []).filter(function (x) { return vidOk(x.v); });
         var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
         return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
@@ -143,7 +143,48 @@
     if (c.grp === "home") return "🏫";
     return "📺";
   }
-  function chLabel(n) { return /^\d+$/.test(String(n)) ? "CH " + n : String(n).replace("T", "TL "); }
+  function chLabel(n) {
+    var c = (TV.chans || []).find(function (x) { return String(x.n) === String(n); });
+    if (c && c.num) return "CH " + c.num;
+    return /^\d+$/.test(String(n)) ? "CH " + n : String(n).replace("T", "TL ");
+  }
+  /* Build 1231i: owner-approved lineup order. Channel ids/roles stay the same; only the displayed number (position) changes. */
+  var ORDER_TOP = ["JesusReels Prime", "Christian Worship", "Christian Movies", "Testimonies", "Sermons", "Healing", "Deliverance", "Prayer", "Live Church", "Bible Stories"];
+  var ORDER_BLOCKS = [
+    ["bible", ["Bible Teaching", "Audio Bible", "Daily Devotionals", "Christian Podcasts", "Saints & Heroes", "Street Preaching & Evangelism"]],
+    ["music", ["Contemporary Christian", "Hymns & Gospel", "Acoustic & Calm Worship", "Christian Rock", "Christian Hard Rock", "Christian Hip-Hop", "Christian Music Mix"]],
+    ["life", ["Family Movies", "Marriage & Family", "Recovery & Hope", "Missions & Helping People", "Youth", "Clean Christian Comedy", "Christmas & Holidays"]],
+    ["kids", ["Kids", "Kids Cartoons", "Little Ones", "Kids Worship & Songs"]],
+    ["home", ["Homeschool", "Homeschool · Kids Bible School"]],
+    ["tl", ["Tagalog"]]
+  ];
+  function nameRank(c) {
+    var nm = String(c.name || "");
+    var t = ORDER_TOP.indexOf(nm); if (t >= 0) return [0, t];
+    for (var b = 0; b < ORDER_BLOCKS.length; b++) {
+      var arr = ORDER_BLOCKS[b][1];
+      for (var i = 0; i < arr.length; i++) if (nm === arr[i] || (arr[i] === "Christian Music Mix" && nm.indexOf("Christian Music Mix") === 0) || (arr[i] === "Homeschool · Kids Bible School" && nm.indexOf("Kids Bible School") >= 0)) return [b + 1, i];
+    }
+    return [ORDER_BLOCKS.length + 1, 0];
+  }
+  function blockOf(c) {
+    var r = nameRank(c);
+    if (r[0] === 0) return c.role === "live" ? "live" : "flag";
+    return ORDER_BLOCKS[r[0] - 1] ? ORDER_BLOCKS[r[0] - 1][0] : c.grp;
+  }
+  function orderLineup() {
+    var list = (TV.chans || []).slice();
+    var idx = {}; list.forEach(function (c, i) { idx[String(c.n)] = i; });
+    list.sort(function (a, b) { var ra = nameRank(a), rb = nameRank(b); return ra[0] - rb[0] || ra[1] - rb[1] || idx[String(a.n)] - idx[String(b.n)]; });
+    var L = TV.lineup || { fav: [] };
+    var fav = list.filter(function (c) { return (L.fav || []).indexOf(String(c.n)) >= 0; });
+    list = fav.concat(list.filter(function (c) { return fav.indexOf(c) < 0; }));
+    var liveNow = !!(TV.live && TV.live.length);
+    var li = list.findIndex(function (c) { return c.role === "live"; });
+    if (liveNow && li > 1 && fav.indexOf(list[li]) < 0) { var lc = list.splice(li, 1)[0]; list.splice(Math.min(1, list.length), 0, lc); }
+    list.forEach(function (c, i) { c.num = i + 1; if (c.grp !== "tl" && c.grp !== "home" || true) { var bg = blockOf(c); if (c.grp !== "tl") c.grp = bg; } });
+    TV.chans = list;
+  }
   function nowSec() { return Date.now() / 1000; }
   /* Clock-synced schedule: every viewer sees the same program at the same moment. */
   function schedAt(c, t) {
@@ -228,6 +269,7 @@
     var fav = list.filter(function (c) { return L.fav.indexOf(String(c.n)) >= 0; });
     TV.chans = fav.concat(list.filter(function (c) { return L.fav.indexOf(String(c.n)) < 0; }));
     TV.lineup = L;
+    orderLineup();
   }
   function openLineup() {
     var box = $("#tvLineup"); if (!box) return;
@@ -326,6 +368,11 @@
         if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); } else TV.yt.playVideo();   /* Build 1231i */
       } catch (e) {}
     };
+    /* Build 1231i: one TV player only. Remove any stray TV iframe that is not the current player's iframe. */
+    try { var keepF = null; try { keepF = TV.yt && TV.yt.getIframe && TV.yt.getIframe(); } catch (eK) {}
+      document.querySelectorAll("#jrTv .tv-screen iframe").forEach(function (fr) { if (fr !== keepF && (TV.yt || !fr.id)) { if (TV.yt && keepF) fr.remove(); } });
+      if (!TV.yt) { var stray = document.querySelectorAll("#jrTv .tv-screen iframe"); if (stray.length) stray.forEach(function (fr) { fr.remove(); }); if (stray.length && !$("#tvPlayer")) { var dd = document.createElement("div"); dd.id = "tvPlayer"; var off0 = $("#tvOff"); var scr0 = $("#jrTv .tv-screen"); if (off0) scr0.insertBefore(dd, off0); else scr0.appendChild(dd); } }
+    } catch (eS) {}
     if (!TV.yt) {
       if (!(window.YT && YT.Player)) { setTimeout(function () { loadInto(it, start); }, 200); return; }
       TV.pending = { it: it, start: start };
@@ -351,6 +398,8 @@
             if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
             if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231i: nothing plays audibly behind the poster */
             if (e.data === 1) { TV.playing = true; TV.errs = 0; requestLock(); $(".tv-play").textContent = "❚❚"; }
+            if (e.data === 1 || e.data === 3) { try { applySound(e.target); } catch (x) {} }
+            if (e.data === 1) { try { tvCaptions(e.target); } catch (x) {} }   /* Build 1231i: re-apply the user's sound choice after every load / channel switch */
             if (e.data === 2) { TV.playing = false; $(".tv-play").textContent = "▶"; }
             if (e.data === 0) { if (TV.od) { endOnDemand(); return; } nextItem(); }
           },
@@ -358,6 +407,44 @@
         }
       });
     } else go();
+  }
+  /* Build 1231i: keep player sound and the sound icon in sync with the user's choice. */
+  function applySound(p) {
+    p = p || TV.yt; if (!p || !TV.ready) return;
+    var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
+    try {
+      if (TV.muted || posterUp) { if (!p.isMuted()) p.mute(); }
+      else { if (p.isMuted()) p.unMute(); if (p.getVolume && p.getVolume() < 100) p.setVolume(100); }
+    } catch (e) {}
+    syncSoundIcon(p);
+  }
+  function syncSoundIcon(p) {
+    var b = $("#jrTv .tv-audio"); if (!b) return;
+    var m = TV.muted;
+    try { p = p || TV.yt; if (p && TV.ready && p.isMuted) m = !!p.isMuted(); } catch (e) {}
+    b.textContent = m ? "🔇" : "🔊";
+    b.setAttribute("aria-label", m ? "Sound off, tap to unmute" : "Sound on, tap to mute");
+  }
+  /* Build 1231i: TV captions. Default ON for talk channels, OFF for music/worship channels; CC choice remembered (jr_cc). */
+  function tvCaptions(p) {
+    try {
+      var pref = null; try { pref = localStorage.getItem("jr_cc"); } catch (e) {}
+      var c = chan(TV.ch) || {};
+      var music = c.grp === "music" || /worship|music|hymn|acoustic/i.test(c.name || "");
+      var want = pref === "on" ? true : pref === "off" ? false : !music;
+      if (!want) { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} return; }
+      p.loadModule("captions");
+      setTimeout(function () {
+        try {
+          var list = p.getOption("captions", "tracklist") || [];
+          if (!list.length) return;
+          var lang = ((navigator.language || "en").split("-")[0]) || "en";
+          var pick = list.find(function (t) { return t.languageCode === lang; }) || list.find(function (t) { return /^en/.test(t.languageCode || ""); }) || list[0];
+          p.setOption("captions", "track", { languageCode: pick.languageCode });
+          p.setOption("captions", "fontSize", window.JRCaptionSize ? JRCaptionSize() : 2);
+        } catch (e) {}
+      }, 600);
+    } catch (e) {}
   }
   function playCurrent(seek) {
     var c = chan(TV.ch);
@@ -598,6 +685,7 @@
   /* Build 1231i: poster = thumbnail of the exact video the preview plays (current schedule slot / on-demand item). */
   function posterItem(n) {
     var c = chan(n); if (!c || !c.items || !c.items.length) return null;
+    try { if (TV.yt && TV.ready && TV.yt.getVideoData) { var pv = (TV.yt.getVideoData() || {}).video_id; if (pv) return { v: pv }; } } catch (e) {}   /* Build 1231i: poster = the video actually loaded in the preview */
     if (TV.cur && TV.cur.item && String(TV.ch) === String(c.n)) return TV.cur.item;
     try { var s = schedAt(c, nowSec()); if (s && s.item) return s.item; } catch (e) {}
     return c.items[0];
@@ -681,7 +769,38 @@
     set.style.zIndex = "5";
     set.style.margin = "0";
   }
-  window.addEventListener("resize", function () { if (TV.guide) { renderGuide(); layoutPip(); placePipTap(); } });
+  function placePoster() {
+    var img = $("#tvPipPoster"), slot = $("#tvPipSlot"), root = $("#jrTv");
+    if (!img || img.hidden || !slot || !root || !TV.guide) return;
+    var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
+    img.style.left = (a.left - b.left) + "px"; img.style.top = (a.top - b.top) + "px"; img.style.width = a.width + "px"; img.style.height = a.height + "px";
+  }
+  function relayoutTv() {
+    if (!TV.open) return;
+    try { if (TV.guide) { renderGuide(); layoutPip(); placePipTap(); placePoster(); } } catch (e) {}
+    setTimeout(function () { try { if (TV.guide) { layoutPip(); placePipTap(); placePoster(); } } catch (e) {} }, 350);
+    setTimeout(function () { try { if (TV.guide) { layoutPip(); placePipTap(); placePoster(); } } catch (e) {} }, 900);
+  }
+  window.addEventListener("resize", relayoutTv);
+  window.addEventListener("orientationchange", function () { setTimeout(relayoutTv, 60); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", relayoutTv);
+  /* Build 1231i: TV route hash. While TV is open the URL says #tv; the previous hash (e.g. #series/...) comes back when TV closes. */
+  function tvHashIn() {
+    try {
+      if (TV.prevHash !== undefined && TV.prevHash !== null) return;
+      var h = location.hash || "";
+      if (h === "#tv") { TV.prevHash = ""; return; }
+      TV.prevHash = h;
+      history.replaceState(history.state, "", location.pathname + location.search + "#tv");
+    } catch (e) {}
+  }
+  function tvHashOut() {
+    try {
+      if (TV.prevHash === undefined || TV.prevHash === null) return;
+      var h = TV.prevHash; TV.prevHash = null;
+      if (location.hash === "#tv") history.replaceState(history.state, "", location.pathname + location.search + h);
+    } catch (e) {}
+  }
 
 
   /* ---------- Build 1231e: Guide taps, on-demand future programs, reminders ---------- */
@@ -806,7 +925,9 @@
     clearTimeout(numT);
     numT = setTimeout(function () {
       var n = String(Number(numBuf)); numBuf = "";
-      if (chan(n)) tune(Number(n), { banner: true });
+      var byNum = TV.chans.find(function (c) { return String(c.num) === n; });   /* Build 1231i: number entry uses the displayed channel number */
+      if (byNum) tune(byNum.n, { banner: true });
+      else if (chan(n)) tune(Number(n), { banner: true });
       else bannerText("Channel " + n + " is not in your lineup");
     }, 1200);
   }
@@ -837,8 +958,12 @@
       return;
     }
     if (a === "audio") {
-      TV.muted = !TV.muted;
-      try { if (TV.yt && TV.ready) { if (TV.muted) TV.yt.mute(); else TV.yt.unMute(); } } catch (er) {}
+      /* Build 1231i: toggle from the player's real state, not a cached flag. */
+      var realMuted = TV.muted;
+      try { if (TV.yt && TV.ready && TV.yt.isMuted) realMuted = !!TV.yt.isMuted() || (TV.yt.getVolume && TV.yt.getVolume() === 0); } catch (er) {}
+      TV.muted = !realMuted;
+      if (!TV.muted) { TV.guideMuted = false; TV.soundUnlocked = true; }
+      try { if (TV.yt && TV.ready) { if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); TV.yt.setVolume(100); } } } catch (er) {}
       b.textContent = TV.muted ? "🔇" : "🔊";
     }
   }
@@ -868,6 +993,7 @@
     TV.loaded = null;
     $("#jrTv").hidden = false;
     document.body.classList.add("tv-open");
+    tvHashIn();
     loadLists().then(function () {
       var start = null;
       try { start = localStorage.getItem("jr_tv_last"); } catch (e) {}
@@ -908,6 +1034,7 @@
     clearInterval(TV.tick);
     var el = $("#jrTv"); if (el) el.hidden = true;
     document.body.classList.remove("tv-open");
+    tvHashOut();
     releaseLock();
     try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
     destroyTvPlayer();

@@ -1921,7 +1921,7 @@
     host.style.width = r.width + "px"; host.style.height = r.height + "px";
     /* Build 1224c: when the dock strip (daily moment / Home Screen banner) makes a portrait Reel short and wide, YouTube letterboxes the vertical video and shows its "AI" info chip in the side bars.
        Make the player layer as tall as a 9:16 frame of this width and center it, clipped by the video box, so the video fills the Reel like before. */
-    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (!PL.fs && r.width > 0 && r.width < 900 && r.height < r.width * 16 / 9 - 2) tall = Math.ceil(r.width * 16 / 9); } catch (e) {}
+    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (!PL.fs && !(window.innerWidth > window.innerHeight && window.innerHeight <= 520) && r.width > 0 && r.width < 900 && r.height < r.width * 16 / 9 - 2) tall   /* Build 1231i: short landscape never crops the YouTube player (controls/logo stay visible) */ = Math.ceil(r.width * 16 / 9); } catch (e) {}
       if (tall) { host.style.height = tall + "px"; host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top - (tall - r.height) / 2) + "px,0)"; host.style.clipPath = "inset(" + ((tall - r.height) / 2) + "px 0)"; }
       else if (host.style.clipPath) { host.style.clipPath = ""; } })();
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
@@ -2137,12 +2137,66 @@
      on the first Reel and after every swipe. No center-circle mask of any kind is used. */
   function revealHostNow() { if (PL.on >= 0) host.classList.add("on"); }
   function curVid() { try { return ((PL.yt.getVideoData && PL.yt.getVideoData()) || {}).video_id || ""; } catch (e) { return ""; } }
+
+  /* ---------- Build 1231i: Reels captions. YouTube often ignores cc_load_policy on mobile/Shorts, so load the captions module and pick a track.
+     Default ON for talk content, OFF for music/worship. The CC button overrides and the choice is remembered. ---------- */
+  var CC_MUSIC = /worship|music|song|hymn|lyric|praise|acoustic|instrumental|karaoke|official video|live from praise|album/i;
+  var CC_TALK = /sermon|testimon|teach|prayer|pray|deliver|podcast|story|stories|bible|preach|message|interview|devotion/i;
+  function ccPref() { try { return localStorage.getItem("jr_cc"); } catch (e) { return null; } }
+  function ccWanted(v) {
+    var p = ccPref(); if (p === "on") return true; if (p === "off") return false;
+    var txt = v ? [v.t, v.a, v.theme, (v.lanes || []).join(" ")].join(" ") : "";
+    if (v && (v.isMusicShort || v.musicTab)) return false;
+    if (CC_MUSIC.test(txt) && !CC_TALK.test(txt)) return false;
+    return true;
+  }
+  function jrCaptions(p, v) {
+    if (!p) return;
+    var want = ccWanted(v);
+    try { if (p.loadModule) { p.loadModule("captions"); p.loadModule("cc"); } } catch (e) {}
+    setTimeout(function () {
+      try {
+        if (!want) { p.unloadModule("captions"); p.unloadModule("cc"); ccBtnPaint(false, true); return; }
+        p.loadModule("captions");
+        var lang = ((navigator.language || "en").split("-")[0]) || "en";
+        var list = [];
+        try { list = p.getOption("captions", "tracklist") || []; } catch (e) {}
+        if (!list.length) { try { list = p.getOption("cc", "tracklist") || []; } catch (e) {} }
+        if (!list.length) { ccBtnPaint(false, false); return; }
+        var pick = list.find(function (t) { return t.languageCode === lang; }) || list.find(function (t) { return /^en/.test(t.languageCode || ""); }) || list[0];
+        p.setOption("captions", "track", { languageCode: pick.languageCode });
+        var fs = window.JRCaptionSize ? JRCaptionSize() : 2;
+        p.setOption("captions", "fontSize", fs);
+        ccBtnPaint(true, true);
+      } catch (e) {}
+    }, 600);
+  }
+  function ccBtnPaint(on, has) {
+    var b = document.getElementById("jrCcBtn"); if (!b) return;
+    b.textContent = !has ? "No captions" : on ? "CC On" : "CC Off";
+    b.setAttribute("aria-pressed", on && has ? "true" : "false");
+    b.classList.toggle("off", !on || !has);
+  }
+  function ccBtnEnsure() {
+    if (document.getElementById("jrCcBtn") || !host) return;
+    var b = document.createElement("button"); b.type = "button"; b.id = "jrCcBtn"; b.className = "jr-cc-btn"; b.textContent = "CC";
+    b.setAttribute("aria-label", "Captions on or off");
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var on = ccWanted(PL.cur);
+      try { localStorage.setItem("jr_cc", on ? "off" : "on"); } catch (x) {}
+      jrCaptions(PL.yt, PL.cur);
+    });
+    var ctlEl = document.getElementById("ctl"); if (!ctlEl) return; ctlEl.appendChild(b);   /* inside our own control bar, never over the YouTube player */
+  }
+  setInterval(ccBtnEnsure, 1500);
   function onState(e) {
     var d = e.data; setTimeout(nativeReport, 0); if (PL.on < 0 || !PL.cur) return;
     var vid = curVid(); if (vid && vid !== PL.cur.v) return;   /* a late event from the previous video */
     var box = boxOf(PL.on);
     lpState(d);
     if (d === 1 && PL.tvHold) { try { PL.yt.mute(); PL.yt.pauseVideo(); } catch (er) {} return; }   /* Build 1231e */
+    if (d === 1) { try { jrCaptions(e.target, PL.cur); } catch (er) {} }   /* Build 1231i */
     if (d === 1 && !SWM.done && PL.on === SWM.i) { SWM.done = true; SWM.last = Math.round(performance.now() - SWM.t0); SWM.samples.push(SWM.last); try { window.__jrSwipeMs = SWM.last; } catch (e) {} }   /* Build 1231g: until the new player is PLAYING */
     if (d === 1) {
       if (box) box.classList.add("playing");
@@ -2985,10 +3039,18 @@
     var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) { if (!D.amens) D.amens = {}; D.amens[v.id] = (D.amens[v.id] | 0) + 1; b.textContent = amenLabel(v); }
     spawnReactionBurst(sl, "🙏", Math.min(4, Math.max(2, n)));
     [10, 33, 77, 100, 250, 500, 1000].forEach(function (m) { if (before < m && S.amen >= m) toast("🏅 " + m + " Amens! " + (m >= 100 ? "Prayer Warrior" : "Faith Builder")); });
-    if (v.type === "reel") { amenQ[v.id] = (amenQ[v.id] || 0) + n; clearTimeout(amenT); amenT = setTimeout(flushAmen, 900); }
+    if (v.type === "reel" || v.type === "clip") { amenQ[v.id] = (amenQ[v.id] || 0) + n; clearTimeout(amenT); amenT = setTimeout(flushAmen, 900); }   /* Build 1231i: Series parts in Reels send Amens too */
     trainLanes(v.lanes, 0.2);
   }
-  function flushAmen() { Object.keys(amenQ).forEach(function (id) { var n = Math.min(60, amenQ[id]); delete amenQ[id]; postJSON("boost", { did: DID, id: id, n: n, k: "amen" }); }); }
+  function flushAmen() { Object.keys(amenQ).forEach(function (id) { var left = amenQ[id] | 0; delete amenQ[id]; while (left > 0) { var n = Math.min(60, left); left -= n; postJSON("boost", { did: DID, id: id, n: n, k: "amen" }).then(function (r) { if (r && r.ok) refreshAmenTotals(); }); } }); }
+  /* Build 1231i: community Amen totals refresh from the server so everyone sees everyone else's Amens (about every 45 s and after each flush). */
+  var amenRefreshT = 0;
+  function refreshAmenTotals() {
+    var now = Date.now(); if (now - amenRefreshT < 4000) return; amenRefreshT = now;
+    getJSON("votes").then(function (V) { if (V && V.amens) { D.amens = V.amens; try { refreshRails(); } catch (e) {} try { if (window.JRTVAmenRefresh) JRTVAmenRefresh(); } catch (e) {} } }).catch(function () {});
+  }
+  setInterval(function () { if (!document.hidden) refreshAmenTotals(); }, 45000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshAmenTotals(); });
   function vote(sl, dir) {
     var i = slideIndex(sl), v = PL.items[i]; if (!v) return;
     var cur = S.up[v.id] ? 1 : (S.down[v.id] ? -1 : 0), nd = cur === dir ? 0 : dir;
@@ -7312,6 +7374,13 @@
     }
     draw();
   }
+  /* Build 1231i: TV action row reuses Reels share / creator / save logic. */
+  window.JRActions = {
+    share: function (v) { try { share({ type: "reel", id: v, v: v, t: "", a: "" }); } catch (e) {} },
+    creator: function (name, v) { try { openCreator({ type: "reel", id: v, v: v, t: "", a: name }); } catch (e) {} },
+    saved: function (v) { try { return S.saved.some(function (x) { return x.id === v || x.v === v; }); } catch (e) { return false; } },
+    toggleSave: function (v, t, a) { try { var ix = S.saved.findIndex(function (x) { return x.id === v || x.v === v; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift({ type: "reel", id: v, v: v, t: t || "", a: a || "" }); save(); return ix < 0; } catch (e) { return false; } }
+  };
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },
@@ -7681,6 +7750,9 @@
     try { if (CUE.yt && CUE.yt.destroy) CUE.yt.destroy(); } catch (e) {}
     PL.yt = null; PL.ready = false; PL.iframe = null;
     CUE.yt = null; CUE.ready = false; CUE.v = ""; CUE.start = 0; CUE.building = false;
+    try { if (CUE2.yt) { CUE2.yt.mute(); CUE2.yt.stopVideo(); if (CUE2.yt.destroy) CUE2.yt.destroy(); } } catch (e) {}   /* Build 1231i: second cued Reel must not stay alive under TV */
+    CUE2.yt = null; CUE2.ready = false; CUE2.v = ""; CUE2.building = false;
+    try { var h2 = document.getElementById("ytCue2Host"); if (h2) h2.querySelectorAll("iframe").forEach(function (f) { f.remove(); }); } catch (e) {}
     try { ["ytHost", "ytCueHost"].forEach(function (hid) { var h = document.getElementById(hid); if (!h) return; h.querySelectorAll("iframe").forEach(function (f) { f.remove(); }); h.classList.remove("on"); var sid = hid === "ytHost" ? "ytOne" : "ytCue"; if (!document.getElementById(sid)) { var d = document.createElement("div"); d.id = sid; h.appendChild(d); } }); } catch (e) {}
     PL.tvUnloaded = true;
   }

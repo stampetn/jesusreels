@@ -1101,7 +1101,10 @@ export class WatchHub {
       const id = str(b.id, 40), uid = str(b.uid, 32), k = ["amen", "pray", "fire", "peace"].includes(b.k) ? b.k : "amen";
       const n = Math.max(1, Math.min(60, Math.floor(Number(b.n) || 1)));   /* TA-23: raw joyful taps per ~1.2 s batch (unlimited total) */
       if (!uid || !id) return j({ ok: false, error: "bad_request" }, 400);
-      const v = await st.get("v:" + id); if (!v || v.status !== "approved" || v.hidden) return j({ ok: false, error: "not_found" }, 404);
+      const v = await st.get("v:" + id);
+      /* Build 1231i: Reels also plays YouTube videos that are not catalog rows (ids yt:<vid>, yt_<vid>, or a bare YouTube id, e.g. TV-channel videos). Their Amens were rejected with 404 and never reached other devices. */
+      const ytLike = /^(yt:|yt_|seed_|kid:|teen:|music:|mt:)?[A-Za-z0-9_-]{11}$/.test(id) || /^(s|cs|bs):[^:]{1,60}:\d{1,4}$/.test(id);
+      if ((!v || v.status !== "approved" || v.hidden) && !ytLike) return j({ ok: false, error: "not_found" }, 404);
       const uk = "bu:" + id + ":" + uid; const mine = (await st.get(uk)) || 0; const add = Math.max(0, Math.min(n, 7 - mine));
       const c = (await st.get("bst:" + id)) || { n: 0, k: {} };
       /* TA-23: c.t = raw community taps (keeps climbing); c.n + Trending stay anti-spam fair (max 7 ranked boosts per user per clip) */
