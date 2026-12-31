@@ -1,73 +1,127 @@
-/* Build 1231m: TV + Netflix/Prime Hybrid Series TEST page (?seriestest=1 ONLY). Scoped strictly to .stv-root. */
-.stv-root{display:flex;flex-direction:column;height:100%;background:#070d22;color:#eef2ff;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.stv-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:linear-gradient(90deg,#162552,#0d1738);border-bottom:1px solid rgba(245,197,66,.35);flex-shrink:0}
-.stv-badge{font:800 10px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1a1404;background:#f5c542;padding:4px 8px;border-radius:999px;white-space:nowrap}
-.stv-back{font:700 12px/1 system-ui,sans-serif;color:#ffe9a8;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid rgba(245,197,66,.4);white-space:nowrap}
-.stv-shell{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-.stv-player-col{background:#050918;border-bottom:1px solid rgba(245,197,66,.26);flex-shrink:0}
-.stv-set-h{display:flex;align-items:center;gap:8px;padding:7px 12px 5px;background:#0a1230;min-width:0}
-.stv-chbadge{font:800 11px/1 system-ui,sans-serif;color:#1a1404;background:#f5c542;padding:4px 8px;border-radius:6px;flex-shrink:0;white-space:nowrap}
-.stv-chtitle{font:700 14px/1.2 system-ui,sans-serif;color:#fff6dc;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stv-dot{width:8px;height:8px;border-radius:50%;background:#f5c542;box-shadow:0 0 8px #f5c542;flex-shrink:0}
-.stv-screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;min-height:200px}
-.stv-screen #stvPlayer,.stv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.stv-nowbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#0b1433;border-top:1px solid rgba(255,255,255,.07);min-width:0}
-.stv-nowtxt{flex:1 1 auto;min-width:0;font:600 13px/1.25 system-ui,sans-serif;color:#dce6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stv-cc,.stv-snd,.stv-fsbtn{min-width:36px;height:34px;padding:0 9px;border-radius:9px;border:1px solid rgba(245,197,66,.35);background:rgba(255,255,255,.07);color:#eef2ff;font:800 12px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
-.stv-cc.on,.stv-snd.on{background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe9a8}
-.stv-ctrl{display:flex;align-items:center;gap:6px;padding:7px 12px 8px;background:#08102b;flex-wrap:wrap}
-.stv-big{flex:1 1 0;min-width:74px;height:38px;border-radius:10px;border:1px solid rgba(245,197,66,.32);background:#121f4a;color:#fff6dc;font:700 13px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap;padding:0 8px}
-.stv-big.stv-play{background:#f5c542;color:#1a1404;border-color:#f5c542;font-weight:800;flex:0.8 1 0}
-.stv-acts{display:flex;align-items:center;gap:6px;padding:0 12px 9px;background:#08102b;flex-wrap:wrap}
-.stv-act{height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(245,197,66,.35);background:#111c40;color:#ffe9a8;font:700 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.stv-act.on{background:#f5c542;color:#1a1404;border-color:#f5c542}
-.stv-ep-drawer{background:#0b1536;border-top:1px solid rgba(245,197,66,.28);padding:8px 12px 10px}
-.stv-ep-drawer[hidden]{display:none}
-.stv-ep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:700 12px/1.2 system-ui,sans-serif;color:#ffd45a}
-.stv-ep-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.stv-ep-item{flex:0 0 180px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#111d45;color:#eef2ff;cursor:pointer;font:600 12px/1.3 system-ui,sans-serif}
-.stv-ep-item.on{border-color:#f5c542;background:rgba(245,197,66,.18);color:#fff6dc}
-.stv-ep-num{display:block;font:800 10px/1 system-ui,sans-serif;color:#f5c542;margin-bottom:3px;text-transform:uppercase}
-.stv-ep-ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Netflix/Prime-style browsable poster rows below */
-.stv-browse-col{flex:1 1 auto;padding:10px 0 88px;min-width:0}
-.stv-pills{display:flex;gap:7px;overflow-x:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch}
-.stv-pill{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(245,197,66,.28);background:#101b3e;color:#dce6ff;font:700 12.5px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.stv-pill.on{background:#f5c542;color:#1a1404;border-color:#f5c542}
-.stv-row{margin:0 0 16px}
-.stv-row-h{font:800 15px/1.25 system-ui,sans-serif;color:#fff6dc;padding:0 12px 8px;display:flex;align-items:center;justify-content:space-between}
-.stv-rail{display:flex;gap:10px;overflow-x:auto;padding:0 12px 4px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-.stv-card{position:relative;flex:0 0 138px;scroll-snap-align:start;text-align:left;padding:0;border:1.5px solid rgba(245,197,66,.22);border-radius:12px;background:#0f1938;overflow:hidden;cursor:pointer;color:#eef2ff;transition:border-color .15s ease,transform .15s ease}
-.stv-card.on{border-color:#f5c542;box-shadow:0 0 0 2px rgba(245,197,66,.35)}
-.stv-poster{position:relative;width:100%;aspect-ratio:16/10;background:#15234d;overflow:hidden}
-.stv-poster img{width:100%;height:100%;object-fit:cover;display:block}
-.stv-rank{position:absolute;left:6px;top:6px;background:rgba(10,18,48,.88);border:1px solid #f5c542;color:#f5c542;font:900 12px/1 system-ui,sans-serif;padding:3px 6px;border-radius:6px}
-.stv-cw-tag{position:absolute;right:6px;bottom:6px;background:rgba(245,197,66,.95);color:#1a1404;font:800 10px/1 system-ui,sans-serif;padding:3px 6px;border-radius:5px}
-.stv-card-b{padding:7px 8px 8px}
-.stv-card-t{font:700 12.5px/1.25 system-ui,sans-serif;color:#fff6dc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:31px}
-.stv-card-m{font:600 11px/1.2 system-ui,sans-serif;color:#9eb0d6;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Build 1231q: Netflix/Prime Preview-First Series Test Page (?seriestest=1 ONLY). Live Series tab is untouched. */
+.stv-root{display:flex;flex-direction:column;height:100%;background:radial-gradient(ellipse at top,#141e42 0%,#080d22 72%);color:#f4f7ff;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.stv-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(245,197,66,.12);border-bottom:1px solid rgba(245,197,66,.26);flex:0 0 auto}
+.stv-badge{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;color:#ffe494;white-space:nowrap}
+.stv-back{font:700 11.5px/1 system-ui,sans-serif;color:#d6e3ff;text-decoration:none;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
 
-/* Landscape: side-by-side player on left, Netflix/Prime poster rows on right (just like TV!) */
+.stv-shell{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.stv-player-col{display:flex;flex-direction:column;flex:0 0 auto;background:#080e24;border-bottom:1px solid rgba(245,197,66,.22)}
+
+/* 16:9 YouTube Player — ZERO overlays, ZERO tap layers */
+.stv-screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;flex:0 0 auto}
+#stvPlayer,#stvPlayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stv-slow-poster{position:relative;width:100%;height:100%;background:#000}
+.stv-slow-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.stv-slow-note{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(8,14,34,.86);color:#ffe494;font:700 11px/1.2 system-ui,sans-serif}
+
+/* Thin Netflix/Prime trailer progress bar BELOW the player */
+.stv-prevbar{height:3px;width:100%;background:rgba(255,255,255,.12);overflow:hidden;flex:0 0 auto}
+.stv-prevbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f5c542,#ffe9a8);transition:width .45s linear}
+
+/* Show Identity Band OUTSIDE the player with soft poster-color ambient gradient */
+.stv-hero-band{position:relative;overflow:hidden;padding:12px 14px 12px;background:linear-gradient(135deg,var(--stv-t1,#1a2748) 0%,var(--stv-t2,#2a1f14) 100%);border-bottom:1px solid rgba(255,255,255,.08)}
+.stv-hero-bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.3);opacity:.24;pointer-events:none;transform:scale(1.08)}
+.stv-hero-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
+.stv-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.stv-mode-pill{padding:3px 8px;border-radius:999px;font:800 10px/1.1 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.12);color:#e6eeff;white-space:nowrap}
+.stv-mode-pill.is-prev{background:rgba(245,197,66,.22);color:#ffe494;border:1px solid rgba(245,197,66,.45)}
+.stv-mode-pill.is-full{background:rgba(46,204,113,.2);color:#8ef5b8;border:1px solid rgba(46,204,113,.45)}
+.stv-hpills{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.stv-hpill{padding:3px 8px;border-radius:999px;background:rgba(8,14,34,.52);border:1px solid rgba(255,255,255,.14);color:#d7e3ff;font:700 10.5px/1.1 system-ui,sans-serif;white-space:nowrap}
+.stv-hero-title{margin:0;font:900 clamp(20px,5.2vw,28px)/1.12 system-ui,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);overflow-wrap:anywhere}
+.stv-hero-hook{margin:0;font:500 13px/1.38 system-ui,sans-serif;color:#dbe4f8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stv-hero-btns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px}
+.stv-btn-pri{flex:1 1 auto;min-width:155px;min-height:42px;padding:0 16px;border-radius:11px;border:0;background:linear-gradient(135deg,#f5c542,#e09f1f);color:#140e00;font:900 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(245,197,66,.26);white-space:nowrap}
+.stv-btn-pri:active{transform:scale(.98)}
+.stv-btn-sec{min-height:42px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(8,14,34,.55);color:#f4f7ff;font:800 13px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.stv-btn-sec.on{background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe494}
+
+/* Compact player utility bar */
+.stv-nowbar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:rgba(8,14,34,.82);flex-wrap:nowrap}
+.stv-nowtxt{flex:1 1 auto;min-width:0;font:600 12px/1.25 system-ui,sans-serif;color:#c7d4f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stv-mini,.stv-cc,.stv-snd,.stv-fsbtn{height:32px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#e4ecff;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.stv-cc.on,.stv-snd.on{background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe494}
+
+/* Episode Drawer */
+.stv-ep-drawer{background:#0b1330;border-top:1px solid rgba(245,197,66,.22);max-height:240px;overflow-y:auto}
+.stv-ep-head{padding:8px 12px;font:800 12px/1.2 system-ui,sans-serif;color:#ffe494;border-bottom:1px solid rgba(255,255,255,.08)}
+.stv-ep-list{display:flex;flex-direction:column}
+.stv-ep-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:#e4ecff;text-align:left;cursor:pointer}
+.stv-ep-item.on{background:rgba(245,197,66,.16);color:#ffe494}
+.stv-ep-num{font:800 11px/1 system-ui,sans-serif;color:#f5c542;white-space:nowrap;flex-shrink:0}
+.stv-ep-ttl{font:600 12.5px/1.3 system-ui,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Netflix/Prime Browse Column + Poster Rows */
+.stv-browse-col{flex:1 1 auto;padding:10px 0 84px}
+.stv-pills{display:flex;gap:7px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.stv-pills::-webkit-scrollbar{display:none}
+.stv-pill{flex:0 0 auto;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d7e3ff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.stv-pill.on{background:#f5c542;border-color:#f5c542;color:#140e00}
+
+.stv-row{margin:0 0 14px}
+.stv-row-h{padding:0 12px 7px;font:800 14px/1.2 system-ui,sans-serif;color:#fff;letter-spacing:-.01em}
+.stv-rail{display:flex;gap:9px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stv-rail::-webkit-scrollbar{display:none}
+.stv-card{flex:0 0 138px;display:flex;flex-direction:column;padding:0;border:2px solid transparent;border-radius:11px;background:rgba(255,255,255,.04);color:#f4f7ff;text-align:left;cursor:pointer;overflow:hidden;transition:transform .16s ease,border-color .16s ease}
+.stv-card:hover,.stv-card:focus-visible{transform:translateY(-2px);border-color:rgba(245,197,66,.65);outline:none}
+.stv-card.on,.stv-card.exp{border-color:#f5c542;box-shadow:0 4px 16px rgba(245,197,66,.22)}
+.stv-poster{position:relative;width:100%;aspect-ratio:16/9;background:#0f1733;overflow:hidden}
+.stv-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.stv-rank{position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:6px;background:rgba(8,14,34,.85);color:#ffe494;font:900 10.5px/1 system-ui,sans-serif}
+.stv-cw-tag{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:6px;background:rgba(245,197,66,.92);color:#140e00;font:900 10px/1 system-ui,sans-serif}
+.stv-card-b{padding:6px 7px 7px;min-width:0}
+.stv-card-t{font:700 12px/1.25 system-ui,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stv-card-m{margin-top:2px;font:600 10.5px/1.2 system-ui,sans-serif;color:#9eb0d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Expanded Poster Preview Card (below row on focus/tap/hover) */
+.stv-exp{margin:8px 12px 2px;display:flex;gap:12px;padding:10px;border-radius:14px;background:linear-gradient(135deg,rgba(26,39,72,.96),rgba(14,20,44,.96));border:1px solid rgba(245,197,66,.42);box-shadow:0 10px 26px rgba(0,0,0,.38);align-items:center}
+.stv-exp-img{flex:0 0 132px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#000}
+.stv-exp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.stv-exp-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.stv-exp-top{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.stv-exp-title{font:900 15px/1.2 system-ui,sans-serif;color:#fff;overflow-wrap:anywhere}
+.stv-exp-hook{font:500 12px/1.35 system-ui,sans-serif;color:#cfd9f2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stv-exp-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+.stv-exp-acts .stv-btn-pri{min-height:36px;min-width:130px;font-size:13px;padding:0 12px;flex:0 1 auto}
+.stv-exp-acts .stv-btn-sec{min-height:36px;font-size:12px;padding:0 11px}
+
+@media (max-width:440px){
+  .stv-exp{flex-direction:column;align-items:stretch}
+  .stv-exp-img{flex:none;width:100%}
+}
+
+/* Landscape phone: side-by-side player+identity on left, Netflix/Prime poster rows on right */
 @media (orientation:landscape) and (max-height:540px){
   .stv-root{overflow:hidden}
-  .stv-banner{padding:3px 10px}
+  .stv-banner{padding:2px 10px}
   .stv-shell{flex-direction:row;overflow:hidden}
-  .stv-player-col{flex:0 0 52%;max-width:52%;display:flex;flex-direction:column;border-bottom:0;border-right:1px solid rgba(245,197,66,.28);overflow-y:auto}
-  .stv-screen{min-height:180px;max-height:calc(100dvh - 140px)}
-  .stv-browse-col{flex:1 1 48%;overflow-y:auto;padding:8px 0 64px}
-  .stv-card{flex:0 0 124px}
+  .stv-player-col{flex:0 0 52%;max-width:52%;border-bottom:0;border-right:1px solid rgba(245,197,66,.26);overflow-y:auto}
+  .stv-screen{aspect-ratio:auto;height:42dvh;min-height:130px;max-height:185px}
+  .stv-hero-band{padding:6px 10px;flex:0 0 auto}
+  .stv-hero-in{gap:3px}
+  .stv-hero-title{font-size:16px}
+  .stv-hero-hook{display:none}
+  .stv-hero-btns{margin-top:2px;gap:6px}
+  .stv-btn-pri,.stv-btn-sec{min-height:32px;font-size:12px;padding:0 10px;min-width:110px}
+  .stv-nowbar{padding:4px 8px;gap:4px}
+  .stv-mini,.stv-cc,.stv-snd,.stv-fsbtn{height:28px;padding:0 6px;font-size:11px}
+  .stv-browse-col{flex:1 1 48%;overflow-y:auto;padding:6px 0 64px}
+  .stv-card{flex:0 0 116px}
+  .stv-exp{padding:8px;gap:8px}
+  .stv-exp-img{flex:0 0 92px}
 }
+
+/* Desktop: side-by-side cinema layout */
 @media (min-width:960px){
   .stv-shell{flex-direction:row;max-width:1440px;margin:0 auto;width:100%;overflow:hidden}
-  .stv-player-col{flex:0 0 54%;max-width:54%;border-bottom:0;border-right:1px solid rgba(245,197,66,.28);overflow-y:auto}
+  .stv-player-col{flex:0 0 54%;max-width:54%;border-bottom:0;border-right:1px solid rgba(245,197,66,.26);overflow-y:auto}
   .stv-browse-col{flex:1 1 46%;overflow-y:auto;padding:12px 0 88px}
 }
 
-/* Full screen mode for the Series Test player (locks landscape where supported; portrait keeps 16:9 centered so captions stay ON video) */
-body.stv-fs #topbar,body.stv-fs nav,body.stv-fs .stv-banner,body.stv-fs .stv-browse-col,body.stv-fs .stv-acts,body.stv-fs .stv-ep-drawer{display:none!important}
+/* Full screen mode for Series Test (portrait keeps 16:9 centered so captions stay ON video) */
+body.stv-fs #topbar,body.stv-fs nav,body.stv-fs .stv-banner,body.stv-fs .stv-browse-col,body.stv-fs .stv-hero-band,body.stv-fs .stv-prevbar,body.stv-fs .stv-ep-drawer{display:none!important}
 body.stv-fs .stv-root{position:fixed!important;inset:0!important;z-index:80!important;background:#000!important;overflow:hidden!important}
 body.stv-fs .stv-shell{height:100%!important;flex-direction:column!important;max-width:none!important}
 body.stv-fs .stv-player-col{flex:1 1 auto!important;max-width:100%!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:#000!important;border:0!important}
-body.stv-fs .stv-set-h,body.stv-fs .stv-ctrl{display:none!important}
 body.stv-fs .stv-screen{width:100%!important;aspect-ratio:16/9!important;height:auto!important;max-height:calc(100dvh - 52px)!important;margin:auto 0!important}
 body.stv-fs .stv-nowbar{background:rgba(8,14,34,.92)!important}

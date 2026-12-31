@@ -852,7 +852,7 @@
     return out;
   }
   (function loadSeriesMoments() {
-    fetch("series-moments.json?b=1231n").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch("series-moments.json?b=1231q").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && Array.isArray(d.items) && d.items.length) {
         D.seriesMoments = d.items;
         if (!PL.ctx && PL.items && PL.items.length && !PL.items.some(function (x) { return x && x.isSeriesMoment; })) {
@@ -4095,9 +4095,17 @@
   });
 
   /* ---------- tabs (TA-51: Reels · Series · Live · Music · Profile + top-right 🔍 Search; Kid Mode hides Live) ---------- */
+  window.JRStopAllPlayers = function (except) {
+    if (except !== "reels") { try { if (PL && PL.yt) { PL.yt.pauseVideo(); PL.yt.mute(); PL.playing = false; } } catch (e) {} }
+    if (except !== "tv") { try { if (window.JRTV && window.JRTV.pauseForOverlay) window.JRTV.pauseForOverlay(); } catch (e) {} }
+    if (except !== "stv") { try { if (window.JRSTV && window.JRSTV.stop) window.JRSTV.stop(); } catch (e) {} }
+  };
   var curTab = "reels", prevTab = "reels";
   function switchTab(t, silent) {
-    if (t !== "series") { try { if (window.JRSTV && window.JRSTV.stop) window.JRSTV.stop(); } catch (e) {} }
+    try {
+      var keep = t === "tv" ? "tv" : (t === "series" && /[?&]seriestest=1/.test(location.search) ? "stv" : (t === "profile" ? "none" : "reels"));
+      window.JRStopAllPlayers(keep);
+    } catch (e) {}
     if (t === "live" && P && P.kids) t = "reels";
     /* Build 1231e: the TV tab shows JesusReels TV as its own tab screen */
     if (t === "tv") {

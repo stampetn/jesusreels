@@ -1113,6 +1113,7 @@
     showSting.t = setTimeout(hide, 2500);
   }
   function openTv(opts) {
+    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     opts = opts || {};
     ensureDom();
     var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }
@@ -1203,7 +1204,7 @@
       var st = { open: !!TV.open, guide: !!TV.guide, ch: TV.ch, cur: TV.cur ? Object.assign({}, TV.cur) : null, muted: !!TV.muted, playing: !!TV.playing, t: 0 };
       try { if (TV.yt && TV.ready && TV.yt.getCurrentTime) st.t = Math.floor(TV.yt.getCurrentTime() || 0); } catch (e) {}
       clearWatchdog();
-      try { if (TV.yt && TV.ready) TV.yt.pauseVideo(); } catch (e) {}
+      try { if (TV.yt && TV.ready) { TV.yt.pauseVideo(); TV.yt.mute(); TV.playing = false; } } catch (e) {}
       var el = $("#jrTv"); if (el) el.style.visibility = "hidden";
       document.body.classList.remove("tv-open");
       return st;
