@@ -19,3 +19,6 @@ Owner agreed: no login wall, ever. The app opens straight into TV. Possible late
 
 ## ASL / sign-language channel (Dec 31, 2026)
 Sign-language videos were removed from CH 13, where they did not fit. A separate opt-in ASL Bible channel could serve Deaf viewers later. Logged only.
+
+## Other video platforms (Dec 31, 2026)
+- Bring in more non-YouTube sources so JesusReels depends less on YouTube: Vimeo (many church/film ministries), Dailymotion, Rumble, ministry-hosted streams; TikTok only for official accounts. The player already has some Vimeo/Dailymotion/Rumble/TikTok support. Respect each platform embed terms; official/owner accounts only; English default rules apply.
