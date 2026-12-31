@@ -1007,6 +1007,39 @@ export class WatchHub {
       const rankedByAvgMinsPerTune = [...channels].sort((a, b) => b.avgMinsPerTune - a.avgMinsPerTune || b.mins - a.mins || b.tunes - a.tunes);
       return j({ ok: true, days, channels, rankedByAvgMinsPerTune });
     }
+    if (op === "push/subscribe") {
+      const sub = b.sub;
+      if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return j({ ok: false, error: "bad_subscription" }, 400);
+      const id = "ps:" + str(sub.endpoint, 240);
+      const tzOffsetMin = Math.max(-720, Math.min(840, Number(b.tzOffsetMin) || 480));
+      await st.put(id, { sub, tzOffsetMin, dailyMoment: b.dailyMoment !== false, sundayLive: b.sundayLive !== false, ts: now(), lastDay: "" });
+      return j({ ok: true });
+    }
+    if (op === "push/unsubscribe") {
+      const ep = str(b.endpoint || "", 240);
+      if (ep) await st.delete("ps:" + ep);
+      return j({ ok: true });
+    }
+    if (op === "push/list-due") {
+      const utcH = new Date().getUTCHours();
+      const utcDay = new Date().getUTCDay();
+      const due = [];
+      for (const [k, rec] of await st.list({ prefix: "ps:", limit: 500 })) {
+        if (!rec || !rec.sub) continue;
+        const localH = ((utcH + Math.round((rec.tzOffsetMin || 480) / 60)) % 24 + 24) % 24;
+        const localDay = new Date(Date.now() + (rec.tzOffsetMin || 480) * 60000).toISOString().slice(0, 10);
+        if (rec.dailyMoment && localH === 8 && rec.lastDay !== localDay) {
+          due.push({ key: k, sub: rec.sub, kind: "moment", day: localDay });
+          rec.lastDay = localDay;
+          await st.put(k, rec);
+        } else if (rec.sundayLive && utcDay === 0 && b.liveNow && rec.lastSun !== localDay) {
+          due.push({ key: k, sub: rec.sub, kind: "sunday", day: localDay });
+          rec.lastSun = localDay;
+          await st.put(k, rec);
+        }
+      }
+      return j({ ok: true, count: due.length, due: due.slice(0, 100) });
+    }
     if (op === "stats/today") {
       const day = new Date().toISOString().slice(0, 10);
       const cc = String(b.country || "").toUpperCase();

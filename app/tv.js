@@ -1129,6 +1129,7 @@
     showSting.t = setTimeout(hide, 2500);
   }
   function openTv(opts) {
+    try { if (window.JRMoment && window.JRMoment.injectTvMomentCard) setTimeout(window.JRMoment.injectTvMomentCard, 250); } catch (eMC) {}
     try { if (window.JRPlayer && window.JRPlayer.claim) window.JRPlayer.claim("tv", opts && opts.chId ? opts.chId : "tv"); else if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     opts = opts || {};
     ensureDom();

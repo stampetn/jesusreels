@@ -3323,6 +3323,8 @@
       var rbA = sl && sl.querySelector('.rail .rb.amen');
       if (rbA) { rbA.classList.add("on"); var spA = rbA.querySelector("span"); if (spA) { var anA = amenTotal(v); spA.textContent = anA ? fmtCount(anA) : "Amen"; } rbA.setAttribute("aria-pressed", "true"); }
     } catch (eA) {}
+    try { localStorage.setItem("jr_total_amens", String((Number(localStorage.getItem("jr_total_amens") || 0)) + 1)); } catch (eTA) {}
+    if (first && sl && window.JRMoment && window.JRMoment.showGentleShare) { try { window.JRMoment.showGentleShare(sl.querySelector(".cap") || sl, v.t || "JesusReels", shareUrl(v)); } catch (eGS) {} }
     if (first) { intelSend("helped", v && (v.v || v.id)); try { intelSend("amen", v && (v.v || v.id)); } catch (eI) {} try { showHelpedFullShare(sl, v); } catch (eS) {} maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
@@ -4222,7 +4224,7 @@
       var feat = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
       var reps = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       if (d) D.sharedLiveRaw = [].concat(d.featured || d.live || [], d.moreLive || [], d.replays || []);   /* TA-89 */
-      D.liveChurches = feat; try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); } catch (eLP) {}
+      D.liveChurches = feat; try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); if (window.JRMoment) window.JRMoment.syncSundayBanner(D.liveChurches); } catch (eLP) {}
       D.moreLiveChurches = [];
       D.verifiedReplays = reps;
       D.liveFetchedAt = Date.now();
@@ -4282,7 +4284,7 @@
     };
     if (D.liveFetchedAt) return go();
     getJSON("live-churches").then(function (d) {
-      D.liveChurches = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream); try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); } catch (eLP2) {}
+      D.liveChurches = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream); try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); if (window.JRMoment) window.JRMoment.syncSundayBanner(D.liveChurches); } catch (eLP2) {}
       D.moreLiveChurches = [];
       D.verifiedReplays = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       D.liveFetchedAt = Date.now();
@@ -4864,6 +4866,11 @@
     var C = pvCatalog(), tier = C.tier;
     if (PV.tier !== tier) { PV.tier = tier; PV.cat = "all"; PV.hero = 0; }
     if (!C.pills.some(function (p) { return p[0] === PV.cat; })) PV.cat = "all";
+    if (C && Array.isArray(C.rows) && !C.rows.some(function (r) { return r && r.key === "new_this_week"; })) {
+      var ntw = [], nSeen = {};
+      C.rows.forEach(function (r) { ((r && r.items) || []).slice(0, 2).forEach(function (x) { if (x && x.id && !nSeen[x.id]) { nSeen[x.id] = 1; ntw.push(x); } }); });
+      if (ntw.length) C.rows.unshift({ key: "new_this_week", cat: "all", t: "✨ New this week", items: ntw.slice(0, 12) });
+    }
     var isSeriesTest = /[?&]seriestest=1/.test(location.search);
     if (isSeriesTest && window.JRSTV && window.JRSTV.mount) {
       var cwT = pvContinue();
@@ -5224,13 +5231,16 @@
   var AV_COLORS = ["gold", "blue", "emerald", "crimson", "purple", "coral"];
   /* ---------- Profile tab ---------- */
   function avHTML(p, cls) { return '<div class="pk-av av-' + esc(p.color) + (cls ? " " + cls : "") + '" data-av="' + esc(p.icon) + '">' + avInner(p.icon) + "</div>"; }
-  function renderProfile() {
+  function renderProfile() { try { if (window.JRMoment && window.JRMoment.markFollowingSeen) window.JRMoment.markFollowingSeen(); } catch (eMS) {}
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
     el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + (!P.kids && isSupporter() ? '<span class="sup-badge">💛 Supporter</span>' : "") + "</b><span>" + (P.kids ? "🔒 Kid Mode · " + esc(kidsMixLabel()) + " · " + esc(kidsAgeLabel()) : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
       '<button class="prow" data-p="bible" type="button">📖 Bible · Read &amp; My Verses <small>›</small></button>' +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
+      (window.JRMoment && window.JRMoment.cardHtml ? window.JRMoment.cardHtml("profile") : "") +
+      (window.JRMoment && window.JRMoment.renderFollowingNewHtml ? window.JRMoment.renderFollowingNewHtml() : "") +
       (window.JRConnect && window.JRConnect.renderSmartCwHtml ? window.JRConnect.renderSmartCwHtml() : "") +
+      (window.JRMoment && window.JRMoment.renderPushCardHtml ? window.JRMoment.renderPushCardHtml() : "") +
       (typeof renderProfileFollowing === "function" ? renderProfileFollowing() : "") +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids || isTeen() ? "" : '<button class="prow prow-gi" data-p="getinvolved" type="button">💛 Get Involved <small>Partner, feedback &amp; support ›</small></button>') +

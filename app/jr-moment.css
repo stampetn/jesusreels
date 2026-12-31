@@ -1,0 +1,69 @@
+/* Build 1231s: "A Moment with Jesus", Gentle Share, New From Following, Sunday Live Banner & Push Opt-In */
+.jrm-tv-slot{padding:8px 12px 4px}
+.jrm-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,197,66,.34);background:linear-gradient(135deg,rgba(245,197,66,.13),rgba(20,30,66,.88));color:#f4f7ff;text-align:left;cursor:pointer;margin:6px 0}
+.jrm-card:hover{border-color:#f5c542}
+.jrm-card-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jrm-card-k{font:800 10px/1.1 system-ui,sans-serif;letter-spacing:.09em;color:#ffe494}
+.jrm-card b{font:800 14px/1.25 system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrm-card small{font:500 11.5px/1.25 system-ui,sans-serif;color:#c7d4f2}
+.jrm-card-go{flex-shrink:0;padding:6px 11px;border-radius:999px;background:rgba(245,197,66,.22);color:#ffe494;font:800 12px/1 system-ui,sans-serif;white-space:nowrap}
+
+/* Calm Sanctuary Fullscreen View */
+.jrm-view{position:fixed;inset:0;z-index:92;background:radial-gradient(ellipse at top,#18244f 0%,#080d22 72%);color:#f4f7ff;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.jrm-view[hidden]{display:none!important}
+.jrm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(245,197,66,.2);background:rgba(8,14,34,.88);position:sticky;top:0;z-index:2}
+.jrm-close{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#f4f7ff;font:800 12px/1 system-ui,sans-serif;cursor:pointer}
+.jrm-kicker{font:800 12.5px/1 system-ui,sans-serif;color:#ffe494;letter-spacing:.03em}
+.jrm-date{font:600 11.5px/1 system-ui,sans-serif;color:#b8c7ea;white-space:nowrap}
+
+.jrm-body{max-width:680px;width:100%;margin:0 auto;padding:16px 14px 48px;display:flex;flex-direction:column;gap:14px}
+.jrm-verse{margin:0;padding:16px 18px;border-radius:16px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.26);text-align:center}
+.jrm-verse p{margin:0 0 8px;font:600 clamp(16px,4.2vw,20px)/1.45 Georgia,serif;color:#fff}
+.jrm-verse cite{font:700 12.5px/1.2 system-ui,sans-serif;font-style:normal;color:#ffe494;letter-spacing:.03em}
+
+.jrm-item-meta{display:flex;flex-direction:column;gap:2px}
+.jrm-kind{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffe494}
+.jrm-item-meta b{font:800 16px/1.25 system-ui,sans-serif;color:#fff}
+.jrm-item-meta small{font:600 12px/1.2 system-ui,sans-serif;color:#9eb0d8}
+
+.jrm-screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#jrmPlayer,#jrmPlayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.jrm-ctrl{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.jrm-btn{height:38px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#f4f7ff;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.jrm-btn.on{background:rgba(245,197,66,.2);border-color:#f5c542;color:#ffe494}
+.jrm-btn.pri{background:linear-gradient(135deg,#f5c542,#e09f1f);border-color:#f5c542;color:#140e00}
+.jrm-btn.done{background:rgba(46,204,113,.2);border-color:#2ecc71;color:#8ef5b8}
+
+.jrm-done{padding:20px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(245,197,66,.28);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.jrm-done[hidden]{display:none!important}
+.jrm-done-ico{font-size:32px;line-height:1}
+.jrm-done h2{margin:0;font:800 19px/1.2 system-ui,sans-serif;color:#ffe494}
+.jrm-done p{margin:0 0 6px;font:500 13.5px/1.4 system-ui,sans-serif;color:#d7e3ff}
+
+/* Gentle Share Line (below player, once per session) */
+.jr-gshare{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.3);font:600 12.5px/1.25 system-ui,sans-serif;color:#ffe9a8;margin-top:6px}
+.jr-gshare span{flex:1 1 auto;min-width:0}
+.jr-gshare-go{padding:6px 12px;border-radius:999px;border:0;background:#f5c542;color:#140e00;font:800 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.jr-gshare-x{border:0;background:transparent;color:#c7d4f2;font:700 14px/1 system-ui,sans-serif;cursor:pointer;padding:4px 6px}
+
+/* Sunday "Church is live" Banner */
+.jr-sun-banner{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border:0;border-bottom:1px solid rgba(245,197,66,.32);background:linear-gradient(90deg,rgba(220,38,38,.22),rgba(245,197,66,.16));color:#fff;font:600 12.5px/1.2 system-ui,sans-serif;cursor:pointer;text-align:left}
+.jr-sun-banner[hidden]{display:none!important}
+.jr-sun-banner em{font-style:normal;font-weight:800;color:#ffe494;white-space:nowrap}
+
+/* New from people you follow + Profile dot */
+.jr-prof-dot{position:absolute;top:6px;right:calc(50% - 14px);width:7px;height:7px;border-radius:50%;background:#f5c542;box-shadow:0 0 6px #f5c542}
+#bnav button{position:relative}
+.jr-fnew-sec{margin:12px 0 16px}
+.jr-fnew-rail{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.jr-fnew-rail::-webkit-scrollbar{display:none}
+.jr-fnew-card{flex:0 0 148px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#f4f7ff;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden;padding-bottom:6px}
+.jr-fnew-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.jr-fnew-card b{padding:0 7px;font:700 11.5px/1.25 system-ui,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jr-fnew-card small{padding:0 7px;font:600 10.5px/1.2 system-ui,sans-serif;color:#9eb0d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Opt-in Push Card */
+.jrm-push-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);margin:10px 0}
+.jrm-push-card b{display:block;font:800 13px/1.25 system-ui,sans-serif;color:#fff}
+.jrm-push-card small{display:block;font:500 11.5px/1.3 system-ui,sans-serif;color:#9eb0d8;margin-top:2px}
