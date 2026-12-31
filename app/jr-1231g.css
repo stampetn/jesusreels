@@ -45,3 +45,9 @@ html{background:#0a1230}
 @keyframes jrOpName{0%,35%{opacity:0;letter-spacing:10px;filter:blur(6px)}70%{opacity:1;letter-spacing:2px;filter:blur(0)}100%{opacity:1}}
 .jr-opening.reduce .jr-op-logo,.jr-opening.reduce .jr-op-name,.jr-opening.reduce .jr-op-glow{animation:none;opacity:1}
 @media (max-width:480px){.tv-lubtn{padding:4px 7px;font-size:12px}.tv-brand b{font-size:15px}}
+
+/* Follow-up: TV header title + subtitle never clip */
+#jrTv .tv-brand{flex:0 1 auto;min-width:0;overflow:visible}
+#jrTv .tv-brand b,#jrTv .tv-brand span{white-space:nowrap;overflow:visible;line-height:1.2}
+#jrTv .tv-top{overflow:visible;align-items:center}
+@media (max-width:480px){#jrTv .tv-brand span{display:none}#jrTv .tv-brand b{font-size:16px}}

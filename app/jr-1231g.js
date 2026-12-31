@@ -21,7 +21,7 @@
       b.setAttribute("aria-pressed", now ? "true" : "false");
       b.textContent = now ? "Larger text: On" : "Larger text: Off";
     });
-    if (host) host.appendChild(b); else { b.classList.add("jr-large-float"); document.body.appendChild(b); }
+    if (host) { if (host.firstChild) host.insertBefore(b, host.children[2] || null); else host.appendChild(b); } else { b.classList.add("jr-large-float"); document.body.appendChild(b); }
   }
 
   /* aria-labels for icon-only buttons missing a name */
