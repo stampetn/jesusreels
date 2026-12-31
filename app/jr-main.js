@@ -3845,6 +3845,7 @@
     return out.slice(0, 10).map(function (v, i) { var c = Object.assign({}, v); c.top10Rank = i + 1; return c; });
   }
   function seriesTestOn() { try { return new URLSearchParams(location.search).get("seriestest") === "1"; } catch (e) { return false; } }
+  if (seriesTestOn()) { window.addEventListener("load", function () { setTimeout(function () { try { if (window.JRTV && window.JRTV.close) window.JRTV.close(); } catch (e) {} try { switchTab("series", true); } catch (e) {} }, 250); }); }
 
   /* ---------- language packs (opt-in only; country only orders the list) ---------- */
   var LANG_PACKS = {
@@ -3997,6 +3998,7 @@
   /* ---------- tabs (TA-51: Reels · Series · Live · Music · Profile + top-right 🔍 Search; Kid Mode hides Live) ---------- */
   var curTab = "reels", prevTab = "reels";
   function switchTab(t, silent) {
+    if (t !== "series") { try { if (window.JRSTV && window.JRSTV.stop) window.JRSTV.stop(); } catch (e) {} }
     if (t === "live" && P && P.kids) t = "reels";
     /* Build 1231e: the TV tab shows JesusReels TV as its own tab screen */
     if (t === "tv") {
@@ -4736,6 +4738,12 @@
     if (PV.tier !== tier) { PV.tier = tier; PV.cat = "all"; PV.hero = 0; }
     if (!C.pills.some(function (p) { return p[0] === PV.cat; })) PV.cat = "all";
     var isSeriesTest = /[?&]seriestest=1/.test(location.search);
+    if (isSeriesTest && window.JRSTV && window.JRSTV.mount) {
+      var cwT = pvContinue();
+      var fzT = fzEngine(C, tier);
+      window.JRSTV.mount(el, { catalog: C, cw: cwT, top: fzT.top || [], pvFind: pvFind, pvPic: pvPic, getSeries: function (id) { return getSeries(id, P && P.kids); }, saveCw: pvCwSave });
+      return;
+    }
     var stBanner = isSeriesTest ? '<div class="st-banner"><div class="st-b-badge">SERIES TEST PREVIEW</div><h2>Premium Series Showcase</h2><p>Compare this redesigned Series layout with the live Series tab. Larger readable cards, quick topic jump, and zero clutter.</p><div class="st-b-acts"><a class="st-b-link" href="/app/#series">Back to live Series</a></div></div>' : "";
     var bar = stBanner + '<nav class="pv-bar' + (isSeriesTest ? ' st-bar' : '') + '" aria-label="Series categories">' + C.pills.map(function (p) { return '<button class="pv-pill' + (p[0] === PV.cat ? " on" : "") + '" type="button" data-pvcat="' + p[0] + '" aria-pressed="' + (p[0] === PV.cat) + '">' + esc(p[1]) + "</button>"; }).join("") + "</nav>";
     var body = "";
