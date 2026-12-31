@@ -148,16 +148,6 @@
   function chan(n) { return TV.chans.find(function (c) { return String(c.n) === String(n); }); }
 
   /* Build 1231f: clean short show titles for Guide cells. Full titles stay in the preview and banner. */
-  function cleanTvTitle(t, isLive) {
-    var s = String(t || "");
-    if (!isLive) {
-      s = s.replace(/\s*[-–—|•·:]\s*live\b(\s*stream|\s*service|\s*replay)?/ig, "")
-           .replace(/\s*[\(\[\{]\s*live\b[^\)\]\}]*[\)\]\}]/ig, "")
-           .replace(/^\s*live\s*[:\-–—|]\s*/i, "").replace(/\bLIVE\b/g, "")
-           .replace(/\s+/g, " ").trim();
-    }
-    return s || String(t || "");
-  }
   function shortTitle(it) {
     var t = String((it && it.t) || "");
     t = t.replace(/\s*[|\-–]\s*feat\.?\s.*$/i, "");
@@ -286,7 +276,7 @@
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
       '<div class="tv-set-f"><span id="tvNow"></span><button type="button" class="tv-alllive" data-tv="alllive" hidden>⛪ All live churches</button><button type="button" class="tv-cc" data-tv="cc" id="tvCcBtn" aria-label="Captions">CC</button><button type="button" class="tv-audio" data-tv="audio" aria-label="Audio">🔊</button></div></div>' +
-      '<div class="jr-doorway-bar" id="tvBingeBar" hidden></div><div class="tv-ctrl">' +
+      '<div class="tv-ctrl">' +
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
         '<button type="button" class="tv-big tv-play" data-tv="play" aria-label="Play or pause">▶</button>' +
         '<button type="button" class="tv-big" data-tv="next" aria-label="Next channel">Ch ▶</button>' +
@@ -417,18 +407,6 @@
     $("#tvTitle").textContent = c ? c.name : "TV";
     var it = TV.cur && TV.cur.item;
     $("#tvNow").textContent = it ? (it.t || "") + (it.a ? " · " + it.a : "") : "";
-    try {
-      var curChObj = TV.chs && TV.chs.find(function (x) { return String(x.n) === String(TV.ch); });
-      if (window.JRConnect && curChObj) window.JRConnect.recordChannel(curChObj.id || curChObj.n, curChObj.name, it ? it.v : "");
-      var bb = $("#tvBingeBar");
-      if (bb) {
-        var bSid = (it && (it.sid || it.seriesId)) || "";
-        if (bSid) {
-          bb.innerHTML = '<span>Part of a full Series</span><button type="button" class="jr-doorway-btn pri" data-tv="binge" data-sid="' + esc(bSid) + '">📺 Binge this show</button>';
-          bb.hidden = false;
-        } else { bb.hidden = true; }
-      }
-    } catch (eB) {}
     renderChs();
   }
   function clearWatchdog() {
@@ -539,9 +517,8 @@
             if (e.data === 2) { TV.playing = false; var pb2 = $(".tv-play"); if (pb2) pb2.textContent = "▶"; }
             if (e.data === 0) { clearWatchdog(); if (TV.od) { endOnDemand(); return; } nextItem(); }
           },
-          onError: function (ev) {
+          onError: function () {
             clearWatchdog();
-            try { if (TV.cur && TV.cur.v && window.JRPlayer) window.JRPlayer.markDead(TV.cur.v, ev && ev.data); } catch (x) {}
             TV.errs = (TV.errs || 0) + 1;
             if (TV.errs <= 6) { nextItem(true); }
             else { showOff("Video unavailable right now. Tap to try another.", "tap-play"); }
@@ -685,11 +662,9 @@
       progs.forEach(function (p, pi) {
         var s = Math.max(p.start, w.start), e = Math.min(p.end, w.end);
         var left = (s - w.start) / 60 * pxMin, width = Math.max(8, (e - s) / 60 * pxMin - 2);
-        var isNowSlot = p.start <= w.now && w.now < p.end;
-        var on = String(c.n) === String(TV.ch) && isNowSlot;
+        var on = String(c.n) === String(TV.ch) && p.start <= w.now && w.now < p.end;
         var cont = !p.live && p.start < w.start - 1;
-        var slotTag = c.role === "live" && p.live ? "" : (isNowSlot ? '<i class="tv-slot-tag tv-slot-now">NOW</i>' : (p.start > w.now ? (pi <= 1 ? '<i class="tv-slot-tag tv-slot-next">NEXT</i>' : '<i class="tv-slot-tag tv-slot-later">LATER</i>') : ''));
-        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + slotTag + esc(cleanTvTitle(shortTitle(p.item), !!(c.role === "live" && p.live))) + '</span></button>';
+        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + esc(shortTitle(p.item)) + '</span></button>';
       });
       html += '</div></div>';
     });
@@ -767,16 +742,9 @@
     var now = nowSec();
     var airing = p.start <= now && now < p.end;
     var it = p.item;
-    /* Build 1231v: sync PiP video with highlighted Guide info card */
-    try {
-      if (TV.guide && it && it.v && (!TV.cur || TV.cur.v !== it.v)) {
-        TV.cur = it;
-        loadInto(it, airing ? Math.max(0, Math.floor(now - p.start)) : 0);
-      }
-    } catch (eSync) {}
     info.innerHTML =
       '<div class="tv-gpv-thumb"><img src="https://i.ytimg.com/vi/' + esc(it.v) + '/mqdefault.jpg" alt="" loading="lazy"></div>' +
-      '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(cleanTvTitle(it.t, !!(c.role === "live" && p.live))) + '</div>' +
+      '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(it.t) + '</div>' +
       '<div class="tv-gpv-m">' + esc(chLabel(c.n)) + ' · ' + esc(c.name) + '</div>' +
       '<div class="tv-gpv-m">' + esc(fmtRange(p)) + (it.a ? ' · ' + esc(it.a) : '') + '</div>' +
       (it.desc ? '<div class="tv-gpv-d">' + esc(it.desc) + '</div>' : '') +
@@ -809,7 +777,7 @@
     }
     var el = $("#jrTv");
     el.classList.add("guide-open");
-    var gdEl = $("#tvGuide"); gdEl.hidden = false; if (!gdEl._jrScrollBound) { gdEl._jrScrollBound = true; gdEl.addEventListener("scroll", function () { if (TV.guide) { layoutPip(); placePoster(); } }, { passive: true }); }
+    $("#tvGuide").hidden = false;
     TV.hl = null; TV.gscrolled = false;
     renderGuide();
     layoutPip();
@@ -826,7 +794,7 @@
   }
   function placePipTap() {
     var tap = $("#tvPipTap"), slot = $("#tvPipSlot"), root = $("#jrTv");
-    if (tap && tap.parentElement !== root) { root.appendChild(tap); }
+    if (tap && tap.parentElement !== root) { root.appendChild(tap); var ch0 = $("#tvSndChip"); if (ch0) root.appendChild(ch0); }
     if (!tap || !slot || !root) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();   /* Build 1231f: tap layer lives inside the positioned Guide */
     tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
@@ -923,28 +891,16 @@
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
     if (!TV.guide) return;
-    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv"), topBar = $("#jrTv .tv-top");
-    if (!slot || !set || !root) return;
+    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv");
+    if (!slot || !set) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
-    var minTop = topBar ? (topBar.getBoundingClientRect().bottom - b.top) : 52;
-    var topPx = a.top - b.top;
     set.style.position = "absolute";
     set.style.left = (a.left - b.left) + "px";
-    set.style.top = topPx + "px";
+    set.style.top = (a.top - b.top) + "px";
     set.style.width = a.width + "px";
     set.style.height = a.height + "px";
     set.style.zIndex = "5";
     set.style.margin = "0";
-    if (topPx + a.height <= minTop + 4) {
-      set.style.visibility = "hidden";
-      set.style.pointerEvents = "none";
-    } else if (topPx < minTop) {
-      set.style.visibility = "visible";
-      set.style.clipPath = "inset(" + Math.ceil(minTop - topPx) + "px 0 0 0)";
-    } else {
-      set.style.visibility = "visible";
-      set.style.clipPath = "";
-    }
   }
   function placePoster() {
     var img = $("#tvPipPoster"), slot = $("#tvPipSlot"), root = $("#jrTv");
@@ -1125,7 +1081,6 @@
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
     if (a === "ch") { var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
-    if (a === "binge") { var bsid = btn.dataset.sid; if (bsid && window.JRConnect) window.JRConnect.openSeriesFromDoorway(bsid, 0, "tv", $("#tvTitle") ? $("#tvTitle").textContent : "TV"); return; }
     if (a === "prev") return stepCh(-1);
     if (a === "next") return stepCh(1);
     if (a === "cc") { var nxt = !wantCc(TV.cur); try { localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
@@ -1158,8 +1113,7 @@
     showSting.t = setTimeout(hide, 2500);
   }
   function openTv(opts) {
-    try { if (window.JRMoment && window.JRMoment.injectTvMomentCard) setTimeout(window.JRMoment.injectTvMomentCard, 250); } catch (eMC) {}
-    try { if (window.JRPlayer && window.JRPlayer.claim) window.JRPlayer.claim("tv", opts && opts.chId ? opts.chId : "tv"); else if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
+    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     opts = opts || {};
     ensureDom();
     var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }
