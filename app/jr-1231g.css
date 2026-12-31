@@ -78,8 +78,8 @@ html{background:#0a1230}
 /* Build 1231h: short landscape Watch-now keeps the player 16:9 and the controls on screen */
 @media (orientation:landscape) and (max-height:520px){
   #jrTv:not(.guide-open){overflow-y:auto}
-  #jrTv:not(.guide-open) .tv-screen{width:min(100%, calc((100dvh - 200px) * 16 / 9));margin-left:auto;margin-right:auto}
-  #jrTv:not(.guide-open) .tv-chs{display:none}
+  #jrTv:not(.guide-open) .tv-screen{width:min(100%, calc((100dvh - 260px) * 16 / 9));margin-left:auto;margin-right:auto}
+  #jrTv:not(.guide-open) .tv-chs,#jrTv:not(.guide-open) #tvNewWeek{display:none}
 }
 /* Build 1231h: premium TV polish */
 #jrTv .tv-ch{border-radius:14px;border-color:#caa84a}
@@ -89,3 +89,7 @@ html{background:#0a1230}
 #jrTv .tv-big{border-radius:16px;font-weight:800}
 #jrTv .tv-gpv-t{font-size:16px}
 #jrTv .tv-set{border-radius:16px}
+/* Build 1231h: desktop Watch-now keeps 16:9 and the controls on screen */
+@media (min-width:900px){
+  #jrTv:not(.guide-open) .tv-screen{width:min(100%, calc((100dvh - 440px) * 16 / 9));margin-left:auto;margin-right:auto}
+}

@@ -35,7 +35,10 @@
   }
   function loadLists() {
     if (TV.loaded) return TV.loaded;
-    TV.loaded = (async function () { return Promise.all([getJSON("tv-channels.json?b=1231g"), getJSON(API + "live-churches")]).then(async function (rs) {
+    TV.loaded = (async function () { var fullP = getJSON("tv-channels.json?b=1231h");
+      var firstP = Promise.race([fullP, getJSON("tv-lineup-lite.json?b=1231h").then(function (d) { if (!d) throw 0; TV.lite = true; return d; }).catch(function () { return fullP; })]);
+      return Promise.all([firstP, getJSON(API + "live-churches").catch(function () { return {}; })]).then(async function (rs) {
+      if (TV.lite) fullP.then(function (fd) { if (!fd || !TV.open) return; TV.lite = false; try { var keep = TV.ch; TV.loaded = null; loadLists().then(function () { if (!TV.open) return; TV.ch = keep; renderChs(); if (TV.guide) renderGuide(); }); } catch (e) {} }).catch(function () {});
       var data = rs[0] || { channels: [] }, live = rs[1] || {};
       var tier = profileTier();
       TV.kids = tier === "kids" || tier === "teen";
