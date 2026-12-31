@@ -674,7 +674,8 @@
     tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
     tap.style.width = a.width + "px"; tap.style.height = a.height + "px";
     var chip = $("#tvSndChip");
-    if (chip) { chip.style.left = (a.left - b.left + 8) + "px"; chip.style.top = (a.top - b.top + a.height - 40) + "px"; }
+    /* Build 1231i compliance: the chip never sits on the YouTube player. Guide: inside the info card, outside the preview. */
+    if (chip && TV.guide) { var info = $("#tvGpvInfo"); if (info && info.parentNode && chip.previousSibling !== info) info.parentNode.insertBefore(chip, info.nextSibling);   /* sibling, so info re-renders never delete it */ chip.classList.remove("tv-snd-under"); chip.classList.add("tv-snd-info"); }
   }
   function syncSndChip() {
     var chip = $("#tvSndChip"); if (!chip) return;

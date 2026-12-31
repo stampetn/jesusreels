@@ -1921,7 +1921,7 @@
     host.style.width = r.width + "px"; host.style.height = r.height + "px";
     /* Build 1224c: when the dock strip (daily moment / Home Screen banner) makes a portrait Reel short and wide, YouTube letterboxes the vertical video and shows its "AI" info chip in the side bars.
        Make the player layer as tall as a 9:16 frame of this width and center it, clipped by the video box, so the video fills the Reel like before. */
-    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (!PL.fs && !(window.innerWidth > window.innerHeight && window.innerHeight <= 520) && r.width > 0 && r.width < 900 && r.height < r.width * 16 / 9 - 2) tall   /* Build 1231i: short landscape never crops the YouTube player (controls/logo stay visible) */ = Math.ceil(r.width * 16 / 9); } catch (e) {}
+    (function () { var tall = 0; try { var sl0 = vb.parentNode; var po = sl0.querySelector(".vbox .poster"); if (false && !PL.fs && r.width > 0   /* Build 1231i: never oversize-and-clip the YouTube player; it letterboxes inside its box, poster shows behind */ && r.width < 900 && r.height < r.width * 16 / 9 - 2) tall   /* Build 1231i: short landscape never crops the YouTube player (controls/logo stay visible) */ = Math.ceil(r.width * 16 / 9); } catch (e) {}
       if (tall) { host.style.height = tall + "px"; host.style.transform = "translate3d(" + (r.left - m.left) + "px," + (r.top - m.top - (tall - r.height) / 2) + "px,0)"; host.style.clipPath = "inset(" + ((tall - r.height) / 2) + "px 0)"; }
       else if (host.style.clipPath) { host.style.clipPath = ""; } })();
     hair.style.left = (r.left - m.left + 10) + "px"; hair.style.top = (r.bottom - m.top - 5) + "px"; hair.style.width = Math.max(0, r.width - 20) + "px";
@@ -2005,7 +2005,7 @@
         CUE2.building = true;
         CUE2.yt = new YT.Player("ytCue2", {
           videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 0, rel: 0, mute: 1, start: st, origin: location.origin },
+          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, mute: 1, start: st, origin: location.origin },
           events: {
             onReady: function (e) { CUE2.ready = true; CUE2.building = false; try { e.target.mute(); e.target.cueVideoById({ videoId: CUE2.v, startSeconds: st }); } catch (er) {} },
             onStateChange: function (e) { if (e.data === 1) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} } }

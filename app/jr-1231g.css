@@ -146,3 +146,17 @@ html{background:#0a1230}
   body.series-mode .slide:not(.vibe):not(.endcard) .cap{grid-column:2!important;grid-row:1!important;height:auto!important;max-height:100%!important;overflow:hidden!important;align-self:center!important}
   body.series-mode .slide:not(.vibe):not(.endcard) .rail{grid-column:3!important;grid-row:1!important}
 }
+
+/* Build 1231i compliance: Reels player is never cropped; the poster behind fills the bars (blurred), nothing sits over the player. */
+.vbox .poster{object-fit:cover}
+body.on-reels .vbox{background:#05070d}
+/* in-app mini player (currently disabled) must stay at least 200x200 */
+body.pip-mode .yt-host{min-width:200px!important;min-height:200px!important}
+
+#jrTv.guide-open .tv-sndchip.tv-snd-info{position:static!important;display:inline-block;margin-top:6px;min-height:36px}
+#jrTv.guide-open .tv-sndchip.tv-snd-info[hidden]{display:none!important}
+/* Build 1231i: landscape Series/Music caption column is narrow; keep the SERIES/MUSIC pill whole (was cut to "SERIE"). */
+@media (orientation:landscape) and (max-height:520px){
+  body.series-mode .cap button.who{flex-wrap:wrap!important;white-space:normal!important;overflow:visible!important;row-gap:2px}
+  body.series-mode .cap .tier{flex:0 0 auto!important;overflow:visible!important;white-space:nowrap!important}
+}
