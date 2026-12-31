@@ -1,33 +1,113 @@
-/* Build 1231i: TV actions. Amen (community count), Share (JesusReels ?v= link), Follow, More from creator, Save. Watch screen row + compact Guide card actions. */
+/* Build 1231k: TV actions + shared JRFollows + custom TV Amen animation (never over YouTube iframe) + TV More -> creator Reels feed. */
 (function () {
   "use strict";
   var API = "/watch/api/";
-  var amens = null, lastFetch = 0, mine = {};
+  var amens = null, lastFetch = 0, mine = {}, tapSeq = 0;
+
+  /* Shared local Follows store used across TV, Reels, Series, and Profile */
+  function normName(a) { return String(a || "").trim(); }
+  function followsList() {
+    try {
+      var raw = JSON.parse(localStorage.getItem("jr_follows") || "[]");
+      if (!Array.isArray(raw)) return [];
+      var out = [], seen = {};
+      raw.forEach(function (x) {
+        var s = normName(x), k = s.toLowerCase();
+        if (s && !seen[k]) { seen[k] = 1; out.push(s); }
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+  function saveFollows(list) {
+    try { localStorage.setItem("jr_follows", JSON.stringify(list)); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("jr-follows-change", { detail: { list: list } })); } catch (e) {}
+  }
+  function hasFollow(a) {
+    var k = normName(a).toLowerCase(); if (!k) return false;
+    return followsList().some(function (x) { return x.toLowerCase() === k; });
+  }
+  function toggleFollow(a) {
+    var s = normName(a), k = s.toLowerCase(); if (!k) return false;
+    var f = followsList();
+    var idx = f.findIndex(function (x) { return x.toLowerCase() === k; });
+    var on;
+    if (idx >= 0) { f.splice(idx, 1); on = false; }
+    else { f.unshift(s); on = true; }
+    saveFollows(f);
+    return on;
+  }
+  window.JRFollows = { list: followsList, has: hasFollow, toggle: toggleFollow };
+
   function fmt(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "K" : n >= 1000 ? (Math.round(n / 100) / 10) + "K" : String(n); }
   function did() { var d = ""; try { d = localStorage.getItem("jrm_did") || ""; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(d)) { d = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); try { localStorage.setItem("jrm_did", d); } catch (e) {} } return d; }
   function keys(v) { return [v, "yt:" + v, "yt_" + v, "seed_" + v]; }
   function count(v) { if (!v) return 0; var n = 0; if (amens) keys(v).forEach(function (k) { n += amens[k] | 0; }); return Math.max(n, mine[v] | 0); }
   function curVid() {
-    var f = document.querySelector("#jrTv .tv-screen iframe"); if (!f) return "";
-    var m = /\/embed\/([A-Za-z0-9_-]{11})/.exec(f.src || ""); return m ? m[1] : "";
+    try {
+      if (window.JRTV && typeof window.JRTV.currentVid === "function") {
+        var jv = window.JRTV.currentVid();
+        if (jv && /^[\w-]{11}$/.test(jv)) return jv;
+      }
+    } catch (_) {}
+    var f = document.querySelector("#jrTv iframe");
+    if (!f) return "";
+    var m = /\/embed\/([\w-]{11})/.exec(f.src || "");
+    return m ? m[1] : "";
   }
   function meta() {
-    var now = document.getElementById("tvNow"); var t = now ? (now.textContent || "").trim() : "";
-    var parts = t.split(" · "); var author = parts.length > 1 ? parts[parts.length - 1].trim() : "";
-    if (!author) { var info = document.getElementById("tvGpvInfo"); var ms = info ? info.querySelectorAll(".tv-gpv-m") : []; if (ms.length > 1) { var p2 = (ms[ms.length - 1].textContent || "").split(" · "); author = p2[p2.length - 1].trim(); } }
-    return { t: parts[0] || t, a: author };
+    var it = null;
+    try { if (window.JRTV && typeof window.JRTV.currentItem === "function") it = window.JRTV.currentItem(); } catch (_) {}
+    var v = curVid();
+    var t = (it && it.t) || (document.getElementById("tvNow") ? document.getElementById("tvNow").textContent : "") || "";
+    var a = (it && it.a) || (document.getElementById("tvAuthor") ? document.getElementById("tvAuthor").textContent : "") || "";
+    return { v: v, t: t.trim(), a: a.trim() };
   }
-  function follows() { try { return JSON.parse(localStorage.getItem("jr_follows") || "[]") || []; } catch (e) { return []; } }
   function toast(msg) { try { var el = document.getElementById("tvToast"); if (!el) { el = document.createElement("div"); el.id = "tvToast"; document.body.appendChild(el); } el.textContent = msg; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("show"); }, 2200); } catch (e) {} }
   function fetchTotals(force) {
     var now = Date.now(); if (!force && now - lastFetch < 10000) return; lastFetch = now;
     fetch(API + "votes", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.amens) { amens = d.amens; paint(); } }).catch(function () {});
   }
   window.JRTVAmenRefresh = function () { fetchTotals(true); };
+
+  /* Custom TV Amen animation: gold light rays + rising dove/cross/hands + soft gold "Amen" glow + +1 tick.
+     STRICT COMPLIANCE: rendered strictly inside the action row / info strip BELOW the YouTube player, NEVER over .tv-screen! */
+  function spawnTvAmenFx(btn) {
+    if (document.body.classList.contains("fs-mode") || document.fullscreenElement || document.webkitFullscreenElement) return;
+    var rowEl = btn && btn.closest(".tv-acts");
+    if (!rowEl) return;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+
+    /* Soft gold glow on the button & +1 tick */
+    btn.classList.remove("tv-amen-glow"); void btn.offsetWidth; btn.classList.add("tv-amen-glow");
+    var setF = document.querySelector("#jrTv .tv-set-f");
+    if (setF) { setF.classList.remove("tv-amen-strip-glow"); void setF.offsetWidth; setF.classList.add("tv-amen-strip-glow"); }
+
+    var host = rowEl.querySelector(".tv-amen-fx");
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "tv-amen-fx";
+      host.setAttribute("aria-hidden", "true");
+      rowEl.appendChild(host);
+    }
+    var symbols = ["🕊️", "✝️", "🙌"];
+    var sym = symbols[tapSeq % symbols.length];
+    tapSeq++;
+
+    var p = document.createElement("span");
+    p.className = "tv-amen-burst" + (reduce ? " reduce" : "");
+    var dx = ((tapSeq % 3) - 1) * 14;
+    p.style.setProperty("--dx", dx + "px");
+    p.innerHTML = (reduce ? "" : '<span class="tv-amen-rays"></span><span class="tv-amen-sym">' + sym + '</span>') + '<span class="tv-amen-plus">+1 Amen</span>';
+    host.appendChild(p);
+    setTimeout(function () { try { p.remove(); } catch (e) {} }, reduce ? 650 : 1050);
+  }
+
   function amen(b) {
     var v = curVid(); if (!v) return;
     mine[v] = count(v) + 1; paint();
     b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    spawnTvAmenFx(b);
     fetch(API + "boost", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ did: did(), id: v, n: 1, k: "amen" }) }).then(function (r) { return r.json(); }).then(function (r) {
       if (r && r.ok && typeof r.taps === "number") { if (!amens) amens = {}; amens[v] = Math.max(amens[v] | 0, r.taps); mine[v] = Math.max(mine[v] | 0, r.taps); paint(); }
     }).catch(function () {});
@@ -41,12 +121,16 @@
   }
   function follow() {
     var a = meta().a; if (!a) return;
-    var f = follows(); var i = f.indexOf(a);
-    if (i >= 0) { f.splice(i, 1); toast("Unfollowed " + a); } else { f.push(a); toast("Following " + a); }
-    try { localStorage.setItem("jr_follows", JSON.stringify(f)); } catch (e) {}
+    var on = toggleFollow(a);
+    toast(on ? "Following " + a : "Unfollowed " + a);
     paint();
   }
-  function more() { var m = meta(); var v = curVid(); if (m.a && window.JRActions && JRActions.creator) JRActions.creator(m.a, v); }
+  function more() {
+    var m = meta(); var v = curVid();
+    if (!m.a) return;
+    if (window.JRActions && JRActions.tvMore) return JRActions.tvMore(m.a, v);
+    if (window.JRActions && JRActions.creator) JRActions.creator(m.a, v);
+  }
   function saveB() { var m = meta(); var v = curVid(); if (!v || !window.JRActions) return; var on = JRActions.toggleSave(v, m.t, m.a); toast(on ? "Saved to My List" : "Removed from My List"); paint(); }
   function btn(cls, html, label, fn) {
     var b = document.createElement("button"); b.type = "button"; b.className = "tv-act " + cls; b.setAttribute("aria-label", label); b.innerHTML = html;
@@ -69,11 +153,11 @@
     var set = tv.querySelector(".tv-set");
     if (set && !tv.querySelector(".tv-acts-watch")) { var rw = row("watch"); set.parentNode.insertBefore(rw, set.nextSibling); }
     var info = document.getElementById("tvGpvInfo");
-    if (info && info.parentNode && !info.parentNode.querySelector(".tv-acts-guide")) info.parentNode.insertBefore(row("guide"), info.nextSibling);   /* outside the card so Guide re-renders never remove it */
+    if (info && info.parentNode && !info.parentNode.querySelector(".tv-acts-guide")) info.parentNode.insertBefore(row("guide"), info.nextSibling);
   }
   function paint() {
     var v = curVid(), m = meta(), n = count(v);
-    var fl = m.a && follows().indexOf(m.a) >= 0;
+    var fl = m.a && hasFollow(m.a);
     var sv = v && window.JRActions && JRActions.saved ? JRActions.saved(v) : false;
     document.querySelectorAll(".tv-acts").forEach(function (r) {
       r.hidden = !v;
@@ -84,7 +168,10 @@
     });
   }
   function tick() { try { place(); paint(); fetchTotals(false); } catch (e) { } }
+  window.addEventListener("jr-follows-change", paint);
   setInterval(tick, 1500);
   setInterval(function () { if (!document.hidden) fetchTotals(true); }, 45000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
+
+  try { document.addEventListener("jr-tv-item", function () { if (typeof sync === "function") sync(); else if (typeof refresh === "function") refresh(); }); } catch (_) {}
 })();

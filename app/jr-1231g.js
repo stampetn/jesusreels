@@ -95,7 +95,7 @@
       var el = old || document.createElement("div");
       el.id = "jrCounters"; el.className = "jr-counters"; el.setAttribute("role", "status");
       el.textContent = parts.join(" · ");
-      if (!old) { var tv = $("#jrTv .tv-top"); (tv || document.body).appendChild(el); }
+      if (!old) { var tv = $("#jrTv .tv-top"); if (!tv) return; tv.appendChild(el); }
     }).catch(function () {});
   }
 
@@ -116,13 +116,14 @@
     }).catch(function () {});
   }
 
-  function boot() { addLargeToggle(); labelButtons(); counters(); setTimeout(tvNewRow, 2500); setInterval(function(){ tvNewRow(); addLargeToggle(); }, 4000); }
+  function boot() { addLargeToggle(); labelButtons(); setTimeout(counters, 3000); setTimeout(tvNewRow, 4000); setInterval(function(){ tvNewRow(); addLargeToggle(); }, 6000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   setInterval(labelButtons, 8000);
 })();
 
 /* Build 1231g: Netflix-style app opening. Gold heart-and-play logo from the app icon glows in on navy, "JesusReels" reveals in gold, original synth pad. Once per launch, ~2s, tap to skip. */
 (function () {
+  try { if (sessionStorage.getItem("jr_op_seen")) return; sessionStorage.setItem("jr_op_seen", "1"); } catch (e) {}
   var reduce = false;
   try { reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var el = document.createElement("div");
@@ -136,8 +137,8 @@
   function end() { if (done) return; done = true; el.classList.add("out"); setTimeout(function () { el.remove(); }, 320); }
   el.addEventListener("pointerdown", end);
   el.addEventListener("click", end);
-  setTimeout(end, reduce ? 600 : 2000);
-  setTimeout(function () { try { el.remove(); } catch (e) {} }, 3000);   /* hard timeout: never leave the opening covering the app */
+  setTimeout(end, reduce ? 400 : 950);
+  setTimeout(function () { try { el.remove(); } catch (e) {} }, 1800);   /* hard timeout: never leave the opening covering the app */
   /* Original warm worship pad: D add9 (D3 A3 D4 F#4 E5), soft attack, generated with Web Audio. Silent if autoplay is blocked. */
   if (!reduce) {
     try {
@@ -193,4 +194,41 @@
     } catch (e) {}
   }
   setTimeout(check, 6000); setInterval(check, 5000);
+})();
+
+
+/* Build 1231k: Lock landscape on fullscreen (both our FS button and YouTube's own FS button) so 16:9 videos & captions sit cleanly on the video; unlock on exit; brief hint on iPhone where lock isn't supported. */
+(function () {
+  "use strict";
+  function showRotateHint() {
+    if (window.innerWidth >= window.innerHeight) return;
+    var old = document.getElementById("jrRotHint"); if (old) old.remove();
+    var h = document.createElement("div");
+    h.id = "jrRotHint"; h.className = "jr-rot-hint"; h.setAttribute("role", "status");
+    h.textContent = "↻ Turn your phone for full screen";
+    document.body.appendChild(h);
+    setTimeout(function () { h.classList.add("out"); setTimeout(function () { try { h.remove(); } catch (e) {} }, 350); }, 2400);
+  }
+  function isPhonePortrait() { return window.innerHeight > window.innerWidth && Math.min(window.innerWidth, window.innerHeight) < 600; }
+  function onFsChange() {
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      if (isPhonePortrait()) {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            var p = screen.orientation.lock("landscape");
+            if (p && p.catch) p.catch(function () { showRotateHint(); });
+          } else {
+            showRotateHint();
+          }
+        } catch (e) { showRotateHint(); }
+      }
+    } else {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      var h = document.getElementById("jrRotHint"); if (h) h.remove();
+    }
+  }
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  window.JRShowRotateHint = showRotateHint;
 })();

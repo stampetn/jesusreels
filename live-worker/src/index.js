@@ -20,6 +20,7 @@ import { validateNick, cleanText, hasBad, findBlocked } from "./moderation.js";
 import { LANDING_HTML, RULES_HTML, inviteHtml } from "./pages/pages.js";
 import { ADMIN_HTML } from "./pages/admin.js";
 import { PRIVACY_HTML } from "./pages/privacy.js";
+import { ROBOTS_TXT, SITEMAP_XML, LLMS_TXT, ABOUT_HTML, CHANNELS_HTML, FIX_ALGO_HTML } from "./pages/seo.js";
 import { GET_HTML, GET_JS } from "./pages/get.js";
 import { ADMIN_JS } from "./pages/admin-page.js";   /* Build 1225g */
 import { buildTrending } from "./trending.js";
@@ -182,14 +183,6 @@ export default {
       return new Response(null, { status: st, headers: { Location: loc, "Cache-Control": "public, max-age=3600" } });
     }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req, env) });
-    if (path === "/sitemap.xml") {
-      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://jesusreels.com/</loc></url>\n  <url><loc>https://jesusreels.com/app/</loc></url>\n</urlset>\n';
-      return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-    }
-    if (path === "/robots.txt") {
-      const txt = "User-agent: *\nAllow: /\n\nSitemap: https://jesusreels.com/sitemap.xml\n";
-      return new Response(txt, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-    }
     if (path === "/jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c.txt") {
       return new Response("jr8f4a2c9e7b1d6f0a3c5e8b2d4f6a1c", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
     }
@@ -206,6 +199,12 @@ export default {
     }
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
     if (path === "/live") return new Response(null, { status: 302, headers: { Location: "/app/?tab=live", "Cache-Control": "no-store" } });   /* Build 1231e: old /live links open TV CH 1 Live Church */
+    if (path === "/robots.txt") return new Response(ROBOTS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    if (path === "/sitemap.xml") return new Response(SITEMAP_XML, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    if (path === "/llms.txt") return new Response(LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    if (path === "/about" || path === "/about/") return new Response(ABOUT_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
+    if (path === "/channels" || path === "/channels/") return new Response(CHANNELS_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
+    if (path === "/fix-your-algorithm" || path === "/fix-your-algorithm/") return new Response(FIX_ALGO_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
     if (path === "/privacy") return html(PRIVACY_HTML);
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
     if (path === "/get/get.js") return new Response(GET_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });   /* Build 1225g */
@@ -323,6 +322,28 @@ export default {
         return json(r.j, r.status, h);
       }
       if (op === "church-submit" && req.method === "POST") { const ip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("cs|" + ip, 5, 3600000)) return json({ ok: false, error: "slow_down", message: "Too many submissions. Please try again later." }, 429, h); if (Number(req.headers.get("Content-Length") || 0) > 4096) return json({ ok: false, error: "too_large" }, 413, h); const [jb, st] = await churchSubmit(req, env); return json(jb, st, h); }
+      if (op === "tv/ping" && req.method === "POST") {
+        const ua = req.headers.get("User-Agent") || "";
+        const isQa = url.searchParams.get("qa") === "1" || /HeadlessChrome|Playwright|Puppeteer/i.test(ua);
+        if (isQa) return json({ ok: true, ignored: true }, 200, h);
+        const body = await req.json().catch(() => ({}));
+        body.qa = isQa;
+        const r = await call(watchStub(env), "/tv/ping", body);
+        return json(r.j || { ok: true }, r.status || 200, h);
+      }
+      if (op === "tv/stats" && req.method === "GET") {
+        const tok = req.headers.get("X-Admin-Token") || url.searchParams.get("token") || "";
+        if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return json({ ok: false, error: "unauthorized" }, 401, h);
+        const days = encodeURIComponent(url.searchParams.get("days") || "7");
+        const r = await watchStub(env).fetch("https://do/tv/stats?days=" + days);
+        return json(await r.json().catch(() => ({ ok: false })), r.status, h);
+      }
+      if (op === "creator" && req.method === "GET" && url.searchParams.get("ch")) {
+        const ch = encodeURIComponent(url.searchParams.get("ch") || "");
+        const sv = encodeURIComponent(url.searchParams.get("v") || "");
+        const r = await watchStub(env).fetch("https://do/creator?ch=" + ch + "&v=" + sv);
+        return json(await r.json().catch(() => ({ ok: false })), r.status, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
+      }
       if (op === "creator" && req.method === "GET") {   /* Dec 17: all videos + series by one creator (More from [Creator] sheet) */
         const name = String(url.searchParams.get("name") || "").slice(0, 80), handle = String(url.searchParams.get("handle") || "").slice(0, 80), channelId = String(url.searchParams.get("channelId") || "").slice(0, 30);
         const [r, series] = await Promise.all([call(watchStub(env), "/creator", { name, handle, channelId }), creatorSeries(env, { name, handle, channelId }).catch(() => [])]);

@@ -1,3 +1,4 @@
+import { handleCreatorLookup, refreshCreatorIndexCron } from "./creator-index.js";
 import { isBlockedNonChristian, christianContentGate, BLOCKED_VOL_RE, AI_SLOP_RE } from "./ingest.js";
 import { publicLearned } from "./intellearn.js";   /* TA-85 */
 import { AI_MUSIC_RE } from "./ingest.js";
@@ -920,11 +921,98 @@ export class WatchHub {
       return j({ ok: true, status: "pending", id: entry.id, title, author, message: "💛 Thank you! Your video is in review and will appear in Reels once approved." });
     }
     /* Build 1231g: real counters. Amens today + distinct countries seen today (country code only, no IP). */
+    if (op === "creator") {
+      const ch = url.searchParams.get("ch") || "";
+      const sv = url.searchParams.get("v") || "";
+      const approved = (await st.get("approved")) || [];
+      const seedPool = typeof getSeedPoolReels === "function" ? getSeedPoolReels() : [];
+      return j(await handleCreatorLookup(ch, sv, this.env, st, approved.concat(seedPool)));
+    }
+    if (op === "creator/cron") {
+      const approved = (await st.get("approved")) || [];
+      const seedPool = typeof getSeedPoolReels === "function" ? getSeedPoolReels() : [];
+      return j({ ok: true, stats: await refreshCreatorIndexCron(this.env, st, approved.concat(seedPool), 15) });
+    }
+    if (op === "creator/stats") {
+      const meta = (await st.get("creator_index_meta")) || { keys: [] };
+      return j({ ok: true, count: (meta.keys || []).length, lastCron: meta.lastCron || null });
+    }
+    if (op === "raid/cron") {
+      const rDay = new Date().toISOString().slice(0, 10);
+      const am = (await st.get("anom:day:" + rDay)) || {};
+      const flagged = (await st.get("raid:pending")) || [];
+      let added = 0;
+      for (const [vid, rec] of Object.entries(am)) {
+        if (rec && rec.t >= 500 && (rec.ips || []).length <= 3) {
+          if (!flagged.some(x => x.day === rDay && x.id === vid)) {
+            flagged.push({ day: rDay, id: vid, taps: rec.t, ips: (rec.ips || []).length, ts: Date.now() });
+            added++;
+            /* Hold anomalous taps out of totals pending owner review */
+            const bst = await st.get("bst:" + vid);
+            if (bst && bst.t >= rec.t) { bst.held = (bst.held || 0) + rec.t; bst.t = Math.max(bst.n || 0, bst.t - rec.t); await st.put("bst:" + vid, bst); }
+          }
+        }
+      }
+      if (added) await st.put("raid:pending", flagged.slice(-100));
+      return j({ ok: true, day: rDay, checked: Object.keys(am).length, flaggedAdded: added, pending: flagged.length });
+    }
+    if (op === "raid/pending") {
+      return j({ ok: true, pending: (await st.get("raid:pending")) || [] });
+    }
+    if (op === "tv/ping") {
+      if (b && b.qa) return j({ ok: true, ignored: true });
+      const events = Array.isArray(b && b.events) ? b.events : (b && b.ch ? [b] : []);
+      const day = new Date().toISOString().slice(0, 10);
+      const dayKey = "tvstat:day:" + day;
+      const dayMap = (await st.get(dayKey)) || {};
+      let updated = 0;
+      for (const ev of events.slice(0, 40)) {
+        const ch = String(ev && ev.ch || "").trim().slice(0, 20);
+        if (!ch) continue;
+        const cur = dayMap[ch] || { ch, name: String(ev.name || "").slice(0, 80), tunes: 0, mins: 0, skips: 0, amens: 0, shares: 0 };
+        if (ev.name && !cur.name) cur.name = String(ev.name).slice(0, 80);
+        cur.tunes += Math.max(0, Math.min(20, Math.floor(Number(ev.tunes) || 0)));
+        cur.mins += Math.max(0, Math.min(60, Math.floor(Number(ev.mins) || 0)));
+        cur.skips += Math.max(0, Math.min(20, Math.floor(Number(ev.skips) || 0)));
+        cur.amens += Math.max(0, Math.min(50, Math.floor(Number(ev.amens) || 0)));
+        cur.shares += Math.max(0, Math.min(20, Math.floor(Number(ev.shares) || 0)));
+        dayMap[ch] = cur;
+        updated++;
+      }
+      if (updated) await st.put(dayKey, dayMap);
+      return j({ ok: true, updated });
+    }
+    if (op === "tv/stats") {
+      const days = Math.max(1, Math.min(90, parseInt(url.searchParams.get("days") || "7", 10) || 7));
+      const totals = {};
+      const now = Date.now();
+      for (let i = 0; i < days; i++) {
+        const dStr = new Date(now - i * 86400000).toISOString().slice(0, 10);
+        const dayMap = await st.get("tvstat:day:" + dStr);
+        if (!dayMap) continue;
+        for (const ch of Object.keys(dayMap)) {
+          const r = dayMap[ch];
+          if (!totals[ch]) totals[ch] = { ch, name: r.name || ("CH " + ch), tunes: 0, mins: 0, skips: 0, amens: 0, shares: 0 };
+          totals[ch].tunes += r.tunes || 0;
+          totals[ch].mins += r.mins || 0;
+          totals[ch].skips += r.skips || 0;
+          totals[ch].amens += r.amens || 0;
+          totals[ch].shares += r.shares || 0;
+        }
+      }
+      const channels = Object.values(totals).map(c => ({
+        ...c,
+        avgMinsPerTune: c.tunes > 0 ? +(c.mins / c.tunes).toFixed(2) : 0,
+        skipRate: c.tunes > 0 ? +(c.skips / c.tunes).toFixed(2) : 0,
+      }));
+      const rankedByAvgMinsPerTune = [...channels].sort((a, b) => b.avgMinsPerTune - a.avgMinsPerTune || b.mins - a.mins || b.tunes - a.tunes);
+      return j({ ok: true, days, channels, rankedByAvgMinsPerTune });
+    }
     if (op === "stats/today") {
       const day = new Date().toISOString().slice(0, 10);
       const cc = String(b.country || "").toUpperCase();
       let cs = (await st.get("seen:day:" + day)) || [];
-      if (/^[A-Z]{2}$/.test(cc) && cc !== "XX" && cc !== "T1" && !cs.includes(cc) && cs.length < 250) { cs = cs.concat([cc]); await st.put("seen:day:" + day, cs); }
+      if (!b.qa && /^[A-Z]{2}$/.test(cc) && cc !== "XX" && cc !== "T1" && !cs.includes(cc) && cs.length < 250) { cs = cs.concat([cc]); await st.put("seen:day:" + day, cs); }
       return j({ ok: true, day, amens: (await st.get("amen:day:" + day)) || 0, countries: cs.length });
     }
     /* Build 1231g: doctrine flag queue in WatchHub storage. Every record must carry a reason and a Bible verse. */
@@ -1106,9 +1194,17 @@ export class WatchHub {
       const ytLike = /^(yt:|yt_|seed_|kid:|teen:|music:|mt:)?[A-Za-z0-9_-]{11}$/.test(id) || /^(s|cs|bs):[^:]{1,60}:\d{1,4}$/.test(id);
       if ((!v || v.status !== "approved" || v.hidden) && !ytLike) return j({ ok: false, error: "not_found" }, 404);
       const uk = "bu:" + id + ":" + uid; const mine = (await st.get(uk)) || 0; const add = Math.max(0, Math.min(n, 7 - mine));
-      const c = (await st.get("bst:" + id)) || { n: 0, k: {} };
+      /* Build 1231k: cheap per-uid rate limit (300 taps/uid/video/day; never blocks real users or crawlers) */
+      const c0 = (await st.get("bst:" + id)) || { n: 0, k: {} };
+      const rDay = new Date().toISOString().slice(0, 10);
+      const uvKey = "rl:uv:" + rDay + ":" + uid + ":" + id;
+      const uvCnt = (await st.get(uvKey)) || 0;
+      if (uvCnt >= 300) return j({ ok: true, id, taps: c0.t || c0.n || 0, n: c0.n || 0 });
+      await st.put(uvKey, uvCnt + n);
+      const c = c0;
       /* TA-23: c.t = raw community taps (keeps climbing); c.n + Trending stay anti-spam fair (max 7 ranked boosts per user per clip) */
       c.t = Math.min(1e9, Math.max(c.t || 0, c.n || 0) + n); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + n;
+      if (k === "amen" && !b.qa) { try { const day = new Date().toISOString().slice(0, 10); await st.put("amen:day:" + day, ((await st.get("amen:day:" + day)) || 0) + n); } catch {} }
       if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.ts = now(); await st.put(uk, mine + add); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
       await st.put("bst:" + id, c);
       if (k === "amen") { try { const dk = "amen:day:" + new Date().toISOString().slice(0, 10); await st.put(dk, ((await st.get(dk)) || 0) + n); } catch {} }   /* Build 1231g */

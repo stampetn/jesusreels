@@ -160,3 +160,111 @@ body.pip-mode .yt-host{min-width:200px!important;min-height:200px!important}
   body.series-mode .cap button.who{flex-wrap:wrap!important;white-space:normal!important;overflow:visible!important;row-gap:2px}
   body.series-mode .cap .tier{flex:0 0 auto!important;overflow:visible!important;white-space:nowrap!important}
 }
+
+/* Build 1231j: TV fallback tap-to-play / retry button */
+.tv-off-btn{margin-top:12px;min-height:44px;padding:10px 22px;border-radius:22px;border:1px solid #ffd45a;background:#f5c542;color:#1a1404;font-weight:800;font-size:15px;cursor:pointer}
+
+/* ===== Build 1231k: Fullscreen/Rotation solid + TV Amen animation + Reels/Series polish + TV More + Profile Following + Dec 30 cutoff fixes ===== */
+
+/* 1. Fullscreen Exit ALWAYS tappable (never pointer-events: none after 2s auto-hide!) */
+body.fs-mode #fsExit{display:block!important;z-index:60!important;min-height:40px;padding:8px 16px;font-size:14px;pointer-events:auto!important}
+body.fs-mode #fsExit.hide{opacity:.62!important;pointer-events:auto!important}
+
+/* 2. Custom TV Amen Animation — strictly inside .tv-acts / .tv-set-f BELOW the YouTube player, NEVER over .tv-screen */
+#jrTv .tv-acts{position:relative;overflow:visible}
+#jrTv .tv-set-f{transition:box-shadow .35s ease,background-color .35s ease}
+#jrTv .tv-set-f.tv-amen-strip-glow{box-shadow:0 0 18px rgba(245,197,66,.45) inset;background-color:rgba(245,197,66,.12)}
+#jrTv .tv-act-amen.tv-amen-glow{box-shadow:0 0 16px rgba(255,212,90,.75),0 0 4px #ffd45a inset;border-color:#ffd45a}
+.tv-amen-fx{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:12;overflow:visible}
+.tv-amen-burst{position:absolute;left:calc(10% + var(--dx,0px));top:0;transform:translate(-50%,-10%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;animation:tvAmenRise 1s cubic-bezier(.2,.8,.2,1) forwards}
+.tv-amen-rays{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,215,100,.55),rgba(255,195,60,.18) 50%,transparent 72%);animation:tvAmenRay .8s ease-out forwards}
+.tv-amen-sym{position:relative;font-size:20px;filter:drop-shadow(0 0 6px rgba(255,212,90,.85))}
+.tv-amen-plus{position:relative;font-size:12px;font-weight:800;color:#fff3c4;background:rgba(26,20,4,.9);border:1px solid #ffd45a;border-radius:12px;padding:2px 7px;box-shadow:0 2px 10px rgba(245,197,66,.4)}
+.tv-amen-burst.reduce{animation:tvAmenFade .6s ease forwards}
+@keyframes tvAmenRise{0%{opacity:0;transform:translate(-50%,4px) scale(.8)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.06)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
+@keyframes tvAmenRay{0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+@keyframes tvAmenFade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tv-amen-burst{animation:tvAmenFade .55s ease forwards}.tv-amen-rays{display:none}}
+body.fs-mode .tv-amen-fx,:fullscreen .tv-amen-fx{display:none!important}
+
+/* 3. Reels Premium Polish (YouTube ToS compliant: action row & readable card BELOW player, never overlapping YouTube UI) */
+body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard){display:flex!important;flex-direction:column!important;height:100%!important;padding:0!important;background:#070a14}
+body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard) .vbox{flex:1 1 auto!important;min-height:200px!important;width:100%!important;position:relative!important;margin:0!important;border-radius:0!important}
+body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail{display:none!important}
+body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{position:static!important;flex:0 0 auto!important;width:100%!important;padding:8px 10px 8px!important;background:linear-gradient(180deg,#0c1224,#080b14)!important;border-top:1px solid rgba(212,175,55,.28)!important;z-index:6}
+body.on-reels:not(.fs-mode) .slide .cap .ttl{font-size:15.5px!important;line-height:1.28!important;font-weight:700!important;color:#fff!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0 4px!important}
+body.on-reels:not(.fs-mode) .slide .cap .who{font-size:13.5px!important;color:#ffe9a8!important;font-weight:600!important}
+body.on-reels:not(.fs-mode) .slide .cap .vbar{max-width:100%!important;width:100%!important;margin:0 0 4px!important;overflow:hidden}
+body.on-reels:not(.fs-mode) .slide .cap .vline{max-width:100%!important;font-size:13px!important;line-height:1.3!important}
+.jr-act-row{display:flex;gap:6px;justify-content:space-between;align-items:stretch;margin-top:6px;width:100%}
+.jr-act{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-radius:11px;border:1px solid rgba(202,168,74,.75);background:#101a36;color:#ffe9a8;font-weight:700;font-size:11px;line-height:1.15;cursor:pointer}
+.jr-act i{font-style:normal;font-size:16px;line-height:1}
+.jr-act span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.jr-act.on{background:#f5c542;color:#1a1404;border-color:#ffd166}
+.jr-sim-chip{display:inline-block;margin-bottom:4px;padding:2px 9px;border-radius:12px;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.5);color:#ffd45a;font-size:11.5px;font-weight:700}
+
+/* Landscape Reels: side-by-side video (>=200px) + readable card & action row, zero clipping */
+@media (orientation:landscape) and (max-height:520px){
+  body.on-reels:not(.fs-mode) #tabs{display:none!important}
+  body.on-reels:not(.fs-mode) #views{bottom:0!important}
+  body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard){flex-direction:row!important;align-items:stretch!important}
+  body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard) .vbox{flex:1 1 58%!important;min-width:240px!important;min-height:200px!important;height:100%!important}
+  body.on-reels:not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{flex:0 0 42%!important;max-width:42%!important;height:100%!important;overflow-y:auto!important;border-top:0!important;border-left:1px solid rgba(212,175,55,.28)!important;display:flex;flex-direction:column;justify-content:center}
+  .jr-act{min-height:38px;font-size:10.5px}
+}
+
+/* 4. TV "More from <creator>" header bar */
+.jr-tvmore-bar{position:absolute;top:var(--top,48px);left:0;right:0;z-index:45;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(90deg,#121c3a,#0b1024);border-bottom:1px solid rgba(245,197,66,.45);color:#ffe9a8}
+.jr-tvm-back{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid #ffd45a;background:#f5c542;color:#1a1404;font-weight:800;font-size:13px;white-space:nowrap}
+.jr-tvm-chip{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px;color:#fff}
+.jr-tvm-x{flex:0 0 auto;min-width:36px;min-height:36px;border-radius:18px;border:1px solid rgba(245,197,66,.5);background:#101a36;color:#ffe9a8;font-size:15px}
+body.tv-more-mode #lanesBar{display:none!important}
+body.tv-more-mode #views{top:calc(var(--top,48px) + 50px)!important}
+body.fs-mode .jr-tvmore-bar{display:none!important}
+
+/* 5. Profile Following section */
+.pf-follow-sec{margin:10px 0;padding:10px;border-radius:14px;background:rgba(16,26,54,.75);border:1px solid rgba(202,168,74,.35)}
+.pf-follow-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;color:#ffe9a8;font-size:14px}
+.pf-follow-h span{font-size:12.5px;color:#c9d2e8;font-weight:400}
+.pf-follow-card{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pf-fc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pf-fc-name{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;text-align:left;padding:2px 0;cursor:pointer}
+.pf-fc-av{flex:0 0 30px;height:30px;border-radius:15px;background:#f5c542;color:#1a1404;font-weight:800;display:grid;place-items:center;font-size:14px}
+.pf-fc-name b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pf-fc-name small{flex:0 0 auto;color:#ffd45a;font-size:12px}
+.pf-fc-un{flex:0 0 auto;min-height:32px;padding:4px 10px;border-radius:14px;border:1px solid #ffd45a;background:rgba(245,197,66,.18);color:#ffe9a8;font-size:12px;font-weight:700}
+.pf-follow-vids{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pf-fv{flex:0 0 132px;text-decoration:none;color:#eef2ff;font-size:12px}
+.pf-fv img{width:132px;height:74px;object-fit:cover;border-radius:8px;display:block;margin-bottom:3px}
+.pf-fv span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.pf-follow-empty{font-size:12px;color:#aeb8d4}
+
+/* 6. Series safe polish + Dec 30 audit zero-cutoff fixes (360..1920 + landscape) */
+#seriesHome .pv-row h4,#liveHome .pv-row h4,#musicHome .pv-row h4{font-size:16px;line-height:1.3;overflow:visible;white-space:normal;flex:1 1 auto;min-width:0}
+#seriesHome .pv-head,#liveHome .pv-head,#musicHome .pv-head{flex-wrap:wrap;gap:6px;align-items:center}
+#seriesHome .pv-cta,#liveHome .pv-cta,#musicHome .pv-cta{white-space:nowrap;line-height:1.25;padding:7px 14px;display:inline-flex;align-items:center}
+#seriesHome .pv-meta,#liveHome .pv-meta,#musicHome .pv-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+@media (orientation:landscape) and (max-height:520px){
+  #seriesHome .pv-hero,#liveHome .pv-hero,#musicHome .pv-hero{min-height:190px;max-height:240px}
+  #seriesHome .pv-hero-ov h3,#liveHome .pv-hero-ov h3,#musicHome .pv-hero-ov h3{font-size:18px;line-height:1.2}
+}
+
+/* 7. Series Test Page (/app/?seriestest=1) */
+.st-banner{margin:10px 12px 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#182652,#0e1530);border:1.5px solid #ffd45a;color:#fff}
+.st-b-badge{display:inline-block;padding:2px 8px;border-radius:10px;background:#f5c542;color:#1a1404;font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:6px}
+.st-banner h2{margin:0 0 4px;font-size:20px;color:#fff3c4}
+.st-banner p{margin:0 0 10px;font-size:13.5px;line-height:1.4;color:#d6e0f5}
+.st-b-link{display:inline-block;padding:6px 12px;border-radius:14px;border:1px solid #ffd45a;color:#ffe9a8;text-decoration:none;font-size:12.5px;font-weight:700}
+
+/* Build 1231k: brief iPhone rotate hint when orientation lock is unsupported */
+.jr-rot-hint{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;padding:8px 16px;border-radius:20px;background:rgba(12,18,36,.92);border:1px solid #ffd45a;color:#ffe9a8;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:opacity .3s ease}
+.jr-rot-hint.out{opacity:0}
+
+/* 360px topbar fit */
+@media (max-width:375px){#topbar{padding:0 4px!important;gap:4px!important}#topbar .jrmark span{font-size:15px!important}#topbar .top-acts{gap:4px!important}#topbar .top-acts button{min-width:32px!important;padding:4px 6px!important}#topbar .top-bible-btn{padding:4px 7px!important}}
+
+/* Build 1231k: Transparent TV tap layer (no masking/dimming, leaves bottom 52px YT logo/controls/fullscreen uncovered) */
+.tv-tap-layer{position:absolute;top:0;left:0;right:0;bottom:52px;z-index:4;background:transparent;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#jrTv.guide-open .tv-tap-layer,.tv-scr:has(.tv-off:not([hidden])) .tv-tap-layer{pointer-events:none}
+.tv-cc{min-width:38px;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#d7e0f5;font:800 12px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0}
+.tv-cc.on{background:rgba(245,197,66,.22);border-color:#f5c542;color:#ffe9a8}

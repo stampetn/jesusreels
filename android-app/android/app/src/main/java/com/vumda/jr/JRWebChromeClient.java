@@ -1,6 +1,7 @@
 package com.vumda.jr;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
@@ -35,6 +36,7 @@ public class JRWebChromeClient extends BridgeWebChromeClient {
         customView = view;
         customCallback = callback;
         savedOrientation = activity.getRequestedOrientation();
+        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         FrameLayout decor = (FrameLayout) activity.getWindow().getDecorView();
         view.setBackgroundColor(0xFF000000);
         decor.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

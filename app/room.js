@@ -316,7 +316,7 @@ Room.drawVideo = function(){
   var row=el("div","mrow"); row.style.justifyContent="flex-start";
   var play=el("button","btn fire",r("tapPlay")); play.addEventListener("click",function(){
     var f=document.createElement("iframe"); f.allow="encrypted-media; picture-in-picture; fullscreen"; f.setAttribute("allowfullscreen",""); f.referrerPolicy="strict-origin-when-cross-origin";
-    f.src=v.provider==="tiktok"?"https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay=1&music_info=1&description=1&rel=0":"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?autoplay=1&playsinline=1&rel=0";
+    f.src=v.provider==="tiktok"?"https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay=1&music_info=1&description=1&rel=0":"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?autoplay=1&playsinline=1&rel=0&iv_load_policy=3";
     play.replaceWith(f); Room.watching=v.id; Room.send({t:"watch",id:v.id}); });
   row.appendChild(play);
   var amen=el("button","btn","🙌 Amen"); amen.addEventListener("click",function(){ var wm=null; Room.feed.forEach(function(m){ if(m.key==="watchnow"&&m.args&&m.args.id===v.id) wm=m; }); if(wm) Room.send({t:"react",mid:wm.id,r:"amen"}); Room.particle("🙌"); }); row.appendChild(amen);

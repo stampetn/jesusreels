@@ -439,7 +439,7 @@
   }
   /* TA-38: Adult quality sweep - drop promo/app ads, clickbait listicles, filler greetings, hashtag-only titles, craft/printables and low-effort reposts */
   var ADULT_WEAK_T = /watch @\w+ new video|happy thanksgiving from|bible app that|holds you accountable|can'?t open any app until|number \d+ will|printables|color, cut|karaoke|slowed & reverb|\b8d\b|#substack|spiritual thought of the day|^\s*(#\w+\s*)+$|neuroscience and scripture-backed|books that could change your life/i;
-  var ADULT_WEAK_A = /^(bible streak|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
+  var ADULT_WEAK_A = /^(bible streak|blessen|codeinfaith games|soojhboojh|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
   function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
   var ATTACK_UI_RE = /\b(false (?:teachers?|prophets?|apostles?|pastors?|preachers?|gospels?|teaching)|fake (?:teachers?|pastors?|prophets?|preachers?)|heresy|heretic\w*|exposes|exposed|call[- ]?outs?|why (?:i|we) (?:don't|dont|do not|no longer|stopped) (?:listen|listening) to)\b|#falseteachers?\b|#heresy\b/i;
   function blocked(v) { if (v && (JR_BLOCK_1231C.has(String(v.v || "")) || JR_BLOCK_1231C.has(String(v.id || "")))) return true; var h = (v.a || "") + " " + (v.t || "") + " " + (v.series || "") + " " + (v.h || ""); return DEAD.has(v.v) || SLOP_CH.test(h) || AI_MUSIC_CH.test(h) || ATTACK_UI_RE.test(v.t || "") || SPAM_AUTHOR.test(v.a || "") || SPAM_TITLE.test(v.t || "") || AI_SLOP.test((v.t || "") + " " + (v.a || "") + " " + (v.series || "") + " " + (v.tags || []).join(" ")); }
@@ -494,10 +494,39 @@
     (TC.backendSeries || []).forEach(function (id) { var b = D.series.filter(function (x) { return x.id === id; })[0]; if (b && !D.teenSeries.some(function (y) { return y.id === id; })) D.teenSeries.push(b); });
   }
   /* TA-83 (?b=1223a): Stage 1 critical fast path — ONLY the lightweight initial feed (~28 KB) blocks the first Reel! */
-  var fastFeedP = (window.__JR_FEED_P || getJSON("feed?limit=30")).then(function (F) {
+  function getJSONTimeout(p, ms) {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, ms || 8000);
+    return fetch(API + p, ctl ? { signal: ctl.signal } : undefined).then(function (r) { clearTimeout(to); return r.ok ? r.json() : null; }).catch(function () { clearTimeout(to); return null; });
+  }
+  function showFeedRetryFallback() {
+    try {
+      var f = document.getElementById("feed");
+      if (!f || f.querySelector(".slide") || f.querySelector(".jr-retry-box")) return;
+      var box = document.createElement("div");
+      box.className = "jr-retry-box";
+      box.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60vh;padding:24px;text-align:center;color:#ffe9a8";
+      box.innerHTML = '<div style="font-size:18px;font-weight:700">Taking longer than usual to load</div><div style="font-size:14px;opacity:.85;max-width:300px">Check your connection and tap below to try again.</div><button type="button" style="min-height:44px;padding:10px 22px;border-radius:22px;border:1px solid #ffd45a;background:#f5c542;color:#1a1404;font-weight:800;font-size:15px">↻ Tap to Retry</button>';
+      box.querySelector("button").addEventListener("click", function () {
+        box.remove();
+        getJSONTimeout("feed?limit=30", 10000).then(function (F) {
+          if (F && Array.isArray(F.videos) && F.videos.length) { applyFeedPayload(F); try { if (typeof renderFeed === "function") renderFeed(); } catch (e) {} }
+          else showFeedRetryFallback();
+        });
+      });
+      f.appendChild(box);
+    } catch (e) {}
+  }
+  var fastFeedP = Promise.race([
+    (window.__JR_FEED_P || getJSONTimeout("feed?limit=30", 8000)),
+    new Promise(function (res) { setTimeout(function () { res(null); }, 8500); })
+  ]).then(function (F) {
     if (F && Array.isArray(F.videos) && F.videos.length) { applyFeedPayload(F); return; }
-    return getJSON("feed").then(applyFeedPayload);
-  }).catch(function () { return getJSON("feed").then(applyFeedPayload).catch(function () {}); });
+    return getJSONTimeout("feed?limit=30", 8000).then(function (F2) {
+      if (F2 && Array.isArray(F2.videos) && F2.videos.length) { applyFeedPayload(F2); return; }
+      setTimeout(showFeedRetryFallback, 300);
+    });
+  }).catch(function () { setTimeout(showFeedRetryFallback, 300); });
   var kidsFastP = null;
   function ensureKidsFast() {
     if (!kidsFastP) kidsFastP = fetch("kids-curated.json?v=" + BUILD).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(applyKidsCurated);
@@ -732,7 +761,7 @@
   function scheduleSecondaryData() {
     if (secondaryScheduled || secondaryP || isDataSaver()) return;
     secondaryScheduled = true;
-    setTimeout(function () { if (!isDataSaver()) ensureSecondaryData(); }, 500);
+    setTimeout(function () { if (!isDataSaver()) ensureSecondaryData(); }, 2500);
   }
   /* kid-safe Series parts woven into the Kids feed (fetched once, only for a kids profile) */
   var kidPartsP = null;
@@ -1261,7 +1290,7 @@
      * rotateBy() takes bucket order from first appearance, so the old full sort (demoted to the end) pushed demoted clips and their
      * whole series late and they fell outside the capped feed, i.e. demoted = silently removed. Demotion is applied only after
      * selection by the stable grouping below, so it moves clips later but never drops them. */
-    var boostOnly = function (x) { var r = intelRank(x); return r > 0 ? r : 0; };
+    var boostOnly = function (x) { var r = intelRank(x); var fl = (x && x.a && window.JRFollows && JRFollows.has(x.a)) ? 18 : 0; return (r > 0 ? r : 0) + fl; };
     sPool = sPool.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (boostOnly(b[0]) - boostOnly(a[0])) || (a[1] - b[1]); }).map(function (p) { return p[0]; });
     if (isTeen() && sPool.length < 12) {
       /* Include local Teen Series parts so Teen also leads with original Series Shorts */
@@ -1766,7 +1795,20 @@
             var noteShort = v.sharedNote ? ('<span class="vs-note">“' + esc(String(v.sharedNote).slice(0, 110)) + '”</span>') : "";
             vsHtml += '<div class="vs-wrap"><span class="vs-tag">' + whoShared + '</span>' + noteShort + '</div>';
           }
-          return '<div class="cap">' + pill + vsHtml + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + "</div></div></div>";
+          return (function () {
+          var isSeriesSlide = !!(v.type === "clip" || (PL.ctx && PL.ctx.sid));
+          var flOn = !!(v.a && window.JRFollows && JRFollows.has(v.a));
+          var svOn = S.saved.some(function (x) { return x.id === v.id || x.v === v.v; });
+          var simBadge = v.similarFrom ? '<div class="jr-sim-chip">✨ Similar on JesusReels</div>' : "";
+          var actRow = '<div class="jr-act-row" role="toolbar" aria-label="Video actions">' +
+            (!isSeriesSlide ? '<button class="jr-act jr-act-amen" data-a="amen" type="button" aria-label="Amen"><i aria-hidden="true">🙏</i><span>' + esc(amenLabel(v)) + '</span></button>' : '') +
+            '<button class="jr-act jr-act-share" data-a="share" type="button" aria-label="Share"><i aria-hidden="true">↗</i><span>Share</span></button>' +
+            (v.a ? '<button class="jr-act jr-act-follow' + (flOn ? ' on' : '') + '" data-a="follow" data-author="' + esc(v.a) + '" type="button" aria-label="' + (flOn ? 'Following ' : 'Follow ') + esc(v.a) + '"><i aria-hidden="true">' + (flOn ? '✓' : '＋') + '</i><span>' + (flOn ? 'Following' : 'Follow') + '</span></button>' : '') +
+            (v.a ? '<button class="jr-act jr-act-more" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '"><i aria-hidden="true">▦</i><span>More</span></button>' : '<button class="jr-act jr-act-more" data-a="more" type="button" aria-label="More"><i aria-hidden="true">⋯</i><span>More</span></button>') +
+            '<button class="jr-act jr-act-save' + (svOn ? ' on' : '') + '" data-a="save" type="button" aria-label="Save"><i aria-hidden="true">🔖</i><span>' + (svOn ? 'Saved' : 'Save') + '</span></button>' +
+          '</div>';
+          return '<div class="cap">' + simBadge + pill + vsHtml + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + '</div>' + actRow + '</div></div>';
+        })()
         })()
   }
   function render(items, start, keepFs) {
@@ -1876,6 +1918,7 @@
   var SWM = { t0: 0, i: -1, done: true, last: null, samples: [] };
   window.JRSwipeStats = function () { return { last: SWM.last, samples: SWM.samples.slice(-20) }; };
   function activate(i) {
+    try { if (typeof LP !== "undefined") { LP.err = false; LP.t = Date.now(); } } catch (e) {}
     if (PL.tvHold) return;   /* Build 1231e: the feed never advances while TV is open */
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
     if (!PL.ctx) { SWM.t0 = performance.now(); SWM.i = i; SWM.done = false; }   /* Build 1231g: swipe-to-first-frame timer starts at the swipe */
@@ -2005,7 +2048,7 @@
         CUE2.building = true;
         CUE2.yt = new YT.Player("ytCue2", {
           videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, mute: 1, start: st, origin: location.origin },
+          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, iv_load_policy: 3, mute: 1, start: st, origin: location.origin },
           events: {
             onReady: function (e) { CUE2.ready = true; CUE2.building = false; try { e.target.mute(); e.target.cueVideoById({ videoId: CUE2.v, startSeconds: st }); } catch (er) {} },
             onStateChange: function (e) { if (e.data === 1) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} } }
@@ -3265,6 +3308,7 @@
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
     else if (a === "openmusic") { if (!v || !v.musicSeriesId) return; trainLanes(v.lanes, 1); openSeries(v.musicSeriesId, v.trackIdx || 0, false); }
     else if (a === "more") openMore(v);
+    else if (a === "follow") { if (v && v.a && window.JRFollows) { var on = JRFollows.toggle(v.a); toast(on ? "Following " + v.a : "Unfollowed " + v.a); syncFollowButtons(); } }
     else if (a === "creator") openCreator(v);
     else if (a === "ajguide") ajStartGuide(sl);   /* Build 1224h */
   });
@@ -3428,6 +3472,7 @@
   window.addEventListener("popstate", function () {
     if (document.body.classList.contains("kids-lock")) { try { history.pushState({ jrkl: 1 }, ""); } catch (e) {} return; }   /* TA-86 item 7: Kids lock blocks leaving the app */
     if (popSkip) { popSkip--; return; }
+    if (window.__JRTvMore && window.__JRTvMore.active) { window.__JRTvMore.close(true); return; }
     if (window.JRTV && JRTV.isOpen && JRTV.isOpen()) { JRTV.close(true); return; }   /* Build 1231e: Back from TV closes TV */
     if (readerOpen()) return rdBack(true);
     if (PL.fs) return fsExit(true);
@@ -4689,7 +4734,9 @@
     var C = pvCatalog(), tier = C.tier;
     if (PV.tier !== tier) { PV.tier = tier; PV.cat = "all"; PV.hero = 0; }
     if (!C.pills.some(function (p) { return p[0] === PV.cat; })) PV.cat = "all";
-    var bar = '<nav class="pv-bar" aria-label="Series categories">' + C.pills.map(function (p) { return '<button class="pv-pill' + (p[0] === PV.cat ? " on" : "") + '" type="button" data-pvcat="' + p[0] + '" aria-pressed="' + (p[0] === PV.cat) + '">' + esc(p[1]) + "</button>"; }).join("") + "</nav>";
+    var isSeriesTest = /[?&]seriestest=1/.test(location.search);
+    var stBanner = isSeriesTest ? '<div class="st-banner"><div class="st-b-badge">SERIES TEST PREVIEW</div><h2>Premium Series Showcase</h2><p>Compare this redesigned Series layout with the live Series tab. Larger readable cards, quick topic jump, and zero clutter.</p><div class="st-b-acts"><a class="st-b-link" href="/app/#series">Back to live Series</a></div></div>' : "";
+    var bar = stBanner + '<nav class="pv-bar' + (isSeriesTest ? ' st-bar' : '') + '" aria-label="Series categories">' + C.pills.map(function (p) { return '<button class="pv-pill' + (p[0] === PV.cat ? " on" : "") + '" type="button" data-pvcat="' + p[0] + '" aria-pressed="' + (p[0] === PV.cat) + '">' + esc(p[1]) + "</button>"; }).join("") + "</nav>";
     var body = "";
     if (PV.cat === "all") {
       var cw = pvContinue();
@@ -5047,6 +5094,7 @@
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
       '<button class="prow" data-p="bible" type="button">📖 Bible · Read &amp; My Verses <small>›</small></button>' +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
+      (typeof renderProfileFollowing === "function" ? renderProfileFollowing() : "") +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids || isTeen() ? "" : '<button class="prow prow-gi" data-p="getinvolved" type="button">💛 Get Involved <small>Partner, feedback &amp; support ›</small></button>') +
       (P.kids || isTeen() ? "" : '<button class="prow prow-sv" data-p="sharevid" type="button">📤 Share a video that helped you <small>Submit a YouTube link ›</small></button>') +
@@ -7379,8 +7427,192 @@
     share: function (v) { try { share({ type: "reel", id: v, v: v, t: "", a: "" }); } catch (e) {} },
     creator: function (name, v) { try { openCreator({ type: "reel", id: v, v: v, t: "", a: name }); } catch (e) {} },
     saved: function (v) { try { return S.saved.some(function (x) { return x.id === v || x.v === v; }); } catch (e) { return false; } },
-    toggleSave: function (v, t, a) { try { var ix = S.saved.findIndex(function (x) { return x.id === v || x.v === v; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift({ type: "reel", id: v, v: v, t: t || "", a: a || "" }); save(); return ix < 0; } catch (e) { return false; } }
+    toggleSave: function (v, t, a) { try { var ix = S.saved.findIndex(function (x) { return x.id === v || x.v === v; }); if (ix >= 0) S.saved.splice(ix, 1); else S.saved.unshift({ type: "reel", id: v, v: v, t: t || "", a: a || "" }); save(); return ix < 0; } catch (e) { return false; } },
+    tvMore: function (name, curV) { openTvMoreFeed(name, curV); }
   };
+
+  /* Build 1231k: sync Follow state across Reels, Series, TV, and Profile */
+  function syncFollowButtons() {
+    if (!window.JRFollows) return;
+    document.querySelectorAll('.jr-act-follow[data-author]').forEach(function (b) {
+      var a = b.dataset.author || "";
+      var on = JRFollows.has(a);
+      b.classList.toggle("on", on);
+      var ic = b.querySelector("i"); if (ic) ic.textContent = on ? "✓" : "＋";
+      var sp = b.querySelector("span"); if (sp) sp.textContent = on ? "Following" : "Follow";
+      b.setAttribute("aria-label", (on ? "Following " : "Follow ") + a);
+    });
+    if (curTab === "profile") { try { renderProfile(); } catch (e) {} }
+  }
+  window.addEventListener("jr-follows-change", syncFollowButtons);
+
+  function prettyCreatorName(raw) {
+    var s = String(raw || "").trim().replace(/^@+/, "");
+    if (!s) return "";
+    /* Split concatenated CamelCase handles like "FrancescaBattistelli" -> "Francesca Battistelli" */
+    if (!/\s/.test(s) && /[a-z][A-Z]/.test(s)) s = s.replace(/([a-z])([A-Z])/g, "$1 $2");
+    return s;
+  }
+  var CREATOR_CACHE = {};
+  function fetchCreatorApi(creatorName, sampleVid) {
+    var key = String(creatorName || "").trim().toLowerCase();
+    if (!key) return Promise.resolve(null);
+    if (CREATOR_CACHE[key]) return Promise.resolve(CREATOR_CACHE[key]);
+    var q = "creator?ch=" + encodeURIComponent(creatorName) + (sampleVid ? "&v=" + encodeURIComponent(sampleVid) : "");
+    return getJSONTimeout(q, 6500).then(function (d) {
+      if (d && d.ok && Array.isArray(d.videos)) { CREATOR_CACHE[key] = d; return d; }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function collectCreatorCatalog(creatorName) {
+    var key = String(creatorName || "").trim().toLowerCase();
+    var out = [], seen = {};
+    function pushItem(x) {
+      if (!x || !x.v || seen[x.v]) return;
+      var ax = String(x.a || x.author || x.channel || "").trim().toLowerCase();
+      if (!ax || (ax !== key && ax.indexOf(key) < 0 && key.indexOf(ax) < 0)) return;
+      seen[x.v] = 1;
+      out.push({ type: "reel", id: x.id || ("yt:" + x.v), v: x.v, t: x.t || x.title || "", a: x.a || x.author || creatorName, ts: Number(x.ts || x.addedAt || 0) || 0, verse: x.verse || null });
+    }
+    (D.videos || []).forEach(pushItem);
+    (D.series || []).forEach(function (s) {
+      var eps = (D.full["a:" + s.id] && D.full["a:" + s.id].episodes) || s.episodes || [];
+      eps.forEach(function (e) { pushItem({ v: e.v, t: e.t || s.title, a: s.channel || s.author || "", ts: s.addedAt || 0 }); });
+    });
+    if (window.JRTV && JRTV.allItems) JRTV.allItems().forEach(pushItem);
+    out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    return out;
+  }
+
+  function renderProfileFollowing() {
+    if (!window.JRFollows) return "";
+    var list = JRFollows.list();
+    if (!list.length) return '<div class="pf-follow-sec"><div class="pf-follow-h"><b>Following</b><span>Follow creators on TV, Reels or Series to see their newest videos here.</span></div></div>';
+    var cards = list.map(function (name) {
+      var vids = collectCreatorCatalog(name).slice(0, 6);
+      var thumbs = vids.length ? '<div class="pf-follow-vids">' + vids.map(function (v) {
+        return '<a class="pf-fv" href="/app/?v=' + encodeURIComponent(v.v) + '" data-pfv="' + esc(v.v) + '" data-pfa="' + esc(name) + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.v) + '/mqdefault.jpg"><span>' + esc(dispTitle(v.t || name)) + '</span></a>';
+      }).join("") + '</div>' : '<div class="pf-follow-empty">Tap creator to browse videos on JesusReels</div>';
+      return '<div class="pf-follow-card"><div class="pf-fc-top"><button type="button" class="pf-fc-name" data-pfcr="' + esc(name) + '"><span class="pf-fc-av">' + esc(prettyCreatorName(name).charAt(0).toUpperCase()) + '</span><b>' + esc(prettyCreatorName(name)) + '</b><small>More ›</small></button><button type="button" class="pf-fc-un" data-pfun="' + esc(name) + '">Following</button></div>' + thumbs + '</div>';
+    }).join("");
+    return '<div class="pf-follow-sec"><div class="pf-follow-h"><b>Following (' + list.length + ')</b></div>' + cards + '</div>';
+  }
+  document.addEventListener("click", function (e) {
+    var cr = e.target.closest("[data-pfcr]");
+    if (cr) { e.preventDefault(); openTvMoreFeed(cr.dataset.pfcr, "", true); return; }
+    var un = e.target.closest("[data-pfun]");
+    if (un && window.JRFollows) { e.preventDefault(); JRFollows.toggle(un.dataset.pfun); renderProfile(); return; }
+    var pv = e.target.closest("[data-pfv]");
+    if (pv) {
+      e.preventDefault();
+      var vid = pv.dataset.pfv, crName = pv.dataset.pfa || "";
+      openTvMoreFeed(crName, vid, true);
+    }
+  });
+
+  /* Build 1231k: TV "More from <creator>" swipeable Reels-style feed with header chip, Back to TV, hardware Back, and Similar on JesusReels */
+  var TVMORE = { active: false, tvState: null, prevItems: null, prevIdx: 0, prevTab: "reels", pushed: false };
+  function closeTvMoreFeed(fromPop) {
+    if (!TVMORE.active) return;
+    TVMORE.active = false;
+    var bar = document.getElementById("jrTvMoreBar"); if (bar) bar.remove();
+    document.body.classList.remove("tv-more-mode");
+    if (TVMORE.pushed && !fromPop) { popSkip++; try { history.back(); } catch (e) {} }
+    TVMORE.pushed = false;
+    if (TVMORE.tvState && TVMORE.tvState.open && window.JRTV && JRTV.resumeFromOverlay) {
+      try { parkPlayer(false); } catch (e) {}
+      JRTV.resumeFromOverlay(TVMORE.tvState);
+      TVMORE.tvState = null;
+      return;
+    }
+    if (TVMORE.prevItems && TVMORE.prevItems.length) {
+      render(TVMORE.prevItems, TVMORE.prevIdx || 0);
+    }
+    if (TVMORE.prevTab && TVMORE.prevTab !== curTab) switchTab(TVMORE.prevTab);
+    TVMORE.tvState = null;
+  }
+  window.__JRTvMore = { get active() { return TVMORE.active; }, close: closeTvMoreFeed };
+
+  function openTvMoreFeed(creatorName, curV, fromProfile) {
+    if (!creatorName) return;
+    var tvSt = (!fromProfile && window.JRTV && JRTV.isOpen && JRTV.isOpen() && JRTV.pauseForOverlay) ? JRTV.pauseForOverlay() : null;
+    TVMORE.tvState = tvSt;
+    TVMORE.prevItems = PL.items ? PL.items.slice() : [];
+    TVMORE.prevIdx = Math.max(0, PL.active || 0);
+    TVMORE.prevTab = curTab;
+    TVMORE.active = true;
+
+    var items = collectCreatorCatalog(creatorName);
+    if (curV && items.length > 1) {
+      var ci = items.findIndex(function (x) { return x.v === curV; });
+      if (ci > 0) { var picked = items.splice(ci, 1)[0]; items.unshift(picked); }
+    }
+    var seenV = {}; items.forEach(function (x) { seenV[x.v] = 1; });
+    /* Continue with "Similar on JesusReels" after creator's videos run out (with gentle boost for followed creators) */
+    var flSet = {};
+    if (window.JRFollows) JRFollows.list().forEach(function (n) { flSet[n.toLowerCase()] = 1; });
+    var pool = (D.videos || []).concat(window.JRTV && JRTV.allItems ? JRTV.allItems() : []).filter(function (x) { return x && x.v && !seenV[x.v]; });
+    pool.sort(function (a, b) {
+      var fa = flSet[String(a.a || "").toLowerCase()] ? 1 : 0;
+      var fb = flSet[String(b.a || "").toLowerCase()] ? 1 : 0;
+      return fb - fa;
+    });
+    var sim = pool.slice(0, 18).map(function (x) {
+      seenV[x.v] = 1;
+      return { type: "reel", id: x.id || ("yt:" + x.v), v: x.v, t: x.t || "", a: x.a || "", ts: x.ts || 0, verse: x.verse || null, similarFrom: creatorName };
+    });
+    var combined = items.concat(sim);
+    if (!combined.length) { toast("No more videos found for " + creatorName); if (tvSt && window.JRTV) JRTV.resumeFromOverlay(tvSt); TVMORE.active = false; return; }
+
+    document.body.classList.add("tv-more-mode");
+    switchTab("reels");
+    render(combined, 0);
+
+    var oldBar = document.getElementById("jrTvMoreBar"); if (oldBar) oldBar.remove();
+    var dispCreator = prettyCreatorName(creatorName);
+    var bar = document.createElement("div");
+    bar.id = "jrTvMoreBar";
+    bar.className = "jr-tvmore-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "More from " + dispCreator);
+    bar.innerHTML =
+      '<button type="button" class="jr-tvm-back" data-tvm="back">' + (tvSt ? '◀ Back to TV' : '◀ Back') + '</button>' +
+      '<span class="jr-tvm-chip">More from ' + esc(dispCreator) + (items.length ? ' · ' + items.length : '') + '</span>' +
+      '<button type="button" class="jr-tvm-x" data-tvm="back" aria-label="Close">✕</button>';
+    /* Hydrate from server-side /watch/api/creator index (proper display name + up to 30 official uploads) */
+    fetchCreatorApi(creatorName, curV).then(function (apiData) {
+      if (!apiData || !TVMORE.active) return;
+      var realName = apiData.displayName ? prettyCreatorName(apiData.displayName) : dispCreator;
+      var apiVids = (apiData.videos || []).map(function (x) {
+        return { type: "reel", id: "yt:" + x.v, v: x.v, t: x.t || "", a: realName, ts: x.ts || 0 };
+      });
+      var merged = [], seenM = {};
+      apiVids.concat(items).forEach(function (x) { if (x && x.v && !seenM[x.v]) { seenM[x.v] = 1; merged.push(x); } });
+      var chipEl = bar.querySelector(".jr-tvm-chip");
+      if (chipEl) chipEl.textContent = "More from " + realName + (merged.length ? " · " + merged.length : "");
+      if (merged.length > items.length) {
+        var extraSim = sim.filter(function (x) { return !seenM[x.v]; });
+        var curIdx = Math.max(0, PL.active || 0);
+        if (curIdx === 0) render(merged.concat(extraSim), 0);
+      }
+    });
+    bar.addEventListener("click", function (e) { if (e.target.closest("[data-tvm=back]")) closeTvMoreFeed(false); });
+    var mainEl = document.getElementById("main");
+    if (mainEl) mainEl.appendChild(bar);
+    try { history.pushState({ jrtvmore: 1 }, ""); TVMORE.pushed = true; } catch (e) {}
+  }
+
+  /* Build 1231k: keep Reels/Series/Music/Watch player rock-solid on rotation & resize */
+  function realignOnRotate() {
+    if (PL.active >= 0 && feedEl && feedEl.clientHeight > 0) {
+      feedEl.scrollTop = PL.active * feedEl.clientHeight;
+      placeHostSoon();
+      setTimeout(function () { if (PL.active >= 0 && feedEl.clientHeight > 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; placeHostSoon(); } }, 140);
+      setTimeout(function () { if (PL.active >= 0 && feedEl.clientHeight > 0) { feedEl.scrollTop = PL.active * feedEl.clientHeight; placeHostSoon(); } }, 360);
+    }
+  }
+  window.addEventListener("resize", realignOnRotate);
+  window.addEventListener("orientationchange", function () { setTimeout(realignOnRotate, 80); });
   window.JRM = { version: VERSION,
     state: function () { var m = null, st = null; try { if (PL.ready) { m = PL.yt.isMuted(); st = PL.yt.getPlayerState(); } } catch (e) {} return { sound: PL.sound, ytMuted: m, ytState: st, ytVideo: PL.ready ? curVid() : null, iframes: document.querySelectorAll("iframe").length, loads: PL.loads, startMs: PL.startMs, profile: P && P.id, kids: !!(P && P.kids), lane: S && S.lane, tab: curTab, active: PL.active, on: PL.on, pip: PL.pip, fs: PL.fs, ctlHidden: ctl.classList.contains("hide"), reader: readerOpen(), series: PL.ctx && PL.ctx.sid, items: PL.items.map(function (v) { return v.type + ":" + (v.sid || v.id); }) }; },
     iframe: function () { return PL.ready && PL.yt.getIframe ? PL.yt.getIframe() : null; },

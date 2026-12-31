@@ -94,7 +94,7 @@ Series.nxPreview = function(id, host, bar, kind){
     var fr=document.createElement("iframe"); fr.className="pv-fr nx-pv"; fr.allow="autoplay; encrypted-media"; fr.title="Preview: "+s.title; fr.setAttribute("tabindex","-1");
     var prov=(window.JRMulti&&JRMulti.has(e.provider))?e.provider:"youtube";
     if(prov!=="youtube"){ fr.src=JRMulti.embed({provider:prov,vidId:e.v},true,true); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); if(prov==="vimeo") fr.addEventListener("load",function(){ JRMulti.vimeoListen(fr); }); }
-    else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
+    else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=1&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
     fr.addEventListener("load",function(){ if(prov==="youtube") try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:2,channel:"widget"}),"*"); }catch(x){} });
     host.classList.add("nx-pvon"); host.appendChild(fr); host.classList.remove("jr-pvshown");
     /* fallback ~1400 ms: non-YouTube embeds report no state. A YouTube preview is revealed ONLY on PLAYING (or once its clock

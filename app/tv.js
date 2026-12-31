@@ -33,66 +33,116 @@
     var n = new Date(d.getTime() + add * 86400000);
     return "Next service: " + n.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + " morning";
   }
+  function fetchWithTimeout(u, ms) {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, ms || 8000);
+    return fetch(u, ctl ? { signal: ctl.signal } : undefined).then(function (r) { clearTimeout(to); return r.ok ? r.json() : null; }).catch(function () { clearTimeout(to); return null; });
+  }
+  function buildChansFromData(data, live, hiddenMap) {
+    var tier = profileTier();
+    TV.kids = tier === "kids" || tier === "teen";
+    TV.tl = !TV.kids && langPref() === "tl";
+    var liveNow = [].concat((live && live.featured) || [], (live && live.live) || [], (live && live.moreLive) || []).filter(function (x) {
+      return x && vidOk(x.id || x.v) && !x.replay && x.verified !== false;
+    });
+    var seenL = {};
+    TV.live = liveNow.filter(function (x) { var k = x.id || x.v; if (seenL[k]) return false; seenL[k] = 1; return true; }).map(function (x) {
+      return { v: x.id || x.v, t: x.title || "Live church service", a: x.author || x.church || x.name || "Live church", d: 0, live: true, desc: "Live church service streaming now." };
+    });
+    TV.chans = (data.channels || []).filter(function (c) {
+      if (TV.kids) return c.kid;
+      if (c.grp === "tl") return TV.tl;
+      return true;
+    }).map(function (c) {
+      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); });
+      var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
+      return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
+    });
+    TV.replays = ((live && live.replays) || []).filter(function (x) { return x && vidOk(x.id || x.v) && x.verified !== false; }).map(function (x) {
+      var church = x.author || x.church || x.name || "Church";
+      return { v: x.id || x.v, t: "Last Sunday · " + church, a: church, d: Math.max(1200, x.durationSec || 3600), replay: true, desc: x.title || "" };
+    });
+    var lc = TV.chans.find(function (c) { return c.role === "live"; });
+    if (lc) {
+      if (TV.live.length) { lc.items = TV.live; lc.live = true; lc.replayMode = false; }
+      else { lc.items = TV.replays; lc.live = false; lc.replayMode = true; }
+      if (!lc.items.length) {
+        var pr = TV.chans.find(function (c) { return c.role === "prime"; });
+        if (pr && pr.items.length) { lc.items = pr.items.map(function (x) { return Object.assign({}, x, { t: "Replay · " + x.t, replay: true }); }); lc.live = false; lc.replayMode = true; }
+      }
+    }
+    var mon = new Date().getMonth() + 1, day = new Date().getDate();
+    var xmas = (mon === 12) || (mon === 1 && day <= 6);
+    if (!xmas) TV.chans = TV.chans.filter(function (c) { return c.seasonal !== "christmas" || (c.items && c.items.length > 40); });
+    TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
+    TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : (c.grp !== "tl" || TV.tl); }).map(function (c) {
+      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); });
+      var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
+      return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
+    }).filter(function (c) { return c.items.length || c.role === "live"; });
+    TV.defNums = TV.chans.map(function (c) { return String(c.n); });
+    applyLineup();
+  }
   function loadLists() {
     if (TV.loaded) return TV.loaded;
-    TV.loaded = (async function () { var fullP = getJSON("tv-channels.json?b=1231h");
-      var firstP = Promise.race([fullP, getJSON("tv-lineup-lite.json?b=1231h").then(function (d) { if (!d) throw 0; TV.lite = true; return d; }).catch(function () { return fullP; })]);
-      return Promise.all([firstP, getJSON(API + "live-churches").catch(function () { return {}; })]).then(async function (rs) {
-      if (TV.lite) fullP.then(function (fd) { if (!fd || !TV.open) return; TV.lite = false; try { var keep = TV.ch; TV.loaded = null; loadLists().then(function () { if (!TV.open) return; TV.ch = keep; renderChs(); if (TV.guide) renderGuide(); }); } catch (e) {} }).catch(function () {});
-      var data = rs[0] || { channels: [] }, live = rs[1] || {};
-      var tier = profileTier();
-      TV.kids = tier === "kids" || tier === "teen";
-      TV.tl = !TV.kids && langPref() === "tl";
-      var liveNow = [].concat(live.featured || [], live.live || [], live.moreLive || []).filter(function (x) {
-        return x && vidOk(x.id || x.v) && !x.replay && x.verified !== false;
-      });
-      var seenL = {};
-      TV.live = liveNow.filter(function (x) { var k = x.id || x.v; if (seenL[k]) return false; seenL[k] = 1; return true; }).map(function (x) {
-        return { v: x.id || x.v, t: x.title || "Live church service", a: x.author || x.church || x.name || "Live church", d: 0, live: true, desc: "Live church service streaming now." };
-      });
-      TV.chans = (data.channels || []).filter(function (c) {
-        if (TV.kids) return c.kid;
-        if (c.grp === "tl") return TV.tl;
-        return true;   /* Build 1231i: adult profiles see every non-Tagalog channel (kid = family-safe, not kids-only), so Worship, Bible Stories, Family Movies, Youth, Kids and Homeschool appear in the approved lineup */
-      }).map(function (c) {
-        var items = (c.items || []).filter(function (x) { return vidOk(x.v); });
-        var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
-        return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
-      });
-      /* Build 1231f: Live Church is found by role (CH 2). When no verified church is live, play verified recent Sunday replays, labeled "Last Sunday". */
-      TV.replays = (live.replays || []).filter(function (x) { return x && vidOk(x.id || x.v) && x.verified !== false; }).map(function (x) {
-        var church = x.author || x.church || x.name || "Church";
-        return { v: x.id || x.v, t: "Last Sunday · " + church, a: church, d: Math.max(1200, x.durationSec || 3600), replay: true, desc: x.title || "" };
-      });
-      var lc = TV.chans.find(function (c) { return c.role === "live"; });
-      if (lc) {
-        if (TV.live.length) { lc.items = TV.live; lc.live = true; lc.replayMode = false; }
-        else { lc.items = TV.replays; lc.live = false; lc.replayMode = true; }
-        if (!lc.items.length) {   /* Build 1231f: never "Stay Tuned" - fall back to Prime, labeled as a replay */
-          var pr = TV.chans.find(function (c) { return c.role === "prime"; });
-          if (pr && pr.items.length) { lc.items = pr.items.map(function (x) { return Object.assign({}, x, { t: "Replay · " + x.t, replay: true }); }); lc.live = false; lc.replayMode = true; }
-        }
+    TV._rawLive = TV._rawLive || {};
+    TV._hiddenMap = TV._hiddenMap || {};
+    TV.loaded = (async function () {
+      /* Build 1231j: fast Guide first paint — fetch ONLY the 6.5KB lite lineup first (no competing 1.35MB fetch or blocking API calls). */
+      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=1231j", 8000);
+      window.__JR_TV_LITE_P = null;
+      var data = await liteP;
+      if (!data || !Array.isArray(data.channels) || !data.channels.length) {
+        data = await fetchWithTimeout("tv-channels.json?b=1231j", 10000);
       }
-      var mon = new Date().getMonth() + 1, day = new Date().getDate();
-      var xmas = (mon === 12) || (mon === 1 && day <= 6);
-      if (!xmas) TV.chans = TV.chans.filter(function (c) { return c.seasonal !== "christmas" || (c.items && c.items.length > 40); });
-      TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
-      try {
-        var dh = await getJSON(API + "doctrine/hidden");
-        if (dh && dh.ok) { var hv = {}; (dh.v || []).forEach(function (x) { hv[x] = 1; });
-          TV.chans.forEach(function (c) { c.items = c.items.filter(function (x) { return !hv[x.v]; }); var tt = 0; c.items.forEach(function (x) { tt += x.d || 240; }); c.total = tt; });
-          TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
+      if (!data || !Array.isArray(data.channels) || !data.channels.length) {
+        TV.loaded = null;
+        if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
+        return;
+      }
+      TV._rawData = data;
+      TV.lite = true;
+      buildChansFromData(data, TV._rawLive, TV._hiddenMap);
+
+      /* Background hydration: live churches + doctrine hidden + full schedule (never blocks first paint or interrupts active video) */
+      fetchWithTimeout(API + "live-churches", 8000).then(function (live) {
+        if (!live) return;
+        TV._rawLive = live;
+        if (TV._rawData) {
+          var keep = TV.ch;
+          buildChansFromData(TV._rawData, TV._rawLive, TV._hiddenMap);
+          TV.ch = keep;
+          if (TV.open) { renderChs(); if (TV.guide) renderGuide(); }
         }
-      } catch (eD) {}
-      /* Build 1231g: library = every channel allowed for this profile tier (opt-in pool included). */
-      TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : (c.grp !== "tl" || TV.tl); }).map(function (c) {
-        var items = (c.items || []).filter(function (x) { return vidOk(x.v); });
-        var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
-        return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
-      }).filter(function (c) { return c.items.length || c.role === "live"; });
-      TV.defNums = TV.chans.map(function (c) { return String(c.n); });
-      applyLineup();
-    }); })();
+      }).catch(function () {});
+
+      fetchWithTimeout(API + "doctrine/hidden", 8000).then(function (dh) {
+        if (!dh || !dh.ok || !Array.isArray(dh.v)) return;
+        var hv = {}; dh.v.forEach(function (x) { hv[x] = 1; });
+        TV._hiddenMap = hv;
+        if (TV._rawData) {
+          var keep = TV.ch;
+          buildChansFromData(TV._rawData, TV._rawLive, TV._hiddenMap);
+          TV.ch = keep;
+          if (TV.open) { renderChs(); if (TV.guide) renderGuide(); }
+        }
+      }).catch(function () {});
+
+      if (!TV._fullScheduled) {
+        TV._fullScheduled = true;
+        setTimeout(function () {
+          if (!TV.open) return;
+          fetchWithTimeout("tv-channels.json?b=1231j", 15000).then(function (fd) {
+            if (!fd || !Array.isArray(fd.channels) || !fd.channels.length) return;
+            TV._rawData = fd; TV.lite = false;
+            var keep = TV.ch;
+            buildChansFromData(fd, TV._rawLive, TV._hiddenMap);
+            TV.ch = keep;
+            if (TV.open) { renderChs(); if (TV.guide) renderGuide(); }
+          }).catch(function () {});
+        }, 4500);
+      }
+    })();
     return TV.loaded;
   }
   function chan(n) { return TV.chans.find(function (c) { return String(c.n) === String(n); }); }
@@ -115,6 +165,7 @@
   }
   var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Tagalog" };
   function chIcon(c) {
+    if (/future dance/i.test((c && c.name) || "")) return "🎧";
     var n = String(c.name).toLowerCase();
     if (c.role === "live") return "⛪";
     if (c.role === "prime") return "⭐";
@@ -149,13 +200,13 @@
     return /^\d+$/.test(String(n)) ? "CH " + n : String(n).replace("T", "TL ");
   }
   /* Build 1231i: owner-approved lineup order. Channel ids/roles stay the same; only the displayed number (position) changes. */
-  var ORDER_TOP = ["JesusReels Prime", "Christian Worship", "Christian Movies", "Testimonies", "Sermons", "Healing", "Deliverance", "Prayer", "Live Church", "Bible Stories"];
+  var ORDER_TOP = ["JesusReels Prime", "Christian Worship", "Testimonies", "Christian Movies", "Sermons", "Healing", "Deliverance", "Prayer", "Live Church", "Bible Stories"];
   var ORDER_BLOCKS = [
-    ["bible", ["Bible Teaching", "Audio Bible", "Daily Devotionals", "Christian Podcasts", "Saints & Heroes", "Street Preaching & Evangelism"]],
-    ["music", ["Contemporary Christian", "Hymns & Gospel", "Acoustic & Calm Worship", "Christian Rock", "Christian Hard Rock", "Christian Hip-Hop", "Christian Music Mix"]],
+    ["bible", ["Bible Teaching", "Audio Bible", "Daily Devotionals", "Revival", "Miracles", "In the Beginning", "Christian Podcasts", "Heroes of Faith", "Street Preaching & Evangelism", "Sign Language (ASL)"]],
+    ["music", ["Contemporary Christian", "Hymns & Gospel", "Acoustic & Calm", "Christian Rock", "Christian Hard Rock", "Christian Hip-Hop", "Future Dance"]],
     ["life", ["Family Movies", "Marriage & Family", "Recovery & Hope", "Missions & Helping People", "Youth", "Clean Christian Comedy", "Christmas & Holidays"]],
     ["kids", ["Kids", "Kids Cartoons", "Little Ones", "Kids Worship & Songs"]],
-    ["home", ["Homeschool", "Homeschool · Kids Bible School"]],
+    ["home", ["Homeschool"]],
     ["tl", ["Tagalog"]]
   ];
   function nameRank(c) {
@@ -223,8 +274,8 @@
       '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><img class="tv-brand-logo" src="icons/heart-play.png" alt="JesusReels TV"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide" aria-label="Guide"><span aria-hidden="true">☰</span> Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
-      '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">OFF AIR</div><div class="tv-off-h">Stay Tuned</div><p id="tvOffMsg"></p></div></div>' +
-      '<div class="tv-set-f"><span id="tvNow"></span><button type="button" class="tv-alllive" data-tv="alllive" hidden>⛪ All live churches</button><button type="button" class="tv-audio" data-tv="audio" aria-label="Audio">🔊</button></div></div>' +
+      '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div id="tvTapLayer" class="tv-tap-layer" data-tv="tap-toggle" aria-label="Play or pause video"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
+      '<div class="tv-set-f"><span id="tvNow"></span><button type="button" class="tv-alllive" data-tv="alllive" hidden>⛪ All live churches</button><button type="button" class="tv-cc" data-tv="cc" id="tvCcBtn" aria-label="Captions">CC</button><button type="button" class="tv-audio" data-tv="audio" aria-label="Audio">🔊</button></div></div>' +
       '<div class="tv-ctrl">' +
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
         '<button type="button" class="tv-big tv-play" data-tv="play" aria-label="Play or pause">▶</button>' +
@@ -240,6 +291,8 @@
     (document.getElementById("app") || document.body).appendChild(el);   /* Build 1231e: inside #app so the profile picker and bottom bar stack correctly */
     $("#tvGwrap").addEventListener("scroll", nudgeTitles, { passive: true });
     el.addEventListener("click", onClick);
+    el.addEventListener("dblclick", function (e) { if (e.target && e.target.id === "tvTapLayer") { e.preventDefault(); e.stopPropagation(); } });
+    el.addEventListener("contextmenu", function (e) { if (e.target && e.target.id === "tvTapLayer") { e.preventDefault(); } });
     /* Build 1231e: Guide taps on pointerup with a small move threshold, so touch scrolling never swallows a tap. */
     var gt = null;
     var gwrap = $("#tvGwrap");
@@ -356,16 +409,70 @@
     $("#tvNow").textContent = it ? (it.t || "") + (it.a ? " · " + it.a : "") : "";
     renderChs();
   }
+  function clearWatchdog() {
+    clearTimeout(TV.wdNudge); clearTimeout(TV.wdSample); clearTimeout(TV.wdFail);
+    TV.wdNudge = TV.wdSample = TV.wdFail = null;
+  }
+  function armWatchdog(it, start) {
+    clearWatchdog();
+    if (!TV.open || TV.guide || TV.userPaused) return;
+    var vid = it && it.v;
+    var tSample = null;
+    /* At 2.5s: if not PLAYING yet, nudge playback (fix cold-seek deadlock or unmuted autoplay block) */
+    TV.wdNudge = setTimeout(function () {
+      if (!TV.open || TV.guide || TV.userPaused || !TV.yt || !TV.ready) return;
+      var st = -99; try { st = TV.yt.getPlayerState(); } catch (e) {}
+      if (st === 1) return;
+      try {
+        if ((start || 0) > 15 && (st === -1 || st === 5 || st === -99)) {
+          TV.yt.mute(); TV.muted = true; syncSoundIcon(); applyCc(wantCc(TV.cur)); applyCc(wantCc(TV.cur)); placeSoundBtn();
+          TV.yt.loadVideoById({ videoId: vid, startSeconds: 0 });
+          TV.yt.playVideo();
+        } else {
+          if (!TV.muted) { TV.muted = true; TV.yt.mute(); syncSoundIcon(); placeSoundBtn(); }
+          TV.yt.playVideo();
+        }
+      } catch (e) {}
+    }, 2500);
+    /* At 4.2s: sample currentTime */
+    TV.wdSample = setTimeout(function () {
+      if (!TV.open || TV.guide || TV.userPaused || !TV.yt || !TV.ready) return;
+      try { tSample = TV.yt.getCurrentTime(); } catch (e) { tSample = null; }
+    }, 4200);
+    /* At 6.0s: verify state === 1 AND currentTime advancing; otherwise skip or show Tap-to-play fallback */
+    TV.wdFail = setTimeout(function () {
+      if (!TV.open || TV.guide || TV.userPaused) return;
+      var st = -99, tNow = null;
+      try { if (TV.yt && TV.ready) { st = TV.yt.getPlayerState(); tNow = TV.yt.getCurrentTime(); } } catch (e) {}
+      var advancing = (st === 1) && (tSample === null || tNow === null || tNow > tSample + 0.1 || tNow > 0.5);
+      if (advancing) return;
+      TV.errs = (TV.errs || 0) + 1;
+      if (TV.errs <= 4) { nextItem(true); }
+      else { showOff("This video didn't start automatically. Tap below to play.", "tap-play"); }
+    }, 6000);
+  }
   function loadInto(it, start) {
+    TV.curItem = it || null;
+    try { document.dispatchEvent(new CustomEvent("jr-tv-item", { detail: it || null })); } catch (e) {}
     if (!TV.open) return;   /* Build 1231e: never start TV audio after TV closed */
+    clearWatchdog();
+    TV.playing = false;
+    TV.userPaused = false;
+    TV.wantSeek = (!it.live && start && start > 5) ? Math.floor(start) : 0;
+    var pb0 = $(".tv-play"); if (pb0) pb0.textContent = "▶";
     var go = function () {
       if (!TV.open) return;
-      if (!TV.yt || !TV.ready) return;
+      if (!TV.yt || !TV.ready) { TV.pending = { it: it, start: start }; return; }
       try {
-        TV.yt.loadVideoById({ videoId: it.v, startSeconds: Math.max(0, Math.floor(start || 0)) });
-        if (TV.muted) TV.yt.mute(); else TV.yt.unMute();
         var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
-        if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); } else TV.yt.playVideo();   /* Build 1231i */
+        TV.yt.loadVideoById({ videoId: it.v, startSeconds: 0 });
+        if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); }
+        else {
+          if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); if (TV.yt.setVolume) TV.yt.setVolume(100); }
+          TV.yt.playVideo();
+          armWatchdog(it, start);
+        }
+        syncSoundIcon();
       } catch (e) {}
     };
     /* Build 1231i: one TV player only. Remove any stray TV iframe that is not the current player's iframe. */
@@ -378,32 +485,44 @@
       TV.pending = { it: it, start: start };
       TV.gen = (TV.gen || 0) + 1;
       var gen = TV.gen;
+      /* Always pass mute: 1 in playerVars so mobile Chrome / iOS / WebView allow instant autoplay; onReady/onStateChange unmutes if !TV.muted */
       TV.yt = new YT.Player("tvPlayer", {
         videoId: it.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-        playerVars: { mute: TV.guide ? 1 : 0, cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin },
+        playerVars: { mute: 1, cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, modestbranding: 1, controls: 1, start: 0, origin: location.origin },
         events: {
           onReady: function (e) {
-            if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
+            if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }
             TV.ready = true;
             try {
-              if (TV.muted) e.target.mute();
               var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
-              if (posterUp) { e.target.mute(); }
               var p = TV.pending; TV.pending = null;
-              if (p && p.it.v !== it.v) e.target.loadVideoById({ videoId: p.it.v, startSeconds: Math.floor(p.start || 0) });
-              if (posterUp) e.target.pauseVideo(); else e.target.playVideo();
+              var curIt = (p && p.it) ? p.it : it;
+              var curStart = (p && p.it) ? p.start : start;
+              if (p && p.it.v !== it.v) e.target.loadVideoById({ videoId: curIt.v, startSeconds: 0 });
+              if (posterUp) { e.target.mute(); e.target.pauseVideo(); }
+              else {
+                if (TV.muted) e.target.mute(); else { e.target.unMute(); if (e.target.setVolume) e.target.setVolume(100); }
+                e.target.playVideo();
+                armWatchdog(curIt, curStart);
+              }
+              syncSoundIcon(e.target);
             } catch (er) {}
           },
           onStateChange: function (e) {
-            if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
-            if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231i: nothing plays audibly behind the poster */
-            if (e.data === 1) { TV.playing = true; TV.errs = 0; requestLock(); $(".tv-play").textContent = "❚❚"; }
+            if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }
+            if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }
+            if (e.data === 1) { TV.playing = true; TV.errs = 0; clearWatchdog(); hideOff(); requestLock(); var pb = $(".tv-play"); if (pb) pb.textContent = "❚❚"; if (TV.wantSeek > 5) { var sk = TV.wantSeek; TV.wantSeek = 0; setTimeout(function () { try { if (TV.yt && TV.ready && TV.playing) TV.yt.seekTo(sk, true); } catch (x) {} }, 300); } }
             if (e.data === 1 || e.data === 3) { try { applySound(e.target); } catch (x) {} }
-            if (e.data === 1) { try { tvCaptions(e.target); } catch (x) {} }   /* Build 1231i: re-apply the user's sound choice after every load / channel switch */
-            if (e.data === 2) { TV.playing = false; $(".tv-play").textContent = "▶"; }
-            if (e.data === 0) { if (TV.od) { endOnDemand(); return; } nextItem(); }
+            if (e.data === 1) { try { tvCaptions(e.target); } catch (x) {} }
+            if (e.data === 2) { TV.playing = false; var pb2 = $(".tv-play"); if (pb2) pb2.textContent = "▶"; }
+            if (e.data === 0) { clearWatchdog(); if (TV.od) { endOnDemand(); return; } nextItem(); }
           },
-          onError: function () { TV.errs++; if (TV.errs > 6) return; nextItem(true); }
+          onError: function () {
+            clearWatchdog();
+            TV.errs = (TV.errs || 0) + 1;
+            if (TV.errs <= 6) { nextItem(true); }
+            else { showOff("Video unavailable right now. Tap to try another.", "tap-play"); }
+          }
         }
       });
     } else go();
@@ -491,9 +610,9 @@
     var changed = String(TV.ch) !== String(n);
     TV.ch = n; TV.skip = null;
     try { localStorage.setItem("jr_tv_last", String(n)); } catch (e) {}
+    if (TV.guide && !opts.keepGuide) closeGuide();
     playCurrent(opts.seek);
     if (changed || opts.banner) banner(chan(n));
-    if (TV.guide && !opts.keepGuide) closeGuide();
   }
   function stepCh(dir) {
     var cs = TV.chans;
@@ -646,9 +765,16 @@
     ensureDom();
     var fromWatch = TV.open && !TV.guide;
     TV.guide = true;
-    /* Build 1231i: before the first tap the preview is muted under the poster. After sound is unlocked, a channel change keeps sound; coming back from Watch stays muted. */
-    if (!TV.soundUnlocked || fromWatch) { TV.guideMuted = true; TV.muted = true; } else { TV.guideMuted = false; TV.muted = false; }
-    if (fromWatch) { destroyTvPlayer(); try { playCurrent(); } catch (e) {} }
+    clearWatchdog();
+    if (fromWatch) {
+      /* Build 1231k: seamless Watch -> Guide. Keep the SAME persistent player playing at the same position & mute state — never destroy or restart! */
+      TV.fromWatchLive = true;
+      TV.guideMuted = !!TV.muted;
+      var pp0 = $("#tvPipPoster"); if (pp0) pp0.hidden = true;
+    } else {
+      TV.fromWatchLive = false;
+      if (!TV.soundUnlocked) { TV.guideMuted = true; TV.muted = true; } else { TV.guideMuted = false; TV.muted = false; }
+    }
     var el = $("#jrTv");
     el.classList.add("guide-open");
     $("#tvGuide").hidden = false;
@@ -656,9 +782,9 @@
     renderGuide();
     layoutPip();
     placePipTap();
-    if (TV.guideMuted) { TV.muted = true; try { if (TV.yt && TV.ready) TV.yt.mute(); } catch (e) {} }
+    if (!fromWatch && TV.guideMuted) { TV.muted = true; try { if (TV.yt && TV.ready) TV.yt.mute(); } catch (e) {} }
     syncSndChip();
-    setTimeout(function () { mobilePoster(TV.previewCh || TV.ch); }, 300);   /* Build 1231g */
+    if (!fromWatch) setTimeout(function () { mobilePoster(TV.previewCh || TV.ch); }, 300);
     if (section === "homeschool") {
       var sec = $("#tvGrid .tv-gsec[data-sec=home]");
       if (sec) { var wrap = $("#tvGwrap"); wrap.scrollTop = sec.offsetTop - wrap.offsetTop; }
@@ -700,7 +826,7 @@
       if (!TV.guide) return;
       var slot = $("#tvPipSlot"); if (!slot) return;
       var img = $("#tvPipPoster");
-      if (TV.soundUnlocked && !TV.guideMuted) { if (img) img.hidden = true; return; }   /* unlocked: preview plays right away with sound */
+      if (TV.fromWatchLive || (TV.soundUnlocked && !TV.guideMuted)) { if (img) img.hidden = true; return; }   /* unlocked: preview plays right away with sound */
       var it = posterItem(n); if (!it) return;
       if (!img) {
         img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
@@ -735,12 +861,18 @@
     if (ci >= 0) highlight(ci, Math.max(0, currentPi(ci)), true);
   }
   function goFullFromGuide(n) {
-    if (TV.guideMuted) { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) TV.yt.unMute(); } catch (e) {} }
+    if (TV.guideMuted && !TV.fromWatchLive) { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} }
+    if (String(n) === String(TV.ch) && TV.yt && TV.ready && TV.cur && TV.cur.item) {
+      closeGuide();
+      try { if (!TV.userPaused && TV.yt.getPlayerState && TV.yt.getPlayerState() !== 1) TV.yt.playVideo(); } catch (e) {}
+      syncSndChip(); syncSoundIcon();
+      return;
+    }
     tuneFromGuide(n);
     syncSndChip();
   }
   function closeGuide() {
-    TV.guide = false;
+    TV.guide = false; TV.fromWatchLive = false; clearWatchdog();
     $("#jrTv").classList.remove("guide-open");
     var g = $("#tvGuide"); if (g) g.hidden = true;
     var set = $("#jrTv .tv-set"); if (set) { set.style.cssText = ""; }
@@ -940,20 +1072,23 @@
     if (a === "lineup") return openLineup();
     if (a === "guide") return TV.guide ? closeGuide() : openGuide();
     if (a === "pip") return goFullFromGuide(TV.ch);
-    if (a === "snd") { TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; var ppu = $("#tvPipPoster"); if (ppu) ppu.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} syncSndChip(); return; }
+    if (a === "snd") { TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; var ppu = $("#tvPipPoster"); if (ppu) ppu.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {} syncSndChip(); syncSoundIcon(); return; }
+    if (a === "tap-play") { hideOff(); TV.userPaused = false; TV.errs = 0; if (TV.yt && TV.ready) { try { if (!TV.muted) { TV.yt.unMute(); TV.yt.setVolume(100); } TV.yt.playVideo(); } catch (e) { playCurrent(); } } else { playCurrent(); } return; }
+    if (a === "retry-load") { hideOff(); TV.loaded = null; loadLists().then(function () { if (TV.open) { renderChs(); if (TV.guide) renderGuide(); else playCurrent(); } }); return; }
     if (a === "gp" || a === "gch") return;   /* Build 1231e: grid taps handled on pointerup */
-    if (a === "watch") { var n = b.dataset.ch; TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {} TV.od = null; tune(/^\d+$/.test(n) ? Number(n) : n, { banner: true }); if (TV.guide) closeGuide(); return; }
+    if (a === "watch") { var n = b.dataset.ch; var chVal = /^\d+$/.test(n) ? Number(n) : n; TV.soundUnlocked = true; if (!TV.fromWatchLive) { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {} } if (String(chVal) === String(TV.ch) && TV.yt && TV.ready && TV.cur && TV.cur.item && !TV.od) { closeGuide(); try { if (!TV.userPaused && TV.yt.getPlayerState && TV.yt.getPlayerState() !== 1) TV.yt.playVideo(); } catch (eP) {} syncSoundIcon(); return; } TV.od = null; tune(chVal, { banner: true }); return; }
     if (a === "od") return playOnDemand(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
     if (a === "ch") { var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
     if (a === "prev") return stepCh(-1);
     if (a === "next") return stepCh(1);
-    if (a === "play") {
+    if (a === "cc") { var nxt = !wantCc(TV.cur); try { localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
+    if (a === "tap-toggle" || a === "play") {
       if (!TV.yt || !TV.ready) return playCurrent();
       try {
         var st = TV.yt.getPlayerState();
-        if (st === 1) { TV.userPaused = true; TV.yt.pauseVideo(); releaseLock(); }
+        if (st === 1) { TV.userPaused = true; clearWatchdog(); TV.yt.pauseVideo(); releaseLock(); }
         else { TV.userPaused = false; TV.yt.playVideo(); requestLock(); }
       } catch (er) {}
       return;
@@ -1059,7 +1194,63 @@
     var g = b.getAttribute("data-open-tv");
     openTv(g === "homeschool" ? { guide: "homeschool" } : (g === "guide" ? { guide: true } : {}));
   });
-  window.JRTV = { open: openTv, close: closeTv, guide: openGuide, isOpen: function () { return !!TV.open; }, isTab: function () { return !!TV.tabMode; }, setTabBack: function (t) { TV.tabBack = t; } };
+  window.JRTV = {
+    open: openTv, close: closeTv, guide: openGuide,
+    isOpen: function () { return !!TV.open; },
+    isTab: function () { return !!TV.tabMode; },
+    setTabBack: function (t) { TV.tabBack = t; },
+    pauseForOverlay: function () {
+      var st = { open: !!TV.open, guide: !!TV.guide, ch: TV.ch, cur: TV.cur ? Object.assign({}, TV.cur) : null, muted: !!TV.muted, playing: !!TV.playing, t: 0 };
+      try { if (TV.yt && TV.ready && TV.yt.getCurrentTime) st.t = Math.floor(TV.yt.getCurrentTime() || 0); } catch (e) {}
+      clearWatchdog();
+      try { if (TV.yt && TV.ready) TV.yt.pauseVideo(); } catch (e) {}
+      var el = $("#jrTv"); if (el) el.style.visibility = "hidden";
+      document.body.classList.remove("tv-open");
+      return st;
+    },
+    resumeFromOverlay: function (st) {
+      var el = $("#jrTv"); if (el) el.style.visibility = "";
+      if (!st || !st.open) return;
+      document.body.classList.add("tv-open");
+      TV.muted = !!st.muted;
+      if (st.guide && !TV.guide) openGuide();
+      else if (!st.guide && TV.guide) closeGuide();
+      try {
+        if (TV.yt && TV.ready) {
+          if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); if (TV.yt.setVolume) TV.yt.setVolume(100); }
+          if (st.t > 2 && TV.yt.seekTo) TV.yt.seekTo(st.t, true);
+          if (st.playing !== false) TV.yt.playVideo();
+        }
+      } catch (e) {}
+      syncSoundIcon();
+    },
+    currentItem: function () {
+      if (TV.curItem && TV.curItem.v) return TV.curItem;
+      try { var s = TV.cur && schedAt(TV.cur, nowSec()); if (s && s.item && s.item.v) return s.item; } catch (e) {}
+      return null;
+    },
+    currentVid: function () {
+      try {
+        if (TV.yt && TV.yt.getVideoData) {
+          var vd = TV.yt.getVideoData();
+          if (vd && vd.video_id && /^[\w-]{11}$/.test(vd.video_id)) return vd.video_id;
+        }
+      } catch (e) {}
+      if (TV.curItem && TV.curItem.v) return TV.curItem.v;
+      try { var s = TV.cur && schedAt(TV.cur, nowSec()); if (s && s.item && s.item.v) return s.item.v; } catch (e) {}
+      return "";
+    },
+    statAmen: function () { tvStatAdd(TV.cur, "amens", 1); },
+    allItems: function () {
+      var out = [], seen = {};
+      (TV.lib || TV.chans || []).forEach(function (c) {
+        (c.items || []).forEach(function (it) {
+          if (it && it.v && !seen[it.v]) { seen[it.v] = 1; out.push({ type: "reel", id: "yt:" + it.v, v: it.v, t: it.t || "", a: it.a || c.name || "", d: it.d || 0, ts: it.ts || 0 }); }
+        });
+      });
+      return out;
+    }
+  };
   function boot() {
     try {
       var q = new URLSearchParams(location.search);

@@ -196,7 +196,7 @@ Watch.embedUrl = function(v, auto){
   if(v.provider==="facebook") return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(v.url)+"&show_text=false&autoplay="+(auto?"true":"false")+(muted?"&mute=1":"")+"&allowfullscreen=true";
   if(window.JRMulti && JRMulti.has(v.provider)) return JRMulti.embed(v, auto, muted);
   if(v.provider==="tiktok") return "https://www.tiktok.com/player/v1/"+encodeURIComponent(v.vidId)+"?autoplay="+(auto?1:0)+(muted?"&muted=1":"")+"&music_info=1&description=1&rel=0&controls=1&loop=1";
-  return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
+  return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.vidId)+"?playsinline=1&rel=0&modestbranding=1&controls=1&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&autoplay="+(auto?1:0)+"&mute="+(muted?1:0)+"&vq=hd1080&hd=1"+(v.clip?"&start="+Math.floor(v.clip.start)+"&end="+Math.floor(v.clip.end):"")+"&origin="+encodeURIComponent(location.origin);
 };
 Watch.cmd = function(it, what, args, who){ if((what==="play"||what==="playVideo"||what==="unMute") && jrReelsOff()) return; if(!it||it.v.provider==="facebook") return; if(what!=="seekTo") Watch.diag("cmd", what+(args?" "+JSON.stringify(args):"")+(Watch.items[Watch.active]===it?"":" [neighbour]"), who || (Watch.cmdWho||"")); var fr=it.node&&Watch.ifr(it.node); if(!fr||!fr.contentWindow) return; try{
   if(window.JRMulti && JRMulti.has(it.v.provider)){ JRMulti.cmd(fr, it.v.provider, what, args); return; }

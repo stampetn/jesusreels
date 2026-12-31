@@ -265,7 +265,7 @@ Series.activate = function(i){
   if(prov!=="youtube"){ fr.src=JRMulti.embed({provider:prov,vidId:e.v}, true, muted, start); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
     if(prov==="vimeo") fr.addEventListener("load",function(){ JRMulti.vimeoListen(fr); });
     if(JRMulti.native(prov)){ P.dur=e.d||0; } }
-  else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute="+(muted?1:0)+(clip?"&start="+Math.floor(e.start+(start>5&&start<Series.clipLen(e)-5?start:0))+"&end="+Math.floor(e.end):(start>5?"&start="+Math.floor(start):""))+"&origin="+encodeURIComponent(location.origin);
+  else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=1&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute="+(muted?1:0)+(clip?"&start="+Math.floor(e.start+(start>5&&start<Series.clipLen(e)-5?start:0))+"&end="+Math.floor(e.end):(start>5?"&start="+Math.floor(start):""))+"&origin="+encodeURIComponent(location.origin);
   fr.addEventListener("load",function(){ if(prov==="youtube") try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(x){} });
   stage.appendChild(fr); stage.appendChild(P.touch); P.fr=fr; stage.classList.remove("jr-shown");
   /* TA-19: iframe starts invisible (poster underneath), fades in on PLAYING; ~1400 ms fallback for embeds that report no state */
@@ -635,7 +635,7 @@ Series.startPreview = function(id, host, ctl, opts){
     var fr=document.createElement("iframe"); fr.className="pv-fr"; fr.allow="autoplay; encrypted-media"; fr.title="Preview: "+s.title; fr.setAttribute("tabindex","-1");
     var pprov=(window.JRMulti && JRMulti.has(e.provider)) ? e.provider : "youtube";
     if(pprov!=="youtube"){ fr.src=JRMulti.embed({provider:pprov,vidId:e.v}, true, true); fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin"); if(pprov==="vimeo") fr.addEventListener("load",function(){ JRMulti.vimeoListen(fr); }); }
-    else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=0&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
+    else fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(e.v)+"?playsinline=1&controls=1&rel=0&iv_load_policy=3&fs=0&disablekb=1&modestbranding=1&enablejsapi=1&autoplay=1&mute=1"+(clip?"&start="+Math.floor(e.start)+"&end="+Math.floor(e.end):"")+"&origin="+encodeURIComponent(location.origin);
     fr.addEventListener("load",function(){ if(pprov==="youtube") try{ fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:2,channel:"widget"}),"*"); }catch(x){} });
     Array.prototype.forEach.call(host.children,function(n){ if(n.tagName!=="IFRAME") n.classList.add("pv-hide"); });
     host.classList.add("pv-on"); host.appendChild(fr); host.classList.remove("jr-pvshown");

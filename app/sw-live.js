@@ -1,20 +1,33 @@
-/* sw-live.js - Build 9: inside the Android app, serves the saved live web app (HTML/JS/CSS) so updates apply without reinstall.
- * Only handles the app's own localhost files. With no saved live copy, the bundled files are used. */
+/* sw-live.js - Build 1231j: versioned cache, immediate skipWaiting/claim, purge old caches, never hang or serve stale shell on jesusreels.com */
+var CACHE_VER = "jr-live-v1231j";
 var BUNDLE = "/__jr_live_bundle";
-self.addEventListener("install", function(e){ self.skipWaiting(); });
-self.addEventListener("activate", function(e){ e.waitUntil(self.clients.claim()); });
-function bundle(){
-  return caches.open("jr-live").then(function(c){ return c.match(BUNDLE); }).then(function(r){ return r ? r.json() : null; }).catch(function(){ return null; });
+self.addEventListener("install", function (e) { self.skipWaiting(); });
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE_VER && k !== "jr-live"; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+function bundle() {
+  return caches.open("jr-live").then(function (c) { return c.match(BUNDLE); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; });
 }
-self.addEventListener("fetch", function(e){
+function netWithTimeout(req, ms) {
+  var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, ms || 6000);
+  return fetch(req, ctl ? { signal: ctl.signal } : undefined).then(function (r) { clearTimeout(to); return r; }, function (err) { clearTimeout(to); throw err; });
+}
+self.addEventListener("fetch", function (e) {
   var req = e.request; if (req.method !== "GET") return;
   var url = new URL(req.url); if (url.origin !== self.location.origin) return;
+  /* On jesusreels.com web: NEVER serve a stale cached shell; always go to network with a clean timeout */
+  if (url.hostname !== "localhost") return;
   var path = url.pathname.replace(/^\//, "");
   if (path === "sw-live.js" || path === "live-update.js") return;
   var isDoc = req.mode === "navigate" || path === "" || path === "index.html";
   if (!isDoc && !/\.(js|css)$/.test(path)) return;
-  e.respondWith(bundle().then(function(b){
-    if (!b) return fetch(req);
+  e.respondWith(bundle().then(function (b) {
+    if (!b) return netWithTimeout(req, 6000);
     if (isDoc) {
       var html = String(b.html || "");
       if (html.indexOf("live-update.js") < 0) html = html.replace("</body>", '<script src="live-update.js"><\/script></body>');
@@ -24,20 +37,19 @@ self.addEventListener("fetch", function(e){
     if (b.assets && Object.prototype.hasOwnProperty.call(b.assets, path)) {
       return new Response(b.assets[path], { headers: { "Content-Type": /\.css$/.test(path) ? "text/css; charset=utf-8" : "application/javascript; charset=utf-8" } });
     }
-    return fetch(req);
-  }).catch(function(){ return fetch(req); }));
+    return netWithTimeout(req, 6000);
+  }).catch(function () { return fetch(req); }));
 });
 
-/* TA-86 item 11 add-on: gentle web push. Shows only what the server sends; taps open the JesusReels app link. */
-self.addEventListener("push", function(e){
+self.addEventListener("push", function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
   var url = typeof d.url === "string" && /^https:\/\/jesusreels\.com\//.test(d.url) ? d.url : "/app/";
   e.waitUntil(self.registration.showNotification(d.title || "JesusReels", { body: d.body || "", icon: "/app/icons/icon-192.png", badge: "/app/icons/icon-192.png", tag: d.tag || "jr-gentle", data: { url: url } }));
 });
-self.addEventListener("notificationclick", function(e){
+self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/app/";
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(ws){
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (ws) {
     for (var i = 0; i < ws.length; i++) if ("focus" in ws[i]) return ws[i].focus();
     return self.clients.openWindow(url);
   }));
