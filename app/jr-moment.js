@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var DATA = null, LOAD_P = null;
+  var INITIAL_MOMENT = (function () { try { var q = new URLSearchParams(location.search).get("moment"); return q ? q.trim() : ""; } catch (e) { return ""; } })();
   var M = { open: false, yt: null, ready: false, playing: false, muted: true, soundWanted: false, ccOn: true, item: null, done: false, endTimer: 0 };
 
   function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -23,7 +24,7 @@
   function loadDaily() {
     if (DATA) return Promise.resolve(DATA);
     if (LOAD_P) return LOAD_P;
-    LOAD_P = fetch("moments-daily.json?b=1231s")
+    LOAD_P = fetch("moments-daily.json?b=1231v")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { DATA = d && d.days ? d : { days: {} }; return DATA; })
       .catch(function () { DATA = { days: {} }; return DATA; });
@@ -245,7 +246,7 @@
         else if (navigator.clipboard) navigator.clipboard.writeText(shareTxt).catch(function () {});
       }
     });
-    (document.getElementById("app") || document.body).appendChild(v);
+    document.body.appendChild(v);
     return v;
   }
 
@@ -302,26 +303,29 @@
     loadDaily().then(function () {
       var tv = document.getElementById("jrTv");
       if (!tv) return;
-      var slot = document.getElementById("tvMomentSlot");
-      if (!slot) {
-        slot = document.createElement("div");
-        slot.id = "tvMomentSlot";
-        slot.className = "jrm-tv-slot";
-        var ctrl = tv.querySelector(".tv-ctrl");
-        if (ctrl && ctrl.parentNode) ctrl.parentNode.insertBefore(slot, ctrl.nextSibling);
-        else tv.appendChild(slot);
-      }
-      slot.innerHTML = cardHtml("tv");
-      var gd = document.getElementById("tvGuide");
-      if (gd && !document.getElementById("tvGuideMomentSlot")) {
-        var gs = document.createElement("div");
-        gs.id = "tvGuideMomentSlot";
-        gs.className = "jrm-tv-slot";
-        var gw = document.getElementById("tvGwrap");
-        if (gw && gw.parentNode) gw.parentNode.insertBefore(gs, gw);
-        else gd.appendChild(gs);
-        gs.innerHTML = cardHtml("tv");
-      }
+      try {
+        var slot = document.getElementById("tvMomentSlot");
+        if (!slot) {
+          slot = document.createElement("div");
+          slot.id = "tvMomentSlot";
+          slot.className = "jrm-tv-slot";
+        }
+        /* Always keep Moment card at the bottom of Watch screen (below New this week), in normal scrollable flow */
+        tv.appendChild(slot);
+        slot.innerHTML = cardHtml("tv");
+        var gd = document.getElementById("tvGuide");
+        if (gd) {
+          var gs = document.getElementById("tvGuideMomentSlot");
+          if (!gs) {
+            gs = document.createElement("div");
+            gs.id = "tvGuideMomentSlot";
+            gs.className = "jrm-tv-slot";
+          }
+          /* Keep Moment card BELOW the 41-channel Guide grid so channels are never squeezed */
+          gd.appendChild(gs);
+          gs.innerHTML = cardHtml("tv");
+        }
+      } catch (e) {}
     });
   }
 
@@ -472,11 +476,25 @@
   });
 
   /* Auto-open /app/?moment=YYYY-MM-DD deep links + inject TV card */
+  /* Force SW update from external script (100% CSP-clean) */
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.update().catch(function () {}); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+  /* jr_sw_upd_ext */
   function boot() {
     loadDaily().then(function () {
-      var mMatch = location.search.match(/[?&]moment=(d{4}-d{2}-d{2})/);
-      if (mMatch) setTimeout(function () { openMoment(mMatch[1], false); }, 500);
-      setTimeout(injectTvMomentCard, 1200);
+      if (INITIAL_MOMENT) {
+        var dk = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(INITIAL_MOMENT) ? INITIAL_MOMENT : manilaToday();
+        var op = document.getElementById("jrOpening"); if (op) op.remove();
+        openMoment(dk, false);
+        setTimeout(function () { if (M.open && window.JRPlayer) window.JRPlayer.claim("moment", dk); }, 1500);
+      }
+      setTimeout(injectTvMomentCard, 900);
+      setTimeout(injectTvMomentCard, 2800);
       setTimeout(checkFollowingNew, 2500);
     });
   }

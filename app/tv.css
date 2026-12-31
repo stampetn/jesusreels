@@ -182,3 +182,22 @@ body.tv-open{overflow:hidden}
 /* Build 1231f: sound chip sits under the preview, never over the YouTube picture */
 .tv-sndchip{position:static;align-self:flex-start;margin-top:-2px}
 .tv-gpv{flex-wrap:wrap}
+
+/* Build 1231u: TV Guide scroll + Watch flow + no sound-chip overlay */
+.tv-guidebtn{white-space:nowrap;flex-shrink:0;min-width:auto;padding:0 12px}
+#jrTv{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding-bottom:14px}
+#jrTv:not(.guide-open){overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#jrTv:not(.guide-open) .tv-chs,#jrTv:not(.guide-open) .tv-set,#jrTv:not(.guide-open) .tv-ctrl,#jrTv:not(.guide-open) .tv-eng,#jrTv:not(.guide-open) .jrm-tv-slot{flex-shrink:0}
+#jrTv:not(.guide-open) .tv-set{flex:0 0 auto}
+#jrTv:not(.guide-open) .tv-screen{flex:0 0 auto;aspect-ratio:16/9;min-height:190px;max-height:42vh}
+#jrTv .tv-guide{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;bottom:0;padding:6px 8px 24px}
+#jrTv .tv-gwrap{flex:0 0 auto;min-height:360px;max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#jrTv .tv-sndchip{position:static!important;align-self:flex-start;margin:4px 0 0!important;z-index:1!important}
+#jrTv.guide-open .tv-guide .jrm-tv-slot{flex:0 0 auto;margin:8px 0 6px}
+@media (min-width:700px){
+  #jrTv:not(.guide-open) .tv-screen{max-height:54vh}
+  #jrTv .tv-gwrap{min-height:420px;max-height:66vh}
+}
+
+/* Build 1231v */
+#jrTv .tv-top{position:relative;z-index:10;background:#0d1730}

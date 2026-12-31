@@ -148,6 +148,16 @@
   function chan(n) { return TV.chans.find(function (c) { return String(c.n) === String(n); }); }
 
   /* Build 1231f: clean short show titles for Guide cells. Full titles stay in the preview and banner. */
+  function cleanTvTitle(t, isLive) {
+    var s = String(t || "");
+    if (!isLive) {
+      s = s.replace(/\s*[-–—|•·:]\s*live\b(\s*stream|\s*service|\s*replay)?/ig, "")
+           .replace(/\s*[\(\[\{]\s*live\b[^\)\]\}]*[\)\]\}]/ig, "")
+           .replace(/^\s*live\s*[:\-–—|]\s*/i, "").replace(/\bLIVE\b/g, "")
+           .replace(/\s+/g, " ").trim();
+    }
+    return s || String(t || "");
+  }
   function shortTitle(it) {
     var t = String((it && it.t) || "");
     t = t.replace(/\s*[|\-–]\s*feat\.?\s.*$/i, "");
@@ -678,8 +688,8 @@
         var isNowSlot = p.start <= w.now && w.now < p.end;
         var on = String(c.n) === String(TV.ch) && isNowSlot;
         var cont = !p.live && p.start < w.start - 1;
-        var slotTag = c.role === "live" && p.live ? "" : (isNowSlot ? '<i class="tv-slot-tag tv-slot-now">NOW</i>' : (pi === 1 ? '<i class="tv-slot-tag tv-slot-next">NEXT</i>' : '<i class="tv-slot-tag tv-slot-later">LATER</i>'));
-        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + slotTag + esc(shortTitle(p.item)) + '</span></button>';
+        var slotTag = c.role === "live" && p.live ? "" : (isNowSlot ? '<i class="tv-slot-tag tv-slot-now">NOW</i>' : (p.start > w.now ? (pi <= 1 ? '<i class="tv-slot-tag tv-slot-next">NEXT</i>' : '<i class="tv-slot-tag tv-slot-later">LATER</i>') : ''));
+        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + slotTag + esc(cleanTvTitle(shortTitle(p.item), !!(c.role === "live" && p.live))) + '</span></button>';
       });
       html += '</div></div>';
     });
@@ -757,9 +767,16 @@
     var now = nowSec();
     var airing = p.start <= now && now < p.end;
     var it = p.item;
+    /* Build 1231v: sync PiP video with highlighted Guide info card */
+    try {
+      if (TV.guide && it && it.v && (!TV.cur || TV.cur.v !== it.v)) {
+        TV.cur = it;
+        loadInto(it, airing ? Math.max(0, Math.floor(now - p.start)) : 0);
+      }
+    } catch (eSync) {}
     info.innerHTML =
       '<div class="tv-gpv-thumb"><img src="https://i.ytimg.com/vi/' + esc(it.v) + '/mqdefault.jpg" alt="" loading="lazy"></div>' +
-      '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(it.t) + '</div>' +
+      '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(cleanTvTitle(it.t, !!(c.role === "live" && p.live))) + '</div>' +
       '<div class="tv-gpv-m">' + esc(chLabel(c.n)) + ' · ' + esc(c.name) + '</div>' +
       '<div class="tv-gpv-m">' + esc(fmtRange(p)) + (it.a ? ' · ' + esc(it.a) : '') + '</div>' +
       (it.desc ? '<div class="tv-gpv-d">' + esc(it.desc) + '</div>' : '') +
@@ -792,7 +809,7 @@
     }
     var el = $("#jrTv");
     el.classList.add("guide-open");
-    $("#tvGuide").hidden = false;
+    var gdEl = $("#tvGuide"); gdEl.hidden = false; if (!gdEl._jrScrollBound) { gdEl._jrScrollBound = true; gdEl.addEventListener("scroll", function () { if (TV.guide) { layoutPip(); placePoster(); } }, { passive: true }); }
     TV.hl = null; TV.gscrolled = false;
     renderGuide();
     layoutPip();
@@ -809,7 +826,7 @@
   }
   function placePipTap() {
     var tap = $("#tvPipTap"), slot = $("#tvPipSlot"), root = $("#jrTv");
-    if (tap && tap.parentElement !== root) { root.appendChild(tap); var ch0 = $("#tvSndChip"); if (ch0) root.appendChild(ch0); }
+    if (tap && tap.parentElement !== root) { root.appendChild(tap); }
     if (!tap || !slot || !root) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();   /* Build 1231f: tap layer lives inside the positioned Guide */
     tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
@@ -906,16 +923,28 @@
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
     if (!TV.guide) return;
-    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv");
-    if (!slot || !set) return;
+    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv"), topBar = $("#jrTv .tv-top");
+    if (!slot || !set || !root) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
+    var minTop = topBar ? (topBar.getBoundingClientRect().bottom - b.top) : 52;
+    var topPx = a.top - b.top;
     set.style.position = "absolute";
     set.style.left = (a.left - b.left) + "px";
-    set.style.top = (a.top - b.top) + "px";
+    set.style.top = topPx + "px";
     set.style.width = a.width + "px";
     set.style.height = a.height + "px";
     set.style.zIndex = "5";
     set.style.margin = "0";
+    if (topPx + a.height <= minTop + 4) {
+      set.style.visibility = "hidden";
+      set.style.pointerEvents = "none";
+    } else if (topPx < minTop) {
+      set.style.visibility = "visible";
+      set.style.clipPath = "inset(" + Math.ceil(minTop - topPx) + "px 0 0 0)";
+    } else {
+      set.style.visibility = "visible";
+      set.style.clipPath = "";
+    }
   }
   function placePoster() {
     var img = $("#tvPipPoster"), slot = $("#tvPipSlot"), root = $("#jrTv");

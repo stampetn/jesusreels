@@ -1,5 +1,5 @@
 /* sw-live.js - Build 1231j: versioned cache, immediate skipWaiting/claim, purge old caches, never hang or serve stale shell on jesusreels.com */
-var CACHE_VER = "jr-live-v1231s";
+var CACHE_VER = "jr-live-v1231v";
 var BUNDLE = "/__jr_live_bundle";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
@@ -43,14 +43,14 @@ self.addEventListener("fetch", function (e) {
 
 self.addEventListener("push", function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
-  var url = typeof d.url === "string" && /^https:\/\/jesusreels\.com\//.test(d.url) ? d.url : "/app/";
+  var url = typeof d.url === "string" && (/^https:\/\/jesusreels\.com\//.test(d.url) || /^\/app\//.test(d.url)) ? d.url : "/app/?moment=" + new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   e.waitUntil(self.registration.showNotification(d.title || "JesusReels", { body: d.body || "", icon: "/app/icons/icon-192.png", badge: "/app/icons/icon-192.png", tag: d.tag || "jr-gentle", data: { url: url } }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/app/";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (ws) {
-    for (var i = 0; i < ws.length; i++) if ("focus" in ws[i]) return ws[i].focus();
+    for (var i = 0; i < ws.length; i++) if ("focus" in ws[i]) { if ("navigate" in ws[i]) ws[i].navigate(url); return ws[i].focus(); }
     return self.clients.openWindow(url);
   }));
 });
