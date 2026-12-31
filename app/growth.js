@@ -530,12 +530,14 @@
       var pool = [];
       list.forEach(function (sx) {
         if (!sx || !Array.isArray(sx.episodes) || sx.audience === "kids") return;
+        if (window.JRIsKidsContent && JRIsKidsContent({ a: sx.channel, t: sx.title })) return;   /* Build 1231f: no kids picks for adults */
         if (DM_SKIP_SERIES.test(String(sx.id || ""))) return;
         if (DM_SKIP_TEXT.test(String(sx.title || "") + " " + String(sx.channel || ""))) return;
         sx.episodes.forEach(function (e, i) {
           if (!e || !e.v || !e.verse || !e.verse.ref) return;
           var t = dmCleanTitle(e.t || sx.title);
           if (!t || DM_SKIP_TEXT.test(t + " " + String(e.a || ""))) return;
+          if (window.JRIsKidsContent && JRIsKidsContent({ a: e.a || sx.channel, t: t, v: e.v })) return;
           var good = DM_GOOD_TEXT.test(t + " " + String(sx.title || "") + " " + String(sx.shelf || "")) ? 1 : 0;
           pool.push({ sid: sx.id, part: i + 1, t: t, a: e.a || sx.channel || "", score: dmScore(sx, e, i, helped), good: good });
         });

@@ -27,6 +27,24 @@ const trendCache = new Map();
 import { runIngest, faithIntent, norm as normQ, KIDS_CHANNELS, AI_MUSIC_RE } from "./ingest.js";
 import { discoverLiveChurches } from "./livechurches.js";
 import { isAttackVideoObj } from "./attack.js";   /* TA-55: no attack / callout / drama videos */
+
+/* Build 1231f: kids content is kept out of adult feeds on the server, so older Play app bundles are fixed too. */
+const KIDS_RE_1231F = /for kids|kids?|kid'?s|children'?s|nursery|minno|superbook|veggie ?tales|bible songs for kids|toddler|preschool|saddleback kids|listener kids|cedarmont|slugs (?:&|and|n) bugs|good news guys|god'?s greenhouse|lifekids|beginners bible|crossroads kids|chosen adventures|little lights|holy sprouts|jingle jacqui/i;
+function isKidsItem1231f(v) {
+  if (!v || typeof v !== "object") return false;
+  if (v.kids === true || v.kidCurated === true || v.madeForKids === true || v.audience === "kids" || v.channel === "cartoons") return true;
+  const who = [v.author, v.a, v.channel && v.channel !== "main" ? "" : "", v.handle, v.series, v.channelTitle].filter((x) => typeof x === "string").join(" ");
+  const t = [v.title, v.t].filter((x) => typeof x === "string").join(" ");
+  return KIDS_RE_1231F.test(who) || KIDS_RE_1231F.test(t);
+}
+function dropKids1231f(arr) { return Array.isArray(arr) ? arr.filter((v) => !isKidsItem1231f(v)) : arr; }
+function wantsKids1231f(url, payload) {
+  try {
+    if (url && (url.searchParams.get("kids") === "1" || /^(kids|family)$/i.test(url.searchParams.get("profile") || "") || url.searchParams.get("audience") === "kids")) return true;
+    if (payload && (payload.kids === 1 || payload.kids === "1" || payload.kids === true || /^(kids|family)$/i.test(String(payload.profile || "")))) return true;
+  } catch {}
+  return false;
+}
 const dropAttacks = (arr) => Array.isArray(arr) ? arr.filter((v) => !isAttackVideoObj(v) && !isCuratedOut(v)).map((v) => (v && typeof v.title === "string" ? Object.assign({}, v, { title: cleanTitle(v.title) }) : v)) : arr;   /* Build 1231c: + blocklist, title cleanup */
 import { buildPulse } from "./pulse.js";
 import { handleCommunity } from "./community.js";   /* TA-66 */
@@ -331,7 +349,27 @@ export default {
         return json(out, 200, Object.assign({}, h, { "Cache-Control": "public, max-age=300" }));
       }
       if (op === "trends" && req.method === "GET") return handleTrendsApi(env, url, h, ctx);   /* TA-20: Daily (24h) / Weekly (7d) Trends */
-      if (op === "series" || op.startsWith("series/")) return handleSeriesApi(req, env, url, op, h, json, ctx);   /* Series screen (series.js) */
+      if (op === "series" || op.startsWith("series/")) {
+        const sr = await handleSeriesApi(req, env, url, op, h, json, ctx);
+        if (wantsKids1231f(url) || !sr.ok) return sr;   /* Build 1231f: kids series stay for the Kids profile */
+        try {
+          const sb = await sr.json();
+          if (sb && typeof sb === "object") {
+            const kidsCard = (x) => x && (x.audience === "kids" || isKidsItem1231f({ title: x.title, author: x.channel, kids: x.kids }));
+            if (Array.isArray(sb.series)) {
+              const bad = new Set(sb.series.filter(kidsCard).map((x) => x.id));
+              sb.series = sb.series.filter((x) => !bad.has(x.id));
+              if (Array.isArray(sb.rows)) sb.rows = sb.rows.map((r) => Object.assign({}, r, { ids: (r.ids || []).filter((id) => !bad.has(id)) })).filter((r) => (r.ids || []).length);
+              if (sb.hero && bad.has(typeof sb.hero === "string" ? sb.hero : sb.hero.id)) sb.hero = null;
+              if (Array.isArray(sb.top)) sb.top = sb.top.filter((x) => !bad.has(typeof x === "string" ? x : x && x.id));
+            }
+            if (Array.isArray(sb.clips)) sb.clips = sb.clips.filter((c) => !isKidsItem1231f({ title: c.t, author: c.channel, series: c.series }));
+            if (sb.series && !Array.isArray(sb.series) && kidsCard(sb.series)) return json({ ok: false, error: "not_found" }, 404, h);
+          }
+          const hh = new Headers(sr.headers); hh.delete("Content-Length");
+          return new Response(JSON.stringify(sb), { status: sr.status, headers: hh });
+        } catch { return sr; }
+      }   /* Series screen (series.js) */
       if (PHASE2_ENABLED && op === "search" && req.method === "GET") {
         { const sip = req.headers.get("CF-Connecting-IP") || "local"; if (tooFast("srch|" + sip, 90, 60000)) return json({ ok: false, error: "slow_down", results: [] }, 429, Object.assign({}, h, { "Retry-After": "30" })); }   /* TA-50: per-IP search limit */
         const q = String(url.searchParams.get("q") || "").slice(0, 60);
@@ -494,6 +532,7 @@ export default {
         const r = await call(watchStub(env), "/feed");
         if (r.j && Array.isArray(r.j.videos)) {
           r.j.videos = dropAttacks(r.j.videos);   /* TA-55 */
+          if (!wantsKids1231f(url)) r.j.videos = dropKids1231f(r.j.videos);   /* Build 1231f */
           const lim = parseInt(url.searchParams.get("limit") || "0", 10);
           if (lim > 0 && lim < r.j.videos.length) {
             const vids = r.j.videos.slice(0, lim);
@@ -522,6 +561,7 @@ export default {
         }
         const r = await call(watchStub(env), "/more", payload);
         if (r.j && Array.isArray(r.j.videos)) r.j.videos = dropAttacks(r.j.videos);
+        if (r.j && Array.isArray(r.j.videos) && !wantsKids1231f(url, payload)) r.j.videos = dropKids1231f(r.j.videos);   /* Build 1231f */
         return json(r.j || { ok: false, videos: [] }, r.status || 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
       }
       if (op === "mine" && req.method === "GET") {

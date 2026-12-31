@@ -141,3 +141,45 @@ body.tv-open{overflow:hidden}
 
 /* Build 1231e: TV tab in landscape lost height to the bottom bar and squeezed the channel chips, cutting names. Keep the chip row at full height. */
 #jrTv .tv-chs{flex-shrink:0}
+/* Build 1231e: landscape TV tab left the player only ~39px tall. Compact the chrome in short landscape so the picture is watchable. */
+@media (orientation:landscape) and (max-height:520px){
+  #jrTv .tv-top{min-height:36px}
+  #jrTv .tv-ch{min-height:54px;padding:2px 6px}
+  #jrTv .tv-ch small{font-size:10px;line-height:1.1}
+  #jrTv .tv-chs{padding:0}
+  #jrTv .tv-set-h{min-height:0;padding-top:3px;padding-bottom:3px}
+  #jrTv .tv-set-f{min-height:0;padding-top:2px;padding-bottom:2px}
+  #jrTv .tv-big{min-height:44px}
+  #jrTv{gap:4px}
+}
+
+/* Build 1231f: TV opens on the Guide with a big 16:9 preview on top (phones), info underneath. */
+#jrTv.guide-open .tv-top{min-height:40px}
+.tv-gpv{flex:0 0 auto;flex-direction:column;gap:6px}
+.tv-gpv-pip{flex:0 0 auto;width:100%;aspect-ratio:16/9;max-height:46vh}
+.tv-gpv-info{flex:0 0 auto;overflow:visible;min-height:0}
+.tv-gpv-txt{overflow:visible}
+.tv-gpv-m{white-space:normal;overflow:visible}
+.tv-pip-tap{position:absolute;z-index:6;background:transparent;border:0;padding:0;margin:0;cursor:pointer}
+.tv-sndchip{position:absolute;z-index:7;min-height:32px;border-radius:16px;border:1px solid #f5c542;background:rgba(8,14,30,.9);color:#ffe9a8;font-weight:800;font-size:13px;padding:4px 10px}
+.tv-sndchip[hidden]{display:none!important}
+#jrTv:not(.guide-open) .tv-pip-tap,#jrTv:not(.guide-open) .tv-sndchip{display:none!important}
+@media (min-width:700px), (orientation:landscape) and (max-height:520px){
+  .tv-gpv{flex-direction:row;height:min(42vh,300px)}
+  .tv-gpv-pip{width:auto;height:100%;aspect-ratio:16/9;flex:0 0 auto;max-height:none}
+  .tv-gpv-info{flex:1 1 0}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .tv-gpv{height:44%}
+}
+/* Build 1231f: taller guide rows */
+.tv-grow{height:60px}
+.tv-gp-thumb{width:64px;height:36px;object-fit:cover;border-radius:4px;margin-right:6px;flex:0 0 auto}
+.tv-gch .tv-gico{font-style:normal;margin-right:4px}
+
+.tv-guide{position:absolute}
+#jrTv .tv-guide{position:absolute}
+
+/* Build 1231f: sound chip sits under the preview, never over the YouTube picture */
+.tv-sndchip{position:static;align-self:flex-start;margin-top:-2px}
+.tv-gpv{flex-wrap:wrap}

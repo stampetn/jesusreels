@@ -153,7 +153,7 @@ body.series-mode #views{top:calc(var(--top) + 78px)}
 #tabs button.on{color:var(--gold)}
 
 /* modal + toast */
-.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(4px)}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:350;   /* icon fix: above #picker (300), so Add Profile and Manage profiles can be tapped */padding:20px;backdrop-filter:blur(4px)}
 .modal-card{width:100%;max-width:340px;background:#12141b;border:1px solid #262a36;border-radius:18px;padding:20px}
 .modal-card h3{margin:0 0 6px}
 .modal-card p{margin:0 0 14px;color:var(--mute);font-size:13.5px}
@@ -2190,3 +2190,13 @@ body.series-mode .slide:not(.vibe):not(.endcard) .rail .rb.down.ni span{font-siz
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .rail,
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide.has-series:not(.vibe):not(.endcard) .rail{bottom:112px!important}
 body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{bottom:60px!important}
+
+/* icon fix: change a profile icon from Manage profiles */
+.mg-avbtn{background:none;border:0;padding:0;margin:0;display:inline-flex;cursor:pointer;border-radius:9px}
+.mg-avbtn:focus-visible{outline:2px solid var(--gold,#f5c542)}
+.mg-icons{flex-basis:100%;width:100%;margin-top:8px}
+.mg-avgrid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
+.mg-sws{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.mg-row{flex-wrap:wrap}
+.mg-row{flex-wrap:wrap}
+.mg-icons{flex-basis:100%;width:100%}

@@ -801,7 +801,8 @@
   }
   function seriesList() {
     if (P && P.kids) return kidsMix() === "100" ? D.kidsSeries.filter(function (s) { return s.kind !== "learning" && !KID_LEARNING_CH.test((s.channel || "") + " " + (s.title || "")); }) : D.kidsSeries;
-    return isTeen() ? D.teenSeries : D.series;
+    if (isTeen()) return D.teenSeries;
+    return D.series.filter(function (sx) { return !(sx && (sx.audience === "kids" || sx.kids || isKidsContent({ a: sx.channel, t: sx.title, v: "" }))); });   /* Build 1231f: no kids series for adults */
   }
   function reelPool() {
     if (P && P.kids) return D.kidReels.slice();
@@ -827,10 +828,35 @@
   }
   function isTrending(v) { var p = D.pop[v.id] || {}; return D.hot.has(v.id) || v.hot || (p.views || 0) >= 3 || netOf(v.id) >= 1; }
   function inLane(v, lane) { return lane === "foryou" || (lane === "trending" ? isTrending(v) : (v.lanes || []).indexOf(lane) >= 0); }
-  function okForProfile(v) {
+  /* Build 1231f: kids content never shows for adult profiles, except when an adult searches for it explicitly. */
+  var KIDS_SRC_RE = /superbook|veggie ?tales|saddleback ?kids|minno|listener ?kids|cedarmont|slugs ?(&|and|n) ?bugs|good news guys|god'?s ?greenhouse|life ?kids|beginners ?bible|crossroads ?kids|chosen ?adventures|douglas ?talks|adventures ?in ?odyssey|little lights|holy sprouts|jingle jacqui|chosen kids|little acorns|ms\.? ?janika|sunday school with|ms\.? ?faith|jack hartmann|bible app for kids|paws ?(&|and|n) ?tales|hillsong ?kids|worship together kids|seeds (family )?kids|yancy|gizmogo|torchlighters/i;
+  var KIDS_TITLE_RE = /for kids|kids'? (songs?|bible|worship|cartoon)|bible songs for kids|nursery rhymes|toddler/i;
+  var KIDS_IDS = null;
+  function kidsIdSet() {
+    if (KIDS_IDS) return KIDS_IDS;
+    KIDS_IDS = {};
+    try {
+      [].concat(D.kidReels || [], D.kidsBibleClips || [], D.kidParts || []).forEach(function (x) { if (x && x.v) KIDS_IDS[x.v] = 1; });
+      Object.keys(D.kidLocal || {}).forEach(function (k) { var sx = D.kidLocal[k]; ((sx && sx.episodes) || []).forEach(function (e) { var id = Array.isArray(e) ? e[0] : (e && e.v); if (id) KIDS_IDS[id] = 1; }); });
+    } catch (e) {}
+    try { (window.JR_TV_KIDS_IDS || []).forEach(function (id) { KIDS_IDS[id] = 1; }); } catch (e) {}
+    return KIDS_IDS;
+  }
+  function isKidsContent(v) {
+    if (!v) return false;
+    if (v.kids || v.kidCurated || v.madeForKids || v.audience === "kids") return true;
+    var who = (v.a || "") + " " + (v.h || "") + " " + (v.series || "") + " " + (v.channel || "");
+    if (KIDS_SRC_RE.test(who)) return true;
+    if (KIDS_TITLE_RE.test(v.t || "")) return true;
+    if (v.v && kidsIdSet()[v.v]) return true;
+    return false;
+  }
+  window.JRIsKidsContent = isKidsContent;
+  function okForProfile(v, allowKids) {
     var hid = D.votes.hidden.indexOf(v.id) >= 0;
     if (blocked(v) || S.hidden[v.id] || S.down[v.id] || hid) return false;
     if (P.kids) return kidSafe(v);
+    if (!allowKids && !isTeen() && isKidsContent(v)) return false;
     if (isTeen()) return teenSafe(v);
     return !adultWeak(v);
   }
@@ -1603,15 +1629,22 @@
     });
   }
   function railHTML(v) {
-    var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id], sv = S.saved.some(function (x) { return x.id === v.id; });
-    var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0);
-    return '<div class="rail">' +
-      '<button class="rb up' + (up ? " on" : "") + '" data-a="up" type="button"><i>👍</i><span>' + ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0) || "Up") + "</span></button>" +
-      '<button class="rb down' + (dn ? " on" : "") + (dnc ? "" : " ni") + '" data-a="down" aria-label="Not interested" title="Not interested" type="button"><i>👎</i><span>' + (dnc ? fmtCount(dnc) : "Not interested") + "</span></button>" +
+    var sv = S.saved.some(function (x) { return x.id === v.id; });
+    var hOn = false; try { hOn = helpedMine(v) > 0 || !!(S.up && S.up[v.id]); } catch (e) {}
+    var an = 0; try { an = amenTotal(v); } catch (e) {}
+    /* Build 1231f: light rail. Amen is the single positive reaction (old Up + This helped me fold into it). Not interested and Sound are in More. */
+    return '<div class="rail rail-lite">' +
+      '<button class="rb amen' + (hOn ? " on" : "") + '" data-a="helped" type="button" aria-label="Amen"><i>🙏</i><span>' + (an ? fmtCount(an) : "Amen") + '</span></button>' +
       '<button class="rb' + (sv ? " on" : "") + '" data-a="save" type="button"><i><svg class="rb-save-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16.2l-6.5-4.3-6.5 4.3V4.5a1 1 0 0 1 1-1z"/></svg></i><span>Save</span></button>' +
-      '<button class="rb share" data-a="share" type="button" aria-label="Share"><i><svg class="rb-share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#ffd86b" d="M14.2 3.3c-.63-.27-1.2.2-1.2.86v2.62C7.1 7.5 3.4 11.3 2.6 17.1c-.1.72.82 1.1 1.27.53 1.86-2.36 4.3-3.62 9.13-3.8v2.66c0 .66.57 1.13 1.2.86l7.9-6.2c.5-.4.5-1.16 0-1.56z"/></svg></i><span>Share</span></button>' +
-      '<button class="rb snd" data-a="snd" type="button"><i>' + (PL.sound ? SND_SVG_ON : SND_SVG_OFF) + "</i><span>Sound</span></button>" +
-      '<button class="rb more" data-a="more" type="button" aria-label="Report or more"><i>⋯</i><span>More</span></button></div>';
+      '<button class="rb share" data-a="share" type="button" aria-label="Share"><i><svg class="rb-share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#ffd86b" d="M14.2 3.3c-.63-.27-1.2.2-1.2.86v2.62C7.1 7.5 3.4 11.3 2.6 17.1c-.1.7.8 1.1 1.25.55 1.55-1.9 3.9-3.05 6.55-3.3l2.6-.25v2.6c0 .66.57 1.13 1.2.86l6.9-3.05a.95.95 0 0 0 0-1.72l-6.9-3.05z"/></svg></i><span>Share</span></button>' +
+      '<button class="rb more" data-a="more" type="button" aria-label="More"><i>⋯</i><span>More</span></button></div>';
+  }
+  function amenTotal(v) {
+    var h = helpedShown(v) || 0;
+    var up = 0; try { up = scoreOf(v).up | 0; } catch (e) {}
+    var am = 0; try { am = amenCount(v) | 0; } catch (e) {}
+    var mineUp = (S.up && S.up[v.id] && !up) ? 1 : 0;
+    return h + up + am + mineUp;
   }
   /* the Bible verse connected to each Reel (catalog verse like live /app/; curated keyword verse for Series clips) */
   function verseOf(v) { if (v.verse && v.verse.ref) return v.verse; return window.JRVerses ? window.JRVerses.verseFor(v) : null; }
@@ -1719,7 +1752,7 @@
     if (dn) pill += '<a class="cap-donate" href="' + esc(dn.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Donate directly to ' + esc(dn.org || "this ministry") + ' (501(c)(3))"><svg class="shield" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 4.5 5v6.2c0 4.7 3.1 8.9 7.5 10.6 4.4-1.7 7.5-5.9 7.5-10.6V5L12 2.2z" fill="#f5c542" stroke="#ffe08a" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.2 12.1 2.6 2.6 5-5.2" fill="none" stroke="#2a1f05" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Donate · 501(c)(3) ↗</span></a>';
     var tier = v.tier === 1 || v.type === "clip" ? '<span class="tier t1">' + (v.type === "clip" ? "SERIES" : (v.isMusicShort ? "MUSIC" : "TOP")) + "</span>" : "";
     var hMine = helpedMine(v), hOn = hMine > 0;
-    var helpedBtn = !(P && P.kids) ? '<button class="helped-btn' + (hOn ? " on" : "") + (hMine >= 100 ? " full" : "") + '" data-a="helped" data-mine="' + hMine + '" style="--fill:' + hMine + '%" type="button" aria-pressed="' + (hOn ? "true" : "false") + '">' + helpedLabelFor() + "</button>" : "";
+    var helpedBtn = "";   /* Build 1231f: Amen is in the rail */
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
@@ -2973,7 +3006,7 @@
     return hOn ? 1 : 0;   /* marked helped earlier, server count not loaded yet */
   }
   function helpedMine(v) { var n = (S.helped && v && S.helped[v.id]) ? (S.helped[v.id] === true ? 1 : (S.helped[v.id] | 0)) : 0; return Math.max(0, Math.min(100, n)); }
-  function helpedLabelFor() { return "🙏 This helped me"; }
+  function helpedLabelFor() { return "🙏 Amen"; }
   function paintHelped(id) {
     document.querySelectorAll(".slide .helped-btn").forEach(function (btn) {
       var sl = btn.closest(".slide"); if (!sl) return;
@@ -3082,6 +3115,8 @@
     if (first) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
+    var capT = e.target.closest && e.target.closest(".slide .cap");
+    if (capT && !e.target.closest("button,a")) capT.classList.toggle("cap-open");   /* Build 1231f: collapsed caption expands on tap */
     var b = e.target.closest("[data-a],[data-vp],.vcard");
     if (!b) { var ajSl = e.target.closest(".slide.aj-top"); if (ajSl && e.target.closest(".vbox,.cap") && !e.target.closest("button,a") && ajEligible() && PL.items[slideIndex(ajSl)] && PL.items[slideIndex(ajSl)].ajTop) { ajStartGuide(ajSl); } }   /* Build 1224h: tapping the Accept Jesus Reel starts the guide */
     if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); try { ajTapThrough(e.target.closest(".slide")); } catch (e5) {} return; }   /* Build 1224h: Tap to Play area on the Accept Jesus Reel also starts the guide */ if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
@@ -3801,7 +3836,7 @@
     /* Build 1231e: the TV tab shows JesusReels TV as its own tab screen */
     if (t === "tv") {
       if (curTab !== "tv" && curTab !== "live" && window.JRTV && JRTV.setTabBack) JRTV.setTabBack(curTab);
-      try { if (window.JRTV) JRTV.open({ tab: true }); } catch (e) {}
+      try { if (window.JRTV) JRTV.open({ tab: true, guideHome: true }); } catch (e) {}
     } else if (window.JRTV && JRTV.isOpen && JRTV.isOpen() && JRTV.isTab && JRTV.isTab()) {
       try { JRTV.close("tab"); } catch (e) {}
     }
@@ -4766,19 +4801,19 @@
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
     var hit = function (tx) { tx = tx.toLowerCase(); return words.every(function (w) { return tx.indexOf(w) >= 0; }); };
     var ser = seriesList().filter(function (s) { return hit(s.title + " " + s.channel + " " + (s.desc || "") + " " + (s.row || "")); }).slice(0, 10);
-    var reels = reelPool().filter(function (v) { return okForProfile(v) && hit(v.t + " " + v.a + " " + v.theme + " " + (v.g || "")); }).slice(0, 30);
+    var reels = reelPool().filter(function (v) { return okForProfile(v, true) && hit(v.t + " " + v.a + " " + v.theme + " " + (v.g || "")); }).slice(0, 30);
     if (!P.kids && !isTeen()) {   /* TA-68: dramas & movies (incl. Tagalog shelf) discoverable in Search for adult profiles */
       var dmHit = Object.keys(D.dramaLocal).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return hit(x.title + " " + x.channel + " " + (x.category || "") + " " + (x.summary || "") + (x.lang === "tl" ? " tagalog filipino pinoy" : "")); });
       if (dmHit.length) { var haveS = {}; ser.forEach(function (x) { haveS[x.id] = 1; }); ser = dmHit.filter(function (x) { return !haveS[x.id]; }).concat(ser).slice(0, 16); }
     }
-    if (!P.kids && !isTeen()) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
+    if (!P.kids && !isTeen()) reels = reels.concat(D.clips.filter(function (c) { return okForProfile(c, true) && hit(c.t + " " + c.series + " " + c.a + " " + c.tags.join(" ")); })).slice(0, 36);
     if (isMusicQ(q)) {   /* TA-39: curated Christian music first, then other genuinely-music matches */
       var mq = q.toLowerCase().replace(/\s+/g, " ").trim().replace(/^christian\s+/, "").replace(/\s+(music|songs?)$/, "");
       var alias = { metal: "metal rock", "heavy metal": "metal rock", "hard rock": "rock", hardrock: "rock", hiphop: "hip hop", rap: "hip hop", songs: "", song: "", music: "", band: "", edm: "dance pop", electronic: "dance", house: "dance", dance: "dance pop" };
       var gw = (alias[mq] != null ? alias[mq] : mq).split(" ").filter(Boolean);
       var mtq = mq.replace(/\s+(mix|mixes)$/, "");
       var chipFor = /workout|gym|cardio/.test(mtq) ? "workout" : /rave|techno|hardstyle|trance|dubstep/.test(mtq) ? "rave" : /party/.test(mtq) ? "party" : /concert/.test(mtq) ? "concerts" : /album/.test(mtq) ? "albums" : /metal|rock|punk/.test(mtq) ? "rock" : /dance|edm|electronic|house|pop/.test(mtq) ? "dance" : /hip ?hop|rap/.test(mtq) ? "hiphop" : /worship|gospel/.test(mtq) ? "worship" : "";
-      var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m) && (!gw.length || (mq === "hip hop" || mq === "hiphop" || mq === "rap" ? m.g === "hip hop" : mq === "worship" || mq === "gospel" ? m.g === "worship" : gw.some(function (w) { return m.g.indexOf(w) >= 0; }))); });
+      var mus = (P.kids ? [] : D.music).filter(function (m) { return okForProfile(m, true) && (!gw.length || (mq === "hip hop" || mq === "hiphop" || mq === "rap" ? m.g === "hip hop" : mq === "worship" || mq === "gospel" ? m.g === "worship" : gw.some(function (w) { return m.g.indexOf(w) >= 0; }))); });
       if (!P.kids && D.mtSearch.length) {   /* TA-40: official Music tab tracks (incl. rave / techno / dance party / workout) */
         var extra = D.mtSearch.filter(function (m) { return !chipFor || m.g === chipFor || (m.mtChips || []).indexOf(chipFor) >= 0 || (chipFor === "dance" && /pop|edm/.test(m.g)) || (chipFor === "rave" && /edm/.test(m.g)); });
         if (chipFor === "rave" || chipFor === "concerts") extra = extra.filter(function (m) { return m.g === "rave" || m.g === "techno"; }).concat(extra.filter(function (m) { return !(m.g === "rave" || m.g === "techno"); }));
@@ -5049,6 +5084,7 @@
     else go();
   });
   var mgRenaming = null;
+  var mgIconFor = null;   /* icon fix: profile whose icon is being changed in Manage profiles */
   function mgShow(focus) { $("#modalCard").innerHTML = manageHTML(); if (focus) { var inp = $("#modalCard .mg-input"); if (inp) { inp.focus(); try { inp.select(); } catch (er) {} } } }
   function mgSaveRename(id) {
     var inp = $("#modalCard .mg-input"); if (!inp) return;
@@ -5060,14 +5096,15 @@
     if (P && curTab === "profile") renderProfile();
   }
   function manageHTML() {
-    return '<div data-manage="1"><h3>Manage profiles</h3><p>Tap ▲ ▼ to change the order on Who\'s watching?. Me, Dad, Mom, Teen and Family are built in; tap Rename to give any profile your own name, and profiles you added can also be removed here.</p>' +
+    return '<div data-manage="1"><h3>Manage profiles</h3><p>Tap ▲ ▼ to change the order on Who\'s watching?. Me, Dad, Mom, Teen and Family are built in; tap a profile\'s icon to change it, tap Rename to give any profile your own name, and profiles you added can also be removed here.</p>' +
       profiles.map(function (p, i) {
         var built = DEFAULTS.some(function (d) { return d.id === p.id; });
-        return '<div class="toggle mg-row"><span class="mg-name">' + avHTML(p, "mg-av") + " " + esc(p.name) + (tierOfProfile(p) === "kids" ? " · FAMILY" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><span class="mg-acts">' +
+        return '<div class="toggle mg-row"><span class="mg-name"><button type="button" class="mg-avbtn" data-avpick="' + esc(p.id) + '" aria-label="Change icon for ' + esc(p.name) + '" aria-expanded="' + (mgIconFor === p.id ? "true" : "false") + '">' + avHTML(p, "mg-av") + '</button> ' + esc(p.name) + (tierOfProfile(p) === "kids" ? " · FAMILY" : tierOfProfile(p) === "teen" ? " · TEEN" : "") + '</span><span class="mg-acts">' +
           '<button type="button" class="mg-ren" data-ren="' + esc(p.id) + '" aria-label="Rename ' + esc(p.name) + '">Rename</button>' +
           '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="-1" aria-label="Move ' + esc(p.name) + ' up"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
           '<button type="button" class="mg-mv" data-mv="' + esc(p.id) + '" data-dir="1" aria-label="Move ' + esc(p.name) + ' down"' + (i === profiles.length - 1 ? " disabled" : "") + '>▼</button>' +
           (built ? "" : '<button type="button" data-del="' + esc(p.id) + '">🗑</button>') + "</span>" +
+        (mgIconFor === p.id ? '<div class="mg-icons"><div class="np-avs mg-avgrid" role="radiogroup" aria-label="Icon for ' + esc(p.name) + '">' + AV_PICKS.map(function (x) { var on = p.icon === x[0]; return '<button type="button" role="radio" aria-checked="' + (on ? "true" : "false") + '" aria-label="' + esc(x[1]) + '" title="' + esc(x[1]) + '" class="np-av av-' + esc(p.color) + (on ? " on" : "") + '" data-avset="' + esc(p.id) + '" data-v="' + esc(x[0]) + '">' + avInner(x[0]) + "</button>"; }).join("") + '</div><div class="np-sws mg-sws" role="radiogroup" aria-label="Color for ' + esc(p.name) + '">' + AV_COLORS.map(function (c) { var on = p.color === c; return '<button type="button" role="radio" aria-checked="' + (on ? "true" : "false") + '" aria-label="' + c + '" class="sw av-' + c + (on ? " on" : "") + '" data-avcolor="' + esc(p.id) + '" data-v="' + c + '"></button>'; }).join("") + "</div></div>" : "") +
         (mgRenaming === p.id ? '<div class="mg-edit"><input type="text" class="mg-input" maxlength="18" value="' + esc(p.name) + '" aria-label="New name for ' + esc(p.name) + '" autocomplete="off" enterkeyhint="done"><button type="button" class="mg-save" data-ren-save="' + esc(p.id) + '">Save</button><button type="button" class="mg-cancel" data-ren-cancel="1">Cancel</button></div>' : "") + "</div>";
       }).join("") + '<div class="mbtns"><button type="button" data-x="1">Done</button></div></div>';
   }
@@ -5084,9 +5121,24 @@
     if (d && !DEFAULTS.some(function (x) { return x.id === d.dataset.del; })) { profiles = profiles.filter(function (p) { return p.id !== d.dataset.del; }); LS.set("jrm_profiles", profiles); try { localStorage.removeItem("jrm_p_" + d.dataset.del); } catch (er) {} closeModal(); showPicker(true); return; }
     if (e.target.closest("[data-x]")) closeModal();
   });
-  $("#pkManage").addEventListener("click", function () { mgRenaming = null; openModal(manageHTML()); });
+  $("#pkManage").addEventListener("click", function () { mgRenaming = null; mgIconFor = null; openModal(manageHTML()); });
   $("#modalCard").addEventListener("click", function (e) {
     if (!e.currentTarget.querySelector("[data-manage]")) return;
+    var ab = e.target.closest("[data-avpick]");
+    if (ab) { mgIconFor = mgIconFor === ab.dataset.avpick ? null : ab.dataset.avpick; mgRenaming = null; mgShow(false); return; }
+    var as_ = e.target.closest("[data-avset]"), ac = e.target.closest("[data-avcolor]");
+    if (as_ || ac) {
+      var pid = (as_ || ac).dataset[as_ ? "avset" : "avcolor"];
+      var pp = profiles.find(function (x) { return x.id === pid; });
+      if (pp) {
+        if (as_) pp.icon = as_.dataset.v; else pp.color = ac.dataset.v;
+        if (P && P.id === pid) { P.icon = pp.icon; P.color = pp.color; }
+        LS.set("jrm_profiles", profiles);
+        mgShow(false); showPicker(true);
+        try { if (P && P.id === pid) { var avp = $("#avatarPill .av-ico"); if (avp) { avp.className = "av-ico av-" + P.color; avp.setAttribute("data-av", P.icon); avp.innerHTML = avInner(P.icon); } if (curTab === "profile") renderProfile(); } } catch (er) {}
+      }
+      return;
+    }
     var rb = e.target.closest("[data-ren]");
     if (rb) { mgRenaming = rb.dataset.ren; mgShow(true); return; }
     var rs = e.target.closest("[data-ren-save]");
@@ -5195,7 +5247,7 @@
     if (d && d.fallback && SQ.music && searchHits.length) { var sp0 = $("#results .sr-spin"); if (sp0) sp0.remove(); SQ.done = true; SQ.more = false; return 0; }
     var el = $("#results"), have = {}; searchHits.forEach(function (v) { have[v.v] = 1; have[v.id] = 1; });
     var add = (d && d.fallback ? [] : (d && d.results) || []).map(liveItem).filter(function (v) {
-      if (!v || have[v.v] || have[v.id] || !okForProfile(v)) return false;
+      if (!v || have[v.v] || have[v.id] || !okForProfile(v, true)) return false;
       if (SQ.music && !musicHitOk(v)) return false;   /* TA-39: genre search keeps Christian music only */
       have[v.v] = 1; v.lanes = lanesOf(v); v.tier = tierOf(v); return true;
     });
@@ -5237,9 +5289,9 @@
   var FB = { picks: [] };
   function renderFallback(d) {
     var el = $("#results"); SQ.done = true; SQ.more = false;
-    var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v) && !(SQ.music && !musicHitOk(v)); }).slice(0, 6);
-    if (picks.length < 4 && SQ.music && !(P && P.kids)) D.music.filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
-    if (picks.length < 4) reelPool().filter(function (v) { return !(SQ.music && !musicHitOk(v)); }).filter(function (v) { return okForProfile(v) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    var picks = ((d && d.results) || []).map(liveItem).filter(function (v) { return v && okForProfile(v, true) && !(SQ.music && !musicHitOk(v)); }).slice(0, 6);
+    if (picks.length < 4 && SQ.music && !(P && P.kids)) D.music.filter(function (v) { return okForProfile(v, true) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
+    if (picks.length < 4) reelPool().filter(function (v) { return !(SQ.music && !musicHitOk(v)); }).filter(function (v) { return okForProfile(v, true) && !picks.some(function (x) { return x.v === v.v; }); }).slice(0, 6 - picks.length).forEach(function (v) { picks.push(v); });
     picks.forEach(function (v) { v.lanes = lanesOf(v); v.tier = tierOf(v); }); FB.picks = picks;
     var topics = P.kids ? ["David", "Noah", "Jesus", "Moses", "Daniel", "Worship"] : isTeen() ? ["BibleProject", "Jesus", "Faith", "Worship", "Christian rock", "Hope"] : ["Healing", "Prayer", "Testimony", "Peace", "Marriage", "Scripture"];
     $("#addChBtn").classList.add("fb-hide");   /* the fallback has its own Add a Channel button */
@@ -5728,11 +5780,12 @@
     if (!v) return;
     var canShareVid = !(P && (P.kids || isTeen()));
     var card = sheet("<h3>" + esc((v.t || "This video").slice(0, 60)) + "</h3>" +
+      '<div class="sh-list sh-actions"><button type="button" data-sh="down"><i>👎</i><span>Not interested</span></button><button type="button" data-sh="snd"><i>' + (PL.sound ? "🔊" : "🔇") + '</i><span>' + (PL.sound ? "Turn sound off" : "Turn sound on") + '</span></button></div>' +
       '<div class="sh-list">' + (v.a ? '<button type="button" data-sh="creator"><i>👤</i><span>More from ' + esc(v.a) + "</span></button>" : "") +
       (canShareVid ? '<button type="button" data-sh="sharevid"><i>📤</i><span>Share a video that helped you</span></button>' : "") +
       '<button type="button" data-sh="report"><i>🚩</i><span>Report video</span></button></div>' +
       '<div class="mbtns"><button type="button" data-sh="x">Cancel</button></div>');
-    card.addEventListener("click", function (e) { var b = e.target.closest("[data-sh]"); if (!b) return; var k = b.dataset.sh; if (k === "x") return closeModal(); if (k === "creator") return openCreator(v); if (k === "sharevid") { closeModal(); return openGetInvolved("sharevid"); } if (k === "report") return openReport(v); });
+    card.addEventListener("click", function (e) { var b = e.target.closest("[data-sh]"); if (!b) return; var k = b.dataset.sh; if (k === "x") return closeModal(); if (k === "down" || k === "snd") { closeModal(); var slM = document.querySelector('#feed .slide[data-i="' + PL.active + '"]'); if (k === "down" && slM) vote(slM, -1); if (k === "snd") { var sbM = document.querySelector('.rb.snd'); if (sbM) sbM.click(); else { PL.webUnlocked = true; setSound(!PL.sound); } } return; } if (k === "creator") return openCreator(v); if (k === "sharevid") { closeModal(); return openGetInvolved("sharevid"); } if (k === "report") return openReport(v); });
   }
   var RP_REASONS = [["misleading", "Not Bible-based / misleading"], ["ai", "AI-generated or fake"], ["family", "Not family-safe"], ["hate", "Hateful or harassing"], ["spam", "Spam or clickbait"], ["broken", "Video won't play"], ["other", "Something else"]];
   function openReport(v) {
