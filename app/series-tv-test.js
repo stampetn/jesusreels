@@ -195,7 +195,7 @@
     loadVideo(ep.v, startSec || 0);
   }
 
-  function playShow(show, partIdx, fromUserTap) {
+  function playShow(show, partIdx, fromUserTap, startSec) {
     if (!show || !ST.ctx) return;
     if (fromUserTap) { ST.soundWanted = true; ST.muted = false; }
     ST.curShow = show;
@@ -203,12 +203,23 @@
     if (fi >= 0) ST.featIdx = fi;
     syncUi();
     ST.ctx.getSeries(show.id).then(function (full) {
-      var eps = (full && full.episodes && full.episodes.length) ? full.episodes : (show.episodes || []);
+      var rawEps = (full && full.episodes && full.episodes.length) ? full.episodes : (show.episodes || []);
+      var seenV = {};
+      var eps = rawEps.filter(function (e) {
+        if (!e || !e.v) return false;
+        if (e.start != null || e.end != null || e.dramaSlice) {
+          if (seenV[e.v]) return false;
+          seenV[e.v] = 1;
+        }
+        return true;
+      }).map(function (e) {
+        return { v: e.v, t: (e.start != null || e.end != null || e.dramaSlice) ? show.title : (e.t || show.title) };
+      });
       if (!eps.length && show.v) eps = [{ v: show.v, t: show.title }];
       if (!eps.length) return;
       ST.curEps = eps;
       ST.epIdx = Math.max(0, Math.min(partIdx || 0, eps.length - 1));
-      playCurrentEp(0);
+      playCurrentEp(startSec || 0);
     });
   }
 

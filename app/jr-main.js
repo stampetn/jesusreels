@@ -827,17 +827,51 @@
     return s;
   }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: e.cid || ("s:" + s.id + ":" + i), v: e.v, start: e.start | 0, end: e.end | 0, t: e.t || s.title, a: e.ch ? e.ch : (e.a && s.musicSeries ? e.a : s.channel), series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
+    return { type: "clip", id: "s:" + s.id + ":" + i, v: e.v, start: 0, end: 0, t: e.t || s.title, a: e.ch ? e.ch : (e.a && s.musicSeries ? e.a : s.channel), series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
   function seriesList() {
     if (P && P.kids) return kidsMix() === "100" ? D.kidsSeries.filter(function (s) { return s.kind !== "learning" && !KID_LEARNING_CH.test((s.channel || "") + " " + (s.title || "")); }) : D.kidsSeries;
     if (isTeen()) return D.teenSeries;
     return D.series.filter(function (sx) { return !(sx && (sx.audience === "kids" || sx.kids || isKidsContent({ a: sx.channel, t: sx.title, v: "" }))); });   /* Build 1231f: no kids series for adults */
   }
+  function weaveSeriesMoments(base, n) {
+    var sm = D.seriesMoments || [];
+    if (!sm.length) return base;
+    var have = {}; base.forEach(function (v) { if (v && v.id) have[v.id] = 1; });
+    var pool = sm.filter(function (x) { return x && x.v && !have[x.id]; });
+    if (!pool.length) return base;
+    var out = [], k = 0;
+    base.forEach(function (v, i) {
+      out.push(v);
+      if ((i + 1) % n === 0 && k < pool.length) {
+        var m = Object.assign({ type: "clip", tier: 1, lanes: ["hope", "testimony"], verse: epVerse(pool[k].verse) }, pool[k]);
+        out.push(m);
+        k++;
+      }
+    });
+    return out;
+  }
+  (function loadSeriesMoments() {
+    fetch("series-moments.json?b=1231n").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && Array.isArray(d.items) && d.items.length) {
+        D.seriesMoments = d.items;
+        if (curTab === "reels" && !PL.ctx && PL.items && PL.items.length && !PL.items.some(function (x) { return x && x.isSeriesMoment; })) {
+          /* Gently insert upcoming Series moments after the currently playing slide so we never interrupt active playback */
+          var curIdx = Math.max(0, PL.active | 0);
+          var sm = d.items;
+          var pos = curIdx + 2;
+          for (var j = 0; j < Math.min(8, sm.length) && pos < PL.items.length; j++, pos += 5) {
+            var m = Object.assign({ type: "clip", tier: 1, lanes: ["hope", "testimony"], verse: epVerse(sm[j].verse) }, sm[j]);
+            PL.items.splice(pos, 0, m);
+          }
+        }
+      }
+    }).catch(function () {});
+  })();
   function reelPool() {
     if (P && P.kids) return D.kidReels.slice();
-    if (isTeen()) return weaveMusic(D.teenReels, 3);
-    return weaveMusic(D.reels, 6);
+    if (isTeen()) return weaveSeriesMoments(weaveMusic(D.teenReels, 3), 5);
+    return weaveSeriesMoments(weaveMusic(D.reels, 6), 5);
   }
   /* TA-38: weave curated music tracks into Adult/Teen reels: one track every n reels, rotating genres */
   function weaveMusic(base, n) {
@@ -1808,7 +1842,7 @@
             (v.a ? '<button class="jr-act jr-act-more" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '"><i aria-hidden="true">▦</i><span>More</span></button>' : '<button class="jr-act jr-act-more" data-a="more" type="button" aria-label="More"><i aria-hidden="true">⋯</i><span>More</span></button>') +
             '<button class="jr-act jr-act-save' + (svOn ? ' on' : '') + '" data-a="save" type="button" aria-label="Save"><i aria-hidden="true">🔖</i><span>' + (svOn ? 'Saved' : 'Save') + '</span></button>' +
           '</div>';
-          return '<div class="cap">' + simBadge + pill + vsHtml + verseHTML(v) + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + '</div>' + actRow + '</div></div>';
+          return '<div class="cap">' + simBadge + pill + vsHtml + verseHTML(v) + '' + (v.isSeriesMoment && v.sid && !PL.ctx ? '<a class="jr-full-ep-btn" data-a="watch-full" data-sid="' + esc(v.sid) + '" data-ep="' + (v.epIdx | 0) + '" data-start="' + (v.start | 0) + '" href="/app/?' + (seriesTestOn() ? 'seriestest=1&amp;' : '') + 'sid=' + encodeURIComponent(v.sid) + '&amp;ep=' + (v.epIdx | 0) + '&amp;t=' + (v.start | 0) + '">▶ Watch full episode</a>' : '') + '<div class="ttl">' + esc(dispTitle(v.t)) + '</div><div class="cap-foot">' + whoEl + helpedBtn + '</div>' + actRow + '</div></div>';
         })()
         })()
   }
@@ -3375,7 +3409,7 @@
   /* TA-80: size the gap under #seriesLane to its real height */
   function syncSeriesLaneTop() { var lane = $("#seriesLane"); if (!lane || lane.classList.contains("hidden")) return; var h = Math.ceil(lane.getBoundingClientRect().height); if (h > 0) document.body.style.setProperty("--sl-h", h + "px"); }
   window.addEventListener("resize", function () { requestAnimationFrame(syncSeriesLaneTop); });
-  function openSeries(sid, part, kids) {
+  function openSeries(sid, part, kids, startSec) {
     if (!sid) return;
     if (!D.ready && (/^(mt-|dm-|music-|kids-|bs-|cs-)/.test(sid) || !D.series.length)) {
       ensureSecondaryData().then(function () { openSeries(sid, part, kids); });
@@ -3387,9 +3421,24 @@
     if (isTeen() && !comOk && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
     getSeries(sid, kids).then(function (s) {
       if (!s) { toast("That series isn't available"); return; }
-      var items = s.episodes.map(function (e, i) { return partItem(s, e, i, kids); }).filter(function (x) { return !DEAD.has(x.v); });
+      var seenFullV = {};
+      var wholeEps = (s.episodes || []).filter(function (e) {
+        if (!e || !e.v || DEAD.has(e.v)) return false;
+        if (e.start != null || e.end != null || e.dramaSlice) {
+          if (seenFullV[e.v]) return false;
+          seenFullV[e.v] = 1;
+        }
+        return true;
+      });
+      var items = wholeEps.map(function (e, i) {
+        var pi = partItem(s, e, i, kids);
+        if (e.start != null || e.end != null || e.dramaSlice) pi.t = wholeEps.length === 1 ? s.title : (e.t || s.title);
+        pi.m = wholeEps.length;
+        return pi;
+      });
       items.forEach(function (x) { x.lanes = lanesOf(x); x.tier = 1; });
       var at = clamp(part || 0, 0, items.length - 1), m = items.length;
+      if (startSec && startSec > 0 && items[at]) { items[at].start = startSec | 0; items[at].end = 0; }
       if (items.length) items = items.concat([{ type: "end", id: "end:" + sid, sid: sid, title: s.title, m: m }]);
       openList(items, at, s.title, sid);
       showDonate(s);
@@ -3845,6 +3894,29 @@
     return out.slice(0, 10).map(function (v, i) { var c = Object.assign({}, v); c.top10Rank = i + 1; return c; });
   }
   function seriesTestOn() { try { return new URLSearchParams(location.search).get("seriestest") === "1"; } catch (e) { return false; } }
+  (function () {
+    var sp = new URLSearchParams(location.search);
+    var dSid = sp.get("sid"), dEp = Number(sp.get("ep") || 0) || 0, dT = Number(sp.get("t") || 0) || 0;
+    if (dSid) {
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          try { if (window.JRTV && window.JRTV.close) window.JRTV.close(); } catch (e) {}
+          ensureSecondaryData().then(function () {
+            if (seriesTestOn() && window.JRSTV) {
+              switchTab("series", true);
+              setTimeout(function () {
+                var sh = pvFind(dSid);
+                if (sh) window.JRSTV.playShow(sh, dEp, false, dT);
+                else openSeries(dSid, dEp, false, dT);
+              }, 350);
+            } else {
+              openSeries(dSid, dEp, false, dT);
+            }
+          });
+        }, 300);
+      });
+    }
+  })();
   if (seriesTestOn()) { window.addEventListener("load", function () { setTimeout(function () { try { if (window.JRTV && window.JRTV.close) window.JRTV.close(); } catch (e) {} try { switchTab("series", true); } catch (e) {} }, 250); }); }
 
   /* ---------- language packs (opt-in only; country only orders the list) ---------- */

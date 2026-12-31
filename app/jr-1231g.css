@@ -282,3 +282,7 @@ body.fs-mode .jr-tvmore-bar{display:none!important}
 .pv-card .pv-t{font-weight:700;line-height:1.28;color:#fff6dc}
 .pv-bar button{border:1px solid rgba(245,197,66,.24);font-weight:700}
 .pv-bar button.on{background:#f5c542;color:#1a1404;border-color:#f5c542}
+
+/* Build 1231n: "Watch full episode" in-app button on Series-moment Reels */
+.jr-full-ep-btn{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#f5c542,#ffdf7a);color:#1a1404!important;font:800 12.5px/1 system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;max-width:100%;white-space:nowrap;box-shadow:0 2px 10px rgba(245,197,66,.28)}
+.jr-full-ep-btn:active{transform:scale(.97)}
