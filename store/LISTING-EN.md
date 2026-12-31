@@ -2,7 +2,7 @@
 
 **App name (30 max):** JesusReels: Christian TV
 
-**Short description (80 max):** Christian TV 24/7: worship, sermons, Jesus videos, movies & live church.
+**Short description (80 max):** Christian TV 24/7, Jesus reels, worship, sermons, movies **Short description (80 max):** Christian TV 24/7: worship, sermons, Jesus videos, movies & live church. live church.
 
 **Full description:**
 
