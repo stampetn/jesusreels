@@ -439,6 +439,7 @@
   }
   /* TA-38: Adult quality sweep - drop promo/app ads, clickbait listicles, filler greetings, hashtag-only titles, craft/printables and low-effort reposts */
   var ADULT_WEAK_T = /watch @\w+ new video|happy thanksgiving from|bible app that|holds you accountable|can'?t open any app until|number \d+ will|printables|color, cut|karaoke|slowed & reverb|\b8d\b|#substack|spiritual thought of the day|^\s*(#\w+\s*)+$|neuroscience and scripture-backed|books that could change your life/i;
+  var FIND_JESUS_PROMO_RE = /\b(can you find jesus|find jesus in|spot jesus|hidden jesus)\b/i;
   var ADULT_WEAK_A = /^(bible streak|blessen|codeinfaith games|soojhboojh|zetalia_printables|mindtick quiz|che & chelly co\.|health, wealth, love, & happiness|krista tressa|faith in jesus)$/i;
   function adultWeak(v) { return !!v && !v.music && (ADULT_WEAK_T.test(v.t || "") || ADULT_WEAK_A.test((v.a || "").trim())); }
   var ATTACK_UI_RE = /\b(false (?:teachers?|prophets?|apostles?|pastors?|preachers?|gospels?|teaching)|fake (?:teachers?|pastors?|prophets?|preachers?)|heresy|heretic\w*|exposes|exposed|call[- ]?outs?|why (?:i|we) (?:don't|dont|do not|no longer|stopped) (?:listen|listening) to)\b|#falseteachers?\b|#heresy\b/i;

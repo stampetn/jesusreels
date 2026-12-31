@@ -48,8 +48,10 @@ export const TOGI_HOLD = new Set([
   "e049a30a10de", "fsADmZq346I"
 ]);
 
+const GAME_PROMO_RE = /\b(can you find jesus|find jesus in|spot jesus|hidden jesus|blessen|codeinfaith games)\b/i;
 export function isCuratedOut(v) {
   if (!v) return false;
+  if (GAME_PROMO_RE.test((v.title || "") + " " + (v.author || ""))) return true;
   const id = String(v.id || ""), vid = String(v.vidId || v.v || "");
   return BLOCKED_1231C.has(id) || (vid && BLOCKED_1231C.has(vid)) || NON_EN_DEFAULT.has(id) || (vid && NON_EN_DEFAULT.has(vid)) || TOGI_HOLD.has(id) || (vid && TOGI_HOLD.has(vid));
 }

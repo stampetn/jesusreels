@@ -331,6 +331,13 @@ export default {
         const r = await call(watchStub(env), "/tv/ping", body);
         return json(r.j || { ok: true }, r.status || 200, h);
       }
+      if (op === "stats/today" && req.method === "GET") {
+        const ua = req.headers.get("User-Agent") || "";
+        const isQa = url.searchParams.get("qa") === "1" || url.searchParams.get("test") === "1" || /HeadlessChrome|Playwright|Puppeteer/i.test(ua);
+        const cc = isQa ? "" : ((req.cf && req.cf.country) || "");
+        const r = await call(watchStub(env), "/stats/today", { country: cc, qa: isQa });
+        return json(r.j || { ok: false }, r.status || 200, Object.assign({}, h, { "Cache-Control": "no-store" }));
+      }
       if (op === "tv/stats" && req.method === "GET") {
         const tok = req.headers.get("X-Admin-Token") || url.searchParams.get("token") || "";
         if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return json({ ok: false, error: "unauthorized" }, 401, h);

@@ -1207,7 +1207,6 @@ export class WatchHub {
       if (k === "amen" && !b.qa) { try { const day = new Date().toISOString().slice(0, 10); await st.put("amen:day:" + day, ((await st.get("amen:day:" + day)) || 0) + n); } catch {} }
       if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.ts = now(); await st.put(uk, mine + add); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
       await st.put("bst:" + id, c);
-      if (k === "amen") { try { const dk = "amen:day:" + new Date().toISOString().slice(0, 10); await st.put(dk, ((await st.get(dk)) || 0) + n); } catch {} }   /* Build 1231g */
       return j({ ok: true, boosts: c.n || 0, taps: c.t || 0, mine: mine + add, added: add });
     }
     if (op === "report") {

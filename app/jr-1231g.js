@@ -211,7 +211,7 @@
   }
   function isPhonePortrait() { return window.innerHeight > window.innerWidth && Math.min(window.innerWidth, window.innerHeight) < 600; }
   function onFsChange() {
-    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement || (document.body && document.body.classList.contains("fs-mode"));
     if (fsEl) {
       if (isPhonePortrait()) {
         try {
@@ -230,5 +230,6 @@
   }
   document.addEventListener("fullscreenchange", onFsChange);
   document.addEventListener("webkitfullscreenchange", onFsChange);
+  try { if (document.body) new MutationObserver(function () { onFsChange(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
   window.JRShowRotateHint = showRotateHint;
 })();
