@@ -1,5 +1,5 @@
 /* Build 1231g */
-.jr-counters{font-size:12px;color:#ffe9a8;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.jr-counters{font-size:11px;line-height:1.2;color:#ffe9a8;padding:2px 4px;white-space:normal;overflow:visible;text-overflow:clip;flex:1 1 90px;min-width:0;text-align:right}
 .jr-large-btn{display:block;margin:8px auto;padding:8px 14px;border-radius:18px;border:1px solid #caa84a;background:#1a1408;color:#ffe9a8;font-size:14px}
 .jr-large-float{position:fixed;right:8px;bottom:72px;z-index:40;opacity:.9}
 html.jr-large{font-size:118%}
