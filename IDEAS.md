@@ -13,3 +13,6 @@ Owner idea: reach new believers. JesusReels helps new Christians stay focused an
 
 ## Getting pastors to see JesusReels (Dec 31, 2026)
 Ideas: (1) feature their own church and sermons, then tell them "your sermon is on JesusReels TV" so they share it; (2) a simple jesusreels.com/pastors page with the "Fix your algorithm" message plus a QR code for the bulletin or screen; (3) Shorts with the hook, tagging featured pastors and creators; (4) start with churches the owner knows. Church outreach is on hold; logged only.
+
+## Optional sign-in (Dec 31, 2026)
+Owner agreed: no login wall, ever. The app opens straight into TV. Possible later: an optional sign-in tucked in Profile to sync Saves, Follows and Amens across devices. Logged only.
