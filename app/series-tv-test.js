@@ -48,7 +48,7 @@
 
   function loadMoments() {
     if (ST.momentsLoaded) return Promise.resolve(ST.momentsBySid);
-    return fetch("series-moments.json?b=1231q")
+    return fetch("series-moments.json?b=1231r")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         ST.momentsLoaded = true;
@@ -56,7 +56,8 @@
         var map = {};
         for (var i = 0; i < items.length; i++) {
           var m = items[i];
-          if (!m || !m.sid || !m.v) continue;
+          if (!m || !m.sid || !m.v || m.approved === false || m.available === false) continue;
+          if (window.JRPlayer && window.JRPlayer.isDead(m.v)) continue;
           if (!map[m.sid] || (m.q || 0) > (map[m.sid].q || 0)) map[m.sid] = m;
         }
         ST.momentsBySid = map;
@@ -135,7 +136,7 @@
   }
 
   function stopOtherPlayers() {
-    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("stv"); } catch (e) {}
+    try { if (window.JRPlayer && window.JRPlayer.claim) window.JRPlayer.claim("stv", ST.curShow ? ST.curShow.id : null); else if (window.JRStopAllPlayers) window.JRStopAllPlayers("stv"); } catch (e) {}
     try { if (window.JRTV && window.JRTV.pauseForOverlay) window.JRTV.pauseForOverlay(); } catch (e) {}
   }
 
@@ -236,6 +237,8 @@
     }
     var prevBar = $("#stvPrevBar");
     if (prevBar) prevBar.hidden = (ST.mode !== "preview" || ST.slowNet);
+    var mBtn = $("#stvMomentsBtn");
+    if (mBtn) mBtn.hidden = !(s && ST.momentsBySid[s.id]);
   }
 
   function syncUi() {
@@ -374,14 +377,20 @@
             if (ST.mode === "preview") {
               clearPreviewTimer();
               advancePreviewReel();
-            } else if (ST.epIdx + 1 < ST.curEps.length) {
-              ST.epIdx++;
-              playCurrentEp(0);
             } else {
+              if (window.JRConnect && ST.curShow) window.JRConnect.recordEpisode(ST.curShow.id, ST.curShow.title, ST.epIdx, ST.curEps.length, true);
               ST.playing = false;
+              showEndDoorway();
               syncUi();
             }
           }
+        },
+        onError: function (ev) {
+          var badV = (ST.curEps[ST.epIdx] && ST.curEps[ST.epIdx].v) || "";
+          if (badV && window.JRPlayer) window.JRPlayer.markDead(badV, ev && ev.data);
+          if (ST.mode === "preview") { advancePreviewReel(); }
+          else if (ST.epIdx + 1 < ST.curEps.length) { ST.epIdx++; playCurrentEp(0); }
+          else { ST.playing = false; syncUi(); }
         },
       },
     });
@@ -447,11 +456,27 @@
     });
   }
 
+  function showEndDoorway() {
+    var bar = $("#stvEndDoorway");
+    if (!bar || !ST.curShow) return;
+    if (ST.epIdx + 1 < ST.curEps.length) {
+      bar.innerHTML = '<span>Episode ' + (ST.epIdx + 1) + ' finished</span><button type="button" class="jr-doorway-btn pri" data-stv="upnext">▶ Up next: Ep ' + (ST.epIdx + 2) + '</button>';
+    } else {
+      var mtv = window.JRConnect ? window.JRConnect.matchingTvChannelFor((ST.curShow.row || "") + " " + (ST.curShow.title || "")) : { id: "prime", name: "JesusReels Prime TV" };
+      bar.innerHTML = '<span>Series finished</span><button type="button" class="jr-doorway-btn pri" data-stv="endtv" data-chid="' + esc(mtv.id) + '">📺 Watch ' + esc(mtv.name) + '</button>';
+    }
+    bar.hidden = false;
+  }
+  function hideEndDoorway() { var bar = $("#stvEndDoorway"); if (bar) bar.hidden = true; }
   function playCurrentEp(startSec) {
+    hideEndDoorway();
     var ep = ST.curEps[ST.epIdx];
     if (!ep || !ep.v) return;
     if (ST.ctx && ST.ctx.saveCw && ST.curShow) {
       try { ST.ctx.saveCw(ST.curShow.id, ST.epIdx, ST.curEps.length); } catch (e) {}
+    }
+    if (window.JRConnect && ST.curShow) {
+      try { window.JRConnect.recordEpisode(ST.curShow.id, ST.curShow.title, ST.epIdx, ST.curEps.length, false); } catch (e) {}
     }
     renderEpDrawer();
     syncUi();
@@ -651,6 +676,20 @@
         if (ST.fs) exitFs(); else enterFs();
         return;
       }
+      if (a === "moments") {
+        if (ST.curShow && window.JRConnect) window.JRConnect.openSeriesMomentsInReels(ST.curShow.id, ST.curShow.title, "series");
+        return;
+      }
+      if (a === "upnext") {
+        hideEndDoorway();
+        if (ST.epIdx + 1 < ST.curEps.length) { ST.epIdx++; ST.mode = "full"; ST.soundWanted = true; ST.muted = false; playCurrentEp(0); }
+        return;
+      }
+      if (a === "endtv") {
+        hideEndDoorway();
+        if (window.JRConnect) window.JRConnect.openTvChannel(act.dataset.chid || "prime", "series", ST.curShow ? ST.curShow.title : "Series");
+        return;
+      }
     }
     var epBtn = t && t.closest ? t.closest(".stv-ep-item[data-step]") : null;
     if (epBtn) {
@@ -717,6 +756,7 @@
                   '<div class="stv-hero-btns">' +
                     '<button type="button" class="stv-btn-pri" id="stvPlayCta" data-stv="play-hero">▶ Play Episode 1</button>' +
                     '<button type="button" class="stv-btn-sec" data-stv="eps">☰ Episodes</button>' +
+                    '<button type="button" class="stv-btn-sec" id="stvMomentsBtn" data-stv="moments" hidden>✨ More moments</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -728,7 +768,7 @@
                 '<button type="button" class="stv-snd" id="stvSndBtn" data-stv="snd" aria-label="Sound" aria-pressed="false">🔇 Sound</button>' +
                 '<button type="button" class="stv-fsbtn" id="stvFsBtn" data-stv="fs" aria-label="Full screen">⛶ Full</button>' +
               '</div>' +
-              '<div class="stv-ep-drawer" id="stvEpDrawer" hidden><div class="stv-ep-head"><span id="stvEpHeadTitle">Episodes</span></div><div class="stv-ep-list" id="stvEpList"></div></div>' +
+              '<div class="jr-doorway-bar" id="stvEndDoorway" hidden></div><div class="stv-ep-drawer" id="stvEpDrawer" hidden><div class="stv-ep-head"><span id="stvEpHeadTitle">Episodes</span></div><div class="stv-ep-list" id="stvEpList"></div></div>' +
             '</div>' +
             '<div class="stv-browse-col" id="stvBrowseCol"></div>' +
           '</div>' +

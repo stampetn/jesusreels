@@ -276,7 +276,7 @@
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
       '<div class="tv-set-f"><span id="tvNow"></span><button type="button" class="tv-alllive" data-tv="alllive" hidden>⛪ All live churches</button><button type="button" class="tv-cc" data-tv="cc" id="tvCcBtn" aria-label="Captions">CC</button><button type="button" class="tv-audio" data-tv="audio" aria-label="Audio">🔊</button></div></div>' +
-      '<div class="tv-ctrl">' +
+      '<div class="jr-doorway-bar" id="tvBingeBar" hidden></div><div class="tv-ctrl">' +
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
         '<button type="button" class="tv-big tv-play" data-tv="play" aria-label="Play or pause">▶</button>' +
         '<button type="button" class="tv-big" data-tv="next" aria-label="Next channel">Ch ▶</button>' +
@@ -407,6 +407,18 @@
     $("#tvTitle").textContent = c ? c.name : "TV";
     var it = TV.cur && TV.cur.item;
     $("#tvNow").textContent = it ? (it.t || "") + (it.a ? " · " + it.a : "") : "";
+    try {
+      var curChObj = TV.chs && TV.chs.find(function (x) { return String(x.n) === String(TV.ch); });
+      if (window.JRConnect && curChObj) window.JRConnect.recordChannel(curChObj.id || curChObj.n, curChObj.name, it ? it.v : "");
+      var bb = $("#tvBingeBar");
+      if (bb) {
+        var bSid = (it && (it.sid || it.seriesId)) || "";
+        if (bSid) {
+          bb.innerHTML = '<span>Part of a full Series</span><button type="button" class="jr-doorway-btn pri" data-tv="binge" data-sid="' + esc(bSid) + '">📺 Binge this show</button>';
+          bb.hidden = false;
+        } else { bb.hidden = true; }
+      }
+    } catch (eB) {}
     renderChs();
   }
   function clearWatchdog() {
@@ -517,8 +529,9 @@
             if (e.data === 2) { TV.playing = false; var pb2 = $(".tv-play"); if (pb2) pb2.textContent = "▶"; }
             if (e.data === 0) { clearWatchdog(); if (TV.od) { endOnDemand(); return; } nextItem(); }
           },
-          onError: function () {
+          onError: function (ev) {
             clearWatchdog();
+            try { if (TV.cur && TV.cur.v && window.JRPlayer) window.JRPlayer.markDead(TV.cur.v, ev && ev.data); } catch (x) {}
             TV.errs = (TV.errs || 0) + 1;
             if (TV.errs <= 6) { nextItem(true); }
             else { showOff("Video unavailable right now. Tap to try another.", "tap-play"); }
@@ -662,9 +675,11 @@
       progs.forEach(function (p, pi) {
         var s = Math.max(p.start, w.start), e = Math.min(p.end, w.end);
         var left = (s - w.start) / 60 * pxMin, width = Math.max(8, (e - s) / 60 * pxMin - 2);
-        var on = String(c.n) === String(TV.ch) && p.start <= w.now && w.now < p.end;
+        var isNowSlot = p.start <= w.now && w.now < p.end;
+        var on = String(c.n) === String(TV.ch) && isNowSlot;
         var cont = !p.live && p.start < w.start - 1;
-        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + esc(shortTitle(p.item)) + '</span></button>';
+        var slotTag = c.role === "live" && p.live ? "" : (isNowSlot ? '<i class="tv-slot-tag tv-slot-now">NOW</i>' : (pi === 1 ? '<i class="tv-slot-tag tv-slot-next">NEXT</i>' : '<i class="tv-slot-tag tv-slot-later">LATER</i>'));
+        html += '<button type="button" class="tv-gp' + (on ? " now" : "") + (cont ? " cont" : "") + '" data-tv="gp" data-ci="' + ci + '" data-pi="' + pi + '" data-start="' + p.start + '" style="left:' + left + 'px;width:' + width + 'px">' + (cont ? '<i class="tv-cont" aria-label="Started earlier">◀</i>' : '') + (isReminded(c.n, p.start) ? '<i class="tv-bell" aria-label="Reminder set">🔔</i>' : '') + (on && width >= 120 ? '<img class="tv-gp-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(p.item.v) + '/mqdefault.jpg">' : '') + '<span>' + slotTag + esc(shortTitle(p.item)) + '</span></button>';
       });
       html += '</div></div>';
     });
@@ -1081,6 +1096,7 @@
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
     if (a === "ch") { var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
+    if (a === "binge") { var bsid = btn.dataset.sid; if (bsid && window.JRConnect) window.JRConnect.openSeriesFromDoorway(bsid, 0, "tv", $("#tvTitle") ? $("#tvTitle").textContent : "TV"); return; }
     if (a === "prev") return stepCh(-1);
     if (a === "next") return stepCh(1);
     if (a === "cc") { var nxt = !wantCc(TV.cur); try { localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
@@ -1113,7 +1129,7 @@
     showSting.t = setTimeout(hide, 2500);
   }
   function openTv(opts) {
-    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
+    try { if (window.JRPlayer && window.JRPlayer.claim) window.JRPlayer.claim("tv", opts && opts.chId ? opts.chId : "tv"); else if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     opts = opts || {};
     ensureDom();
     var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }

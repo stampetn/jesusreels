@@ -852,9 +852,9 @@
     return out;
   }
   (function loadSeriesMoments() {
-    fetch("series-moments.json?b=1231q").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch("series-moments.json?b=1231r").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && Array.isArray(d.items) && d.items.length) {
-        D.seriesMoments = d.items;
+        D.seriesMoments = d.items.filter(function (m) { return m && m.approved !== false && m.available !== false && !(window.JRPlayer && window.JRPlayer.isDead(m.v)); });
         if (!PL.ctx && PL.items && PL.items.length && !PL.items.some(function (x) { return x && x.isSeriesMoment; })) {
           /* Gently insert upcoming Series moments after the currently playing slide so we never interrupt active playback */
           var curIdx = Math.max(0, PL.active | 0);
@@ -2353,6 +2353,7 @@
     }, delay == null ? 4000 : delay);
   }
   function onErr(e) {
+    try { var curV = PL.items && PL.items[PL.active]; if (curV && curV.v && window.JRPlayer) window.JRPlayer.markDead(curV.v, e && e.data); } catch (eD) {}
     if (PL.on < 0 || !PL.cur) return; var i = PL.on, b = boxOf(i), code = e && e.data;
     if (JR_PE_SENT < 2 && !(PL.cur.notStarted && Date.now() < Date.parse(PL.cur.startAt || "") + 36e5)) { JR_PE_SENT++; intelSend("play_err", PL.cur.v || PL.cur.id, "", { code: "yt_" + String(code == null ? "err" : code), ds: isDataSaver() }); }
     /* TA-62 (?v=1218t): auto-skip dead/unavailable/invalid/embed-blocked videos (2, 100, 101, 150, 153); show Tap to Retry only for transient/HTML5 errors (e.g. 5). */
@@ -3368,7 +3369,7 @@
     else if (a === "dmfull") { if (v.sid && D.dramaLocal[v.sid] && !(P && P.kids) && !isTeen()) openSeries(v.sid, (D.dramaLocal[v.sid].episodes.length - 1), false); }
     else if (a === "dmfullpart") { var dmx = PL.ctx && PL.ctx.sid && D.dramaLocal[PL.ctx.sid]; if (dmx) goTo(dmx.episodes.length - 1); }
     else if (a === "peel") { if (PL.ctx && PL.ctx.sid) return; trainLanes(v.lanes, 1); openSeries(v.sid, v.n - 1, v.kidSeries); }
-    else if (a === "openmusic") { if (!v || !v.musicSeriesId) return; trainLanes(v.lanes, 1); openSeries(v.musicSeriesId, v.trackIdx || 0, false); }
+    else if (a === "openmusic") { try { if (window.JRConnect) { window.JRConnect.pushReturn({ tab: "reels", scrollTop: (feedEl && feedEl.scrollTop) || 0, hint: v.t || "Full song" }); window.JRConnect.recordSong(v.v, v.t, v.a, v.musicSeriesId, v.trackIdx); } } catch (eOM) {} if (!v || !v.musicSeriesId) return; trainLanes(v.lanes, 1); openSeries(v.musicSeriesId, v.trackIdx || 0, false); }
     else if (a === "more") openMore(v);
     else if (a === "follow") { if (v && v.a && window.JRFollows) { var on = JRFollows.toggle(v.a); toast(on ? "Following " + v.a : "Unfollowed " + v.a); syncFollowButtons(); } }
     else if (a === "creator") openCreator(v);
@@ -4095,6 +4096,25 @@
   });
 
   /* ---------- tabs (TA-51: Reels · Series · Live · Music · Profile + top-right 🔍 Search; Kid Mode hides Live) ---------- */
+  window.JRApp = {
+    openSeries: function (sid, ep) { try { openSeries(sid, ep || 0, false, 0); } catch (e) {} },
+    openSeriesMoments: function (sid, title) {
+      var items = (D.seriesMoments || []).filter(function (m) { return m && m.sid === sid && m.approved !== false && m.available !== false && !(window.JRPlayer && window.JRPlayer.isDead(m.v)); });
+      switchTab("reels", true);
+      if (items.length) { render(items.concat(buildFeed().slice(0, 12)), 0); toast("✨ Moments from " + (title || "Series")); }
+      else { render(buildFeed(), 0); }
+    },
+    openWorshipReels: function () {
+      var items = (D.musicShorts || []).filter(function (m) { return m && !(window.JRPlayer && window.JRPlayer.isDead(m.v)); });
+      switchTab("reels", true);
+      if (items.length) { render(items.slice(0, 20), 0); toast("♫ Worship Reels"); }
+      else { render(buildFeed(), 0); }
+    },
+    openFullSong: function (msid, tidx) {
+      switchTab("music", true);
+      try { if (msid && typeof openMusicSeries === "function") openMusicSeries(msid, tidx || 0); } catch (e) {}
+    }
+  };
   window.JRStopAllPlayers = function (except) {
     if (except !== "reels") { try { if (PL && PL.yt) { PL.yt.pauseVideo(); PL.yt.mute(); PL.playing = false; } } catch (e) {} }
     if (except !== "tv") { try { if (window.JRTV && window.JRTV.pauseForOverlay) window.JRTV.pauseForOverlay(); } catch (e) {} }
@@ -4202,7 +4222,7 @@
       var feat = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
       var reps = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       if (d) D.sharedLiveRaw = [].concat(d.featured || d.live || [], d.moreLive || [], d.replays || []);   /* TA-89 */
-      D.liveChurches = feat;
+      D.liveChurches = feat; try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); } catch (eLP) {}
       D.moreLiveChurches = [];
       D.verifiedReplays = reps;
       D.liveFetchedAt = Date.now();
@@ -4262,7 +4282,7 @@
     };
     if (D.liveFetchedAt) return go();
     getJSON("live-churches").then(function (d) {
-      D.liveChurches = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream);
+      D.liveChurches = (d && Array.isArray(d.featured) ? d.featured : (d && Array.isArray(d.live) ? d.live : [])).filter(isCleanLiveStream); try { if (window.JRConnect) window.JRConnect.syncLivePill(D.liveChurches); } catch (eLP2) {}
       D.moreLiveChurches = [];
       D.verifiedReplays = (d && Array.isArray(d.replays) ? d.replays : []).filter(isCleanLiveStream);
       D.liveFetchedAt = Date.now();
@@ -5210,6 +5230,7 @@
       '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
       '<button class="prow" data-p="bible" type="button">📖 Bible · Read &amp; My Verses <small>›</small></button>' +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
+      (window.JRConnect && window.JRConnect.renderSmartCwHtml ? window.JRConnect.renderSmartCwHtml() : "") +
       (typeof renderProfileFollowing === "function" ? renderProfileFollowing() : "") +
       '<button class="prow" data-p="hist" type="button">🕘 Watch history <small>' + S.hist.length + " ›</small></button>" +
       (P.kids || isTeen() ? "" : '<button class="prow prow-gi" data-p="getinvolved" type="button">💛 Get Involved <small>Partner, feedback &amp; support ›</small></button>') +
