@@ -827,7 +827,7 @@
     return s;
   }
   function partItem(s, e, i, kids) {
-    return { type: "clip", id: "s:" + s.id + ":" + i, v: e.v, start: 0, end: 0, t: e.t || s.title, a: e.ch ? e.ch : (e.a && s.musicSeries ? e.a : s.channel), series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
+    return { type: "clip", id: "s:" + s.id + ":" + i, v: e.v, start: e.dramaSlice ? (e.start | 0) : 0, end: e.dramaSlice ? (e.end | 0) : 0, t: e.t || s.title, a: e.ch ? e.ch : (e.a && s.musicSeries ? e.a : s.channel), series: s.title, sid: s.id, n: i + 1, m: s.episodes.length, tags: e.tags || [], kidSeries: !!kids, dramaSlice: !!e.dramaSlice, fullMovie: !!e.fullMovie, verse: epVerse(e.verse), donate: s.donate && /^https:\/\//.test(s.donate.url || "") ? s.donate : null };
   }
   function seriesList() {
     if (P && P.kids) return kidsMix() === "100" ? D.kidsSeries.filter(function (s) { return s.kind !== "learning" && !KID_LEARNING_CH.test((s.channel || "") + " " + (s.title || "")); }) : D.kidsSeries;
@@ -3396,9 +3396,23 @@
   function dmSeriesOf(sid) { var s = sid && /^dm-/.test(sid) ? D.dramaLocal[sid] : null; return s || null; }
   function dmFullWord(sid) { var s = dmSeriesOf(sid); return s && s.kind === "series_ep" ? "Full Episode" : "Full Movie"; }
   function dmClipCount(list) { return (list || []).filter(function (x) { return x && x.type !== "end" && !x.fullMovie; }).length; }
+  function seriesPlayableEps(s) {
+    var eps = (s && s.episodes) || [];
+    var seenFullV = {};
+    return eps.filter(function (e) {
+      if (!e || !e.v || DEAD.has(e.v)) return false;
+      if (!e.dramaSlice && !e.fullMovie && !(s && s.dramaMovie)) {
+        if (e.start != null || e.end != null) {
+          if (seenFullV[e.v]) return false;
+          seenFullV[e.v] = 1;
+        }
+      }
+      return true;
+    });
+  }
   function dmCountLabel(s) {
     if (!s || !s.dramaMovie) return "";
-    var eps = s.episodes || [], n = eps.length ? dmClipCount(eps) : Math.max(0, (s.count | 0) - 1), hasFull = !eps.length || eps.some(function (e) { return e && e.fullMovie; });
+    var eps = (s.episodes && s.episodes.length) ? seriesPlayableEps(s) : [], n = (s.episodes && s.episodes.length) ? dmClipCount(eps) : Math.max(0, (s.count | 0) - 1), hasFull = !(s.episodes && s.episodes.length) || eps.some(function (e) { return e && e.fullMovie; });
     var w = s.kind === "series_ep" ? "Full Episode" : "Full Movie";
     return (n ? n + (n === 1 ? " clip" : " clips") : "") + (hasFull ? (n ? " + " : "") + w : "");
   }
@@ -3448,18 +3462,10 @@
     if (isTeen() && !comOk && !D.teenLocal[sid] && !D.teenSeries.some(function (x) { return x.id === sid; })) { toast("That series isn't in the Teen catalog"); return; }
     getSeries(sid, kids).then(function (s) {
       if (!s) { toast("That series isn't available"); return; }
-      var seenFullV = {};
-      var wholeEps = (s.episodes || []).filter(function (e) {
-        if (!e || !e.v || DEAD.has(e.v)) return false;
-        if (e.start != null || e.end != null || e.dramaSlice) {
-          if (seenFullV[e.v]) return false;
-          seenFullV[e.v] = 1;
-        }
-        return true;
-      });
+      var wholeEps = seriesPlayableEps(s);
       var items = wholeEps.map(function (e, i) {
         var pi = partItem(s, e, i, kids);
-        if (e.start != null || e.end != null || e.dramaSlice) pi.t = wholeEps.length === 1 ? s.title : (e.t || s.title);
+        if (!e.dramaSlice && !e.fullMovie && (e.start != null || e.end != null)) pi.t = wholeEps.length === 1 ? s.title : (e.t || s.title);
         pi.m = wholeEps.length;
         return pi;
       });
@@ -4470,7 +4476,7 @@
       if (s.kind === "short_film") return "Short Film" + (s.durationSec ? " · " + pvMins(s.durationSec) : "");
       return "Full Movie" + (s.durationSec && s.durationSec >= 3600 ? " · " + pvMins(s.durationSec) : "");
     }
-    var n = s.count || s.m || (s.episodes && s.episodes.length) || 0;
+    var n = (s.episodes && s.episodes.length) ? seriesPlayableEps(s).length : (s.count || s.m || 0);
     return n ? n + (n === 1 ? " Part" : " Parts") : "";
   }
   function pvSub(s) {
