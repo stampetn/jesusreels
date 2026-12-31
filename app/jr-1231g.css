@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,[tabindex]:focu
 .tv-sting-in b{display:block;font-size:34px;letter-spacing:1px}
 .tv-sting-in span{font-size:20px;letter-spacing:6px}
 @keyframes tvStingIn{0%{opacity:0;transform:scale(.85)}30%{opacity:1;transform:scale(1)}100%{opacity:1}}
-.tv-pip-poster{position:absolute;inset:0;z-index:5;border:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center}
+.tv-pip-poster{position:absolute;z-index:7;overflow:hidden;border-radius:8px;border:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center}
 .tv-pip-poster[hidden]{display:none}
 .tv-pip-poster img{width:100%;height:100%;object-fit:cover}
 .tv-pip-poster span{position:absolute;padding:6px 12px;border-radius:16px;background:rgba(0,0,0,.7);color:#fff;font-weight:700}
@@ -44,3 +44,4 @@ html{background:#0a1230}
 @keyframes jrOpGlow{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.1)}100%{opacity:.8;transform:scale(1)}}
 @keyframes jrOpName{0%,35%{opacity:0;letter-spacing:10px;filter:blur(6px)}70%{opacity:1;letter-spacing:2px;filter:blur(0)}100%{opacity:1}}
 .jr-opening.reduce .jr-op-logo,.jr-opening.reduce .jr-op-name,.jr-opening.reduce .jr-op-glow{animation:none;opacity:1}
+@media (max-width:480px){.tv-lubtn{padding:4px 7px;font-size:12px}.tv-brand b{font-size:15px}}

@@ -584,7 +584,9 @@
         img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
         img.setAttribute("aria-label", "Play preview");
         img.innerHTML = '<img alt=""><span>&#9654; Tap to play</span>';
-        slot.appendChild(img);
+        var root0 = $("#jrTv"); root0.appendChild(img);
+        var placeP = function () { var a = slot.getBoundingClientRect(), b = root0.getBoundingClientRect(); img.style.left = (a.left - b.left) + "px"; img.style.top = (a.top - b.top) + "px"; img.style.width = a.width + "px"; img.style.height = a.height + "px"; };
+        placeP(); setTimeout(placeP, 400);
         img.addEventListener("click", function () { img.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.playVideo(); } } catch (e) {} });
       }
       var it = c.items[0];
