@@ -176,7 +176,7 @@
     el.id = "jrTv";
     el.hidden = true;
     el.innerHTML =
-      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide">☰ Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
+      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><img class="tv-brand-logo" src="icons/heart-play.png" alt="JesusReels TV"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide" aria-label="Guide"><span aria-hidden="true">☰</span> Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">OFF AIR</div><div class="tv-off-h">Stay Tuned</div><p id="tvOffMsg"></p></div></div>' +
@@ -329,7 +329,7 @@
       var gen = TV.gen;
       TV.yt = new YT.Player("tvPlayer", {
         videoId: it.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-        playerVars: { cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin },
+        playerVars: { mute: TV.guide ? 1 : 0, cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin },
         events: {
           onReady: function (e) {
             if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
@@ -539,9 +539,21 @@
               : '<div class="tv-gpv-soon">Starts at ' + esc(fmtTime(p.start)) + '</div><div class="tv-gpv-acts"><button type="button" class="tv-gpv-btn" data-tv="od" data-ci="' + ci + '" data-pi="' + pi + '">▶ Watch now</button><button type="button" class="tv-gpv-btn soon" data-tv="remind" data-ci="' + ci + '" data-pi="' + pi + '">' + (isReminded(c.n, p.start) ? '🔔 Reminder set' : '🔔 Remind me') + '</button></div>') +
       '</div>';
   }
+  /* Build 1231h: single audio. Destroy the Watch-now player so its sound can never continue behind the Guide. */
+  function destroyTvPlayer() {
+    try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
+    try { if (TV.yt && TV.yt.destroy) TV.yt.destroy(); } catch (e) {}
+    TV.yt = null; TV.ready = false; TV.pending = null;
+    try { document.querySelectorAll("#jrTv .tv-screen iframe").forEach(function (f) { f.remove(); }); } catch (e) {}
+    var scr = $("#jrTv .tv-screen");
+    if (scr && !$("#tvPlayer")) { var d = document.createElement("div"); d.id = "tvPlayer"; var off = $("#tvOff"); if (off) scr.insertBefore(d, off); else scr.appendChild(d); }
+  }
   function openGuide(section) {
     ensureDom();
+    var fromWatch = TV.open && !TV.guide;
     TV.guide = true;
+    TV.guideMuted = true; TV.muted = true;   /* Build 1231h: the Guide preview is always muted until tapped */
+    if (fromWatch) { destroyTvPlayer(); try { playCurrent(); } catch (e) {} }
     var el = $("#jrTv");
     el.classList.add("guide-open");
     $("#tvGuide").hidden = false;
@@ -571,6 +583,7 @@
   }
   function syncSndChip() {
     var chip = $("#tvSndChip"); if (!chip) return;
+    if (!TV.guide) { placeSoundBtn(); return; }
     chip.hidden = !(TV.guide && TV.muted);
   }
   /* Build 1231g: on touch phones the Guide preview can stay black. Show the poster thumbnail with a tap-to-play hint until the preview reports PLAYING. */
@@ -587,7 +600,7 @@
         var root0 = $("#jrTv"); root0.appendChild(img);
         var placeP = function () { var a = slot.getBoundingClientRect(), b = root0.getBoundingClientRect(); img.style.left = (a.left - b.left) + "px"; img.style.top = (a.top - b.top) + "px"; img.style.width = a.width + "px"; img.style.height = a.height + "px"; };
         placeP(); setTimeout(placeP, 400);
-        img.addEventListener("click", function () { img.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.playVideo(); } } catch (e) {} });
+        img.addEventListener("click", function () { img.hidden = true; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {} syncSndChip(); });
       }
       var it = c.items[0];
       img.querySelector("img").src = "https://i.ytimg.com/vi/" + it.v + "/hqdefault.jpg";
@@ -614,6 +627,17 @@
     $("#jrTv").classList.remove("guide-open");
     var g = $("#tvGuide"); if (g) g.hidden = true;
     var set = $("#jrTv .tv-set"); if (set) { set.style.cssText = ""; }
+    var pp = $("#tvPipPoster"); if (pp) pp.hidden = true;   /* Build 1231h: poster never stays over the Watch-now screen */
+    placeSoundBtn();
+  }
+  /* Build 1231h: Tap for sound is a clear button directly under the player on the Watch-now screen. */
+  function placeSoundBtn() {
+    var chip = $("#tvSndChip"), set = $("#jrTv .tv-set"); if (!chip || !set) return;
+    if (TV.guide) return;
+    var f = set.querySelector(".tv-set-f");
+    if (f && chip.parentNode !== set) set.insertBefore(chip, f.nextSibling);
+    chip.classList.add("tv-snd-under");
+    chip.hidden = !TV.muted;
   }
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
@@ -652,7 +676,7 @@
     if (gp) highlight(ci, pi);
   }
   function tuneFromGuide(n) {
-    if (TV.guideMuted) { TV.guideMuted = false; TV.muted = false; }
+    TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {}
     TV.od = null;
     tune(/^\d+$/.test(String(n)) ? Number(n) : n, { banner: true });
     if (TV.guide) closeGuide();
@@ -768,7 +792,7 @@
     if (a === "pip") return goFullFromGuide(TV.ch);
     if (a === "snd") { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} syncSndChip(); return; }
     if (a === "gp" || a === "gch") return;   /* Build 1231e: grid taps handled on pointerup */
-    if (a === "watch") { var n = b.dataset.ch; if (TV.guideMuted) { TV.guideMuted = false; TV.muted = false; } TV.od = null; tune(/^\d+$/.test(n) ? Number(n) : n, { banner: true }); if (TV.guide) closeGuide(); return; }
+    if (a === "watch") { var n = b.dataset.ch; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {} TV.od = null; tune(/^\d+$/.test(n) ? Number(n) : n, { banner: true }); if (TV.guide) closeGuide(); return; }
     if (a === "od") return playOnDemand(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
@@ -857,8 +881,9 @@
     var el = $("#jrTv"); if (el) el.hidden = true;
     document.body.classList.remove("tv-open");
     releaseLock();
-    try { if (TV.yt && TV.ready) TV.yt.pauseVideo(); } catch (e) {}
-    TV.yt = null; TV.ready = false; TV.pending = null; TV.playing = false;
+    try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
+    destroyTvPlayer();
+    TV.playing = false;
     try { if (window.JRAudio && JRAudio.leaveTv) JRAudio.leaveTv(); } catch (e) {}   /* Build 1231e: destroy TV iframes, resume the same Reel */
     try {
       var u = new URL(location.href);
@@ -867,7 +892,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (!TV.open) return;
-    if (document.hidden) { try { if (TV.yt && TV.ready) TV.yt.pauseVideo(); } catch (e) {} releaseLock(); }
+    if (document.hidden) { try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {} if (TV.guide) { TV.guideMuted = true; TV.muted = true; } releaseLock(); }
     else { requestLock(); try { if (TV.yt && TV.ready && TV.yt.getPlayerState() !== 1 && !TV.userPaused) TV.yt.playVideo(); else if (!TV.yt) playCurrent(); } catch (er) { if (!TV.guide) playCurrent(); } }   /* Build 1231e: resume the same TV player, never start a second one */
   });
   document.addEventListener("click", function (e) {

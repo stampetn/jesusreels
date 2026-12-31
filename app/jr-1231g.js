@@ -63,7 +63,7 @@
       row.innerHTML = '<span class="tv-newweek-h">New this week</span>' + list.map(function (s) {
         return '<a class="tv-newweek-card" href="#series/' + encodeURIComponent(s.id) + '" aria-label="New this week: ' + String(s.title || "").replace(/[<>"&]/g, "") + '"><img loading="lazy" alt="" src="' + (s.poster || "") + '"><small>' + String(s.title || "").replace(/[<>&]/g, "") + "</small></a>";
       }).join("");
-      chs.parentNode.insertBefore(row, chs.nextSibling);
+      var ctrl = document.querySelector("#jrTv .tv-ctrl"); if (ctrl) ctrl.parentNode.insertBefore(row, ctrl.nextSibling); else chs.parentNode.insertBefore(row, chs.nextSibling);
     }).catch(function () {});
   }
 
@@ -88,6 +88,7 @@
   el.addEventListener("pointerdown", end);
   el.addEventListener("click", end);
   setTimeout(end, reduce ? 600 : 2000);
+  setTimeout(function () { try { el.remove(); } catch (e) {} }, 3000);   /* hard timeout: never leave the opening covering the app */
   /* Original warm worship pad: D add9 (D3 A3 D4 F#4 E5), soft attack, generated with Web Audio. Silent if autoplay is blocked. */
   if (!reduce) {
     try {
@@ -121,4 +122,26 @@
       }
     } catch (e) {}
   }
+})();
+
+/* Build 1231h: TV fallback. If TV never renders (script error, old WebView), show a channel list and Retry instead of a black screen. */
+(function () {
+  function check() {
+    try {
+      var tv = document.getElementById("jrTv");
+      var onTv = tv && !tv.hidden && getComputedStyle(tv).display !== "none";
+      var old = document.getElementById("tvFallback");
+      if (!onTv) { if (old) old.remove(); return; }
+      var has = tv.querySelector(".tv-ch, .tv-gch, .tv-grow, .tv-set");
+      if (has || old) return;
+      var box = document.createElement("div");
+      box.id = "tvFallback";
+      box.setAttribute("role", "alert");
+      box.style.cssText = "position:absolute;inset:0;z-index:90;background:#0a1230;color:#ffe9a8;padding:24px 16px;overflow:auto;text-align:center";
+      box.innerHTML = '<h2 style="color:#ffd45a">JesusReels TV</h2><p>TV could not load.</p><p><a href="/app/?tv=1" style="display:inline-block;padding:12px 22px;border-radius:22px;background:#f5c542;color:#1a1408;font-weight:800;text-decoration:none">Retry</a></p><p><a href="/app/?tab=series" style="color:#ffe9a8">Open Series</a></p>';
+      if (getComputedStyle(tv).position === "static") tv.style.position = "relative";
+      tv.appendChild(box);
+    } catch (e) {}
+  }
+  setTimeout(check, 6000); setInterval(check, 5000);
 })();
