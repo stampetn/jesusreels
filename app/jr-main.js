@@ -1695,7 +1695,7 @@
       var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id];
       var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
       var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Not interested"; dnb.parentNode.classList.toggle("ni", !dnc); }
-      var a = sl.querySelector('.rb[data-a="amen"] span'); if (a) a.textContent = amenLabel(v);
+      var a = sl.querySelector('.rb.amen span, .rb[data-a="amen"] span'); if (a) { var anR = amenTotal(v); a.textContent = anR ? fmtCount(anR) : "Amen"; }
       var h = sl.querySelector('.helped-btn'); if (h) { h.textContent = helpedLabelFor(v); }
     });
   }
@@ -3197,25 +3197,34 @@
   function helpedPendSave(q) { Object.keys(q).forEach(function (k) { if (!(q[k] > 0)) delete q[k]; }); LS.set(HELPED_PEND_KEY, Object.keys(q).length ? q : {}); }
   function helpedPendingFor(v) { var q = helpedPendLoad(), n = 0; aliasIds(v).forEach(function (k) { n += q[k] | 0; }); return n; }
   function helpedShown(v) {
-    var hOn = !!(S.helped && S.helped[v.id]), hn = sumOver(D.helped, v);
+    var hMine = helpedMine(v), hn = sumOver(D.helped, v);
     var pend = helpedPendingFor(v);
-    if (hn) return hn + pend;
-    if (pend) return pend + (hOn > pend ? hOn - pend : 0);   /* taps not yet saved on the server */
-    return hOn ? 1 : 0;   /* marked helped earlier, server count not loaded yet */
+    if (hn) return Math.max(hn + pend, hMine);
+    if (pend) return Math.max(pend, hMine);
+    return hMine;
   }
-  function helpedMine(v) { var n = (S.helped && v && S.helped[v.id]) ? (S.helped[v.id] === true ? 1 : (S.helped[v.id] | 0)) : 0; return Math.max(0, Math.min(100, n)); }
+  function helpedMine(v) { var n = (S.helped && v && S.helped[v.id]) ? (S.helped[v.id] === true ? 1 : (S.helped[v.id] | 0)) : 0; return Math.max(0, n); }
   function helpedLabelFor() { return "🙏 Amen"; }
   function paintHelped(id) {
-    document.querySelectorAll(".slide .helped-btn").forEach(function (btn) {
-      var sl = btn.closest(".slide"); if (!sl) return;
+    document.querySelectorAll(".slide").forEach(function (sl) {
       var v = PL.items[slideIndex(sl)]; if (!v || aliasIds(v).indexOf(id) < 0) return;
       var mine = helpedMine(v), on = mine > 0;
-      btn.classList.toggle("on", on);
-      btn.classList.toggle("full", mine >= 100);
-      btn.style.setProperty("--fill", mine + "%");
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.setAttribute("data-mine", String(mine));
-      btn.textContent = helpedLabelFor();
+      var btn = sl.querySelector(".helped-btn");
+      if (btn) {
+        btn.classList.toggle("on", on);
+        btn.classList.toggle("full", mine >= 100);
+        btn.style.setProperty("--fill", Math.min(100, mine) + "%");
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.setAttribute("data-mine", String(mine));
+        btn.textContent = helpedLabelFor();
+      }
+      var rbA = sl.querySelector(".rail .rb.amen");
+      if (rbA) {
+        rbA.classList.toggle("on", on);
+        var spA = rbA.querySelector("span");
+        if (spA) { var anA = amenTotal(v); spA.textContent = anA ? fmtCount(anA) : "Amen"; }
+        rbA.setAttribute("aria-pressed", on ? "true" : "false");
+      }
     });
   }
   function flushHelped(leaving) {
@@ -3223,7 +3232,7 @@
     if (helpedBusy) return;   /* an in-flight send still owns its taps; it reschedules the rest */
     var q = helpedPendLoad(), ids = Object.keys(q).filter(function (k) { return q[k] > 0; });
     if (!ids.length || !P) return;
-    var id = ids[0], n = Math.min(100, q[id] | 0), who = DID + ":" + P.id;
+    var id = ids[0], n = Math.min(500, q[id] | 0), who = DID + ":" + P.id;
     if (leaving) {
       /* take the taps out now so a reload cannot send them twice; put them back if the request fails while still alive */
       q[id] = (q[id] | 0) - n; helpedPendSave(q);
@@ -3274,18 +3283,16 @@
     S.helped = S.helped || {};
     var prev = helpedMine(v);
     var first = prev === 0;
-    var next = prev < 100 ? prev + 1 : 100;
-    if (prev < 100) {
-      S.helped[v.id] = next;
-      var pq = helpedPendLoad(); pq[v.id] = (pq[v.id] | 0) + 1; helpedPendSave(pq);
-      save();
-      clearTimeout(helpedT); helpedT = setTimeout(function () { flushHelped(false); }, 1200);
-    }
+    var next = prev + 1;
+    S.helped[v.id] = next;
+    var pq = helpedPendLoad(); pq[v.id] = (pq[v.id] | 0) + 1; helpedPendSave(pq);
+    save();
+    clearTimeout(helpedT); helpedT = setTimeout(function () { flushHelped(false); }, 1200);
     var btn = sl.querySelector(".helped-btn");
     if (btn) {
       btn.classList.add("on");
       btn.classList.toggle("full", next >= 100);
-      btn.style.setProperty("--fill", next + "%");
+      btn.style.setProperty("--fill", Math.min(100, next) + "%");
       btn.setAttribute("aria-pressed", "true");
       btn.setAttribute("data-mine", String(next));
       btn.textContent = helpedLabelFor();
@@ -3322,7 +3329,21 @@
     if (capT && !e.target.closest("button,a")) capT.classList.toggle("cap-open");   /* Build 1231f: collapsed caption expands on tap */
     var b = e.target.closest("[data-a],[data-vp],.vcard");
     if (!b) { var ajSl = e.target.closest(".slide.aj-top"); if (ajSl && e.target.closest(".vbox,.cap") && !e.target.closest("button,a") && ajEligible() && PL.items[slideIndex(ajSl)] && PL.items[slideIndex(ajSl)].ajTop) { ajStartGuide(ajSl); } }   /* Build 1224h: tapping the Accept Jesus Reel starts the guide */
-    if (!b) { if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); try { ajTapThrough(e.target.closest(".slide")); } catch (e5) {} return; }   /* Build 1224h: Tap to Play area on the Accept Jesus Reel also starts the guide */ if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); } return; }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
+    if (!b) {
+      if (e.target.closest && e.target.closest(".jr-swipe-band")) {
+        var nowT = Date.now(), slBand = e.target.closest(".slide");
+        if (slBand && slBand._lastAmenTap && (nowT - slBand._lastAmenTap) < 340) {
+          slBand._lastAmenTap = 0;
+          var vBand = PL.items[slideIndex(slBand)];
+          if (vBand) { recordTaste(vBand, 4); markReelKeep(vBand); scheduleTailAdapt(); helpedToggle(slBand); }
+          return;
+        }
+        if (slBand) slBand._lastAmenTap = nowT;
+      }
+      if (LP.state !== "off" && LP.btn && !PL.playing && e.target.closest(".vbox")) { lpTap(); try { ajTapThrough(e.target.closest(".slide")); } catch (e5) {} return; }   /* Build 1224h: Tap to Play area on the Accept Jesus Reel also starts the guide */
+      if (e.target.closest(".vbox,.cap")) { showCtl(); iosTapPlay(); }
+      return;
+    }   /* tap the video / caption = Tap to Play if stalled, else bring control bar back / iOS tap-to-sound */
     var sl = b.closest(".slide"); var v = sl && PL.items[slideIndex(sl)];
     if (b.classList.contains("vcard")) return openFromCard(b, true);
     if (b.dataset.a === "ecback") return closeSeries(false);

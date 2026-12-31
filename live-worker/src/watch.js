@@ -692,18 +692,17 @@ export class WatchHub {
       const had = prevMine > 0;
       const cur = got.get(ck) || { n: 0, ts: 0 };
       let helped = had;
-      const reqN = Math.max(0, Math.min(100, Number(b.n) | 0));
+      const reqN = Math.max(0, Math.min(500, Number(b.n) | 0));
       if (reqN > 0) {
-        const allow = Math.max(0, Math.min(reqN, 100 - prevMine));
-        const nextMine = Math.min(100, prevMine + allow);
-        if (allow > 0) {
-          cur.n = Math.min(1e7, (cur.n | 0) + allow);
-          cur.ts = now();
-          helped = true;
-          await st.put({ [uk]: nextMine, [ck]: cur });
-          if (!had) { try { await this.trBump({ [id]: [1, 0, 0] }); } catch {} }
-        }
-        return j({ ok: true, id, count: cur.n | 0, helped: nextMine > 0, mine: nextMine, added: allow, capped: nextMine >= 100 });
+        const allow = reqN;
+        const nextMine = prevMine + allow;
+        cur.n = Math.min(1e9, (cur.n | 0) + allow);
+        cur.ts = now();
+        helped = true;
+        await st.put({ [uk]: nextMine, [ck]: cur });
+        if (!had) { try { await this.trBump({ [id]: [1, 0, 0] }); } catch {} }
+        if (!b.qa) { try { const day = new Date().toISOString().slice(0, 10); await st.put("amen:day:" + day, ((await st.get("amen:day:" + day)) || 0) + allow); } catch {} }
+        return j({ ok: true, id, count: cur.n | 0, helped: nextMine > 0, mine: nextMine, added: allow, capped: false });
       }
       if (!had) {
         cur.n = Math.min(1e7, (cur.n | 0) + 1);
