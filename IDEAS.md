@@ -10,3 +10,6 @@ Marketing idea from the owner: position JesusReels as the way to fix your feed. 
 
 ## "New Christian" campaign (Dec 31, 2026)
 Owner idea: reach new believers. JesusReels helps new Christians stay focused and keeps the old feed from pulling them back. Possible pieces: "Just gave your life to Jesus? Start here" Shorts, a gentle new-believer starter path in the app (who Jesus is, prayer, Bible basics, testimonies), share text for churches to hand to new converts, and pairing with "Fix your algorithm". Logged only; build or post nothing until the owner asks.
+
+## Getting pastors to see JesusReels (Dec 31, 2026)
+Ideas: (1) feature their own church and sermons, then tell them "your sermon is on JesusReels TV" so they share it; (2) a simple jesusreels.com/pastors page with the "Fix your algorithm" message plus a QR code for the bulletin or screen; (3) Shorts with the hook, tagging featured pastors and creators; (4) start with churches the owner knows. Church outreach is on hold; logged only.
