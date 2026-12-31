@@ -322,7 +322,8 @@
       try {
         TV.yt.loadVideoById({ videoId: it.v, startSeconds: Math.max(0, Math.floor(start || 0)) });
         if (TV.muted) TV.yt.mute(); else TV.yt.unMute();
-        TV.yt.playVideo();
+        var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
+        if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); } else TV.yt.playVideo();   /* Build 1231i */
       } catch (e) {}
     };
     if (!TV.yt) {
@@ -339,13 +340,16 @@
             TV.ready = true;
             try {
               if (TV.muted) e.target.mute();
+              var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
+              if (posterUp) { e.target.mute(); }
               var p = TV.pending; TV.pending = null;
               if (p && p.it.v !== it.v) e.target.loadVideoById({ videoId: p.it.v, startSeconds: Math.floor(p.start || 0) });
-              e.target.playVideo();
+              if (posterUp) e.target.pauseVideo(); else e.target.playVideo();
             } catch (er) {}
           },
           onStateChange: function (e) {
             if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
+            if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231i: nothing plays audibly behind the poster */
             if (e.data === 1) { TV.playing = true; TV.errs = 0; requestLock(); $(".tv-play").textContent = "❚❚"; }
             if (e.data === 2) { TV.playing = false; $(".tv-play").textContent = "▶"; }
             if (e.data === 0) { if (TV.od) { endOnDemand(); return; } nextItem(); }
@@ -555,7 +559,8 @@
     ensureDom();
     var fromWatch = TV.open && !TV.guide;
     TV.guide = true;
-    TV.guideMuted = true; TV.muted = true;   /* Build 1231h: the Guide preview is always muted until tapped */
+    /* Build 1231i: before the first tap the preview is muted under the poster. After sound is unlocked, a channel change keeps sound; coming back from Watch stays muted. */
+    if (!TV.soundUnlocked || fromWatch) { TV.guideMuted = true; TV.muted = true; } else { TV.guideMuted = false; TV.muted = false; }
     if (fromWatch) { destroyTvPlayer(); try { playCurrent(); } catch (e) {} }
     var el = $("#jrTv");
     el.classList.add("guide-open");
@@ -590,30 +595,50 @@
     chip.hidden = !(TV.guide && TV.muted);
   }
   /* Build 1231g: on touch phones the Guide preview can stay black. Show the poster thumbnail with a tap-to-play hint until the preview reports PLAYING. */
+  /* Build 1231i: poster = thumbnail of the exact video the preview plays (current schedule slot / on-demand item). */
+  function posterItem(n) {
+    var c = chan(n); if (!c || !c.items || !c.items.length) return null;
+    if (TV.cur && TV.cur.item && String(TV.ch) === String(c.n)) return TV.cur.item;
+    try { var s = schedAt(c, nowSec()); if (s && s.item) return s.item; } catch (e) {}
+    return c.items[0];
+  }
+  function posterHold() {
+    /* under the poster the player is paused and muted: never audible behind it */
+    try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
+  }
   function mobilePoster(n) {
     try {
-
+      if (!TV.guide) return;
       var slot = $("#tvPipSlot"); if (!slot) return;
-      var c = chan(n); if (!c || !c.items || !c.items.length) return;
       var img = $("#tvPipPoster");
+      if (TV.soundUnlocked && !TV.guideMuted) { if (img) img.hidden = true; return; }   /* unlocked: preview plays right away with sound */
+      var it = posterItem(n); if (!it) return;
       if (!img) {
         img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
         img.setAttribute("aria-label", "Play preview");
         img.innerHTML = '<img alt=""><span>&#9654; Tap to play</span>';
         var root0 = $("#jrTv"); root0.appendChild(img);
-        var placeP = function () { var a = slot.getBoundingClientRect(), b = root0.getBoundingClientRect(); img.style.left = (a.left - b.left) + "px"; img.style.top = (a.top - b.top) + "px"; img.style.width = a.width + "px"; img.style.height = a.height + "px"; };
-        placeP(); setTimeout(placeP, 400);
-        img.addEventListener("click", function () { img.hidden = true; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {} syncSndChip(); });
+        img.addEventListener("click", function () {
+          img.hidden = true; TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false;
+          try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {}
+          syncSndChip();
+        });
       }
-      var it = c.items[0];
-      img.querySelector("img").src = "https://i.ytimg.com/vi/" + it.v + "/hqdefault.jpg";
+      var placeP = function () { var a = slot.getBoundingClientRect(), b = $("#jrTv").getBoundingClientRect(); img.style.left = (a.left - b.left) + "px"; img.style.top = (a.top - b.top) + "px"; img.style.width = a.width + "px"; img.style.height = a.height + "px"; };
+      var im = img.querySelector("img");
+      var src = "https://i.ytimg.com/vi/" + it.v + "/hqdefault.jpg";
+      if (im.getAttribute("src") !== src) im.src = src;
       img.hidden = false;
+      placeP(); setTimeout(placeP, 400);
+      TV.muted = true; TV.guideMuted = true;
+      posterHold();
       clearTimeout(mobilePoster.t);
-
     } catch (e) {}
   }
   function previewChannel(n) {
-    setTimeout(function () { mobilePoster(n); }, 50);
+    if (TV.soundUnlocked) { TV.guideMuted = false; TV.muted = false; }
+    setTimeout(function () { mobilePoster(n); if (TV.soundUnlocked && TV.guide) { try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {} } }, 50);
+    setTimeout(function () { mobilePoster(n); }, 900);
     TV.od = null;
     tune(/^[\d]+$/.test(String(n)) ? Number(n) : n, { keepGuide: true });
     TV.previewCh = String(n);
@@ -793,9 +818,9 @@
     if (a === "lineup") return openLineup();
     if (a === "guide") return TV.guide ? closeGuide() : openGuide();
     if (a === "pip") return goFullFromGuide(TV.ch);
-    if (a === "snd") { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} syncSndChip(); return; }
+    if (a === "snd") { TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; var ppu = $("#tvPipPoster"); if (ppu) ppu.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} syncSndChip(); return; }
     if (a === "gp" || a === "gch") return;   /* Build 1231e: grid taps handled on pointerup */
-    if (a === "watch") { var n = b.dataset.ch; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {} TV.od = null; tune(/^\d+$/.test(n) ? Number(n) : n, { banner: true }); if (TV.guide) closeGuide(); return; }
+    if (a === "watch") { var n = b.dataset.ch; TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {} TV.od = null; tune(/^\d+$/.test(n) ? Number(n) : n, { banner: true }); if (TV.guide) closeGuide(); return; }
     if (a === "od") return playOnDemand(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
