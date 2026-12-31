@@ -189,4 +189,4 @@ body.tv-open{overflow:hidden}
 #jrTv .tv-top{position:relative;z-index:10;background:#0d1730}
 #jrTv .tv-guide{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 8px 24px}
 #jrTv .tv-gwrap{flex:0 0 auto;min-height:340px;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
-#jrTv .tv-sndchip{position:static!important;align-self:flex-start;margin:4px 0 0!important;z-index:1!important}
+#jrTv .tv-sndchip,#tvSndChip{position:static!important;order:3!important;align-self:flex-start!important;margin:4px 0 0!important;z-index:1!important;top:auto!important;left:auto!important}

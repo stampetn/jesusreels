@@ -808,10 +808,11 @@
   function placePipTap() {
     var tap = $("#tvPipTap"), slot = $("#tvPipSlot"), root = $("#jrTv");
     if (tap && tap.parentElement !== root) { root.appendChild(tap); }
-    if (!tap || !slot || !root) return;
-    var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();   /* Build 1231f: tap layer lives inside the positioned Guide */
-    tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
-    tap.style.width = a.width + "px"; tap.style.height = a.height + "px";
+    if (tap && slot && root) {
+      var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
+      tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
+      tap.style.width = a.width + "px"; tap.style.height = a.height + "px";
+    }
     var chip = $("#tvSndChip");
     /* Build 1231i compliance: the chip never sits on the YouTube player. Guide: inside the info card, outside the preview. */
     if (chip && TV.guide) { var info = $("#tvGpvInfo"); if (info && info.parentNode && chip.previousSibling !== info) info.parentNode.insertBefore(chip, info.nextSibling);   /* sibling, so info re-renders never delete it */ chip.classList.remove("tv-snd-under"); chip.classList.add("tv-snd-info"); }
