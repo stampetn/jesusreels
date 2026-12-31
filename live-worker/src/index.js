@@ -55,7 +55,7 @@ import { handleSeriesApi, handleTrendsApi, runSeriesCron, seriesAdmin, churchSub
 import { refreshFilipinoPack, getFilipinoPack, refreshDialectPack } from "./filipino.js";   /* TA-69 */
 import { runIntelLearn } from "./intellearn.js";
 import { shareMeta } from "./sharemeta.js";   /* TA-89: real title/channel + upcoming-live state for shared ?v= links */   /* TA-85 */
-import { runPushSend } from "./pushsend.js";   /* TA-86 follow-up: push sender, off until VAPID secrets exist */
+import { runPushSend, runMomentAndSundayPush } from "./pushsend.js";   /* TA-86 follow-up: push sender, off until VAPID secrets exist */
 import { INTEL_LEARN_HTML } from "./pages/intel-learn.js";   /* TA-85: owner monitor page (data behind ADMIN_TOKEN) */
 const SERIES_CRON = "30 1,7,13,19 * * *";   /* must match wrangler.toml [triggers] */
 const PHASE2_ENABLED = true;    /* Phase 2 ON (Dec 16 2026): trusted-channel auto-ingest + faith-intent search */
@@ -315,6 +315,7 @@ export default {
       if (op === "push/vapid" && req.method === "GET") return json({ ok: true, publicKey: env.VAPID_PUBLIC_KEY || "" }, 200, h);
       if (op === "push/subscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/subscribe", b); return json(r.j, r.status, h); }
       if (op === "push/unsubscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/unsubscribe", b); return json(r.j, r.status, h); }
+      if (op === "push/run" && req.method === "POST") { const tok = req.headers.get("x-admin-token") || ""; if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return json({ ok: false, error: "unauthorized" }, 401, h); const b = await req.json().catch(() => ({})); const res = await runMomentAndSundayPush(env, { stub: watchStub(env), cron: b.cron || SERIES_CRON, forceKind: b.kind || "moment", liveChurches: b.liveChurches || null }); return json(res, 200, h); }
       /* TA-86 item 11 add-on: web push. Public VAPID key only; the private key (VAPID_PRIVATE_KEY) is never sent. Not configured -> ok:false, and the app never asks for notification permission. */
       if (op === "push/key" && req.method === "GET") return json(env.VAPID_PUBLIC_KEY ? { ok: true, key: env.VAPID_PUBLIC_KEY } : { ok: false, error: "push_not_configured" }, 200, h);
       if (op === "push/subscribe" && req.method === "POST") {
@@ -1181,7 +1182,7 @@ export default {
   /* Phase 2 cron: trusted-channel Shorts ingest. Rotates through the internal trusted list stored in the WatchHub DO. */
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runIntelLearn(env).catch(() => {}));   /* TA-85: self-learning Intel loop on both existing 6-hour crons (skips if run < 50 min ago) */
-    if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) ctx.waitUntil(runPushSend(env, { stub: watchStub(env) }).catch(() => {}));   /* TA-86: no-op unless both VAPID secrets exist */
+    if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) { ctx.waitUntil(runMomentAndSundayPush(env, { stub: watchStub(env), cron: event.cron }).catch(() => {})); ctx.waitUntil(runPushSend(env, { stub: watchStub(env) }).catch(() => {})); }   /* TA-86: no-op unless both VAPID secrets exist */
     if (event.cron === SERIES_CRON) { ctx.waitUntil(runSeriesCron(env, event).catch(() => {})); ctx.waitUntil(refreshFilipinoPack(env, {}).catch(() => {}).then(() => refreshDialectPack(env).catch(() => {}))); return; }   /* TA-69: Filipino pack refresh */   /* own cron: own subrequest budget */
     if (!PHASE2_ENABLED) return;
     ctx.waitUntil(runIngest(env, {}).catch(() => {}));

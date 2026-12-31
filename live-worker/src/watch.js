@@ -1021,24 +1021,28 @@ export class WatchHub {
       return j({ ok: true });
     }
     if (op === "push/list-due") {
-      const utcH = new Date().getUTCHours();
-      const utcDay = new Date().getUTCDay();
+      const kind = b.kind === "sunday" ? "sunday" : "moment";
+      const day = str(b.day || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10), 16);
       const due = [];
       for (const [k, rec] of await st.list({ prefix: "ps:", limit: 500 })) {
-        if (!rec || !rec.sub) continue;
-        const localH = ((utcH + Math.round((rec.tzOffsetMin || 480) / 60)) % 24 + 24) % 24;
-        const localDay = new Date(Date.now() + (rec.tzOffsetMin || 480) * 60000).toISOString().slice(0, 10);
-        if (rec.dailyMoment && localH === 8 && rec.lastDay !== localDay) {
-          due.push({ key: k, sub: rec.sub, kind: "moment", day: localDay });
-          rec.lastDay = localDay;
-          await st.put(k, rec);
-        } else if (rec.sundayLive && utcDay === 0 && b.liveNow && rec.lastSun !== localDay) {
-          due.push({ key: k, sub: rec.sub, kind: "sunday", day: localDay });
-          rec.lastSun = localDay;
-          await st.put(k, rec);
+        if (!rec || !rec.sub || !rec.sub.endpoint) continue;
+        if (kind === "moment" && rec.dailyMoment !== false && rec.lastDay !== day) due.push({ key: k, sub: rec.sub });
+        else if (kind === "sunday" && rec.sundayLive !== false && rec.lastSun !== day) due.push({ key: k, sub: rec.sub });
+      }
+      return j({ ok: true, count: due.length, due: due.slice(0, 200) });
+    }
+    if (op === "push/mark-sent") {
+      const ep = str(b.endpoint || "", 240);
+      const day = str(b.day || "", 16);
+      if (ep && day) {
+        const rec = await st.get("ps:" + ep);
+        if (rec) {
+          if (b.kind === "sunday") rec.lastSun = day;
+          else rec.lastDay = day;
+          await st.put("ps:" + ep, rec);
         }
       }
-      return j({ ok: true, count: due.length, due: due.slice(0, 100) });
+      return j({ ok: true });
     }
     if (op === "stats/today") {
       const day = new Date().toISOString().slice(0, 10);

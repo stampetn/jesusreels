@@ -122,3 +122,91 @@ export async function runPushSend(env, opts = {}) {
   if (sent) await call("/push/state", { set: { lastSentAt: now, lastKind: msg.kind } });
   return { sent, gone, failed, kind: msg.kind };
 }
+
+/* Build 1231s-push: Daily Moment (01:30 UTC / 9:30 AM PHT on 30 1,7,13,19 * * *) + Sunday verified-live push (deduped, batched, 404/410 cleanup) */
+export async function runMomentAndSundayPush(env, opts = {}) {
+  if (!pushConfigured(env)) return { ok: false, skipped: "not_configured" };
+  const stub = opts.stub;
+  if (!stub) return { ok: false, skipped: "no_store" };
+  const now = opts.now || Date.now();
+  const d = new Date(now);
+  const utcH = d.getUTCHours();
+  const utcDay = d.getUTCDay();
+  const manilaDay = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
+  const call = async (path, body) => {
+    const r = await stub.fetch("https://do" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    return r.json();
+  };
+
+  const results = { ok: true, manilaDay, moment: null, sunday: null };
+
+  async function sendBatch(subs, kind, payload) {
+    let sent = 0, gone = 0, failed = 0;
+    const CHUNK = 8;
+    for (let i = 0; i < subs.length; i += CHUNK) {
+      const batch = subs.slice(i, i + CHUNK);
+      await Promise.all(batch.map(async (rec) => {
+        try {
+          const code = await sendOne(rec.sub, payload, env, opts.fetchFn || fetch);
+          if (code >= 200 && code < 300) {
+            sent++;
+            await call("/push/mark-sent", { endpoint: rec.sub.endpoint, kind, day: manilaDay });
+          } else if (code === 404 || code === 410) {
+            gone++;
+            await call("/push/unsubscribe", { endpoint: rec.sub.endpoint });
+          } else {
+            failed++;
+          }
+        } catch {
+          failed++;
+        }
+      }));
+    }
+    return { checked: subs.length, sent, gone, failed };
+  }
+
+  // 1. Daily Moment push at 01:30 UTC (9:30 AM PHT) on the 30 1,7,13,19 * * * run (or when forced in admin test)
+  const isMomentRun = opts.forceKind === "moment" || (opts.cron === "30 1,7,13,19 * * *" && utcH === 1);
+  if (isMomentRun) {
+    const due = ((await call("/push/list-due", { kind: "moment", day: manilaDay })).due || []);
+    if (due.length) {
+      results.moment = await sendBatch(due, "moment", {
+        title: "✝ A Moment with Jesus",
+        body: "Today's verse and quiet reflection are ready on JesusReels.",
+        url: "/app/?moment=" + manilaDay,
+      });
+    } else {
+      results.moment = { checked: 0, sent: 0, gone: 0, failed: 0 };
+    }
+  }
+
+  // 2. Sunday "Church is live" push (deduped 1/subscriber/Sunday, ONLY when verified churches are live)
+  const isSundayRun = opts.forceKind === "sunday" || utcDay === 0;
+  if (isSundayRun) {
+    let liveChurches = opts.liveChurches || null;
+    if (!liveChurches) {
+      try {
+        const lr = await call("/live-featured", {});
+        liveChurches = Array.isArray(lr && lr.featured) ? lr.featured : (Array.isArray(lr && lr.live) ? lr.live : []);
+      } catch { liveChurches = []; }
+    }
+    if (liveChurches && liveChurches.length) {
+      const due = ((await call("/push/list-due", { kind: "sunday", day: manilaDay })).due || []);
+      const first = liveChurches[0];
+      const name = (first && (first.a || first.channel || first.t)) || "A verified church";
+      if (due.length) {
+        results.sunday = await sendBatch(due, "sunday", {
+          title: "⛪ Church is live on JesusReels",
+          body: name + " is live right now. Join in.",
+          url: "/app/#tv",
+        });
+      } else {
+        results.sunday = { checked: 0, sent: 0, gone: 0, failed: 0, liveCount: liveChurches.length };
+      }
+    } else {
+      results.sunday = { skipped: "no_verified_live_churches" };
+    }
+  }
+
+  return results;
+}
