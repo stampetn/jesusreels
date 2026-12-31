@@ -22,3 +22,10 @@ Sign-language videos were removed from CH 13, where they did not fit. A separate
 
 ## Other video platforms (Dec 31, 2026)
 - Bring in more non-YouTube sources so JesusReels depends less on YouTube: Vimeo (many church/film ministries), Dailymotion, Rumble, ministry-hosted streams; TikTok only for official accounts. The player already has some Vimeo/Dailymotion/Rumble/TikTok support. Respect each platform embed terms; official/owner accounts only; English default rules apply.
+
+## From AI review (Dec 31, 2026)
+- Scripture connection: a short, accurate verse under a program/episode (e.g. forgiveness testimony -> Ephesians 4:32).
+- Family-friendly filter (optional, clear standards).
+- Church discovery: verified churches, their live services and replay Series; later churches manage their own profiles.
+- "A Moment with Jesus": optional daily featured Scripture, song or testimony.
+- Meaningful-metrics dashboard: doorway conversions, episode completions, worship starts, Live Church attendance, saves, return visits, broken playback.
