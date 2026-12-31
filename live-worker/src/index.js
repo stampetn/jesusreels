@@ -310,12 +310,11 @@ export default {
 
     /* ---------- Watch (curated feed + community submissions) ---------- */
     if (path.startsWith("/watch/api/")) {
-        /* Build 1231s push routes */
-        if (path === "/watch/api/push/vapid" && req.method === "GET") return json({ ok: true, publicKey: env.VAPID_PUBLIC_KEY || "" }, 200, h);
-        if (path === "/watch/api/push/subscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/subscribe", b); return json(r.j, r.status, h); }
-        if (path === "/watch/api/push/unsubscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/unsubscribe", b); return json(r.j, r.status, h); }
       const h = cors(req, env); if (!originOk(req, env)) return json({ error: "origin" }, 403, h);
       const op = path.slice("/watch/api/".length);
+      if (op === "push/vapid" && req.method === "GET") return json({ ok: true, publicKey: env.VAPID_PUBLIC_KEY || "" }, 200, h);
+      if (op === "push/subscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/subscribe", b); return json(r.j, r.status, h); }
+      if (op === "push/unsubscribe" && req.method === "POST") { const b = await req.json().catch(() => ({})); const r = await call(watchStub(env), "/push/unsubscribe", b); return json(r.j, r.status, h); }
       /* TA-86 item 11 add-on: web push. Public VAPID key only; the private key (VAPID_PRIVATE_KEY) is never sent. Not configured -> ok:false, and the app never asks for notification permission. */
       if (op === "push/key" && req.method === "GET") return json(env.VAPID_PUBLIC_KEY ? { ok: true, key: env.VAPID_PUBLIC_KEY } : { ok: false, error: "push_not_configured" }, 200, h);
       if (op === "push/subscribe" && req.method === "POST") {
