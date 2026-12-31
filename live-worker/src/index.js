@@ -187,6 +187,7 @@ export default {
       return new Response(null, { status: 302, headers: { Location: "/app/?" + q.toString(), "Cache-Control": "no-store", Vary: "User-Agent" } });
     }
     if (path === "/invite") return Response.redirect(url.origin + "/", 302);
+    if (path === "/live") return new Response(null, { status: 302, headers: { Location: "/app/?tab=live", "Cache-Control": "no-store" } });   /* Build 1231e: old /live links open TV CH 1 Live Church */
     if (path === "/privacy") return html(PRIVACY_HTML);
     /* Test-build hosting: the APK + version.json live in Workers static assets under /_dl/ (see scripts/ship-test.sh); /app/ is the web preview (assets). Always the latest build. */
     if (path === "/get/get.js") return new Response(GET_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });   /* Build 1225g */
@@ -407,7 +408,7 @@ export default {
         return json(data.j || { ok: true, suggestions: [] }, 200, h);
       }
       /* Build 9: a client that could not play a Facebook/TikTok embed reports it; the item is hidden so it is not served again. Per-IP limited. */
-      if (op === "video" && req.method === "GET") { const r = await call(watchStub(env), "/video", { id: String(url.searchParams.get("id") || "").slice(0, 40) }); return json(r.j, r.status, h); }
+      if (op === "video" && req.method === "GET") { const r = await call(watchStub(env), "/video", { id: String(url.searchParams.get("id") || "").slice(0, 40) }); if (r.status === 404) return json({ ok: false, video: null }, 200, h);   /* Build 1231e: unknown ids are a normal "not found", not a console 404 */ return json(r.j, r.status, h); }
       if (op === "unplayable" && req.method === "POST") {
         const ip = req.headers.get("CF-Connecting-IP") || "0";
         if (tooFast("up|" + ip, 20, 3600000)) return json({ ok: false, error: "slow_down" }, 429, h);
@@ -1022,8 +1023,38 @@ export default {
       for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
       /* Play build 1.0.17: let the installed Android app (origin https://localhost) fetch live /app/* files for silent web updates. */
       { const o = req.headers.get("Origin"); if (o === "https://localhost" || o === "capacitor://localhost") h.set("Access-Control-Allow-Origin", o); h.append("Vary", "Origin"); }
+      /* Build 1231e: default Open Graph / Twitter tags for /app/ and TV links (?tv=1, ?tv=1&ch=N, ?tab=live) */
+      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && !url.searchParams.has("v")) {
+        const escD = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const isTv = url.searchParams.get("tv") === "1" || url.searchParams.get("tab") === "live";
+        const chN = url.searchParams.get("ch");
+        let dTitle = isTv ? "JesusReels TV · Free Christian TV" : "JesusReels · Free Christian videos, worship and Bible stories";
+        let dDesc = isTv ? "Watch free Christian TV channels: worship, sermons, Bible stories, movies, kids and Homeschool." : "Free short Christian videos, church series, worship music and Bible stories for the whole family.";
+        let dUrl = "https://jesusreels.com/app/";
+        if (isTv) {
+          dUrl = "https://jesusreels.com/app/?tv=1";
+          if (chN && /^[A-Za-z0-9]{1,4}$/.test(chN)) {
+            dUrl += "&ch=" + encodeURIComponent(chN);
+            try {
+              const tj = await env.ASSETS.fetch(new Request("https://jr-internal.assets/app/tv-channels.json"));
+              const td = tj.ok ? await tj.json() : null;
+              const ch = td && (td.channels || []).find((c) => String(c.n) === String(chN));
+              if (ch) { dTitle = "CH " + ch.n + " · " + ch.name + " · JesusReels TV"; dDesc = "Watch " + ch.name + " on JesusReels TV — free Christian TV."; }
+            } catch {}
+          }
+        }
+        const dImg = "https://jesusreels.com/app/icons/icon-512.png";
+        const dTags = '<meta property="og:site_name" content="JesusReels"><meta property="og:type" content="website">' +
+          '<meta property="og:title" content="' + escD(dTitle) + '"><meta property="og:description" content="' + escD(dDesc) + '">' +
+          '<meta property="og:image" content="' + dImg + '"><meta property="og:url" content="' + escD(dUrl) + '">' +
+          '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + escD(dTitle) + '">' +
+          '<meta name="twitter:description" content="' + escD(dDesc) + '"><meta name="twitter:image" content="' + dImg + '">';
+        const bHtml = (await r.text()).replace("</head>", dTags + "</head>");
+        h.delete("Content-Length");
+        return new Response(req.method === "HEAD" ? null : bHtml, { status: r.status, statusText: r.statusText, headers: h });
+      }
       /* TA-62 (?v=1218s): Dynamic Open Graph preview tags for shared /app/?v=<id> links (Messenger, WhatsApp, iMessage, SMS, X) */
-      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v")) {
+      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v") && url.hostname !== "jr-internal.assets") {   /* Build 1231e: the front worker adds the video OG tags for jesusreels.com; skip here to avoid duplicates */
         const rawV = String(url.searchParams.get("v") || "").trim();
         const vm = rawV.match(/^(?:(?:replay|live|yt|ms|vid|clip):)?([A-Za-z0-9_-]{11})$/i) || rawV.match(/:([A-Za-z0-9_-]{11})$/);
         const vid = vm ? vm[1] : null;
@@ -1054,7 +1085,7 @@ export default {
           } catch {}
           const escOg = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
           const ogImg = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
-          const ogUrl = url.origin + "/app/?v=" + encodeURIComponent(vid);
+          const ogUrl = "https://jesusreels.com/app/?v=" + encodeURIComponent(vid);   /* Build 1231e: never leak the internal asset host */
           const ogTags =
             '<meta property="og:site_name" content="JesusReels">' +
             '<meta property="og:type" content="video.other">' +

@@ -4,7 +4,7 @@
  * Live data from /watch/api/* (absolute https://jr.vumda.workers.dev inside the Android app, origin https://localhost). */
 (function () {
   "use strict";
-  var VERSION = "main-v4", BUILD = "1231d", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var VERSION = "main-v4", BUILD = "1231e", API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
   var $ = function (s) { return document.querySelector(s); };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -95,7 +95,7 @@
   function thumbOf(v) {
     var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
     if (!id) return String(v || "");
-    return "https://i.ytimg.com/vi/" + id + "/" + (isDataSaver() ? "mqdefault.jpg" : "maxresdefault.jpg");
+    return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";   /* Build 1231e: mqdefault is 16:9 and always exists; maxresdefault 404s on many videos */
   }
   function thumbFb(v) {
     var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
@@ -1840,6 +1840,7 @@
     PL.t0 = 0;
   }
   function activate(i) {
+    if (PL.tvHold) return;   /* Build 1231e: the feed never advances while TV is open */
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
     leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
@@ -1915,6 +1916,7 @@
   }
   function cueNext() {
     try {
+      if (PL.tvHold) return;   /* Build 1231e: no Reels preload while TV is open */
       if (!cueHost || PL.ctx || PL.pip || !PL.playing || document.hidden) return;
       if (!(window.YT && YT.Player)) return;
       var v = cueTarget(); if (!v) return;
@@ -1946,6 +1948,7 @@
     } catch (e) {}
   }
   function promoteCue(v) {
+    if (PL.tvHold) return false;
     if (!v || !CUE.yt || !CUE.ready || !cueHost || PL.ctx || PL.pip) return false;
     if (CUE.v !== v.v || (CUE.start | 0) !== ((v.start || 0) | 0)) return false;
     var oldYt = PL.yt, oldHost = host, newHost = CUE.host;
@@ -2024,7 +2027,7 @@
           PL.ready = true; PL.loadAt = Date.now(); PL.kick = 0; PL.iosKick = 0;
           PL.iframe = e.target.getIframe && e.target.getIframe();
           prepIframe(PL.iframe);
-          if (PL.on < 0 || !PL.cur) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} return; }   /* TA-54 */
+          if (PL.on < 0 || !PL.cur || PL.tvHold) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} return; }   /* TA-54; Build 1231e: TV open */
           if (lightStart() && e.target.setPlaybackQuality) { try { e.target.setPlaybackQuality("small"); } catch (er) {} }
           if (PL.cur.v !== v.v || (PL.cur.start | 0) !== (v.start | 0)) loadInto(PL.cur);
           else { try { var rSt = e.target.getPlayerState ? e.target.getPlayerState() : -1; e.target.mute(); if (rSt !== 1 && rSt !== 3) e.target.playVideo(); } catch (er) {} }   /* TA-54: start muted; onState PLAYING unmutes */
@@ -2055,6 +2058,7 @@
     var vid = curVid(); if (vid && vid !== PL.cur.v) return;   /* a late event from the previous video */
     var box = boxOf(PL.on);
     lpState(d);
+    if (d === 1 && PL.tvHold) { try { PL.yt.mute(); PL.yt.pauseVideo(); } catch (er) {} return; }   /* Build 1231e */
     if (d === 1) {
       if (box) box.classList.add("playing");
       revealHostNow();   /* Build 1224i: show the player immediately once it is playing (no hold) */
@@ -2168,7 +2172,8 @@
   }
   PL.webUnlocked = false;
   function playerMuted() { try { return !!(PL.ready && PL.yt && PL.yt.isMuted && PL.yt.isMuted()); } catch (e) { return false; } }
-  function gestureUnmute() {   /* Build 1225f: a real tap/swipe turns sound on: unMute + full volume, keep playing, hide the pill */
+  function gestureUnmute() { if (PL.tvHold) return;   /* Build 1231e */
+    /* Build 1225f: a real tap/swipe turns sound on: unMute + full volume, keep playing, hide the pill */
     if (PL.userMuted || !PL.ready || PL.on < 0) return;
     var wasMuted = !PL.sound || playerMuted();
     if (!wasMuted) return;
@@ -2183,6 +2188,7 @@
     syncSoundPill(); setTimeout(syncSoundPill, 300); setTimeout(syncSoundPill, 900);
   }
   function unlockSound(ev) {   /* the first real tap/swipe anywhere unlocks sound for the whole session (same player = stays unlocked) */
+    if (PL.tvHold) return;   /* Build 1231e: taps inside TV never restart or unmute the Reel behind it */
     if (!PL.ready || PL.on < 0) return;
     if (ev && ev.target && ev.target.closest && ev.target.closest('[data-a="snd"]')) return;   /* the Sound button decides for itself */
     if (PL.userMuted) return;   /* TA-74b: only a mute tapped in THIS session keeps sound off */
@@ -2194,6 +2200,7 @@
   /* one 250 ms tick for the whole session: control bar time/progress, part end, sound-refused fallback, and safe stall recovery */
   setInterval(function () {
     if (!PL.ready && PL.yt && PL.on >= 0 && PL.cur && (PL.rebuilds || 0) < 2 && Date.now() - (PL.readyWaitAt || 0) > 8500) { recreatePlayer(); return; }
+    if (PL.tvHold) { try { if (PL.ready && PL.yt && PL.yt.getPlayerState() === 1) PL.yt.pauseVideo(); } catch (eH) {} return; }   /* Build 1231e */
     if (!PL.ready || PL.on < 0 || !PL.cur) return; var v = PL.cur, t = 0, st = -1;
     try { t = PL.yt.getCurrentTime() || 0; st = PL.yt.getPlayerState(); } catch (e) { return; }
     var buffering = st === 3;
@@ -2274,6 +2281,7 @@
     setTimeout(poll, 250);
   }
   function reelAdvance(i) {
+    if (PL.tvHold) return;
     if (PL.ctx || PL.active !== i) return;
     var n = reelNextIndex(i);
     var step = function () {
@@ -2304,6 +2312,7 @@
     if (u && u.classList.contains("reel-next")) { u.classList.add("hidden"); u.classList.remove("reel-next"); }
   }
   function showReelNext(i) {
+    if (PL.tvHold) return;
     var u = $("#upNext"); if (!u) { reelAdvance(i); return; }
     hideUpNext();
     u.classList.add("reel-next");
@@ -2316,6 +2325,7 @@
     if (n >= PL.items.length - 2) { try { if (!((P && P.kids) || isTeen())) maybeFetchMoreReels(); } catch (e) {} }
   }
   function showUpNext(n) {
+    if (PL.tvHold) return;
     var it = PL.items[n], u = $("#upNext");
     u.innerHTML = "<span>Up Next · Part " + it.n + '</span><button data-u="skip" type="button">Skip ›</button><button data-u="replay" type="button">↺ Replay</button><i class="bar"></i>';
     u.classList.remove("hidden");
@@ -2426,7 +2436,7 @@
   var SND_SVG_ON = '<svg class="rb-snd-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.2h3.4L12 5.4v13.2L7.4 14.8H4z"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>', SND_SVG_OFF = '<svg class="rb-snd-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.2h3.4L12 5.4v13.2L7.4 14.8H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function setSound(on, quiet) { PL.sound = on; feedEl.querySelectorAll(".rb.snd i").forEach(function (i) { i.innerHTML = on ? SND_SVG_ON : SND_SVG_OFF; }); syncSoundPill(); if (!quiet) toast(on ? "Sound on" : "Muted"); }
   document.addEventListener("visibilitychange", function () {   /* never play with the screen off / app hidden */
-    try { if (document.hidden) { if (window.JRPip && JRPip.on) return; if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && $("#reader").classList.contains("hidden")) PL.yt.playVideo(); } catch (e) {}
+    try { if (document.hidden) { if (window.JRPip && JRPip.on) return; if (PL.ready && PL.on >= 0) PL.yt.pauseVideo(); } else if (!PL.tvHold && !document.body.classList.contains("tv-open") && PL.ready && PL.on >= 0 && (curTab === "reels" || PL.pip) && !PL.userPaused && $("#reader").classList.contains("hidden")) PL.yt.playVideo();   /* Build 1231e: never restart the Reel behind TV */ } catch (e) {}
   });
 
   /* ---------- gold control bar: ↺10 · play/pause · ↻10 · scrub · time · full screen · PiP (auto-hides after 3 s while playing) ---------- */
@@ -3264,6 +3274,7 @@
   window.addEventListener("popstate", function () {
     if (document.body.classList.contains("kids-lock")) { try { history.pushState({ jrkl: 1 }, ""); } catch (e) {} return; }   /* TA-86 item 7: Kids lock blocks leaving the app */
     if (popSkip) { popSkip--; return; }
+    if (window.JRTV && JRTV.isOpen && JRTV.isOpen()) { JRTV.close(true); return; }   /* Build 1231e: Back from TV closes TV */
     if (readerOpen()) return rdBack(true);
     if (PL.fs) return fsExit(true);
     if (!$("#modal").classList.contains("hidden")) return closeModal();
@@ -3692,7 +3703,6 @@
     var out = LANES_ADULT.filter(function (l) { return l[0] !== "foryou"; }).map(function (l) { return { lane: l[0], label: l[1] }; });
     out.splice(1, 0, { gi: true, label: "💛 Get Involved" });
     out.push({ browse: true, label: "▦ Browse" });
-    out.push({ tv: true, label: "📺 TV" });
     out.push({ tv: "homeschool", label: "🏫 Homeschool" });
     return out;
   }
@@ -3723,7 +3733,7 @@
     if (t.closest("[data-morelanes]")) { moreSheetOpen(); return; }
     if (t.closest("[data-langen]")) { langChoose("en"); return; }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { langSheetClose(); moreSheetClose(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { langSheetClose(); moreSheetClose(); var md = $("#modal"); if (md && !md.classList.contains("hidden")) closeModal();   /* Build 1231e: Escape closes Share and More popups */ } });
   function jrPickLane(lane) {
     S.lane = lane; if (lane !== "foryou" && lane !== AJ_LANE) trainLanes([lane], 2); if (lane === AJ_LANE) AJ.on = true; save();
     renderLanes(); var b = $('.lane[data-lane="' + lane + '"]'); if (top10Adult()) { var Lf=$("#lanes"); if (Lf.scrollWidth <= Lf.clientWidth + 2) Lf.scrollLeft = 0; } else if (b) try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {}
@@ -3788,6 +3798,13 @@
   var curTab = "reels", prevTab = "reels";
   function switchTab(t, silent) {
     if (t === "live" && P && P.kids) t = "reels";
+    /* Build 1231e: the TV tab shows JesusReels TV as its own tab screen */
+    if (t === "tv") {
+      if (curTab !== "tv" && curTab !== "live" && window.JRTV && JRTV.setTabBack) JRTV.setTabBack(curTab);
+      try { if (window.JRTV) JRTV.open({ tab: true }); } catch (e) {}
+    } else if (window.JRTV && JRTV.isOpen && JRTV.isOpen() && JRTV.isTab && JRTV.isTab()) {
+      try { JRTV.close("tab"); } catch (e) {}
+    }
     var wasPip = PL.pip;
     if (t === "reels" && PL.pip) pipEnd(false);
     if (t !== "search") prevTab = t;
@@ -5127,6 +5144,8 @@
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
+    /* Build 1231e: old Live deep links (?tab=live, /live) open TV on CH 1 Live Church after the profile is picked */
+    try { var lq = new URLSearchParams(location.search); if (lq.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) setTimeout(function () { switchTab("tv"); try { if (window.JRTV) JRTV.open({ tab: true, channel: 1 }); } catch (eT) {} }, 0); } catch (eL) {}
     var needFull = !!(DL && DL.sid);
     var ready = needFull ? ensureSecondaryData() : (P.kids ? ensureKidsFast() : (isTeen() ? ensureTeenFast() : fastFeedP));
     intelSend("visit");
@@ -5830,6 +5849,8 @@
     return true;
   }
   window.Watch = window.Watch || {}; window.Watch.volumeUp = volumeUp;
+  window.JRSwitchTab = function (t) { switchTab(t); };
+  window.JRShowLiveList = function () { switchTab("live"); };
   window.JRAudio = window.JRAudio || {}; window.JRAudio.volumeUp = volumeUp;
 
   /* expose a tiny test hook (read-only state) */
@@ -7516,6 +7537,67 @@
     document.addEventListener("pointercancel", function (e) { if (e.pointerId === HS.id) HS.el = null; }, { passive: true, capture: true });
     document.addEventListener("dragstart", function (e) { if (heroOf(e.target)) e.preventDefault(); }, true);
   })();
+
+  /* ---------- Build 1231e: TV takes over audio; Reels pause and stay put until TV closes ---------- */
+  PL.tvHold = false;
+  function tvSuspendReels() {
+    if (PL.tvHold) return;
+    var snap = { active: PL.active, on: PL.on, tab: curTab, t: 0, playing: false, sound: PL.sound, userPaused: !!PL.userPaused };
+    try { if (PL.ready && PL.yt && PL.on >= 0) { snap.t = PL.yt.getCurrentTime() || 0; var ps = PL.yt.getPlayerState(); snap.playing = ps === 1 || ps === 3; } } catch (e) {}
+    PL.tvSnap = snap;
+    PL.tvHold = true;
+    try { saveCurPos(true); } catch (e) {}
+    try { hideUpNext(); } catch (e) {}
+    try { clearTimeout(FAILSKIP.t); FAILSKIP.t = 0; } catch (e) {}
+    PL.sndTok = (PL.sndTok || 0) + 1;
+    try { if (PL.yt && PL.ready) PL.yt.pauseVideo(); } catch (e) {}
+    try { if (CUE.yt && CUE.ready) { CUE.yt.mute(); CUE.yt.pauseVideo(); } } catch (e) {}
+    /* Build 1231e: unmount the Reels iframes while TV is open (no hidden players left behind) */
+    try { if (snap.t > 0 && PL.cur) savePos(PL.cur, snap.t, 0, true); } catch (e) {}
+    try { if (PL.yt && PL.yt.destroy) PL.yt.destroy(); } catch (e) {}
+    try { if (CUE.yt && CUE.yt.destroy) CUE.yt.destroy(); } catch (e) {}
+    PL.yt = null; PL.ready = false; PL.iframe = null;
+    CUE.yt = null; CUE.ready = false; CUE.v = ""; CUE.start = 0; CUE.building = false;
+    try { ["ytHost", "ytCueHost"].forEach(function (hid) { var h = document.getElementById(hid); if (!h) return; h.querySelectorAll("iframe").forEach(function (f) { f.remove(); }); h.classList.remove("on"); var sid = hid === "ytHost" ? "ytOne" : "ytCue"; if (!document.getElementById(sid)) { var d = document.createElement("div"); d.id = sid; h.appendChild(d); } }); } catch (e) {}
+    PL.tvUnloaded = true;
+  }
+  function tvApplyResume(snap) {
+    try {
+      if (!PL.ready || !PL.yt || PL.tvHold) return;
+      if (snap.t > 0) { var now = 0; try { now = PL.yt.getCurrentTime() || 0; } catch (e) {} if (Math.abs(now - snap.t) > 1.5) PL.yt.seekTo(snap.t, true); }
+      if (PL.sound && !PL.userMuted) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute();
+      if (snap.playing && !snap.userPaused) { PL.userPaused = false; PL.yt.playVideo(); }
+      setTimeout(function () { try { if (PL.tvHold || !PL.ready) return; if (PL.sound && !PL.userMuted) { PL.yt.unMute(); PL.yt.setVolume(100); } else PL.yt.mute(); } catch (e) {} syncSoundPill(); }, 500);
+    } catch (e) {}
+  }
+  function tvResumeReels() {
+    if (!PL.tvHold) return;
+    PL.tvHold = false;
+    var snap = PL.tvSnap; PL.tvSnap = null;
+    if (!snap || snap.on < 0 || PL.on < 0 || !PL.cur) { PL.tvUnloaded = false; return; }
+    if (document.hidden) { PL.tvResumePending = true; return; }
+    if (!(curTab === "reels" || PL.pip)) { PL.tvUnloaded = false; return; }
+    try {
+      if (!PL.ready || !PL.yt) {
+        if (PL.tvUnloaded) {
+          PL.tvUnloaded = false;
+          PL.tvResumeSnap = snap;
+          recreatePlayer();
+          var tries = 0;
+          var waitReady = function () {
+            if (PL.tvHold) return;
+            if (PL.ready && PL.yt) { tvApplyResume(snap); return; }
+            if (++tries < 60) setTimeout(waitReady, 150);
+          };
+          setTimeout(waitReady, 150);
+        }
+        return;
+      }
+      tvApplyResume(snap);
+    } catch (e) {}
+  }
+  if (window.JRAudio && JRAudio.registerReels) JRAudio.registerReels({ suspend: tvSuspendReels, resume: tvResumeReels });
+
 })();
 
 /* TA-89: keep the Reels area below the (possibly wrapped) category chip row */

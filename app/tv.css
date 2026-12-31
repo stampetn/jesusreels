@@ -121,3 +121,23 @@ body.tv-open{overflow:hidden}
 /* Build 1231d: program continued from before the guide window */
 .tv-gp.cont{padding-left:2px}
 .tv-cont{flex:0 0 auto;font-style:normal;font-size:10px;color:#f5c542;margin-right:2px;line-height:1}
+/* Build 1231e */
+#jrTv.guide-open .tv-set,#jrTv.guide-open .tv-set iframe{pointer-events:none}
+.tv-gch[data-ci]{cursor:pointer;min-height:48px;touch-action:manipulation}
+.tv-gp{touch-action:manipulation}
+.tv-bell{font-style:normal;font-size:11px;margin-right:3px}
+.tv-gpv-soon{color:#ffe9a8;font-weight:800;font-size:12px}
+.tv-gpv-acts{margin-top:auto;display:flex;gap:6px}
+.tv-gpv-acts .tv-gpv-btn{flex:1 1 0;min-width:0;min-height:44px;margin-top:0}
+.tv-alllive{min-height:44px;border-radius:10px;border:1px solid rgba(245,197,66,.6);background:#16305a;color:#ffe9a8;font-weight:800;font-size:12px;padding:4px 8px;white-space:nowrap}
+.tv-alllive[hidden]{display:none}
+#tvToast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:400;max-width:92vw;background:#16305a;color:#fff;border:1px solid #f5c542;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;display:none;box-shadow:0 8px 24px #000a}
+#tvToast.show{display:block}
+#jrTv.tv-tab{bottom:calc(var(--nav,58px) + env(safe-area-inset-bottom,0px));z-index:13;padding-bottom:8px}
+
+/* Build 1231e: channel banner sits above the player, never over the YouTube iframe */
+.tv-banner{position:static;top:auto;left:auto;max-width:none;flex-direction:row;align-items:center;gap:8px;pointer-events:none}
+.tv-banner[hidden]{display:none}
+
+/* Build 1231e: TV tab in landscape lost height to the bottom bar and squeezed the channel chips, cutting names. Keep the chip row at full height. */
+#jrTv .tv-chs{flex-shrink:0}
