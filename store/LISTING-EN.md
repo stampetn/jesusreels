@@ -1,42 +1,41 @@
-# Google Play listing (English, en-US)
+# Google Play listing (English, en-US), updated Dec 31, 2026
 
-**App name (30 max):** JesusReels: Christian Video & Bible  (29 chars)
-> The brand name lives in one constant, `APP.NAME` in app/config.js. Avoid "BibleSwipe" and "Bible Swipe" (both already on the App Store).
+**App name (30 max):** JesusReels: Christian TV
 
-**Short description (80 max):** Christian videos, Bible reader & daily verse for you and your family. No ads.  (77)
-
-**Feature graphic text:** JesusReels · Christian Reels, Series & worship music. (graphics/feature-graphic-en.png)
+**Short description (80 max):** Christian TV 24/7: worship, sermons, Jesus videos, movies & live church.
 
 **Full description:**
 
-Swipe through Christian videos that can move your heart.
+Turn on JesusReels TV and feel the love of Jesus, any time of day.
 
-JesusReels is a free, Jesus-centered app for everyone 13 and up, and families are welcome. Watch short Reels, full Series, worship music, and live church services. No ads.
+JesusReels is a free Christian TV and video app with 30+ channels playing around the clock. Worship music, powerful sermons, real testimonies, healing, prayer, street evangelism, Bible movies and family films. Everything points to Jesus and agrees with the Bible.
+
+📺 JESUSREELS TV
+• 30+ Christian TV channels that play like real TV. Flip channels or open the Guide to see what's on now and next.
+• Channel 1, JesusReels Prime, is always on with the most moving videos.
+• Live Church: real church services when they're live, and last Sunday's service when they're not.
+• Channels for worship, sermons, testimonies, healing, deliverance, prayer, street preaching, Christian movies, Bible movies and G/PG family movies.
 
 ▶ REELS
-• Swipe through hand-picked Christian videos: sermons, teachings, testimonies, Bible stories, and worship.
-• Each video can show a Bible verse. Tap it to read the passage.
-• Respond with Amen, Up, or This helped me. Say Not interested to see less of that kind of video.
-• Share a JesusReels link so a friend opens the same video in the app.
+• Swipe through hand-picked Christian videos: sermons, testimonies, Bible stories and worship.
+• Tap the verse on a video to read the passage.
+• Say Amen when a video touches you, and send it to a friend with a JesusReels link.
 
 📚 SERIES
-• Watch Christian series in parts, including Bible stories and teaching series.
-• Move between parts and keep going from where you left off.
+• Full Christian series and Bible stories, in order. Pick up where you left off.
 
 🎵 MUSIC
-• Worship and Christian music from official artist and label channels.
-• Full songs stay intact.
-
-⛪ LIVE
-• Watch live church services from verified churches and ministries.
-• When no verified church is live, see clearly labeled recent Sunday services.
+• Worship and Christian music from official artist and label channels. Full songs stay intact.
 
 📖 BIBLE
-• Read the Bible in the app, including the World English Bible.
+• Read the Bible right in the app, plus a daily verse.
 
-FREE, NO ADS
-JesusReels is free. Videos are official embeds from their creators. We never download or re-host them.
+👨‍👩‍👧 FOR THE WHOLE FAMILY
+• Profiles for each person, including a Kids profile with kid-safe videos only.
 
-**Category:** Lifestyle (or Education). **Tags:** Christian, Bible, Family.
-**Target audience (Play Console):** 13–15, 16–17, 18+. Do NOT select under-13 groups and do NOT opt into the Families program. The app is general audience and family friendly.
-**Contact email:** support@vumda.com (placeholder: create it first, see PLAY-STORE-STEPS.md). **Privacy policy:** https://jesusreels.com/privacy
+FREE
+JesusReels is free to watch. Optional supporter plans help keep it free for the next person. Videos are official YouTube embeds from their creators. We never download or re-host them.
+
+Questions? support@vumda.com
+
+**Category:** Lifestyle. **Contact:** support@vumda.com. **Privacy:** https://jesusreels.com/privacy
