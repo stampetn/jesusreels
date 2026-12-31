@@ -312,6 +312,16 @@
         else tv.appendChild(slot);
       }
       slot.innerHTML = cardHtml("tv");
+      var gd = document.getElementById("tvGuide");
+      if (gd && !document.getElementById("tvGuideMomentSlot")) {
+        var gs = document.createElement("div");
+        gs.id = "tvGuideMomentSlot";
+        gs.className = "jrm-tv-slot";
+        var gw = document.getElementById("tvGwrap");
+        if (gw && gw.parentNode) gw.parentNode.insertBefore(gs, gw);
+        else gd.appendChild(gs);
+        gs.innerHTML = cardHtml("tv");
+      }
     });
   }
 
