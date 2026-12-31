@@ -7,3 +7,6 @@
 
 ## "Fix your algorithm" campaign (Dec 31, 2026)
 Marketing idea from the owner: position JesusReels as the way to fix your feed. Your YouTube/TikTok algorithm learns from what you watch, so fill it with worship, testimonies and the Word. Possible pieces: a "Fix your algorithm" Short series, store listing/screenshot line, share text ("Fixing my algorithm with JesusReels"), a 7-day challenge. Logged only; build or post nothing until the owner asks.
+
+## "New Christian" campaign (Dec 31, 2026)
+Owner idea: reach new believers. JesusReels helps new Christians stay focused and keeps the old feed from pulling them back. Possible pieces: "Just gave your life to Jesus? Start here" Shorts, a gentle new-believer starter path in the app (who Jesus is, prayer, Bible basics, testimonies), share text for churches to hand to new converts, and pairing with "Fix your algorithm". Logged only; build or post nothing until the owner asks.
