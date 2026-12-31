@@ -176,7 +176,7 @@
     el.id = "jrTv";
     el.hidden = true;
     el.innerHTML =
-      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><div class="tv-brand"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide">☰ Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
+      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide">☰ Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">OFF AIR</div><div class="tv-off-h">Stay Tuned</div><p id="tvOffMsg"></p></div></div>' +
@@ -552,6 +552,7 @@
     placePipTap();
     if (TV.guideMuted) { TV.muted = true; try { if (TV.yt && TV.ready) TV.yt.mute(); } catch (e) {} }
     syncSndChip();
+    setTimeout(function () { mobilePoster(TV.previewCh || TV.ch); }, 300);   /* Build 1231g */
     if (section === "homeschool") {
       var sec = $("#tvGrid .tv-gsec[data-sec=home]");
       if (sec) { var wrap = $("#tvGwrap"); wrap.scrollTop = sec.offsetTop - wrap.offsetTop; }
@@ -576,7 +577,7 @@
   /* Build 1231g: on touch phones the Guide preview can stay black. Show the poster thumbnail with a tap-to-play hint until the preview reports PLAYING. */
   function mobilePoster(n) {
     try {
-      if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches) || innerWidth > 900) return;
+
       var slot = $("#tvPipSlot"); if (!slot) return;
       var c = chan(n); if (!c || !c.items || !c.items.length) return;
       var img = $("#tvPipPoster");

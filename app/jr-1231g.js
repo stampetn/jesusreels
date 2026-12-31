@@ -7,8 +7,8 @@
   /* Larger text option */
   try { if (localStorage.getItem("jr_large_text") === "1") document.documentElement.classList.add("jr-large"); } catch (e) {}
   function addLargeToggle() {
-    if ($("#jrLargeText")) return;
-    var host = $(".settings-list, #settingsPanel, .menu-panel, #menuSheet");
+    if ($("#jrLargeText")) return; if (!$("#profileView") || !$("#profileView").children.length) return;
+    var host = $("#profileView");
     var b = document.createElement("button");
     b.type = "button"; b.id = "jrLargeText"; b.className = "jr-large-btn";
     var on = document.documentElement.classList.contains("jr-large");
@@ -67,7 +67,7 @@
     }).catch(function () {});
   }
 
-  function boot() { addLargeToggle(); labelButtons(); counters(); setTimeout(tvNewRow, 2500); }
+  function boot() { addLargeToggle(); labelButtons(); counters(); setTimeout(tvNewRow, 2500); setInterval(function(){ tvNewRow(); addLargeToggle(); }, 4000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   setInterval(labelButtons, 8000);
 })();

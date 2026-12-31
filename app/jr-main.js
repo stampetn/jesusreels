@@ -4666,7 +4666,7 @@
       var comingItems = take(FZ.coming, 4, 2);
       var lastItems = take(FZ.last, 6, 3);
       body = '<div class="fz-mood" data-mood="' + FZ.mood.key + '"><span class="fz-mood-k">' + esc(FZ.mood.label) + '</span><span class="fz-mood-s">' + esc(FZ.mood.sub) + "</span></div>" +
-        (function(){ var wk = Date.now() - 7*86400000; var nw = seriesList().filter(function (x) { return x && Number(x.addedAt) >= wk; }).sort(function (a, b) { return Number(b.addedAt) - Number(a.addedAt); }).slice(0, 20); return nw.length ? pvRow("New this week", nw, { key: "new-week" }) : ""; })() + pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
+        pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
         fzRow("✨ New This Week", freshItems, "new", function () { return "NEW"; }, "new-week") +
         (topItems.length ? pvRow("Top 10 " + (tier === "adult" ? "Christian Dramas & Movies" : "This Week"), topItems, { rank: true, max: 10, key: "top10" }) : "") +
         fzComingRow(comingItems) +
