@@ -122,7 +122,8 @@ body.tv-open{overflow:hidden}
 .tv-gp.cont{padding-left:2px}
 .tv-cont{flex:0 0 auto;font-style:normal;font-size:10px;color:#f5c542;margin-right:2px;line-height:1}
 /* Build 1231e */
-#jrTv.guide-open .tv-set,#jrTv.guide-open .tv-set iframe{pointer-events:none}
+#jrTv.guide-open .tv-set,#jrTv.guide-open .tv-set iframe{pointer-events:auto}
+#tvPipTap,.tv-pip-tap{display:none!important;pointer-events:none!important}
 .tv-gch[data-ci]{cursor:pointer;min-height:48px;touch-action:manipulation}
 .tv-gp{touch-action:manipulation}
 .tv-bell{font-style:normal;font-size:11px;margin-right:3px}
@@ -182,3 +183,10 @@ body.tv-open{overflow:hidden}
 /* Build 1231f: sound chip sits under the preview, never over the YouTube picture */
 .tv-sndchip{position:static;align-self:flex-start;margin-top:-2px}
 .tv-gpv{flex-wrap:wrap}
+
+/* Build 1231x: Guide scroll + no-overlay */
+.tv-guidebtn{white-space:nowrap;flex-shrink:0;min-width:auto;padding:0 12px}
+#jrTv .tv-top{position:relative;z-index:10;background:#0d1730}
+#jrTv .tv-guide{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 8px 24px}
+#jrTv .tv-gwrap{flex:0 0 auto;min-height:340px;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#jrTv .tv-sndchip{position:static!important;align-self:flex-start;margin:4px 0 0!important;z-index:1!important}

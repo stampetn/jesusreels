@@ -266,6 +266,12 @@
   function fmtRange(s) { return s.live ? "Live now" : fmtTime(s.start) + "–" + fmtTime(s.end); }
 
   function ensureDom() {
+    /* Build 1231x: idempotent DOM — guarantee at most one #jrTv, one #tvGuide, zero stale posters */
+    var existing = document.querySelectorAll("#jrTv");
+    if (existing.length > 1) { for (var ei = 1; ei < existing.length; ei++) existing[ei].remove(); }
+    var gds = document.querySelectorAll("#tvGuide");
+    if (gds.length > 1) { for (var gi = 1; gi < gds.length; gi++) gds[gi].remove(); }
+    document.querySelectorAll("#tvPipPoster, #tvPipTap").forEach(function (n) { n.remove(); });
     if ($("#jrTv")) return;
     var el = document.createElement("div");
     el.id = "jrTv";
@@ -742,6 +748,13 @@
     var now = nowSec();
     var airing = p.start <= now && now < p.end;
     var it = p.item;
+    /* Build 1231x: sync Guide PiP to highlighted program */
+    try {
+      if (TV.guide && it && it.v && (!TV.cur || TV.cur.v !== it.v)) {
+        TV.cur = it;
+        loadInto(it, airing ? Math.max(0, Math.floor(now - p.start)) : 0);
+      }
+    } catch (eSync) {}
     info.innerHTML =
       '<div class="tv-gpv-thumb"><img src="https://i.ytimg.com/vi/' + esc(it.v) + '/mqdefault.jpg" alt="" loading="lazy"></div>' +
       '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(it.t) + '</div>' +
@@ -777,7 +790,7 @@
     }
     var el = $("#jrTv");
     el.classList.add("guide-open");
-    $("#tvGuide").hidden = false;
+    var gdEl = $("#tvGuide"); gdEl.hidden = false; if (!gdEl._jrScrollBound) { gdEl._jrScrollBound = true; gdEl.addEventListener("scroll", function () { if (TV.guide) layoutPip(); }, { passive: true }); }
     TV.hl = null; TV.gscrolled = false;
     renderGuide();
     layoutPip();
@@ -794,7 +807,7 @@
   }
   function placePipTap() {
     var tap = $("#tvPipTap"), slot = $("#tvPipSlot"), root = $("#jrTv");
-    if (tap && tap.parentElement !== root) { root.appendChild(tap); var ch0 = $("#tvSndChip"); if (ch0) root.appendChild(ch0); }
+    if (tap && tap.parentElement !== root) { root.appendChild(tap); }
     if (!tap || !slot || !root) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();   /* Build 1231f: tap layer lives inside the positioned Guide */
     tap.style.left = (a.left - b.left) + "px"; tap.style.top = (a.top - b.top) + "px";
@@ -821,7 +834,7 @@
     /* under the poster the player is paused and muted: never audible behind it */
     try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
   }
-  function mobilePoster(n) {
+  function mobilePoster(n) { return; /* Build 1231x: live YouTube iframe receives taps directly */
     try {
       if (!TV.guide) return;
       var slot = $("#tvPipSlot"); if (!slot) return;
@@ -891,16 +904,21 @@
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
     if (!TV.guide) return;
-    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv");
-    if (!slot || !set) return;
+    var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv"), topBar = $("#jrTv .tv-top");
+    if (!slot || !set || !root) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
+    var minTop = topBar ? (topBar.getBoundingClientRect().bottom - b.top) : 52;
+    var topPx = a.top - b.top;
     set.style.position = "absolute";
     set.style.left = (a.left - b.left) + "px";
-    set.style.top = (a.top - b.top) + "px";
+    set.style.top = topPx + "px";
     set.style.width = a.width + "px";
     set.style.height = a.height + "px";
     set.style.zIndex = "5";
     set.style.margin = "0";
+    if (topPx + a.height <= minTop + 4) { set.style.visibility = "hidden"; set.style.clipPath = ""; }
+    else if (topPx < minTop) { set.style.visibility = "visible"; set.style.clipPath = "inset(" + Math.ceil(minTop - topPx) + "px 0 0 0)"; }
+    else { set.style.visibility = "visible"; set.style.clipPath = ""; }
   }
   function placePoster() {
     var img = $("#tvPipPoster"), slot = $("#tvPipSlot"), root = $("#jrTv");
@@ -1128,10 +1146,13 @@
     }
     if (opts.channel) TV.wantCh = opts.channel;
     TV.loaded = null;
-    $("#jrTv").hidden = false;
+    TV.openSeq = (TV.openSeq || 0) + 1;
+    var mySeq = TV.openSeq;
+    var tvEl0 = $("#jrTv"); tvEl0.style.visibility = ""; tvEl0.hidden = false;
     document.body.classList.add("tv-open");
     tvHashIn();
     loadLists().then(function () {
+      if (!TV.open || mySeq !== TV.openSeq) return;
       var start = null;
       try { start = localStorage.getItem("jr_tv_last"); } catch (e) {}
       if (opts.channel) start = opts.channel;
@@ -1169,7 +1190,7 @@
     TV.gen = (TV.gen || 0) + 1;
     closeGuide();
     clearInterval(TV.tick);
-    var el = $("#jrTv"); if (el) el.hidden = true;
+    var el = $("#jrTv"); if (el) { el.hidden = true; el.style.visibility = ""; }
     document.body.classList.remove("tv-open");
     tvHashOut();
     releaseLock();
