@@ -199,14 +199,15 @@ export const CHANNELS_HTML = pageShell(
 
 export const FIX_ALGO_HTML = pageShell(
   "Fix Your Algorithm — Stay Focused on Jesus | JesusReels",
-  "YouTube shows you everything. JesusReels shows you Jesus. A clean, free Christian video feed built to help new Christians and believers fix their algorithm.",
+  "Fill your daily feed with testimonies, prayer, worship, Bible teaching, and live church services — all played through YouTube's official player so Christian creators keep 100% of their views and credit.",
   "https://jesusreels.com/fix-your-algorithm",
   `<h1>Fix Your Algorithm. Fill Your Feed With Jesus.</h1>
-  <p>A lot of new Christians open regular video apps looking for one sermon or worship song — and get pulled right back into worldly noise, drama, and temptation. JesusReels exists to fix that.</p>
-  <h2>YouTube Shows You Everything. JesusReels Shows You Jesus.</h2>
+  <p>Sometimes you want one quiet place dedicated purely to faith — testimonies, prayer, worship, Bible stories, and live church services — without distractions. JesusReels curates uplifting Christian videos in one calm, focused feed.</p>
+  <h2>Focused on Jesus. Built to Support Christian Creators.</h2>
   <ul>
     <li><strong>Every video points to Christ</strong> — testimonies, prayer, worship, Bible teaching, and real church services.</li>
-    <li><strong>Zero rage-bait or attack videos</strong> — we filter out drama, callouts, and heresy-hunter reaction videos.</li>
+    <li><strong>Official YouTube playback</strong> — every video streams through YouTube's official embedded player so churches, artists, and Christian creators keep 100% of their views and credit.</li>
+    <li><strong>Zero rage-bait or attack videos</strong> — we curate uplifting, Christ-centered encouragement and leave out drama or callout videos.</li>
     <li><strong>Built-in Bible reader</strong> — tap the Scripture on any Reel to read the full chapter right in the app.</li>
     <li><strong>Free and instant</strong> — no account or sign-up needed. Share a link with a friend or new believer and it opens right to the video.</li>
   </ul>

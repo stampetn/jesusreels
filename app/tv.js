@@ -274,7 +274,7 @@
       '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><img class="tv-brand-logo" src="icons/heart-play.png" alt="JesusReels TV"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide" aria-label="Guide"><span aria-hidden="true">☰</span> Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
-      '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div id="tvTapLayer" class="tv-tap-layer" data-tv="tap-toggle" aria-label="Play or pause video"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
+      '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
       '<div class="tv-set-f"><span id="tvNow"></span><button type="button" class="tv-alllive" data-tv="alllive" hidden>⛪ All live churches</button><button type="button" class="tv-cc" data-tv="cc" id="tvCcBtn" aria-label="Captions">CC</button><button type="button" class="tv-audio" data-tv="audio" aria-label="Audio">🔊</button></div></div>' +
       '<div class="tv-ctrl">' +
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
@@ -284,8 +284,8 @@
       '<div class="tv-lineup" id="tvLineup" role="dialog" aria-modal="true" aria-label="Edit Lineup" hidden></div>' +
       '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusReels</b><span>TV</span></div></div>' +
       '<div class="tv-guide" id="tvGuide" hidden>' +
-        '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div><button type="button" class="tv-pip-tap" id="tvPipTap" data-tv="pip" aria-label="Watch this channel full screen"></button>' +
-          '<div class="tv-gpv-info" id="tvGpvInfo"></div><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Tap for sound</button></div>' +
+        '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div>' +
+          '<div class="tv-gpv-info" id="tvGpvInfo" data-tv="pip" role="button" tabindex="0" aria-label="Watch this channel full screen" style="cursor:pointer"></div><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Tap for sound</button></div>' +
         '<div class="tv-gwrap" id="tvGwrap"><div class="tv-grid" id="tvGrid" role="grid" aria-label="TV Guide"></div></div>' +
       '</div>';
     (document.getElementById("app") || document.body).appendChild(el);   /* Build 1231e: inside #app so the profile picker and bottom bar stack correctly */
@@ -1084,7 +1084,7 @@
     if (a === "prev") return stepCh(-1);
     if (a === "next") return stepCh(1);
     if (a === "cc") { var nxt = !wantCc(TV.cur); try { localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
-    if (a === "tap-toggle" || a === "play") {
+    if (a === "play") {
       if (!TV.yt || !TV.ready) return playCurrent();
       try {
         var st = TV.yt.getPlayerState();

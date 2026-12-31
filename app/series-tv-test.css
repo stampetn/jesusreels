@@ -11,8 +11,6 @@
 .stv-dot{width:8px;height:8px;border-radius:50%;background:#f5c542;box-shadow:0 0 8px #f5c542;flex-shrink:0}
 .stv-screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;min-height:200px}
 .stv-screen #stvPlayer,.stv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* Transparent tap layer: leaves bottom 52px uncovered for YouTube logo/watermark, progress bar & fullscreen */
-.stv-tap-layer{position:absolute;top:0;left:0;right:0;bottom:52px;z-index:4;background:transparent;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .stv-nowbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#0b1433;border-top:1px solid rgba(255,255,255,.07);min-width:0}
 .stv-nowtxt{flex:1 1 auto;min-width:0;font:600 13px/1.25 system-ui,sans-serif;color:#dce6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stv-cc,.stv-snd,.stv-fsbtn{min-width:36px;height:34px;padding:0 9px;border-radius:9px;border:1px solid rgba(245,197,66,.35);background:rgba(255,255,255,.07);color:#eef2ff;font:800 12px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}

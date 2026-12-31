@@ -1827,7 +1827,7 @@
     var whoEl = v.a ? '<button class="who" data-a="creator" type="button" aria-label="More from ' + esc(v.a) + '">' + esc(v.a) + tier + '<span class="who-go">›</span></button>' : '<div class="who">' + tier + "</div>";
     var deferPoster = isDataSaver() ? (i > 0) : (i > 1);
     var lightPoster = (i === 0) || isDataSaver();
-    return '<div class="slide' + (ajBar || showSeriesBar || showMusicBar ? " has-series" : "") + (v.ajTop ? " aj-top" : "") + (v.ajGuide ? " aj-guide" : "") + '" data-i="' + i + '"><div class="vbox">' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + (ajBar || seriesBar) + railHTML(v) +
+    return '<div class="slide' + (ajBar || showSeriesBar || showMusicBar ? " has-series" : "") + (v.ajTop ? " aj-top" : "") + (v.ajGuide ? " aj-guide" : "") + '" data-i="' + i + '"><div class="vbox"><div class="jr-swipe-band" aria-hidden="true"></div>' + thumbImgHTML(v.v, "poster", i === 0, deferPoster, lightPoster) + '</div>' + (ajBar || seriesBar) + railHTML(v) +
       (function () {
           var vsHtml = "";
           if (v.weeklyHelpful) vsHtml += '<div class="vs-weekly">✨ This week&apos;s most helpful</div>';

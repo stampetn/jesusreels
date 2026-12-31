@@ -303,7 +303,7 @@
     var act = t && t.closest ? t.closest("[data-stv]") : null;
     if (act) {
       var a = act.dataset.stv;
-      if (a === "tap-toggle" || a === "play") {
+      if (a === "play") {
         if (!ST.yt || !ST.ready) return;
         if (ST.playing) { ST.yt.pauseVideo(); ST.playing = false; }
         else { ST.yt.playVideo(); ST.playing = true; }
@@ -396,7 +396,7 @@
           '<div class="stv-shell">' +
             '<div class="stv-player-col">' +
               '<div class="stv-set-h"><span class="stv-chbadge" id="stvChBadge">SERIES 1</span><span class="stv-chtitle" id="stvChTitle">Loading…</span><span class="stv-dot"></span></div>' +
-              '<div class="stv-screen"><div id="stvPlayer"></div><div id="stvTapLayer" class="stv-tap-layer" data-stv="tap-toggle" aria-label="Play or pause"></div></div>' +
+              '<div class="stv-screen"><div id="stvPlayer"></div></div>' +
               '<div class="stv-nowbar">' +
                 '<span class="stv-nowtxt" id="stvNowTxt">Starting featured series…</span>' +
                 '<button type="button" class="stv-cc on" id="stvCcBtn" data-stv="cc" aria-label="Captions" aria-pressed="true">CC</button>' +

@@ -160,7 +160,6 @@ body.tv-open{overflow:hidden}
 .tv-gpv-info{flex:0 0 auto;overflow:visible;min-height:0}
 .tv-gpv-txt{overflow:visible}
 .tv-gpv-m{white-space:normal;overflow:visible}
-.tv-pip-tap{position:absolute;z-index:6;background:transparent;border:0;padding:0;margin:0;cursor:pointer}
 .tv-sndchip{position:absolute;z-index:7;min-height:32px;border-radius:16px;border:1px solid #f5c542;background:rgba(8,14,30,.9);color:#ffe9a8;font-weight:800;font-size:13px;padding:4px 10px}
 .tv-sndchip[hidden]{display:none!important}
 #jrTv:not(.guide-open) .tv-pip-tap,#jrTv:not(.guide-open) .tv-sndchip{display:none!important}
