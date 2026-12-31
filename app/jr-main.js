@@ -3850,6 +3850,7 @@
     if (t === "reels" && PL.pip) pipEnd(false);
     if (t !== "search") prevTab = t;
     curTab = t;
+    if (!silent || t !== "reels") { try { if (["reels", "series", "music", "tv", "profile"].indexOf(t) >= 0) LS.set("jrm_last_tab", t); } catch (eT) {} }   /* Build 1231f: returning users get their last tab */
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
     var sb = $("#searchBtn"); if (sb) sb.classList.toggle("on", t === "search");
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "v" + t.charAt(0).toUpperCase() + t.slice(1)); });
@@ -5202,6 +5203,18 @@
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
+    /* Build 1231f: new users land on the TV tab (Guide); returning users get their last tab; shared links still open their item. */
+    try {
+      var lq0 = new URLSearchParams(location.search);
+      var shared = !!DL || lq0.get("tv") === "1" || lq0.get("tab") === "live" || /\/live\/?$/.test(location.pathname) || lq0.get("lang") === "tl";
+      if (!shared && !(P && P.kids)) {
+        var lastT = LS.get("jrm_last_tab", "");
+        var seenBefore = LS.get("jrm_seen_app", "") === "1";
+        LS.set("jrm_seen_app", "1");
+        var want = seenBefore && lastT ? lastT : "tv";
+        if (want !== "reels") setTimeout(function () { try { switchTab(want); } catch (eW) {} }, 0);
+      }
+    } catch (eLand) {}
     /* Build 1231e: old Live deep links (?tab=live, /live) open TV on CH 1 Live Church after the profile is picked */
     try { var lq = new URLSearchParams(location.search); if (lq.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) setTimeout(function () { switchTab("tv"); try { if (window.JRTV) JRTV.open({ tab: true, channel: 1 }); } catch (eT) {} }, 0); } catch (eL) {}
     var needFull = !!(DL && DL.sid);

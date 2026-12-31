@@ -65,6 +65,10 @@
       if (lc) {
         if (TV.live.length) { lc.items = TV.live; lc.live = true; lc.replayMode = false; }
         else { lc.items = TV.replays; lc.live = false; lc.replayMode = true; }
+        if (!lc.items.length) {   /* Build 1231f: never "Stay Tuned" - fall back to Prime, labeled as a replay */
+          var pr = TV.chans.find(function (c) { return c.role === "prime"; });
+          if (pr && pr.items.length) { lc.items = pr.items.map(function (x) { return Object.assign({}, x, { t: "Replay · " + x.t, replay: true }); }); lc.live = false; lc.replayMode = true; }
+        }
       }
       var mon = new Date().getMonth() + 1, day = new Date().getDate();
       var xmas = (mon === 12) || (mon === 1 && day <= 6);
@@ -287,7 +291,7 @@
     var c = chan(TV.ch);
     if (!c) return;
     if (c.role === "live" && !c.items.length) { TV.cur = null; showOff(nextSundayLabel()); paintMeta(); return; }
-    if (!c.items.length) { TV.cur = null; showOff("Stay Tuned"); paintMeta(); return; }
+    if (!c.items.length) { TV.cur = null; showOff("Replay · JesusReels Prime"); paintMeta(); return; }
     var s;
     if (seek && seek.item) s = seek;
     else if (c.live) { TV.liveIdx = TV.liveIdx || 0; s = { i: TV.liveIdx % c.items.length, item: c.items[TV.liveIdx % c.items.length], live: true, start: nowSec(), end: nowSec() + SLOT }; }
@@ -376,7 +380,7 @@
         }
         progs = merged;
       }
-      if (!progs.length) html += '<div class="tv-gp" style="left:0;width:' + (slotW * 3) + 'px"><span>' + (c.role === "live" ? esc(nextSundayLabel()) : "Stay Tuned") + '</span></div>';
+      if (!progs.length) html += '<div class="tv-gp" style="left:0;width:' + (slotW * 3) + 'px"><span>' + (c.role === "live" ? esc(nextSundayLabel()) : "Replay") + '</span></div>';
       progs.forEach(function (p, pi) {
         var s = Math.max(p.start, w.start), e = Math.min(p.end, w.end);
         var left = (s - w.start) / 60 * pxMin, width = Math.max(8, (e - s) / 60 * pxMin - 2);
@@ -455,7 +459,7 @@
     var btn = g.querySelector('.tv-gp[data-ci="' + ci + '"][data-pi="' + pi + '"]');
     if (btn) { btn.classList.add("hl"); if (!noScroll && btn.scrollIntoView) try { btn.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {} }
     var info = $("#tvGpvInfo");
-    if (!p) { info.innerHTML = '<div class="tv-gpv-t">' + esc(c.name) + '</div><div class="tv-gpv-m">' + (c.role === "live" ? esc(nextSundayLabel()) : "Stay Tuned") + '</div>'; return; }
+    if (!p) { info.innerHTML = '<div class="tv-gpv-t">' + esc(c.name) + '</div><div class="tv-gpv-m">' + (c.role === "live" ? esc(nextSundayLabel()) : "Replay") + '</div>'; return; }
     if (p.members && p.members.length) { var mm = p.cur || p.members[0]; p = { item: mm.item, start: mm.start, end: mm.end, live: mm.live }; }
     var now = nowSec();
     var airing = p.start <= now && now < p.end;

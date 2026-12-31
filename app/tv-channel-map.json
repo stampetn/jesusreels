@@ -20,7 +20,7 @@
   "21": "Christian Rock",
   "22": "Christian Hard Rock",
   "23": "Christian Hip-Hop",
-  "24": "Christian Dance",
+  "24": "Christian Music Mix · Country & Dance",
   "25": "Christian Country",
   "26": "Hymns & Gospel",
   "27": "Acoustic & Calm Worship",
@@ -36,15 +36,25 @@
   "41": "Kids Cartoons",
   "42": "Little Ones",
   "43": "Kids Worship & Songs",
-  "50": "Homeschool · Math",
+  "50": "Homeschool",
   "51": "Homeschool · Science",
   "52": "Homeschool · History",
   "53": "Homeschool · Reading & Phonics",
   "54": "Homeschool · Art & Music",
   "55": "Homeschool · Kids Bible School",
-  "60": "Tagalog · Mga Mensahe",
+  "60": "Tagalog",
   "61": "Tagalog · Testimonies",
   "62": "Tagalog · Bible & Devotional",
   "63": "Tagalog Worship"
+ },
+ "merged": {
+  "25": "merged into 24 Christian Music Mix",
+  "51": "merged into 50 Homeschool",
+  "52": "merged into 50 Homeschool",
+  "53": "merged into 50 Homeschool",
+  "54": "merged into 50 Homeschool",
+  "61": "merged into 60 Tagalog",
+  "62": "merged into 60 Tagalog",
+  "63": "merged into 60 Tagalog"
  }
 }
