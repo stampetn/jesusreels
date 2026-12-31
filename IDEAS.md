@@ -4,3 +4,6 @@
 - 2026-12-31: A GoFundMe outside the app (X, website) for free exposure. Never linked or mentioned in the app.
 - 2026-12-31: Play Store listing experiment after launch, testing a second title or short line ("JesusReels: Jesus Videos & TV").
 - 2026-12-31: TV search with live-search intel (proposed, not approved).
+
+## "Fix your algorithm" campaign (Dec 31, 2026)
+Marketing idea from the owner: position JesusReels as the way to fix your feed. Your YouTube/TikTok algorithm learns from what you watch, so fill it with worship, testimonies and the Word. Possible pieces: a "Fix your algorithm" Short series, store listing/screenshot line, share text ("Fixing my algorithm with JesusReels"), a 7-day challenge. Logged only; build or post nothing until the owner asks.
