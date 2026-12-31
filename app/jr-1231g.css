@@ -1,0 +1,32 @@
+/* Build 1231g */
+.jr-counters{font-size:12px;color:#ffe9a8;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.jr-large-btn{display:block;margin:8px auto;padding:8px 14px;border-radius:18px;border:1px solid #caa84a;background:#1a1408;color:#ffe9a8;font-size:14px}
+.jr-large-float{position:fixed;right:8px;bottom:72px;z-index:40;opacity:.9}
+html.jr-large{font-size:118%}
+html.jr-large .tv-ch small,html.jr-large .tv-newweek-card small,html.jr-large .pv-card small{font-size:1.15em}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
+.tv-lineup{position:absolute;inset:0;z-index:60;background:#0b0906;color:#fff;overflow:auto;padding:12px}
+.tv-lu-h{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.tv-lu-x,.tv-lu-row button,.tv-lu-reset{min-width:44px;min-height:40px;border-radius:10px;border:1px solid #caa84a;background:#1a1408;color:#ffe9a8;font-size:15px}
+.tv-lu-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2a2214}
+.tv-lu-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-lu-sub{margin-top:12px;color:#ffd45a;font-weight:700}
+.tv-lu-reset{display:block;margin:14px auto;padding:8px 18px}
+.tv-sting{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3a2a08,#050403);color:#ffd45a}
+.tv-sting[hidden]{display:none}
+.tv-sting-in{text-align:center;animation:tvStingIn 2.4s ease both}
+.tv-sting-in b{display:block;font-size:34px;letter-spacing:1px}
+.tv-sting-in span{font-size:20px;letter-spacing:6px}
+@keyframes tvStingIn{0%{opacity:0;transform:scale(.85)}30%{opacity:1;transform:scale(1)}100%{opacity:1}}
+.tv-pip-poster{position:absolute;inset:0;z-index:5;border:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center}
+.tv-pip-poster[hidden]{display:none}
+.tv-pip-poster img{width:100%;height:100%;object-fit:cover}
+.tv-pip-poster span{position:absolute;padding:6px 12px;border-radius:16px;background:rgba(0,0,0,.7);color:#fff;font-weight:700}
+.tv-newweek{display:flex;gap:8px;overflow-x:auto;align-items:center;padding:6px 8px}
+.tv-newweek-h{flex:0 0 auto;color:#ffd45a;font-weight:700;font-size:13px}
+.tv-newweek-card{flex:0 0 110px;color:#fff;text-decoration:none;font-size:11px}
+.tv-newweek-card img{width:110px;height:62px;object-fit:cover;border-radius:6px;display:block}
+.tv-newweek-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ytCue2Host{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.tv-editlu{font-size:13px}
+.tv-gpv{position:relative}

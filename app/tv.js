@@ -35,7 +35,7 @@
   }
   function loadLists() {
     if (TV.loaded) return TV.loaded;
-    TV.loaded = Promise.all([getJSON("tv-channels.json?b=1231f"), getJSON(API + "live-churches")]).then(function (rs) {
+    TV.loaded = (async function () { return Promise.all([getJSON("tv-channels.json?b=1231g"), getJSON(API + "live-churches")]).then(async function (rs) {
       var data = rs[0] || { channels: [] }, live = rs[1] || {};
       var tier = profileTier();
       TV.kids = tier === "kids" || tier === "teen";
@@ -74,7 +74,22 @@
       var xmas = (mon === 12) || (mon === 1 && day <= 6);
       if (!xmas) TV.chans = TV.chans.filter(function (c) { return c.seasonal !== "christmas" || (c.items && c.items.length > 40); });
       TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
-    });
+      try {
+        var dh = await getJSON(API + "doctrine/hidden");
+        if (dh && dh.ok) { var hv = {}; (dh.v || []).forEach(function (x) { hv[x] = 1; });
+          TV.chans.forEach(function (c) { c.items = c.items.filter(function (x) { return !hv[x.v]; }); var tt = 0; c.items.forEach(function (x) { tt += x.d || 240; }); c.total = tt; });
+          TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
+        }
+      } catch (eD) {}
+      /* Build 1231g: library = every channel allowed for this profile tier (opt-in pool included). */
+      TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : !c.kid; }).map(function (c) {
+        var items = (c.items || []).filter(function (x) { return vidOk(x.v); });
+        var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
+        return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
+      }).filter(function (c) { return c.items.length || c.role === "live"; });
+      TV.defNums = TV.chans.map(function (c) { return String(c.n); });
+      applyLineup();
+    }); })();
     return TV.loaded;
   }
   function chan(n) { return TV.chans.find(function (c) { return String(c.n) === String(n); }); }
@@ -170,7 +185,10 @@
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
         '<button type="button" class="tv-big tv-play" data-tv="play" aria-label="Play or pause">▶</button>' +
         '<button type="button" class="tv-big" data-tv="next" aria-label="Next channel">Ch ▶</button>' +
+        '<button type="button" class="tv-big tv-editlu" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button>' +
       '</div>' +
+      '<div class="tv-lineup" id="tvLineup" role="dialog" aria-modal="true" aria-label="Edit Lineup" hidden></div>' +
+      '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusReels</b><span>TV</span></div></div>' +
       '<div class="tv-guide" id="tvGuide" hidden>' +
         '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div><button type="button" class="tv-pip-tap" id="tvPipTap" data-tv="pip" aria-label="Watch this channel full screen"></button>' +
           '<div class="tv-gpv-info" id="tvGpvInfo"></div><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Tap for sound</button></div>' +
@@ -193,6 +211,54 @@
     gwrap.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".tv-gch[data-ci]")) { e.preventDefault(); guideTap(e.target); } });
     document.addEventListener("keydown", onKey);
   }
+  /* ---------- Build 1231g: Edit Lineup (per profile) ---------- */
+  function luKey() { return "jr_tv_lineup_" + lastProfile().id; }
+  function luGet() { try { var o = JSON.parse(localStorage.getItem(luKey()) || "null"); if (o && typeof o === "object") return { hidden: o.hidden || [], added: o.added || [], fav: o.fav || [] }; } catch (e) {} return { hidden: [], added: [], fav: [] }; }
+  function luSet(o) { try { localStorage.setItem(luKey(), JSON.stringify(o)); } catch (e) {} }
+  function applyLineup() {
+    var L = luGet(), lib = TV.lib || [], byN = {};
+    lib.forEach(function (c) { byN[String(c.n)] = c; });
+    var nums = (TV.defNums || []).slice();
+    L.added.forEach(function (n) { if (byN[String(n)] && nums.indexOf(String(n)) < 0) nums.push(String(n)); });
+    var list = nums.map(function (n) { return byN[n]; }).filter(Boolean);
+    list = list.filter(function (c) { return L.hidden.indexOf(String(c.n)) < 0; });
+    if (!list.length) list = lib.filter(function (c) { return (TV.defNums || []).indexOf(String(c.n)) >= 0; }).slice(0, 1);
+    var fav = list.filter(function (c) { return L.fav.indexOf(String(c.n)) >= 0; });
+    TV.chans = fav.concat(list.filter(function (c) { return L.fav.indexOf(String(c.n)) < 0; }));
+    TV.lineup = L;
+  }
+  function openLineup() {
+    var box = $("#tvLineup"); if (!box) return;
+    var L = luGet(), lib = TV.lib || [], inList = {};
+    TV.chans.forEach(function (c) { inList[String(c.n)] = 1; });
+    var html = '<div class="tv-lu-h"><b>Edit Lineup</b><button type="button" class="tv-lu-x" data-lu="close" aria-label="Close Edit Lineup">✕</button></div>';
+    html += '<p class="tv-lu-p">Your channels. ★ favorites stay at the top. Saved for this profile.</p><div class="tv-lu-list">';
+    TV.chans.forEach(function (c) {
+      var n = String(c.n), fv = L.fav.indexOf(n) >= 0;
+      html += '<div class="tv-lu-row"><span>' + chLabel(c.n) + ' ' + esc(c.name) + '</span><button type="button" data-lu="fav" data-n="' + n + '" aria-pressed="' + fv + '" aria-label="' + (fv ? "Unpin " : "Pin ") + esc(c.name) + ' as favorite">' + (fv ? "★" : "☆") + '</button><button type="button" data-lu="hide" data-n="' + n + '" aria-label="Hide ' + esc(c.name) + '">Hide</button></div>';
+    });
+    var addable = lib.filter(function (c) { return !inList[String(c.n)]; });
+    if (addable.length) {
+      html += '<div class="tv-lu-sub">Add from our library</div>';
+      addable.forEach(function (c) { var n = String(c.n); html += '<div class="tv-lu-row"><span>' + chLabel(c.n) + ' ' + esc(c.name) + '</span><button type="button" data-lu="add" data-n="' + n + '" aria-label="Add ' + esc(c.name) + '">Add</button></div>'; });
+    }
+    html += '</div><button type="button" class="tv-lu-reset" data-lu="reset">Reset lineup</button>';
+    box.innerHTML = html; box.hidden = false;
+    var x = box.querySelector(".tv-lu-x"); if (x) x.focus();
+  }
+  function luClick(e) {
+    var b = e.target.closest("[data-lu]"); if (!b) return;
+    var a = b.dataset.lu, n = String(b.dataset.n || ""), L = luGet();
+    if (a === "close") { $("#tvLineup").hidden = true; return; }
+    if (a === "hide") { if (L.hidden.indexOf(n) < 0) L.hidden.push(n); L.fav = L.fav.filter(function (x) { return x !== n; }); L.added = L.added.filter(function (x) { return x !== n; }); }
+    else if (a === "add") { L.hidden = L.hidden.filter(function (x) { return x !== n; }); if (L.added.indexOf(n) < 0 && (TV.defNums || []).indexOf(n) < 0) L.added.push(n); }
+    else if (a === "fav") { if (L.fav.indexOf(n) >= 0) L.fav = L.fav.filter(function (x) { return x !== n; }); else L.fav.push(n); }
+    else if (a === "reset") L = { hidden: [], added: [], fav: [] };
+    luSet(L); applyLineup();
+    if (!chan(TV.ch) && TV.chans.length) tune(TV.chans[0].n);
+    renderChs(); openLineup();
+  }
+
   function renderChs() {
     var box = $("#tvChs");
     var html = "", lastGrp = "";
@@ -202,7 +268,7 @@
         if (c.grp === "tl") html += '<span class="tv-grp">🇵🇭 Tagalog</span>';
         lastGrp = c.grp;
       }
-      html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '">' + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
+      html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '" aria-label="Channel ' + esc(String(c.n)) + ' ' + esc(c.name) + '">' + ((TV.lineup && TV.lineup.fav.indexOf(String(c.n)) >= 0) ? "★ " : "") + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
     });
     box.innerHTML = html;
     var on = box.querySelector(".tv-ch.on");
@@ -264,7 +330,7 @@
       var gen = TV.gen;
       TV.yt = new YT.Player("tvPlayer", {
         videoId: it.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin },
+        playerVars: { cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin },
         events: {
           onReady: function (e) {
             if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }   /* Build 1231e */
@@ -507,7 +573,33 @@
     var chip = $("#tvSndChip"); if (!chip) return;
     chip.hidden = !(TV.guide && TV.muted);
   }
+  /* Build 1231g: on touch phones the Guide preview can stay black. Show the poster thumbnail with a tap-to-play hint until the preview reports PLAYING. */
+  function mobilePoster(n) {
+    try {
+      if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches) || innerWidth > 900) return;
+      var slot = $("#tvPipSlot"); if (!slot) return;
+      var c = chan(n); if (!c || !c.items || !c.items.length) return;
+      var img = $("#tvPipPoster");
+      if (!img) {
+        img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
+        img.setAttribute("aria-label", "Play preview");
+        img.innerHTML = '<img alt=""><span>&#9654; Tap to play</span>';
+        slot.parentNode.insertBefore(img, slot.nextSibling);
+        img.addEventListener("click", function () { img.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.playVideo(); } } catch (e) {} });
+      }
+      var it = c.items[0];
+      img.querySelector("img").src = "https://i.ytimg.com/vi/" + it.v + "/hqdefault.jpg";
+      img.hidden = false;
+      clearTimeout(mobilePoster.t);
+      mobilePoster.t = setTimeout(function () {
+        var playing = false;
+        try { playing = !!(TV.yt && TV.ready && TV.yt.getPlayerState && TV.yt.getPlayerState() === 1); } catch (e) {}
+        if (playing) img.hidden = true;
+      }, 3000);
+    } catch (e) {}
+  }
   function previewChannel(n) {
+    setTimeout(function () { mobilePoster(n); }, 50);
     TV.od = null;
     tune(/^[\d]+$/.test(String(n)) ? Number(n) : n, { keepGuide: true });
     TV.previewCh = String(n);
@@ -655,11 +747,25 @@
     else if (k === "ArrowDown" || k === "ChannelDown") { e.preventDefault(); stepCh(-1); }
     else if (k === "g" || k === "G") openGuide();
     else if (k === "Escape") closeTv();
+    else if (/^[0-9]$/.test(k) && !TV.guide) { e.preventDefault(); numKey(k); }
   }
+  var numT = null, numBuf = "";
+  function numKey(d) {
+    numBuf = (numBuf + d).slice(-3);
+    bannerText("CH " + numBuf);
+    clearTimeout(numT);
+    numT = setTimeout(function () {
+      var n = String(Number(numBuf)); numBuf = "";
+      if (chan(n)) tune(Number(n), { banner: true });
+      else bannerText("Channel " + n + " is not in your lineup");
+    }, 1200);
+  }
+  function bannerText(t) { var b = $("#tvBanner"); if (!b) return; b.textContent = t; b.hidden = false; clearTimeout(bannerText.t); bannerText.t = setTimeout(function () { b.hidden = true; }, 1800); }
   function onClick(e) {
     var b = e.target.closest("[data-tv]"); if (!b) return;
     var a = b.dataset.tv;
     if (a === "close") return closeTv();
+    if (a === "lineup") return openLineup();
     if (a === "guide") return TV.guide ? closeGuide() : openGuide();
     if (a === "pip") return goFullFromGuide(TV.ch);
     if (a === "snd") { TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (e) {} syncSndChip(); return; }
@@ -686,10 +792,21 @@
       b.textContent = TV.muted ? "🔇" : "🔊";
     }
   }
+  /* Build 1231g: 2.5s intro sting outside the YouTube iframe, once per session, tap to skip. */
+  function showSting() {
+    try { if (sessionStorage.getItem("jr_tv_sting")) return; sessionStorage.setItem("jr_tv_sting", "1"); } catch (e) {}
+    var st = $("#tvSting"); if (!st) return;
+    st.hidden = false;
+    var hide = function () { st.hidden = true; clearTimeout(showSting.t); };
+    st.onclick = hide;
+    showSting.t = setTimeout(hide, 2500);
+  }
   function openTv(opts) {
     opts = opts || {};
     ensureDom();
+    var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }
     var wasOpen = TV.open;
+    if (!wasOpen) showSting();
     TV.open = true;
     TV.tabMode = !!opts.tab || (wasOpen && TV.tabMode);
     $("#jrTv").classList.toggle("tv-tab", !!TV.tabMode);

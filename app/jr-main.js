@@ -1873,9 +1873,12 @@
     if (dwell > 4) { trainLanes(v.lanes || lanesOf(v), 1); S.seen[v.id] = 1; S.hist.unshift({ id: v.id, v: v.v, t: v.t, a: v.a, ts: Date.now() }); S.hist = S.hist.slice(0, 200); save(); PL.tick++; }
     PL.t0 = 0;
   }
+  var SWM = { t0: 0, i: -1, done: true, last: null, samples: [] };
+  window.JRSwipeStats = function () { return { last: SWM.last, samples: SWM.samples.slice(-20) }; };
   function activate(i) {
     if (PL.tvHold) return;   /* Build 1231e: the feed never advances while TV is open */
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
+    if (!PL.ctx) { SWM.t0 = performance.now(); SWM.i = i; SWM.done = false; }   /* Build 1231g: swipe-to-first-frame timer starts at the swipe */
     leaveActive(); parkPlayer(true); hideUpNext();
     PL.active = i; var v = PL.items[i];
     document.body.classList.toggle("aj-top-current", !!(feedEl.children[i] && feedEl.children[i].classList.contains("aj-top")));   /* Build 1224h: desktop top Reel rail sits in the right black side area; hide it once another Reel is current */
@@ -1965,7 +1968,7 @@
         if (!slot.id) slot.id = "ytCue";
         CUE.yt = new YT.Player(slot.id, {
           videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, mute: 1, start: st, origin: location.origin },
+          playerVars: { cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, mute: 1, start: st, origin: location.origin },
           events: {
             onReady: function (e) {
               CUE.ready = true; CUE.building = false;
@@ -1979,6 +1982,39 @@
       }
       if (!CUE.ready) return;
       try { CUE.yt.mute(); CUE.yt.cueVideoById({ videoId: v.v, startSeconds: st }); } catch (e) {}
+    } catch (e) {}
+  }
+  /* Build 1231g: cue a second Reel ahead (active + 2) in its own muted player, never shown. */
+  var CUE2 = { yt: null, ready: false, v: "", building: false };
+  function cueTarget2() {
+    if (PL.ctx || PL.on < 0) return null;
+    var n = PL.active + 1, seen = 0;
+    while (n < PL.items.length) { var it = PL.items[n]; if (it && it.v && it.type !== "vibe" && it.type !== "end" && !it.gi) { seen++; if (seen === 2) return it; } n++; }
+    return null;
+  }
+  function cueSecond() {
+    try {
+      if (PL.tvHold || PL.ctx || PL.pip || !PL.playing || document.hidden) return;
+      if (!(window.YT && YT.Player)) return;
+      var v = cueTarget2(); if (!v) return;
+      var st = v.start || 0;
+      if (CUE2.v === v.v && CUE2.yt) return;
+      CUE2.v = v.v;
+      if (!CUE2.yt) {
+        if (CUE2.building || !document.getElementById("ytCue2")) return;
+        CUE2.building = true;
+        CUE2.yt = new YT.Player("ytCue2", {
+          videoId: v.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
+          playerVars: { autoplay: 0, enablejsapi: 1, playsinline: 1, controls: 0, rel: 0, mute: 1, start: st, origin: location.origin },
+          events: {
+            onReady: function (e) { CUE2.ready = true; CUE2.building = false; try { e.target.mute(); e.target.cueVideoById({ videoId: CUE2.v, startSeconds: st }); } catch (er) {} },
+            onStateChange: function (e) { if (e.data === 1) { try { e.target.mute(); e.target.pauseVideo(); } catch (er) {} } }
+          }
+        });
+        return;
+      }
+      if (!CUE2.ready) return;
+      try { CUE2.yt.mute(); CUE2.yt.cueVideoById({ videoId: v.v, startSeconds: st }); } catch (e) {}
     } catch (e) {}
   }
   /* Build 1231f: warm the poster frames of the next 2 Reels so a swipe never shows a blank slide; keep at most 3 YouTube iframes alive. */
@@ -2065,7 +2101,7 @@
     /* TA-62 (?v=1218t): ALWAYS pass mute: 1 in playerVars so Chrome, Safari, and iOS Safari allow instant inline autoplay; onState(1) unmutes cleanly when PL.sound is on. */
     var rStart = resumeStartOf(v);
     PL.resumedFrom = (rStart > (v.start || 0) + 4) ? rStart : 0;
-    var pv = { autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0, mute: 1, start: rStart, origin: location.origin };
+    var pv = { cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, enablejsapi: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, mute: 1, start: rStart, origin: location.origin };
     if (v.end) pv.end = v.end;
     if (lightStart()) pv.suggestedQuality = "small";
     PL.yt = new YT.Player(host && host.id === "ytCueHost" ? "ytCue" : "ytOne", {
@@ -2107,6 +2143,7 @@
     var box = boxOf(PL.on);
     lpState(d);
     if (d === 1 && PL.tvHold) { try { PL.yt.mute(); PL.yt.pauseVideo(); } catch (er) {} return; }   /* Build 1231e */
+    if (d === 1 && !SWM.done && PL.on === SWM.i) { SWM.done = true; SWM.last = Math.round(performance.now() - SWM.t0); SWM.samples.push(SWM.last); try { window.__jrSwipeMs = SWM.last; } catch (e) {} }   /* Build 1231g: until the new player is PLAYING */
     if (d === 1) {
       if (box) box.classList.add("playing");
       revealHostNow();   /* Build 1224i: show the player immediately once it is playing (no hold) */
@@ -4629,7 +4666,7 @@
       var comingItems = take(FZ.coming, 4, 2);
       var lastItems = take(FZ.last, 6, 3);
       body = '<div class="fz-mood" data-mood="' + FZ.mood.key + '"><span class="fz-mood-k">' + esc(FZ.mood.label) + '</span><span class="fz-mood-s">' + esc(FZ.mood.sub) + "</span></div>" +
-        pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
+        (function(){ var wk = Date.now() - 7*86400000; var nw = seriesList().filter(function (x) { return x && Number(x.addedAt) >= wk; }).sort(function (a, b) { return Number(b.addedAt) - Number(a.addedAt); }).slice(0, 20); return nw.length ? pvRow("New this week", nw, { key: "new-week" }) : ""; })() + pvHeroHTML(FZ.hero) + (cw.length ? pvRow("Continue Watching", cw, { cw: true, key: "continue" }) : "") + byw +
         fzRow("✨ New This Week", freshItems, "new", function () { return "NEW"; }, "new-week") +
         (topItems.length ? pvRow("Top 10 " + (tier === "adult" ? "Christian Dramas & Movies" : "This Week"), topItems, { rank: true, max: 10, key: "top10" }) : "") +
         fzComingRow(comingItems) +
@@ -7420,7 +7457,7 @@
     var el = $("#loadPill"); if (el) { el.classList.remove("show", "btn"); }
   }
   function lpState(d) {
-    if (d === 1) { lpHide(); setTimeout(cueNext, 600); setTimeout(warmNextPosters, 300); return; }
+    if (d === 1) { lpHide(); setTimeout(cueNext, 600); setTimeout(cueSecond, 1400); setTimeout(warmNextPosters, 300); return; }
     if (LP.state === "off") return;
     if (d === 3) { /* buffering: keep showing */ }
   }
