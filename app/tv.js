@@ -904,9 +904,9 @@
   }
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
-    if (!TV.guide) return;
+    if (!TV.open || !TV.guide) return;
     var slot = $("#tvPipSlot"), set = $("#jrTv .tv-set"), root = $("#jrTv"), topBar = $("#jrTv .tv-top");
-    if (!slot || !set || !root) return;
+    if (!slot || !set || !root || root.hidden) return;
     var a = slot.getBoundingClientRect(), b = root.getBoundingClientRect();
     var minTop = topBar ? (topBar.getBoundingClientRect().bottom - b.top) : 52;
     var topPx = a.top - b.top;
@@ -918,8 +918,8 @@
     set.style.zIndex = "5";
     set.style.margin = "0";
     if (topPx + a.height <= minTop + 4) { set.style.visibility = "hidden"; set.style.clipPath = ""; }
-    else if (topPx < minTop) { set.style.visibility = "visible"; set.style.clipPath = "inset(" + Math.ceil(minTop - topPx) + "px 0 0 0)"; }
-    else { set.style.visibility = "visible"; set.style.clipPath = ""; }
+    else if (topPx < minTop) { set.style.visibility = ""; set.style.clipPath = "inset(" + Math.ceil(minTop - topPx) + "px 0 0 0)"; }
+    else { set.style.visibility = ""; set.style.clipPath = ""; }
   }
   function placePoster() {
     var img = $("#tvPipPoster"), slot = $("#tvPipSlot"), root = $("#jrTv");
@@ -1191,7 +1191,7 @@
     TV.gen = (TV.gen || 0) + 1;
     closeGuide();
     clearInterval(TV.tick);
-    var el = $("#jrTv"); if (el) { el.hidden = true; el.style.visibility = ""; }
+    var el = $("#jrTv"); if (el) { el.hidden = true; el.style.visibility = ""; var s0 = el.querySelector(".tv-set"); if (s0) s0.style.cssText = ""; }
     document.body.classList.remove("tv-open");
     tvHashOut();
     releaseLock();
@@ -1277,7 +1277,7 @@
   function boot() {
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get("tv") === "1") openTv({ guide: true, guideHome: !q.get("ch"), channel: q.get("ch") || undefined });   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
+      if (q.get("tv") === "1") openTv({ tab: true, guide: true, guideHome: !q.get("ch"), channel: q.get("ch") || undefined });   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
       else if (q.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) { try { if (window.JRSwitchTab) JRSwitchTab("tv"); else openTv({ tab: true, channel: 2, guideHome: false }); } catch (e) {} }
     } catch (e) {}
   }
