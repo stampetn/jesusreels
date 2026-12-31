@@ -29,5 +29,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,[tabindex]:focu
 .tv-newweek-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ytCue2Host{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .tv-editlu{font-size:13px}
-.tv-gpv{position:relative}
+.tv-gpv-pip{position:relative}
 .tv-lubtn{margin-left:auto;min-height:36px;padding:4px 10px;border-radius:14px;border:1px solid #caa84a;background:#1a1408;color:#ffe9a8;font-size:13px;white-space:nowrap}
+
+.tv-lubtn{margin-left:0}

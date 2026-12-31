@@ -185,7 +185,6 @@
         '<button type="button" class="tv-big" data-tv="prev" aria-label="Previous channel">◀ Ch</button>' +
         '<button type="button" class="tv-big tv-play" data-tv="play" aria-label="Play or pause">▶</button>' +
         '<button type="button" class="tv-big" data-tv="next" aria-label="Next channel">Ch ▶</button>' +
-        '<button type="button" class="tv-big tv-editlu" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button>' +
       '</div>' +
       '<div class="tv-lineup" id="tvLineup" role="dialog" aria-modal="true" aria-label="Edit Lineup" hidden></div>' +
       '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusReels</b><span>TV</span></div></div>' +
@@ -585,18 +584,14 @@
         img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
         img.setAttribute("aria-label", "Play preview");
         img.innerHTML = '<img alt=""><span>&#9654; Tap to play</span>';
-        slot.parentNode.insertBefore(img, slot.nextSibling);
+        slot.appendChild(img);
         img.addEventListener("click", function () { img.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.playVideo(); } } catch (e) {} });
       }
       var it = c.items[0];
       img.querySelector("img").src = "https://i.ytimg.com/vi/" + it.v + "/hqdefault.jpg";
       img.hidden = false;
       clearTimeout(mobilePoster.t);
-      mobilePoster.t = setTimeout(function () {
-        var playing = false;
-        try { playing = !!(TV.yt && TV.ready && TV.yt.getPlayerState && TV.yt.getPlayerState() === 1); } catch (e) {}
-        if (playing) img.hidden = true;
-      }, 3000);
+
     } catch (e) {}
   }
   function previewChannel(n) {
