@@ -291,7 +291,8 @@
       '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusReels</b><span>TV</span></div></div>' +
       '<div class="tv-guide" id="tvGuide" hidden>' +
         '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div>' +
-          '<div class="tv-gpv-info" id="tvGpvInfo" data-tv="pip" role="button" tabindex="0" aria-label="Watch this channel full screen" style="cursor:pointer"></div><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Tap for sound</button></div>' +
+          '<div class="tv-gpv-info" id="tvGpvInfo" data-tv="pip" role="button" tabindex="0" aria-label="Watch this channel full screen" style="cursor:pointer"></div>' +
+          '<div class="tv-gpv-bar" id="tvGpvBar"><span id="tvGpvWatchSlot"></span><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Sound</button></div></div>' +
         '<div class="tv-gwrap" id="tvGwrap"><div class="tv-grid" id="tvGrid" role="grid" aria-label="TV Guide"></div></div>' +
       '</div>';
     (document.getElementById("app") || document.body).appendChild(el);   /* Build 1231e: inside #app so the profile picker and bottom bar stack correctly */
@@ -756,14 +757,14 @@
       }
     } catch (eSync) {}
     info.innerHTML =
-      '<div class="tv-gpv-thumb"><img src="https://i.ytimg.com/vi/' + esc(it.v) + '/mqdefault.jpg" alt="" loading="lazy"></div>' +
       '<div class="tv-gpv-txt"><div class="tv-gpv-t">' + esc(it.t) + '</div>' +
-      '<div class="tv-gpv-m">' + esc(chLabel(c.n)) + ' · ' + esc(c.name) + '</div>' +
-      '<div class="tv-gpv-m">' + esc(fmtRange(p)) + (it.a ? ' · ' + esc(it.a) : '') + '</div>' +
-      (it.desc ? '<div class="tv-gpv-d">' + esc(it.desc) + '</div>' : '') +
-      (airing ? '<button type="button" class="tv-gpv-btn" data-tv="watch" data-ch="' + c.n + '">▶ Watch now</button>'
-              : '<div class="tv-gpv-soon">Starts at ' + esc(fmtTime(p.start)) + '</div><div class="tv-gpv-acts"><button type="button" class="tv-gpv-btn" data-tv="od" data-ci="' + ci + '" data-pi="' + pi + '">▶ Watch now</button><button type="button" class="tv-gpv-btn soon" data-tv="remind" data-ci="' + ci + '" data-pi="' + pi + '">' + (isReminded(c.n, p.start) ? '🔔 Reminder set' : '🔔 Remind me') + '</button></div>') +
-      '</div>';
+      '<div class="tv-gpv-m">' + esc(chLabel(c.n)) + ' · ' + esc(c.name) + ' · ' + esc(fmtRange(p)) + '</div></div>';
+    var ws = $("#tvGpvWatchSlot");
+    if (ws) {
+      ws.innerHTML = airing
+        ? '<button type="button" class="tv-gpv-btn" data-tv="watch" data-ch="' + c.n + '">▶ Watch</button>'
+        : '<button type="button" class="tv-gpv-btn" data-tv="od" data-ci="' + ci + '" data-pi="' + pi + '">▶ Watch</button><button type="button" class="tv-gpv-btn soon" data-tv="remind" data-ci="' + ci + '" data-pi="' + pi + '">' + (isReminded(c.n, p.start) ? '🔔 Set' : '🔔 Remind') + '</button>';
+    }
   }
   /* Build 1231h: single audio. Destroy the Watch-now player so its sound can never continue behind the Guide. */
   function destroyTvPlayer() {
@@ -815,7 +816,7 @@
     }
     var chip = $("#tvSndChip");
     /* Build 1231i compliance: the chip never sits on the YouTube player. Guide: inside the info card, outside the preview. */
-    if (chip && TV.guide) { var info = $("#tvGpvInfo"); if (info && info.parentNode && chip.previousSibling !== info) info.parentNode.insertBefore(chip, info.nextSibling);   /* sibling, so info re-renders never delete it */ chip.classList.remove("tv-snd-under"); chip.classList.add("tv-snd-info"); }
+    if (chip && TV.guide) { var bar = $("#tvGpvBar"); if (bar && chip.parentNode !== bar) bar.appendChild(chip); chip.classList.remove("tv-snd-under"); chip.classList.add("tv-snd-info"); }
   }
   function syncSndChip() {
     var chip = $("#tvSndChip"); if (!chip) return;

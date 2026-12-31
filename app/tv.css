@@ -190,3 +190,17 @@ body.tv-open{overflow:hidden}
 #jrTv .tv-guide{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 8px 24px}
 #jrTv .tv-gwrap{flex:0 0 auto;min-height:340px;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
 #jrTv .tv-sndchip,#tvSndChip{position:static!important;order:3!important;align-self:flex-start!important;margin:4px 0 0!important;z-index:1!important;top:auto!important;left:auto!important}
+
+/* Build 1231zb: compact Guide middle */
+#jrTv.guide-open .tv-guide{gap:4px;padding:4px 8px 18px}
+#jrTv.guide-open .tv-gpv{gap:4px}
+#jrTv.guide-open .tv-gpv-info{padding:4px 8px;border-radius:10px;gap:2px}
+#jrTv.guide-open .tv-gpv-txt{gap:1px}
+#jrTv.guide-open .tv-gpv-t{font-size:13px;line-height:1.2;display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal}
+#jrTv.guide-open .tv-gpv-m{font-size:11px;line-height:1.2;white-space:normal;overflow:visible}
+#jrTv.guide-open .tv-gpv-bar{display:flex;align-items:center;gap:5px;width:100%;flex:0 0 auto}
+#jrTv.guide-open #tvGpvWatchSlot{display:flex;gap:5px;flex:0 0 auto}
+#jrTv.guide-open .tv-gpv-bar .tv-gpv-btn{min-height:38px;height:38px;padding:0 11px;font-size:12.5px;border-radius:10px;white-space:nowrap;flex:0 0 auto}
+#jrTv.guide-open .tv-gpv-bar .tv-acts-guide{display:flex;gap:5px;margin:0!important;padding:0!important;flex:1 1 auto;min-width:0}
+#jrTv.guide-open .tv-gpv-bar .tv-acts-guide .tv-act{flex:1 1 0;min-width:0;min-height:38px;height:38px;padding:0 6px;font-size:12px;border-radius:10px;gap:4px;white-space:nowrap}
+#jrTv.guide-open .tv-gpv-bar #tvSndChip{min-height:38px;height:38px;padding:0 9px;margin:0!important;font-size:12px;border-radius:10px;white-space:nowrap;flex:0 0 auto;order:0!important}

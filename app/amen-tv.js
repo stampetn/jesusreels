@@ -152,8 +152,10 @@
     var tv = document.getElementById("jrTv"); if (!tv) return;
     var set = tv.querySelector(".tv-set");
     if (set && !tv.querySelector(".tv-acts-watch")) { var rw = row("watch"); set.parentNode.insertBefore(rw, set.nextSibling); }
+    var bar = document.getElementById("tvGpvBar");
     var info = document.getElementById("tvGpvInfo");
-    if (info && info.parentNode && !info.parentNode.querySelector(".tv-acts-guide")) info.parentNode.insertBefore(row("guide"), info.nextSibling);
+    if (bar && !bar.querySelector(".tv-acts-guide")) { var snd = document.getElementById("tvSndChip"); if (snd && snd.parentNode === bar) bar.insertBefore(row("guide"), snd); else bar.appendChild(row("guide")); }
+    else if (!bar && info && info.parentNode && !info.parentNode.querySelector(".tv-acts-guide")) info.parentNode.insertBefore(row("guide"), info.nextSibling);
   }
   function paint() {
     var v = curVid(), m = meta(), n = count(v);
