@@ -855,7 +855,7 @@
     fetch("series-moments.json?b=1231n").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && Array.isArray(d.items) && d.items.length) {
         D.seriesMoments = d.items;
-        if (curTab === "reels" && !PL.ctx && PL.items && PL.items.length && !PL.items.some(function (x) { return x && x.isSeriesMoment; })) {
+        if (!PL.ctx && PL.items && PL.items.length && !PL.items.some(function (x) { return x && x.isSeriesMoment; })) {
           /* Gently insert upcoming Series moments after the currently playing slide so we never interrupt active playback */
           var curIdx = Math.max(0, PL.active | 0);
           var sm = d.items;
