@@ -862,7 +862,13 @@
           var pos = curIdx + 2;
           for (var j = 0; j < Math.min(8, sm.length) && pos < PL.items.length; j++, pos += 5) {
             var m = Object.assign({ type: "clip", tier: 1, lanes: ["hope", "testimony"], verse: epVerse(sm[j].verse) }, sm[j]);
-            PL.items.splice(pos, 0, m);
+            PL.items[pos] = m;
+            var oldEl = feedEl && feedEl.children && feedEl.children[pos];
+            if (oldEl) {
+              var tmp = document.createElement("div");
+              tmp.innerHTML = slideHTML(m, pos);
+              if (tmp.firstElementChild) feedEl.replaceChild(tmp.firstElementChild, oldEl);
+            }
           }
         }
       }
