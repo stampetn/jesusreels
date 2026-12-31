@@ -1146,7 +1146,8 @@
     var helped = 0; try { helped = sumOver(D.helped, v) | 0; } catch (e) {}
     var hot = (D.hot.has(v.id) || v.hot) ? 20 : 0;
     var boost = 0; try { var b = (D.intelBoosts && D.intelBoosts.boost) || {}; boost = (b[v.v] || b[v.id] || 0) * 3; } catch (e) {}
-    return hot + (p.views || 0) * 2 + (p.completes || 0) * 3 + amen * 4 + helped * 5 + Math.max(0, netOf(v.id)) * 3 + boost + Math.max(0, respOf(v)) * 2;
+    var upOld = 0; try { upOld = scoreOf(v).up | 0; } catch (e) {}   /* Build 1231f: old Up votes count as Amens */
+    return hot + (p.views || 0) * 2 + (p.completes || 0) * 3 + amen * 4 + (helped + upOld) * 5 + Math.max(0, netOf(v.id)) * 3 + boost + Math.max(0, respOf(v)) * 2;
   }
   function pillPool(ex) {
     ex = ex || {};
@@ -3062,7 +3063,7 @@
     if (old) old.remove();
     var bar = document.createElement("div");
     bar.className = "hb-sharebar";
-    bar.innerHTML = '<span>💛 Send this to someone who needs it</span><button type="button" class="hb-sgo">Share</button><button type="button" class="hb-sx" aria-label="Dismiss">✕</button>';
+    bar.innerHTML = '<span>💛 Send this to a friend</span><button type="button" class="hb-sgo">Share</button><button type="button" class="hb-sx" aria-label="Dismiss">✕</button>';
     bar.addEventListener("click", function (ev) {
       ev.stopPropagation();
       if (ev.target.closest(".hb-sgo")) { bar.remove(); recordTaste(v, 3); share(v); }
@@ -3112,7 +3113,12 @@
         showHelpedFullShare(sl, v);
       }
     }
-    if (first) { intelSend("helped", v && (v.v || v.id)); toast("🙏 Glad this encouraged you"); maybeRequestPlayReview("helped"); }
+    /* Build 1231f: Amen is the single positive reaction. Update the rail Amen button right away; first Amen offers "Send this to a friend". */
+    try {
+      var rbA = sl && sl.querySelector('.rail .rb.amen');
+      if (rbA) { rbA.classList.add("on"); var spA = rbA.querySelector("span"); if (spA) { var anA = amenTotal(v); spA.textContent = anA ? fmtCount(anA) : "Amen"; } rbA.setAttribute("aria-pressed", "true"); }
+    } catch (eA) {}
+    if (first) { intelSend("helped", v && (v.v || v.id)); try { intelSend("amen", v && (v.v || v.id)); } catch (eI) {} try { showHelpedFullShare(sl, v); } catch (eS) {} maybeRequestPlayReview("helped"); }
   }
   feedEl.addEventListener("click", function (e) {
     var capT = e.target.closest && e.target.closest(".slide .cap");

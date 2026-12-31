@@ -2200,3 +2200,24 @@ body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .sli
 .mg-row{flex-wrap:wrap}
 .mg-row{flex-wrap:wrap}
 .mg-icons{flex-basis:100%;width:100%}
+
+/* Build 1231f: lighter Reels overlay. Rail = Amen, Save, Share, More with small icons; soft gradient info area; 1-line title + channel + verse chip; tap to expand. */
+body.on-reels .slide .rail.rail-lite{gap:10px}
+body.on-reels .slide .rail.rail-lite .rb{font-size:10px;gap:1px;min-width:44px;min-height:40px}
+body.on-reels .slide .rail.rail-lite .rb i{width:36px!important;height:36px!important;font-size:17px!important;background:rgba(8,10,16,.38)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+body.on-reels .slide .rail.rail-lite .rb i svg{width:18px;height:18px}
+body.on-reels .slide .rail.rail-lite .rb span{font-size:10px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+body.on-reels .slide .rail.rail-lite .rb.amen.on i{background:rgba(245,197,66,.28)!important;border-color:rgba(245,197,66,.7)!important}
+.rb:active,.tv-big:active,.tv-ch:active{transform:scale(.9);opacity:.85}
+body.on-reels:not(.series-mode):not(.live-mode):not(.wp-mode):not(.fs-mode) .slide:not(.vibe):not(.endcard) .cap{pointer-events:auto;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 45%,rgba(0,0,0,.62) 100%)!important;padding:36px 8px 8px 12px!important}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap .ttl{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-size:13.5px;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap .who{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap .vbar{margin:0 0 4px}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap .vbar .vtxt{display:none}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap .vbar .vline{padding:2px 8px;border-radius:999px;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.4);font-size:11.5px}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap.cap-open .ttl{-webkit-line-clamp:6;overflow:visible}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap.cap-open .vbar .vtxt{display:inline}
+body.on-reels .slide:not(.vibe):not(.endcard) .cap.cap-open .who{white-space:normal}
+.sh-actions{display:flex;gap:8px;margin-bottom:8px}
+.sh-actions button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;background:#1a1d27;border:1px solid #2a2f3d;color:#fff}
+.sh-actions button i{font-style:normal;font-size:20px}
