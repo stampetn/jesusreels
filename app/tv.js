@@ -495,7 +495,7 @@
       /* Always pass mute: 1 in playerVars so mobile Chrome / iOS / WebView allow instant autoplay; onReady/onStateChange unmutes if !TV.muted */
       TV.yt = new YT.Player("tvPlayer", {
         videoId: it.v, width: "100%", height: "100%", host: "https://www.youtube-nocookie.com",
-        playerVars: { mute: 1, cc_load_policy: 1, cc_lang_pref: ((navigator.language||"en").split("-")[0]||"en"), autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, modestbranding: 1, controls: 1, start: 0, origin: location.origin },
+        playerVars: { mute: 1, enablejsapi: 1, cc_load_policy: (tvCcPref() === "off" ? 0 : 1), cc_lang_pref: "en", autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, modestbranding: 1, controls: 1, start: 0, origin: location.origin },
         events: {
           onReady: function (e) {
             if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }
@@ -551,27 +551,65 @@
     b.textContent = m ? "🔇" : "🔊";
     b.setAttribute("aria-label", m ? "Sound off, tap to unmute" : "Sound on, tap to mute");
   }
-  /* Build 1231i: TV captions. Default ON for talk channels, OFF for music/worship channels; CC choice remembered (jr_cc). */
-  function tvCaptions(p) {
+  /* Build 0101i: Unified TV captions (Watch + Guide PiP). Default ON for talk channels, OFF for music; English default; jr_cc remembered. */
+  function tvCcPref() {
     try {
-      var pref = null; try { pref = localStorage.getItem("jr_cc"); } catch (e) {}
-      var c = chan(TV.ch) || {};
-      var music = c.grp === "music" || /worship|music|hymn|acoustic/i.test(c.name || "");
-      var want = pref === "on" ? true : pref === "off" ? false : !music;
-      if (!want) { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} return; }
-      p.loadModule("captions");
-      setTimeout(function () {
+      var v = localStorage.getItem("jr_cc");
+      if (v === "on" || v === "off") return v;
+      var old = localStorage.getItem("jr_tv_cc");
+      if (old === "1") return "on";
+      if (old === "0") return "off";
+    } catch (e) {}
+    return null;
+  }
+  function wantCc() {
+    var pref = tvCcPref();
+    if (pref === "on") return true;
+    if (pref === "off") return false;
+    var c = chan(TV.ch) || {};
+    var music = c.grp === "music" || /worship|music|hymn|acoustic/i.test(c.name || "");
+    return !music;
+  }
+  function paintCcBtn(on) {
+    var b = $("#tvCcBtn"); if (!b) return;
+    b.textContent = on ? "CC On" : "CC Off";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Captions on, tap to turn off" : "Captions off, tap to turn on");
+    b.classList.toggle("on", !!on);
+    b.classList.toggle("off", !on);
+  }
+  function applyCc(on, player) {
+    var p = player || TV.yt;
+    paintCcBtn(!!on);
+    if (!p) return;
+    try {
+      if (!on) {
+        try { if (p.setOption) { p.setOption("captions", "track", {}); p.setOption("cc", "track", {}); } } catch (e0) {}
+        try { if (p.unloadModule) { p.unloadModule("captions"); p.unloadModule("cc"); } } catch (e1) {}
+        return;
+      }
+      if (p.loadModule) { try { p.loadModule("captions"); p.loadModule("cc"); } catch (e2) {} }
+      var pickTrack = function () {
         try {
-          var list = p.getOption("captions", "tracklist") || [];
-          if (!list.length) return;
-          var lang = ((navigator.language || "en").split("-")[0]) || "en";
-          var pick = list.find(function (t) { return t.languageCode === lang; }) || list.find(function (t) { return /^en/.test(t.languageCode || ""); }) || list[0];
-          p.setOption("captions", "track", { languageCode: pick.languageCode });
-          p.setOption("captions", "fontSize", window.JRCaptionSize ? JRCaptionSize() : 2);
-        } catch (e) {}
-      }, 600);
+          if (!wantCc()) return;
+          var list = (p.getOption && (p.getOption("captions", "tracklist") || p.getOption("cc", "tracklist"))) || [];
+          var pick = list.find(function (t) { return /^en/i.test(t.languageCode || ""); }) || list[0];
+          var langCode = (pick && pick.languageCode) || "en";
+          if (p.setOption) {
+            p.setOption("captions", "track", { languageCode: langCode });
+            p.setOption("cc", "track", { languageCode: langCode });
+            var fs = window.JRCaptionSize ? JRCaptionSize() : 2;
+            p.setOption("captions", "fontSize", fs);
+            p.setOption("cc", "fontSize", fs);
+          }
+        } catch (e3) {}
+      };
+      pickTrack();
+      setTimeout(pickTrack, 300);
+      setTimeout(pickTrack, 950);
     } catch (e) {}
   }
+  function tvCaptions(p) { applyCc(wantCc(), p || TV.yt); }
   function playCurrent(seek) {
     var c = chan(TV.ch);
     if (!c) return;
@@ -1103,7 +1141,7 @@
     if (a === "ch") { var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
     if (a === "prev") return stepCh(-1);
     if (a === "next") return stepCh(1);
-    if (a === "cc") { var nxt = !wantCc(TV.cur); try { localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
+    if (a === "cc") { var nxt = !wantCc(); try { localStorage.setItem("jr_cc", nxt ? "on" : "off"); localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
     if (a === "play") {
       if (!TV.yt || !TV.ready) return playCurrent();
       try {

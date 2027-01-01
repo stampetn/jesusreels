@@ -1653,6 +1653,7 @@
    * It is laid over the active slide's .vbox and follows it while swiping; each new Reel/part is loadVideoById() on the same player.
    * The slide poster stays visible until the player reports PLAYING (state 1) for THIS video, so there is no black flash. */
   var feedEl = $("#feed"), mainEl = $("#main"), host = $("#ytHost"), ctl = $("#ctl"), hair = $("#ctlHair"), rng = $("#ctlR"), tlab = $("#ctlT");
+  try { if (window.JRPlayReview || /com\.vumda\.jr|;\s*wv\)/i.test(navigator.userAgent)) document.body.classList.add("jr-native-wv"); } catch (eWv) {}
   var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   /* TA-32: iPhone/iPad Safari playback */
   var PL = { items: [], active: -1, on: -1, cur: null, yt: null, ready: false, t0: 0, ended: false, unT: 0, ctx: null, feedItems: null, feedIdx: 0, sound: false, tick: 0, loads: 0, kick: 0, loadAt: 0, startMs: 0, playing: false, paused: false, pip: false, fs: false, dx: 0, dy: 0 };
   var popSkip = 0;
@@ -2264,7 +2265,7 @@
     try { if (p.loadModule) { p.loadModule("captions"); p.loadModule("cc"); } } catch (e) {}
     setTimeout(function () {
       try {
-        if (!want) { p.unloadModule("captions"); p.unloadModule("cc"); ccBtnPaint(false, true); return; }
+        if (!want) { try { p.setOption("captions", "track", {}); p.setOption("cc", "track", {}); } catch (e0) {} p.unloadModule("captions"); p.unloadModule("cc"); ccBtnPaint(false, true); return; }
         p.loadModule("captions");
         var lang = ((navigator.language || "en").split("-")[0]) || "en";
         var list = [];
@@ -6745,6 +6746,7 @@
     if (capInModal(e.target)) return;
     if (PL.ctx) {
       if (PL.ctx.live || PL.ctx.party) return;
+      if (e.target.closest && e.target.closest("#ytHost, .vbox iframe")) return;
       if (!e.target.closest || !e.target.closest(".slide")) return;
       capVS = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), top: feedEl.scrollTop, moved: false, series: true, startIdx: PL.active };
       return;
@@ -6980,7 +6982,7 @@
   var PIF_SUBS = [
     { id: "jr_sup_199", label: "Kingdom Friend", verse: 'John 15:15 "I have called you friends"', desc: "Keep every Reel, song and Amen free for the next person.", featured: true },
     { id: "jr_sup_999", label: "Kingdom Sower", verse: 'Mark 4:14 "The sower sows the word"', desc: "Plant the Word in new feeds through ads.", featured: true, popular: true },
-    { id: "jr_sup_2499", label: "Cheerful Giver", verse: '2 Corinthians 9:7 "God loves a cheerful giver"', desc: "Give with joy so people find Jesus who'd never search for Him.", featured: true },
+    { id: "jr_sup_2499", label: "Cheerful Giver", verse: '2 Corinthians 9:7 "God loves a cheerful giver"', desc: "Give with joy so people find Jesus who'd never search for Him." },
     { id: "jr_sup_4999", label: "Kingdom Fisher", verse: 'Matthew 4:19 "I will make you fishers of men"', desc: "Cast the net wider with ads that bring new people in." },
     { id: "jr_sup_9999", label: "Harvest Worker", verse: 'Matthew 9:37 "The harvest is plentiful, but the laborers are few"', desc: "Help build new ways to share Jesus on JesusReels." },
     { id: "jr_sup_24999", label: "Kingdom Shepherd", verse: 'John 21:16 "Tend my sheep"', desc: "Keep Live Church and prayer open for the hurting and lost." },
@@ -6989,9 +6991,9 @@
   ];
   var PIF_INAPP = [
     { id: "jr_pif_199", label: "Seed Gift", featured: true },
-    { id: "jr_pif_499", label: "Blessing Gift" },
-    { id: "jr_pif_999", label: "Encourager Gift", featured: true, popular: true },
-    { id: "jr_pif_2499", label: "Builder Gift", featured: true },
+    { id: "jr_pif_499", label: "Blessing Gift", featured: true, popular: true },
+    { id: "jr_pif_999", label: "Encourager Gift", featured: true },
+    { id: "jr_pif_2499", label: "Builder Gift" },
     { id: "jr_pif_4999", label: "Kingdom Gift" },
     { id: "jr_pif_9999", label: "Mission Gift" },
     { id: "jr_pif_24999", label: "Founding Gift" },
@@ -7431,7 +7433,7 @@
     if (nativePlay && !pricesLoaded) loadPlayPrices();
 
     function tierBtnHtml(item, type) {
-      var locPrice = pifPriceCache[item.id] || (pricesLoaded ? "Price in Play" : "Loading…");
+      var webEst = { jr_sup_199: "$1.99", jr_sup_999: "$9.99", jr_sup_2499: "$24.99", jr_sup_4999: "$49.99", jr_sup_9999: "$99.99", jr_sup_24999: "$249.99", jr_sup_49999: "$499.99", jr_sup_99999: "$999.99", jr_pif_199: "$1.99", jr_pif_499: "$4.99", jr_pif_999: "$9.99", jr_pif_2499: "$24.99", jr_pif_4999: "$49.99", jr_pif_9999: "$99.99", jr_pif_24999: "$249.99", jr_pif_49999: "$499.99", jr_pif_99999: "$999.99" }; var locPrice = pifPriceCache[item.id] || (!nativePlay && webEst[item.id] ? webEst[item.id] + (type === "subs" ? "/mo" : "") : (pricesLoaded ? "Price in Play" : "Loading…"));
       var priceText = esc(locPrice) + (type === "subs" && pifPriceCache[item.id] && !/\//.test(pifPriceCache[item.id]) ? '/mo' : '');
       if (type === "subs") {
         return '<button class="gi-tier gi-tier-sub' + (item.popular ? ' pop' : '') + '" type="button" data-gi-sku="' + esc(item.id) + '" data-gi-type="subs">' +
@@ -7488,7 +7490,7 @@
                 '<button type="button" class="gi-chip' + (supMode === "inapp" ? " on" : "") + '" data-gi-supmode="inapp">Pay It Forward (One-Time)</button>' +
               '</div>' +
               '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers') + '">' + primaryTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' +
-              '<button class="gi-more-btn" type="button" data-gi-moretiers="1" aria-expanded="' + (showMoreTiers ? "true" : "false") + '">' + (showMoreTiers ? 'Hide extra levels ▲' : 'Want to give more? ▼') + '</button>' +
+              '<button class="gi-more-btn" type="button" data-gi-moretiers="1" aria-expanded="' + (showMoreTiers ? "true" : "false") + '">' + (showMoreTiers ? 'Hide more amounts ▲' : 'More amounts ›') + '</button>' +
               (showMoreTiers ? '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers gi-tiers-extra') + '">' + extraTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' : '') +
               '<div class="gi-inline-links">' +
                 '<button class="gi-linkbtn" type="button" data-gi-buy="manage">Manage / Cancel subscription</button>' +
@@ -7497,9 +7499,17 @@
               '</div>' +
             '</div>'
           : '<div class="gi-card">' +
-              '<h4>💛 Help us cast a wider net.</h4>' +
+              '<h4>💛 Help us cast a wider net.' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
               '<p>Your support reaches new people and builds what&apos;s next. Every supporter gets the same thanks, and everything stays free. Optional Monthly Supporter &amp; Pay It Forward levels are available exclusively through Google Play inside our Android app.</p>' +
+              '<div class="gi-chips">' +
+                '<button type="button" class="gi-chip' + (supMode === "subs" ? " on" : "") + '" data-gi-supmode="subs">Monthly Supporter</button>' +
+                '<button type="button" class="gi-chip' + (supMode === "inapp" ? " on" : "") + '" data-gi-supmode="inapp">Pay It Forward (One-Time)</button>' +
+              '</div>' +
+              '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers') + '">' + primaryTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' +
+              '<button class="gi-more-btn" type="button" data-gi-moretiers="1" aria-expanded="' + (showMoreTiers ? "true" : "false") + '">' + (showMoreTiers ? 'Hide more amounts ▲' : 'More amounts ›') + '</button>' +
+              (showMoreTiers ? '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers gi-tiers-extra') + '">' + extraTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' : '') +
               '<a class="gi-primary gi-a" href="' + PLAY_STORE_URL + '" target="_blank" rel="noopener noreferrer">Get JesusReels on Google Play ↗</a>' +
+              '<div class="gi-inline-links"><button class="gi-linkbtn" type="button" data-gi-buy="restore">Restore purchases</button></div>' +
             '</div>';
 
         var rateBlock = showAndroidRate

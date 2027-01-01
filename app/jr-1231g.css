@@ -314,3 +314,20 @@ body.on-reels:not(.series-mode):not(.live-mode):not(.music-player):not(.fs-mode)
 #jrFamilyTip .ft-tx{flex:1 1 auto;min-width:0;white-space:normal}
 #jrFamilyTip .ft-go{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#f5c542;color:#171200;font:800 12.5px/1 system-ui,sans-serif;white-space:nowrap}
 #jrFamilyTip .ft-x{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cfd3dc;font:700 15px/1 system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+
+/* Build 0101i: TV Watch declutter + CC style + Series native YT controls */
+#jrTv .tv-set-h{display:none!important}
+#jrTv #tvNewWeek{display:none!important}
+#jrTv #tvNow{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;white-space:normal;line-height:1.3;font-size:13.5px;flex:1 1 auto;min-width:0}
+#jrTv #tvCcBtn{min-width:54px;min-height:38px;padding:0 10px;border-radius:10px;font:800 12px/1 system-ui,sans-serif;white-space:nowrap;flex-shrink:0}
+#jrTv #tvCcBtn.on{background:#f5c542;color:#171200;border-color:#ffe08a}
+#jrTv #tvCcBtn.off{background:#162447;color:#aeb7cc;border-color:rgba(255,255,255,.18)}
+#jrTv .tv-acts-watch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+#tvMoreMenu.tv-more-menu{position:absolute;right:0;bottom:calc(100% + 8px);min-width:210px;max-width:86vw;z-index:80;background:#101936;border:1px solid rgba(245,197,66,.55);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+#tvMoreMenu .tv-mm-item{width:100%;min-height:42px;justify-content:flex-start;padding:8px 12px;border-radius:10px;text-align:left;font:700 13px/1.25 system-ui,sans-serif;white-space:normal}
+body.series-mode:not(.jr-native-wv) #ctl,body.series-mode:not(.jr-native-wv) #ctlHair{display:none!important}
+body.series-mode.jr-native-wv #ctl > :not(.fs-btn){display:none!important}
+
+/* Build 0101j: Direct YouTube iframe taps (pause, play, seek, CC, settings, fullscreen) on Series & Reels */
+#ytHost.on,#ytHost.on iframe{pointer-events:auto!important}
+#ytHost:not(.on),#ytHost.away{pointer-events:none!important}

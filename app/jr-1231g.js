@@ -101,6 +101,7 @@
 
   /* TV: New this week row (series added in the last 7 days), adult profiles only see adult series. */
   function tvNewRow() {
+    var old = $("#tvNewWeek"); if (old) old.remove(); return;
     var chs = $("#tvChs"); if (!chs || $("#tvNewWeek")) return;
     fetch(API + "series").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !Array.isArray(d.series) || $("#tvNewWeek")) return;

@@ -125,11 +125,33 @@
     toast(on ? "Following " + a : "Unfollowed " + a);
     paint();
   }
-  function more() {
+  function closeMoreMenu() { var m = document.getElementById("tvMoreMenu"); if (m) m.remove(); }
+  function openCreatorMore() {
     var m = meta(); var v = curVid();
     if (!m.a) return;
     if (window.JRActions && JRActions.tvMore) return JRActions.tvMore(m.a, v);
     if (window.JRActions && JRActions.creator) JRActions.creator(m.a, v);
+  }
+  function more() {
+    var existing = document.getElementById("tvMoreMenu");
+    if (existing) { existing.remove(); return; }
+    var m = meta(); var v = curVid(); if (!v) return;
+    var fl = m.a && hasFollow(m.a);
+    var sv = window.JRActions && JRActions.saved ? JRActions.saved(v) : false;
+    var menu = document.createElement("div");
+    menu.id = "tvMoreMenu";
+    menu.className = "tv-more-menu";
+    menu.setAttribute("role", "menu");
+    if (m.a) {
+      menu.appendChild(btn("tv-mm-item" + (fl ? " on" : ""), (fl ? "✓ Following " : "＋ Follow ") + m.a.slice(0, 26), "Follow", function () { follow(); closeMoreMenu(); }));
+    }
+    menu.appendChild(btn("tv-mm-item" + (sv ? " on" : ""), sv ? "🔖 Saved to My List" : "🔖 Save to My List", "Save", function () { saveB(); closeMoreMenu(); }));
+    if (m.a) {
+      menu.appendChild(btn("tv-mm-item", "▦ More from " + m.a.slice(0, 24), "More from creator", function () { closeMoreMenu(); openCreatorMore(); }));
+    }
+    var host = document.querySelector("#jrTv .tv-acts-watch");
+    if (host) { host.style.position = "relative"; host.appendChild(menu); }
+    setTimeout(function () { document.addEventListener("click", closeMoreMenu, { once: true }); }, 0);
   }
   function saveB() { var m = meta(); var v = curVid(); if (!v || !window.JRActions) return; var on = JRActions.toggleSave(v, m.t, m.a); toast(on ? "Saved to My List" : "Removed from My List"); paint(); }
   function btn(cls, html, label, fn) {
@@ -142,9 +164,7 @@
     r.appendChild(btn("tv-act-amen", '<i aria-hidden="true">🙏</i><span class="tv-act-l">Amen</span> <b class="tv-amen-n"></b>', "Amen", amen));
     r.appendChild(btn("tv-act-share", '<i aria-hidden="true">↗</i><span class="tv-act-l">Share</span>', "Share", share));
     if (where === "watch") {
-      r.appendChild(btn("tv-act-follow", '<i aria-hidden="true">＋</i><span class="tv-act-l">Follow</span>', "Follow", follow));
-      r.appendChild(btn("tv-act-more", '<i aria-hidden="true">▦</i><span class="tv-act-l tv-act-more-l">More</span>', "More from this creator", more));
-      r.appendChild(btn("tv-act-save", '<i aria-hidden="true">🔖</i><span class="tv-act-l">Save</span>', "Save", saveB));
+      r.appendChild(btn("tv-act-more", '<i aria-hidden="true">⋯</i><span class="tv-act-l tv-act-more-l">More</span>', "More options (Follow, Save, Creator)", more));
     }
     return r;
   }
@@ -165,7 +185,7 @@
       r.hidden = !v;
       var an = r.querySelector(".tv-amen-n"); if (an) an.textContent = n ? fmt(n) : "";
       var fb = r.querySelector(".tv-act-follow"); if (fb) { fb.classList.toggle("on", !!fl); fb.querySelector(".tv-act-l").textContent = fl ? "Following" : "Follow"; fb.hidden = !m.a; }
-      var mb = r.querySelector(".tv-act-more"); if (mb) { mb.hidden = !m.a; var l = mb.querySelector(".tv-act-more-l"); l.textContent = "More"; mb.setAttribute("aria-label", m.a ? "More from " + m.a : "More from this creator"); }
+      var mb = r.querySelector(".tv-act-more"); if (mb) { mb.hidden = false; var l = mb.querySelector(".tv-act-more-l"); l.textContent = "More"; mb.setAttribute("aria-label", m.a ? "More from " + m.a : "More from this creator"); }
       var sb = r.querySelector(".tv-act-save"); if (sb) { sb.classList.toggle("on", !!sv); sb.querySelector(".tv-act-l").textContent = sv ? "Saved" : "Save"; }
     });
   }
