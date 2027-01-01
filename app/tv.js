@@ -151,8 +151,17 @@
             if (!fd || !Array.isArray(fd.channels) || !fd.channels.length) return;
             TV._rawData = fd; TV.lite = false;
             var keep = TV.ch;
+            var playingVid = TV.curItem && TV.curItem.v;
             buildChansFromData(fd, TV._rawLive, TV._hiddenMap);
             TV.ch = keep;
+            /* Build 0102b: never let the 4.5s full-schedule hydration interrupt the video already playing! */
+            if (playingVid && TV.cur && !TV.cur.live) {
+              var cNow = chan(TV.ch);
+              var matchIdx = cNow && cNow.items ? cNow.items.findIndex(function (x) { return x.v === playingVid; }) : -1;
+              if (matchIdx >= 0) TV.cur.i = matchIdx;
+              TV.skip = playingVid;
+              if (!TV.cur.end || TV.cur.end < nowSec() + 30) TV.cur.end = nowSec() + Math.max(60, (TV.curItem && TV.curItem.d) || 600);
+            }
             if (TV.open) { renderChs(); if (TV.guide) renderGuide(); }
           }).catch(function () {});
         }, 4500);
