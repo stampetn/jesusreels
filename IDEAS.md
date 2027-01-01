@@ -36,3 +36,6 @@ Sign-language videos were removed from CH 13, where they did not fit. A separate
 ## ETN NFT rewards for Amens (logged Jan 1, 2027)
 Idea from owner: eventually let people win Christian NFTs on Electroneum (ETN) that WE make ourselves (e.g. the Bible "forms a picture" art: ark, cross, dove, crown) from Amen taps, "like mining". IDEA ONLY, do not build until he asks.
 Notes: Google Play policy on crypto/NFT rewards needs a check first; giving stays Play-billing only with no crypto; avoid making prayer taps feel like farming for prizes (maybe collectible badges of the Bible "forms a picture" styles, with no cash value).
+
+## Smoother TV channel flips (logged Jan 1, 2027)
+Owner noticed a short blank/silent gap between channel flips ("not like real TV"), then said nevermind, "it's working great". Option if wanted: switch videos inside the same player with the IFrame API (loadVideoById), plus the next show's thumbnail and a big channel banner during loading. Test link first; watch sound and captions. No hidden preloading (YouTube rules).
