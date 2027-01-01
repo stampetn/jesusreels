@@ -1198,8 +1198,10 @@
     showSting.t = setTimeout(hide, 2500);
   }
   function openTv(opts) {
-    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     opts = opts || {};
+    if (TV.open && TV._deepLinkCh && !opts.channel && (opts.guideHome || opts.guide)) return;
+    if (opts.channel) TV._deepLinkCh = opts.channel;
+    try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
     ensureDom();
     var lu = $("#tvLineup"); if (lu && !lu.__b) { lu.__b = 1; lu.addEventListener("click", luClick); }
     var wasOpen = TV.open;
