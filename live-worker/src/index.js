@@ -1181,7 +1181,7 @@ export default {
           return new Response(req.method === "HEAD" ? null : bodyHtml, { status: r.status, statusText: r.statusText, headers: h });
         }
       }
-      if (r.ok && type && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.hostname !== "jr-internal.assets" && req.method !== "HEAD") {
+      if (r.ok && type && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && req.method !== "HEAD") {
         const gHtml = (await r.text()).replace('<head>', '<head><script src="/app/jr-blockguard.js"></script>');
         h.delete("Content-Length");
         return new Response(gHtml, { status: r.status, statusText: r.statusText, headers: h });
