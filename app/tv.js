@@ -126,7 +126,7 @@
     TV.loaded = (async function () {
       /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await fetchWithTimeout("tv-channels.json?b=0102f", 12000);
+      var data = await fetchWithTimeout("tv-channels.json?b=0102g", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
@@ -1462,7 +1462,7 @@
   function boot() {
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get("tv") === "1" || INIT_DEEP_CH) { var qch = q.get("ch") || INIT_DEEP_CH; if (qch) qch = resolveChSlug(qch); openTv({ tab: true, guide: !qch, guideHome: !qch, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
+      if (q.get("tv") === "1" || INIT_DEEP_CH) { var qch = q.get("ch") || INIT_DEEP_CH; if (qch) qch = resolveChSlug(qch); openTv({ tab: true, guide: false, guideHome: false, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
       else if (q.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) { try { if (window.JRSwitchTab) JRSwitchTab("tv"); else openTv({ tab: true, channel: 2, guideHome: false }); } catch (e) {} }
     } catch (e) {}
   }

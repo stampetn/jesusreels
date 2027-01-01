@@ -4170,7 +4170,7 @@
     /* Build 1231e: the TV tab shows JesusReels TV as its own tab screen */
     if (t === "tv") {
       if (curTab !== "tv" && curTab !== "live" && window.JRTV && JRTV.setTabBack) JRTV.setTabBack(curTab);
-      try { if (window.JRTV) JRTV.open({ tab: true, guideHome: true }); } catch (e) {}
+      try { if (window.JRTV) JRTV.open({ tab: true, guide: false, guideHome: false }); } catch (e) {}
     } else if (window.JRTV && JRTV.isOpen && JRTV.isOpen()) {
       try { JRTV.close("tab"); } catch (e) {}
     }
