@@ -465,14 +465,22 @@
     clearWatchdog();
     TV.playing = false;
     TV.userPaused = false;
-    TV.wantSeek = (!it.live && start && start > 5) ? Math.floor(start) : 0;
+    var fastFlip = false; try { fastFlip = localStorage.getItem("jr_tvfs") === "1"; } catch (eFf) {}
+    var directStart = (!it.live && start && start > 5) ? Math.floor(start) : 0;
+    TV.wantSeek = fastFlip ? 0 : directStart;
+    if (fastFlip) {
+      try {
+        var chObj = chan(TV.ch);
+        document.dispatchEvent(new CustomEvent("jr-tv-flip", { detail: { v: it.v, t: it.t || "", ch: chLabel(TV.ch), name: (chObj && chObj.name) || "", start: directStart, ts: performance.now() } }));
+      } catch (eEv) {}
+    }
     var pb0 = $(".tv-play"); if (pb0) pb0.textContent = "▶";
     var go = function () {
       if (!TV.open) return;
       if (!TV.yt || !TV.ready) { TV.pending = { it: it, start: start }; return; }
       try {
         var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
-        TV.yt.loadVideoById({ videoId: it.v, startSeconds: 0 });
+        TV.yt.loadVideoById({ videoId: it.v, startSeconds: fastFlip ? directStart : 0 });
         if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); }
         else {
           if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); if (TV.yt.setVolume) TV.yt.setVolume(100); }
@@ -516,6 +524,7 @@
             } catch (er) {}
           },
           onStateChange: function (e) {
+            try { if (localStorage.getItem("jr_tvfs") === "1") document.dispatchEvent(new CustomEvent("jr-tv-state", { detail: { state: e.data, ts: performance.now() } })); } catch (eSt) {}
             if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }
             if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }
             if (e.data === 1) { TV.playing = true; TV.errs = 0; clearWatchdog(); hideOff(); requestLock(); var pb = $(".tv-play"); if (pb) pb.textContent = "❚❚"; if (TV.wantSeek > 5) { var sk = TV.wantSeek; TV.wantSeek = 0; setTimeout(function () { try { if (TV.yt && TV.ready && TV.playing) TV.yt.seekTo(sk, true); } catch (x) {} }, 300); } }
@@ -525,6 +534,7 @@
             if (e.data === 0) { clearWatchdog(); if (TV.od) { endOnDemand(); return; } nextItem(); }
           },
           onError: function () {
+            try { if (localStorage.getItem("jr_tvfs") === "1") document.dispatchEvent(new CustomEvent("jr-tv-state", { detail: { state: -99, ts: performance.now() } })); } catch (eEr) {}
             clearWatchdog();
             TV.errs = (TV.errs || 0) + 1;
             if (TV.errs <= 6) { nextItem(true); }

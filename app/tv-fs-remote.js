@@ -251,5 +251,68 @@
   }, 600);
   setTimeout(function () { clearInterval(bootIv); setInterval(ensureTriggerBtn, 4000); }, 12000);
 
+
+  /* Build 0101p: Modern channel-flip loading banner (portrait TV + sideways remote, ?tvfs=1 ONLY).
+     Shows next show thumbnail + "CH N · Name" + title while loading; fades out immediately on PLAYING (never covers playing video). */
+  var flipEl = null, flipHideT = 0, flipSafetyT = 0, flipStartTs = 0;
+  function ensureFlipBanner() {
+    var scr = document.querySelector("#jrTv .tv-screen");
+    if (!scr) return null;
+    if (!flipEl || !flipEl.isConnected) {
+      flipEl = document.createElement("div");
+      flipEl.id = "tvFlipBanner";
+      flipEl.className = "tv-flip-banner";
+      flipEl.hidden = true;
+      flipEl.innerHTML =
+        '<img class="tv-fb-img" alt="" loading="eager">' +
+        '<div class="tv-fb-scrim"></div>' +
+        '<div class="tv-fb-body"><div class="tv-fb-ch"></div><div class="tv-fb-t"></div><div class="tv-fb-bar"><i></i></div></div>';
+      flipEl.addEventListener("click", function () { hideFlipBanner(true); });
+      scr.appendChild(flipEl);
+    }
+    return flipEl;
+  }
+  function hideFlipBanner(instant) {
+    clearTimeout(flipSafetyT);
+    clearTimeout(flipHideT);
+    if (!flipEl || flipEl.hidden) return;
+    flipEl.classList.remove("show");
+    if (instant) { flipEl.hidden = true; return; }
+    flipHideT = setTimeout(function () { if (flipEl) flipEl.hidden = true; }, 220);
+  }
+  document.addEventListener("jr-tv-flip", function (e) {
+    var d = (e && e.detail) || {};
+    if (!d.v) return;
+    var el = ensureFlipBanner();
+    if (!el) return;
+    flipStartTs = d.ts || performance.now();
+    window.__JR_FLIP_START = flipStartTs;
+    clearTimeout(flipHideT);
+    clearTimeout(flipSafetyT);
+    var img = el.querySelector(".tv-fb-img");
+    var ch = el.querySelector(".tv-fb-ch");
+    var t = el.querySelector(".tv-fb-t");
+    if (img) img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(d.v) + "/hqdefault.jpg";
+    if (ch) ch.textContent = d.name ? (d.ch + " · " + d.name) : (d.ch || "JesusReels TV");
+    if (t) t.textContent = d.t || "";
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add("show");
+    /* Safety cap: never allow a stuck banner if playback is paused or blocked */
+    flipSafetyT = setTimeout(function () { hideFlipBanner(false); }, 3200);
+  });
+  document.addEventListener("jr-tv-state", function (e) {
+    var st = e && e.detail ? e.detail.state : -1;
+    if (st === 1) {
+      if (flipStartTs) {
+        window.__JR_LAST_FLIP_MS = Math.round(((e.detail && e.detail.ts) || performance.now()) - flipStartTs);
+        flipStartTs = 0;
+      }
+      hideFlipBanner(false);
+    } else if (st === 2 || st === -99) {
+      hideFlipBanner(true);
+    }
+  });
+
   window.JRTVFsRemote = { enter: function () { enterTvFs(true); }, exit: exitTvFs, isActive: function () { return active; } };
 })();
