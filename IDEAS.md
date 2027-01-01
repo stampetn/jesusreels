@@ -43,3 +43,6 @@ Owner noticed a short blank/silent gap between channel flips ("not like real TV"
 ## TV-style overlays (logged Jan 1, 2027)
 Owner: "Some TV overlays would be cool lol". Nothing may sit ON the YouTube player (rules). Around it instead: a channel logo/bug on the frame edge, a lower ticker under the player (verse of the day, "Up next"), the channel-change banner during loading only. Idea only.
 Follow-up (same day): owner wants any TV decoration MODERN, not old-fashioned (no tickers or logo bugs). Liked: holiday/seasonal themes ("Holidays etc"), e.g. Christmas, Easter, Thanksgiving, and themed looks like a "Castle". Frame/background themes around the player only, never on the video. Idea only.
+
+## Country-targeted TV ads (Jan 1, 2027)
+Use TV channels as the landing page for ads targeted by country: each channel has its own direct share link, so a Philippines ad opens on 🇵🇭 Filipino Faith, a US ad on CH1, and a future Spanish channel for US Spanish speakers. Idea only, not built.
