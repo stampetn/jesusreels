@@ -106,10 +106,13 @@
   function amen(b) {
     var v = curVid(); if (!v) return;
     mine[v] = count(v) + 1; paint();
+    b.classList.add("on");
     b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-    spawnTvAmenFx(b);
+    spawnTvAmenFx(b); try { if (window.JRSpawnAmenFloats) window.JRSpawnAmenFloats(b); } catch (eF) {}
+    try { window.dispatchEvent(new CustomEvent("jr-amen-bump", { detail: { n: 1 } })); } catch (eB) {}
     fetch(API + "boost", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ did: did(), id: v, n: 1, k: "amen" }) }).then(function (r) { return r.json(); }).then(function (r) {
       if (r && r.ok && typeof r.taps === "number") { if (!amens) amens = {}; amens[v] = Math.max(amens[v] | 0, r.taps); mine[v] = Math.max(mine[v] | 0, r.taps); paint(); }
+      try { if (window.JRRefreshCounters) setTimeout(window.JRRefreshCounters, 400); } catch (eC) {}
     }).catch(function () {});
   }
   function share() {
@@ -183,7 +186,12 @@
     var sv = v && window.JRActions && JRActions.saved ? JRActions.saved(v) : false;
     document.querySelectorAll(".tv-acts").forEach(function (r) {
       r.hidden = !v;
-      var an = r.querySelector(".tv-amen-n"); if (an) an.textContent = n ? fmt(n) : "";
+      var ab = r.querySelector(".tv-act-amen");
+      var al = ab ? ab.querySelector(".tv-act-l") : null;
+      var an = r.querySelector(".tv-amen-n");
+      if (al) al.textContent = n ? "Amen · " + fmt(n) : "Amen";
+      if (an) an.textContent = "";
+      if (ab) ab.classList.toggle("on", (mine[v] | 0) > 0);
       var fb = r.querySelector(".tv-act-follow"); if (fb) { fb.classList.toggle("on", !!fl); fb.querySelector(".tv-act-l").textContent = fl ? "Following" : "Follow"; fb.hidden = !m.a; }
       var mb = r.querySelector(".tv-act-more"); if (mb) { mb.hidden = false; var l = mb.querySelector(".tv-act-more-l"); l.textContent = "More"; mb.setAttribute("aria-label", m.a ? "More from " + m.a : "More from this creator"); }
       var sb = r.querySelector(".tv-act-save"); if (sb) { sb.classList.toggle("on", !!sv); sb.querySelector(".tv-act-l").textContent = sv ? "Saved" : "Save"; }

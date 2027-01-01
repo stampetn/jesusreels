@@ -1688,11 +1688,14 @@
   /* Build 1224c: hide YouTube hashtags (#shorts, #jesus ...) when a title is shown. Display only; stored titles are unchanged. */
   function dispTitle(t) { try { return cleanTitle(t); } catch (e) { return String(t == null ? "" : t); } }   /* Build 1231c */
 
-  function amenLabel(v) { var n = amenCount(v); return n ? fmtCount(n) : "Amen"; }
+  function amenLabel(v) { var n = amenTotal(v); return n ? "Amen · " + fmtCount(n) : "Amen"; }
   function fmtCount(n) { n = n | 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
   function refreshRails() {
     feedEl.querySelectorAll(".slide").forEach(function (sl) {
-      var v = PL.items[slideIndex(sl)]; if (!v || !sl.querySelector(".rail")) return;
+      var v = PL.items[slideIndex(sl)]; if (!v) return;
+      var ja = sl.querySelector('.jr-act[data-a="amen"] span'); if (ja) ja.textContent = amenLabel(v);
+      var jab = sl.querySelector('.jr-act[data-a="amen"]'); if (jab && S.am[v.id]) jab.classList.add("on");
+      if (!sl.querySelector(".rail")) return;
       var s = scoreOf(v), up = S.up[v.id], dn = S.down[v.id];
       var u = sl.querySelector('.rb[data-a="up"] span'); if (u) u.textContent = ((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) ? fmtCount((s.up | 0) + (up && !(s.up | 0) ? 1 : 0)) : "Up";
       var dnb = sl.querySelector('.rb[data-a="down"] span'); if (dnb) { var dnc = (s.down | 0) + (dn && !(s.down | 0) ? 1 : 0); dnb.textContent = dnc ? fmtCount(dnc) : "Not interested"; dnb.parentNode.classList.toggle("ni", !dnc); }
@@ -3145,13 +3148,19 @@
   function amen(sl, n) {
     var v = PL.items[slideIndex(sl)]; if (!v) return;
     S.am[v.id] = (S.am[v.id] || 0) + n; var before = S.amen; S.amen += n; save();
-    var b = sl.querySelector('.rb[data-a="amen"] span'); if (b) { if (!D.amens) D.amens = {}; D.amens[v.id] = (D.amens[v.id] | 0) + 1; b.textContent = amenLabel(v); }
+    if (!D.amens) D.amens = {};
+    D.amens[v.id] = (D.amens[v.id] | 0) + n;
+    var lbl = amenLabel(v);
+    sl.querySelectorAll('.rb[data-a="amen"] span, .jr-act[data-a="amen"] span').forEach(function (sp) { sp.textContent = lbl; });
+    var jab = sl.querySelector('.jr-act[data-a="amen"]');
+    if (jab) { jab.classList.add("on"); jab.classList.remove("pop"); void jab.offsetWidth; jab.classList.add("pop"); try { if (window.JRSpawnAmenFloats) window.JRSpawnAmenFloats(jab); } catch (eF) {} }
+    try { window.dispatchEvent(new CustomEvent("jr-amen-bump", { detail: { n: n } })); } catch (eB) {}
     spawnReactionBurst(sl, "🙏", Math.min(4, Math.max(2, n)));
     [10, 33, 77, 100, 250, 500, 1000].forEach(function (m) { if (before < m && S.amen >= m) toast("🏅 " + m + " Amens! " + (m >= 100 ? "Prayer Warrior" : "Faith Builder")); });
     if (v.type === "reel" || v.type === "clip") { amenQ[v.id] = (amenQ[v.id] || 0) + n; clearTimeout(amenT); amenT = setTimeout(flushAmen, 900); }   /* Build 1231i: Series parts in Reels send Amens too */
     trainLanes(v.lanes, 0.2);
   }
-  function flushAmen() { Object.keys(amenQ).forEach(function (id) { var left = amenQ[id] | 0; delete amenQ[id]; while (left > 0) { var n = Math.min(60, left); left -= n; postJSON("boost", { did: DID, id: id, n: n, k: "amen" }).then(function (r) { if (r && r.ok) refreshAmenTotals(); }); } }); }
+  function flushAmen() { Object.keys(amenQ).forEach(function (id) { var left = amenQ[id] | 0; delete amenQ[id]; while (left > 0) { var n = Math.min(60, left); left -= n; postJSON("boost", { did: DID, id: id, n: n, k: "amen" }).then(function (r) { if (r && r.ok) { if (typeof r.taps === "number") { if (!D.amens) D.amens = {}; D.amens[id] = Math.max(D.amens[id] | 0, r.taps | 0); try { refreshRails(); } catch (eR) {} } refreshAmenTotals(); try { if (window.JRRefreshCounters) window.JRRefreshCounters(); } catch (eC) {} } }); } }); }
   /* Build 1231i: community Amen totals refresh from the server so everyone sees everyone else's Amens (about every 45 s and after each flush). */
   var amenRefreshT = 0;
   function refreshAmenTotals() {

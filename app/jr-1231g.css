@@ -331,3 +331,10 @@ body.series-mode.jr-native-wv #ctl > :not(.fs-btn){display:none!important}
 /* Build 0101j: Direct YouTube iframe taps (pause, play, seek, CC, settings, fullscreen) on Series & Reels */
 #ytHost.on,#ytHost.on iframe{pointer-events:auto!important}
 #ytHost:not(.on),#ytHost.away{pointer-events:none!important}
+
+/* Build 0101k: clean count tick + top-bar counter pulse (new styles stay on preview page only) */
+@keyframes jrAmenTick{0%{transform:scale(1)}45%{transform:scale(1.15);color:#ffe9a8}100%{transform:scale(1)}}
+@keyframes jrCntGlow{0%{color:#ffe9a8;text-shadow:0 0 0 rgba(245,197,66,0)}35%{color:#fff3c4;text-shadow:0 0 12px rgba(245,197,66,.85)}100%{text-shadow:0 0 0 rgba(245,197,66,0)}}
+.jr-amen-tick{display:inline-block;animation:jrAmenTick .22s ease-out}
+#jrCounters.jr-cnt-pulse{animation:jrCntGlow .7s ease-out}
+@media (prefers-reduced-motion:reduce){.jr-amen-tick,#jrCounters.jr-cnt-pulse{animation:none!important}}

@@ -1,3 +1,4 @@
+try { if (/[?&]amentest=1\b/.test(location.search)) location.replace("amen-preview.html"); } catch (e) {}
 
 /* Build 1231i: bigger YouTube captions via YouTube's own caption fontSize option (no overlay, nothing masked). */
 (function () {
@@ -83,21 +84,45 @@
   }
 
   /* Real counters: shown only above thresholds, never estimated. */
-  var AMEN_MIN = 10, COUNTRY_MIN = 2;
+  var AMEN_MIN = 10, COUNTRY_MIN = 2, lastStat = { amens: 0, countries: 0 };
+  function paintCounters() {
+    var parts = [];
+    if (lastStat.amens >= AMEN_MIN) parts.push(lastStat.amens.toLocaleString("en-US") + " Amens today");
+    if (lastStat.countries >= COUNTRY_MIN) parts.push(lastStat.countries + " countries watching");
+    var old = $("#jrCounters");
+    if (!parts.length) { if (old) old.remove(); return; }
+    var el = old || document.createElement("div");
+    el.id = "jrCounters"; el.className = "jr-counters"; el.setAttribute("role", "status");
+    el.textContent = parts.join(" · ");
+    if (!old) { var tv = $("#jrTv .tv-top"); if (!tv) return; tv.appendChild(el); }
+  }
   function counters() {
     fetch(API + "stats/today", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.ok) return;
-      var parts = [];
-      if (d.amens >= AMEN_MIN) parts.push(d.amens.toLocaleString("en-US") + " Amens today");
-      if (d.countries >= COUNTRY_MIN) parts.push(d.countries + " countries watching");
-      var old = $("#jrCounters");
-      if (!parts.length) { if (old) old.remove(); return; }
-      var el = old || document.createElement("div");
-      el.id = "jrCounters"; el.className = "jr-counters"; el.setAttribute("role", "status");
-      el.textContent = parts.join(" · ");
-      if (!old) { var tv = $("#jrTv .tv-top"); if (!tv) return; tv.appendChild(el); }
+      lastStat.amens = Math.max(lastStat.amens, d.amens | 0);
+      lastStat.countries = d.countries | 0;
+      paintCounters();
     }).catch(function () {});
   }
+  window.JRRefreshCounters = counters;
+  window.JRSpawnAmenFloats = function (btn) {
+    try {
+      if (!btn) return;
+      var red = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      var lbl = btn.querySelector(".tv-act-l, span");
+      if (lbl && !red) { lbl.classList.remove("jr-amen-tick"); void lbl.offsetWidth; lbl.classList.add("jr-amen-tick"); }
+    } catch (e) {}
+  };
+  window.addEventListener("jr-amen-bump", function (e) {
+    var n = (e && e.detail && e.detail.n) ? (e.detail.n | 0) : 1;
+    if (lastStat.amens > 0) {
+      lastStat.amens += n;
+      paintCounters();
+      var cel = $("#jrCounters");
+      if (cel) { cel.classList.remove("jr-cnt-pulse"); void cel.offsetWidth; cel.classList.add("jr-cnt-pulse"); }
+    }
+    setTimeout(counters, 1300);
+  });
 
   /* TV: New this week row (series added in the last 7 days), adult profiles only see adult series. */
   function tvNewRow() {

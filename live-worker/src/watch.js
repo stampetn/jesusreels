@@ -1049,7 +1049,7 @@ export class WatchHub {
       const cc = String(b.country || "").toUpperCase();
       let cs = (await st.get("seen:day:" + day)) || [];
       if (!b.qa && /^[A-Z]{2}$/.test(cc) && cc !== "XX" && cc !== "T1" && !cs.includes(cc) && cs.length < 250) { cs = cs.concat([cc]); await st.put("seen:day:" + day, cs); }
-      return j({ ok: true, day, amens: (await st.get("amen:day:" + day)) || 0, countries: cs.length });
+      return j({ ok: true, day, amens: (await st.get("amen:day:" + day)) || 0, uniqueAmens: (await st.get("amen:uniq:day:" + day)) || 0, countries: cs.length });
     }
     /* Build 1231g: doctrine flag queue in WatchHub storage. Every record must carry a reason and a Bible verse. */
     if (op.startsWith("doctrine/")) {
@@ -1235,12 +1235,23 @@ export class WatchHub {
       const rDay = new Date().toISOString().slice(0, 10);
       const uvKey = "rl:uv:" + rDay + ":" + uid + ":" + id;
       const uvCnt = (await st.get(uvKey)) || 0;
-      if (uvCnt >= 300) return j({ ok: true, id, taps: c0.t || c0.n || 0, n: c0.n || 0 });
-      await st.put(uvKey, uvCnt + n);
+      if (uvCnt >= 100) return j({ ok: true, id, taps: c0.t || c0.n || 0, n: c0.n || 0, capped: true, mineToday: uvCnt });
+      const allowN = Math.min(n, 100 - uvCnt);
+      await st.put(uvKey, uvCnt + allowN);
       const c = c0;
-      /* TA-23: c.t = raw community taps (keeps climbing); c.n + Trending stay anti-spam fair (max 7 ranked boosts per user per clip) */
-      c.t = Math.min(1e9, Math.max(c.t || 0, c.n || 0) + n); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + n;
-      if (k === "amen" && !b.qa) { try { const day = new Date().toISOString().slice(0, 10); await st.put("amen:day:" + day, ((await st.get("amen:day:" + day)) || 0) + n); } catch {} }
+      /* TA-23/0101k: c.t = uncapped collective taps across all people; max 100/device/video/day; c.n + uniqueAmens keep ranking & unique stats fair */
+      c.t = Math.min(1e9, Math.max(c.t || 0, c.n || 0) + allowN); c.k = c.k || {}; c.k[k] = (c.k[k] || 0) + allowN;
+      if (k === "amen" && !b.qa) {
+        try {
+          const day = new Date().toISOString().slice(0, 10);
+          await st.put("amen:day:" + day, ((await st.get("amen:day:" + day)) || 0) + allowN);
+          const uDayKey = "amen:u:" + day + ":" + uid;
+          if (!(await st.get(uDayKey))) {
+            await st.put(uDayKey, 1);
+            await st.put("amen:uniq:day:" + day, ((await st.get("amen:uniq:day:" + day)) || 0) + 1);
+          }
+        } catch {}
+      }
       if (add) { c.n = Math.min(1e7, (c.n || 0) + add); c.ts = now(); await st.put(uk, mine + add); try { await this.trBump({ [id]: [add, 0, 0] }); } catch {} }
       await st.put("bst:" + id, c);
       return j({ ok: true, boosts: c.n || 0, taps: c.t || 0, mine: mine + add, added: add });
