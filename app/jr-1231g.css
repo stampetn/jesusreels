@@ -348,3 +348,9 @@ body.series-mode.jr-native-wv #ctl > :not(.fs-btn){display:none!important}
 @keyframes tvAmenPlusUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.82)}20%{opacity:1;transform:translate(-50%,-70%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-185%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.tv-amen-em{display:none}.tv-amen-plus-fl{animation:tvAmenFade .55s ease forwards}}
 body.fs-mode .tv-amen-stage,:fullscreen .tv-amen-stage{display:none!important}
+
+/* Build 0101m: ensure "◀ Back to TV" fits cleanly on narrow phones without text cutoff */
+@media (max-width:430px){
+  #jrTv .tv-guidebtn{font-size:12.5px;padding:0 9px;white-space:nowrap;flex-shrink:0}
+  #jrTv #jrCounters{min-width:0;font-size:10.5px;line-height:1.15}
+}

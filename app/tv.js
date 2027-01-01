@@ -829,6 +829,7 @@
     }
     var el = $("#jrTv");
     el.classList.add("guide-open");
+    syncGuideBtn();
     var gdEl = $("#tvGuide"); gdEl.hidden = false; if (!gdEl._jrScrollBound) { gdEl._jrScrollBound = true; gdEl.addEventListener("scroll", function () { if (TV.guide) layoutPip(); }, { passive: true }); }
     TV.hl = null; TV.gscrolled = false;
     renderGuide();
@@ -924,9 +925,21 @@
     tuneFromGuide(n);
     syncSndChip();
   }
+  function syncGuideBtn() {
+    var gb = $("#jrTv .tv-guidebtn");
+    if (!gb) return;
+    if (TV.guide) {
+      gb.innerHTML = '<span aria-hidden="true">◀</span> Back to TV';
+      gb.setAttribute("aria-label", "Back to TV");
+    } else {
+      gb.innerHTML = '<span aria-hidden="true">☰</span> Guide';
+      gb.setAttribute("aria-label", "Guide");
+    }
+  }
   function closeGuide() {
     TV.guide = false; TV.fromWatchLive = false; clearWatchdog();
     $("#jrTv").classList.remove("guide-open");
+    syncGuideBtn();
     var g = $("#tvGuide"); if (g) g.hidden = true;
     var set = $("#jrTv .tv-set"); if (set) { set.style.cssText = ""; }
     var pp = $("#tvPipPoster"); if (pp) pp.hidden = true;   /* Build 1231h: poster never stays over the Watch-now screen */
@@ -1008,10 +1021,9 @@
     var p = progFor(ci, pi);
     var now = nowSec();
     var future = gp && p && !p.live && p.start > now && !(p.members && p.members.some(function (x) { return x.start <= now; }));
-    if (future) { highlight(ci, pi); return; }
-    if (String(TV.previewCh) === String(c.n) && String(TV.ch) === String(c.n)) { goFullFromGuide(c.n); return; }
-    previewChannel(c.n);
-    if (gp) highlight(ci, pi);
+    TV.soundUnlocked = true;
+    if (future) { playOnDemand(ci, pi); return; }
+    goFullFromGuide(c.n);
   }
   function tuneFromGuide(n) {
     TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {}
@@ -1023,6 +1035,7 @@
   function playOnDemand(ci, pi) {
     var c = TV.chans[ci], p = progFor(ci, pi);
     if (!c || !p) return;
+    TV.guideMuted = false; TV.muted = false; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); } } catch (eU) {}
     if (p.members && p.members.length) { var mm = p.members.find(function (x) { return x.start > nowSec(); }) || p.members[0]; p = { item: mm.item, start: mm.start, end: mm.end }; }
     TV.od = { ch: c.n, item: p.item };
     TV.ch = c.n; TV.skip = null;
