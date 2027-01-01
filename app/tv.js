@@ -97,11 +97,11 @@
     TV._hiddenMap = TV._hiddenMap || {};
     TV.loaded = (async function () {
       /* Build 1231j: fast Guide first paint — fetch ONLY the 6.5KB lite lineup first (no competing 1.35MB fetch or blocking API calls). */
-      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=0101s", 8000);
+      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=0101w", 8000);
       window.__JR_TV_LITE_P = null;
       var data = await liteP;
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
-        data = await fetchWithTimeout("tv-channels.json?b=0101s", 10000);
+        data = await fetchWithTimeout("tv-channels.json?b=0101w", 10000);
       }
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
@@ -140,7 +140,7 @@
         TV._fullScheduled = true;
         setTimeout(function () {
           if (!TV.open) return;
-          fetchWithTimeout("tv-channels.json?b=0101s", 15000).then(function (fd) {
+          fetchWithTimeout("tv-channels.json?b=0101w", 15000).then(function (fd) {
             if (!fd || !Array.isArray(fd.channels) || !fd.channels.length) return;
             TV._rawData = fd; TV.lite = false;
             var keep = TV.ch;
@@ -171,7 +171,7 @@
     if (a && t.toLowerCase().indexOf(a.toLowerCase()) < 0) t += " · " + a;
     return t;
   }
-  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino Faith" };
+  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino Faith 1" };
   function chIcon(c) {
     if (/future dance/i.test((c && c.name) || "")) return "🎧";
     var n = String(c.name).toLowerCase();
@@ -216,7 +216,7 @@
     ["life", ["Family Movies", "Marriage & Family", "Recovery & Hope", "Missions & Helping People", "Youth", "Clean Christian Comedy", "Christmas & Holidays"]],
     ["kids", ["Kids", "Kids Cartoons", "Little Ones", "Kids Worship & Songs"]],
     ["home", ["Homeschool"]],
-    ["tl", ["🇵🇭 Filipino Faith", "Filipino Faith", "Filipino", "Tagalog"]]
+    ["tl", ["🇵🇭 Filipino Faith 1", "Filipino Faith 1", "Filipino Faith", "Filipino", "Tagalog"]]
   ];
   function nameRank(c) {
     var nm = String(c.name || "");
@@ -382,7 +382,7 @@
     TV.chans.forEach(function (c) {
       if (c.grp !== lastGrp) {
         if (c.grp === "home") html += '<span class="tv-grp">🏫 Homeschool</span>';
-        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino Faith</span>';
+        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino Faith 1</span>';
         lastGrp = c.grp;
       }
       html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '" aria-label="Channel ' + esc(String(c.n)) + ' ' + esc(c.name) + '">' + ((TV.lineup && TV.lineup.fav.indexOf(String(c.n)) >= 0) ? "★ " : "") + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
