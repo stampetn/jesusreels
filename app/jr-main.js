@@ -710,14 +710,14 @@
         base.concat(extra).forEach(function (t) { if (t && okV(t.v) && !seenM[t.v]) { seenM[t.v] = 1; tracks.push(t); } });
         if (tracks.length) {
           var mt = tracks.map(function (t) { return { v: t.v, t: t.t || "", start: 0, end: 0, a: t.a || "" }; });
-          D.teenLocal["mt-tagalog-worship"] = { id: "mt-tagalog-worship", title: "Tagalog Worship", channel: (FP && FP.music && FP.music.sub) || "Official Filipino worship", count: mt.length, episodes: mt, musicSeries: true, musicTab: true, kind: "mix", tagalogWorship: true };
+          D.teenLocal["mt-tagalog-worship"] = { id: "mt-tagalog-worship", title: "Filipino Worship", channel: (FP && FP.music && FP.music.sub) || "Official Filipino worship", count: mt.length, episodes: mt, musicSeries: true, musicTab: true, kind: "mix", tagalogWorship: true };
           D.tagalogWorship = mt;
         }
         var sbBase = (FP && FP.superbook && FP.superbook.episodes) || [];
         var sbExtra = (FC && FC.superbook) || [];
         var seenS = {}, eps2 = [];
-        sbBase.concat(sbExtra).forEach(function (e) { if (e && okV(e.v) && !seenS[e.v]) { seenS[e.v] = 1; eps2.push({ v: e.v, t: e.t || "Superbook Tagalog", start: 0, end: 0, a: "Batang Superbook" }); } });
-        if (eps2.length) D.kidLocal["kids-superbook-tagalog"] = { id: "kids-superbook-tagalog", title: "Superbook Tagalog", channel: "Batang Superbook", poster: "https://i.ytimg.com/vi/" + eps2[0].v + "/hqdefault.jpg", count: eps2.length, episodes: eps2, audience: "kids", row: "stories", kind: "faith", local: true, superbookTagalog: true };
+        sbBase.concat(sbExtra).forEach(function (e) { if (e && okV(e.v) && !seenS[e.v]) { seenS[e.v] = 1; eps2.push({ v: e.v, t: e.t || "Superbook Filipino", start: 0, end: 0, a: "Batang Superbook" }); } });
+        if (eps2.length) D.kidLocal["kids-superbook-tagalog"] = { id: "kids-superbook-tagalog", title: "Superbook Filipino", channel: "Batang Superbook", poster: "https://i.ytimg.com/vi/" + eps2[0].v + "/hqdefault.jpg", count: eps2.length, episodes: eps2, audience: "kids", row: "stories", kind: "faith", local: true, superbookTagalog: true };
       })();
       (function () {
         var PD = r[17] || null, FC = r[16] && r[16].ok ? r[16] : null;
@@ -3634,7 +3634,7 @@
       var dm = D.dialectMusic || { bisaya: [], ilocano: [], kapampangan: [] };
       var twp = D.teenLocal["mt-tagalog-worship"];
       var dia = MT.dia || "all";
-      html += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Tagalog, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
+      html += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Filipino, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
       var shelf = function (key, title, body) { return body ? '<div class="shelf mt-shelf" data-shelf="' + key + '"><h4>' + title + '</h4><div class="shelf-row">' + body + "</div></div>" : ""; };
       var byArtist = function (list, plId) {
         var order = [], groups = {};
@@ -3642,7 +3642,7 @@
         return order.map(function (a) { return '<div class="shelf mt-shelf" data-shelf="bisaya-artist"><h4>' + esc(a) + ' <small class="mt-dia-tag">Bisaya</small></h4><div class="shelf-row">' + groups[a].map(function (p) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + p[1] + '"><div class="mt-th">' + thumbImgHTML(p[0].v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(p[0].t) + '</div><div class="c">' + esc(a) + '</div></button>'; }).join("") + "</div></div>"; }).join("");
       };
       var any = 0;
-      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { html += shelf("tagalog-worship", "🇵🇭 Tagalog Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 TAGALOG")); any++; }
+      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { html += shelf("tagalog-worship", "🇵🇭 Filipino Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 FILIPINO")); any++; }
       if (dia === "all" && dm.bisaya.length) { html += shelf("bisaya-worship", "🇵🇭 Bisaya Worship <small class=\"mt-dia-tag\">" + dm.bisaya.length + " songs</small>", diaSongs("mt-bisaya-worship", dm.bisaya, "🙌 BISAYA")); any++; }
       if (dia === "bisaya" && dm.bisaya.length) { html += byArtist(dm.bisaya, "mt-bisaya-worship"); any++; }
       if ((dia === "all" || dia === "ilocano") && dm.ilocano.length) { html += shelf("ilocano-worship", "🇵🇭 Ilocano Worship <small class=\"mt-dia-tag\">ANCLA Gospel Music Singers</small>", diaSongs("mt-ilocano-worship", dm.ilocano, "🙌 ILOCANO")); any++; }
@@ -3742,7 +3742,7 @@
       var diaSongs = function (plId, list, badge) {
         return (list || []).map(function (e, i) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + i + '"><div class="mt-th">' + thumbImgHTML(e.v, "mt-img", false) + '<span class="mt-badge">' + badge + '</span><span class="mt-play">▶</span></div><div class="t">' + esc(e.t) + '</div><div class="c">' + esc(e.a || "") + '</div></button>'; }).join("");
       };
-      body += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Tagalog, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
+      body += '<div class="mt-ph-head"><b>🇵🇭 Philippines Worship</b><span>Official artists · Filipino, Bisaya, Ilocano &amp; Kapampangan</span></div>' + pvDiaBar(dia, "mtdia").replace("pv-dia-bar", "pv-dia-bar mt-dia-bar");
       var shelf = function (key, title, b) { return b ? '<div class="shelf mt-shelf" data-shelf="' + key + '"><h4>' + title + '</h4><div class="shelf-row">' + b + "</div></div>" : ""; };
       var byArtist = function (list, plId) {
         var order = [], groups = {};
@@ -3750,7 +3750,7 @@
         return order.map(function (a) { return '<div class="shelf mt-shelf" data-shelf="bisaya-artist"><h4>' + esc(a) + ' <small class="mt-dia-tag">Bisaya</small></h4><div class="shelf-row">' + groups[a].map(function (p) { return '<button class="mt-card" type="button" data-mt="' + plId + '" data-part="' + p[1] + '"><div class="mt-th">' + thumbImgHTML(p[0].v, "mt-img", false) + '<span class="mt-badge">🙌 FULL SONG</span><span class="mt-play">▶</span></div><div class="t">' + esc(p[0].t) + '</div><div class="c">' + esc(a) + '</div></button>'; }).join("") + "</div></div>"; }).join("");
       };
       var any = 0;
-      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { body += shelf("tagalog-worship", "🇵🇭 Tagalog Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 TAGALOG")); any++; }
+      if ((dia === "all" || dia === "tagalog") && twp && twp.episodes.length) { body += shelf("tagalog-worship", "🇵🇭 Filipino Worship", diaSongs("mt-tagalog-worship", twp.episodes, "🙌 FILIPINO")); any++; }
       if (dia === "all" && dm.bisaya.length) { body += shelf("bisaya-worship", "🇵🇭 Bisaya Worship <small class=\"mt-dia-tag\">" + dm.bisaya.length + " songs</small>", diaSongs("mt-bisaya-worship", dm.bisaya, "🙌 BISAYA")); any++; }
       if (dia === "bisaya" && dm.bisaya.length) { body += byArtist(dm.bisaya, "mt-bisaya-worship"); any++; }
       if ((dia === "all" || dia === "ilocano") && dm.ilocano.length) { body += shelf("ilocano-worship", "🇵🇭 Ilocano Worship <small class=\"mt-dia-tag\">ANCLA Gospel Music Singers</small>", diaSongs("mt-ilocano-worship", dm.ilocano, "🙌 ILOCANO")); any++; }
@@ -3988,7 +3988,7 @@
 
   /* ---------- language packs (opt-in only; country only orders the list) ---------- */
   var LANG_PACKS = {
-    tl: { label: "Tagalog", native: "Tagalog", flag: "🇵🇭" },
+    tl: { label: "Filipino", picker: "Filipino (Tagalog)", native: "Filipino", flag: "🇵🇭" },
     bisaya: { label: "Bisaya", native: "Bisaya / Cebuano", flag: "🇵🇭" },
     ilocano: { label: "Ilocano", native: "Ilocano", flag: "🇵🇭" },
     kapampangan: { label: "Kapampangan", native: "Kapampangan", flag: "🇵🇭" },
@@ -4031,7 +4031,7 @@
     };
     var html = '<div class="jr-sheet-card" role="menu" aria-label="Reels language"><div class="jr-sheet-h"><b>🌍 Reels language</b><button type="button" class="jr-sheet-x" data-sheetclose="1" aria-label="Close">✕</button></div>' +
       row("en", "🌐", "English", "Default") +
-      langPackOrdered().map(function (c) { var p = LANG_PACKS[c]; return row(c, p.flag, p.label, p.native !== p.label ? p.native : ""); }).join("") +
+      langPackOrdered().map(function (c) { var p = LANG_PACKS[c]; return row(c, p.flag, p.picker || p.label, p.picker ? "" : (p.native !== p.label ? p.native : "")); }).join("") +
       '<p class="jr-sheet-note">Your choice is saved on this device only.</p></div>';
     var s = document.createElement("div"); s.id = "jrLangSheet"; s.className = "jr-sheet"; s.innerHTML = html;
     ($("#main") || document.body).appendChild(s);
@@ -4115,7 +4115,7 @@
     if (giPill) laneBtns.splice(Math.min(2, laneBtns.length), 0, giPill);
     $("#lanes").innerHTML = laneBtns.join("") +
       '<button class="lane lane-browse" data-rbbrowse="1" type="button">▦ Browse</button>' +
-      (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Tagalog and Filipino">🇵🇭 Tagalog</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Tagalog on, tap to switch back to English">🇵🇭 Tagalog · Switch to English</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
+      (false && !P.kids && langPref() !== "tl" ? '<button class="lane lane-tl" data-tlchip="1" type="button" aria-label="Show Filipino">🇵🇭 Filipino</button>' : (!P.kids && langPref() === "tl" ? '<button class="lane lane-tl on" data-tlchip="1" type="button" aria-label="Filipino on, tap to switch back to English">🇵🇭 Filipino · Switch to English</button>' : ""));   /* TA-86 item 2: opt-in chip, changes only this profile */
   }
   (function () { var lb = $("#lanesBar"); if (!lb) return; var tb = document.createElement("button"); tb.type = "button"; tb.id = "lanesToggle"; tb.className = "lanes-toggle"; tb.setAttribute("aria-label", "Show topics"); tb.textContent = "\u2630 Topics";
     tb.addEventListener("click", function () { document.body.classList.remove("lanes-collapsed"); }); lb.appendChild(tb); })();
@@ -4125,7 +4125,7 @@
     if (e.target.closest("[data-tlchip]")) {   /* TA-86 item 2 */
       var on = langPref() !== "tl"; setLangPref(on ? "tl" : "en"); LS.set(langKey() + "_asked", true);
       renderLanes(); if (!PL.ctx) render(buildFeed(), 0);
-      toast(on ? "🇵🇭 Tagalog & Filipino on for " + P.name : "🌐 Switched back to English for " + P.name); return;
+      toast(on ? "🇵🇭 Filipino on for " + P.name : "🌐 Switched back to English for " + P.name); return;
     }
     var b = e.target.closest(".lane"); if (!b || !b.dataset.lane) return;   /* Build 1231b: 🌍 / More ▾ pills have no lane */
     var lane = b.dataset.lane; S.lane = lane; if (lane !== "foryou" && lane !== AJ_LANE) trainLanes([lane], 2); if (lane === AJ_LANE) AJ.on = true; save();
@@ -4738,7 +4738,7 @@
         if (cat === "superbook") return pvGrid("⭐ Superbook", kSb, "superbook") + pvRow("📖 More Bible Adventures", kStories.filter(function (s) { return kSb.indexOf(s) < 0; }).slice(0, 8));
         if (cat === "bible") return pvGrid("📖 Christian Bible Stories", kStories.concat(kBible).filter(function (s) { return kSb.indexOf(s) < 0; })) + pvRow("🎵 Kids Worship & Songs", kSongs);
         if (cat === "learning") return pvGrid("🌱 Christian Early Learning (2–6)", kEarly) + pvGrid("🔬 Science, Math & Art", kLearn);
-        if (cat === "tagalog") return pvGroupHead("🇵🇭 Philippines · Tagalog & Bisaya", "Full Superbook episodes in Filipino languages.") + pvRow("🇵🇭 Superbook Tagalog", kSbTl, { key: "superbook-tagalog" }) + pvRow("🇵🇭 Superbook Bisaya", kSbBs, { key: "superbook-bisaya" });
+        if (cat === "tagalog") return pvGroupHead("🇵🇭 Philippines · Filipino & Bisaya", "Full Superbook episodes in Filipino languages.") + pvRow("🇵🇭 Superbook Filipino", kSbTl, { key: "superbook-tagalog" }) + pvRow("🇵🇭 Superbook Bisaya", kSbBs, { key: "superbook-bisaya" });
         return "";
       };
       var kh = [byId(list, "kids-superbook"), kBible[0], byId(list, "kids-the-chosen-adventures"), byId(list, "kids-veggietales-official"), kBible[1]].filter(Boolean);
@@ -4772,7 +4772,7 @@
       var dmCat = function (c) { return dmAll.filter(function (x) { return x.category === c; }); };
       var marriage = dmCat("Marriage on the Edge"), money = dmCat("Money & Pressure"), betray = dmCat("Betrayed & Second Chance"), family = dmCat("Family Drama");
       var wholesome = dmCat("Wholesome Full Movies"), ai = dmCat("Cinematic AI Bible Movies & Stories");
-      var tl = dmCat("Tagalog Dramas & Movies"), fil = dmCat("Filipino Real-Life Stories");
+      var tl = dmCat("Filipino Dramas & Movies"), fil = dmCat("Filipino Real-Life Stories");
       var dramas = pvUniq(marriage.concat(betray, money, family));
       var diaFilms = dmCat("Philippine Dialects");
       var bisFilm = diaFilms.filter(function (x) { return x.dialect === "bisaya"; }), moreFilms = diaFilms.filter(function (x) { return x.dialect !== "bisaya"; });
@@ -4821,13 +4821,13 @@
     }
     return C;
   }
-  var PV_DIA = [["all", "All PH"], ["tagalog", "Tagalog"], ["bisaya", "Bisaya"], ["ilocano", "Ilocano"], ["more", "More Dialects"]];
+  var PV_DIA = [["all", "All PH"], ["tagalog", "Filipino"], ["bisaya", "Bisaya"], ["ilocano", "Ilocano"], ["more", "More Dialects"]];
   function pvDiaBar(cur, attr) {
     return '<div class="pv-dia-bar" role="tablist">' + PV_DIA.map(function (p) { return '<button type="button" class="pv-dia-pill' + (p[0] === cur ? " on" : "") + '" data-' + attr + '="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + "</button>"; }).join("") + "</div>";
   }
   function pvWorldHub(tl, fil, bis, more) {
     var d = PV.dia || "all";
-    var tagalog = pvRow("Tagalog Dramas & Movies", tl, { key: "tagalog-dramas" }) + pvRow("Filipino Real-Life Stories", fil, { key: "filipino-stories" });
+    var tagalog = pvRow("Filipino Dramas & Movies", tl, { key: "tagalog-dramas" }) + pvRow("Filipino Real-Life Stories", fil, { key: "filipino-stories" });
     var bisaya = pvRow("Bisaya · The Jesus Film (Cebuano)", bis, { key: "bisaya-film" }) +
       '<div class="pv-links"><button type="button" class="pv-link" data-gobridge="music-bisaya">🎵 Bisaya Worship in Music <span>›</span></button><button type="button" class="pv-link" data-gobridge="live-ph">⛪ Cebuano &amp; Ilocano Sunday Services in Live <span>›</span></button></div>';
     var moreD = pvRow("More Dialects · Kapampangan & Waray", more, { key: "more-dialects" });
@@ -4837,7 +4837,7 @@
     else if (d === "ilocano") body = '<div class="pv-links"><p class="pv-note">Ilocano picks are worship songs and Sunday services.</p><button type="button" class="pv-link" data-gobridge="music-ilocano">🎵 Ilocano Worship in Music <span>›</span></button><button type="button" class="pv-link" data-gobridge="live-ph">⛪ Ilocano Sunday Services in Live <span>›</span></button></div>';
     else if (d === "more") body = moreD;
     else body = tagalog + bisaya + moreD;
-    return '<section class="pv-world">' + pvGroupHead("🇵🇭 Philippines", "Tagalog, Bisaya, Ilocano, Kapampangan & Waray · official channels only") + pvDiaBar(d, "pvdia") + body + "</section>";
+    return '<section class="pv-world">' + pvGroupHead("🇵🇭 Philippines", "Filipino, Bisaya, Ilocano, Kapampangan & Waray · official channels only") + pvDiaBar(d, "pvdia") + body + "</section>";
   }
   function pvHeroMeta(s) {
     if (s.dramaMovie) {
@@ -5300,7 +5300,7 @@
     var b = e.target.closest("[data-p]"); if (!b) return; var a = b.dataset.p;
     if (a === "bug") { openBugModal(); }
     else     if (a === "datasaver") { cycleDataSaver(); }
-    else if (a === "lang") { var nl = langPref() === "tl" ? "en" : "tl"; setLangPref(nl); LS.set(langKey() + "_asked", true); renderProfile(); renderLanes(); toast(nl === "tl" ? "🇵🇭 Tagalog & Filipino on for " + P.name : "🌐 English (default) for " + P.name); }   /* TA-86 item 2 */
+    else if (a === "lang") { var nl = langPref() === "tl" ? "en" : "tl"; setLangPref(nl); LS.set(langKey() + "_asked", true); renderProfile(); renderLanes(); toast(nl === "tl" ? "🇵🇭 Filipino on for " + P.name : "🌐 English (default) for " + P.name); }   /* TA-86 item 2 */
     else     if (a === "versebar") { setVerseOff(!verseOff()); renderProfile(); toast(verseOff() ? "Bible verse bar off" : "Bible verse bar on"); }
     else    if (a === "addch" || a === "volunteer") openVolunteerModal("video");
     else if (a === "tv") { if (window.JRTV) JRTV.open(); }
