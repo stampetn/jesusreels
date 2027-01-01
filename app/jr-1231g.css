@@ -407,3 +407,9 @@ body.tvfs-active #nav,body.tvfs-active #topbar,body.tvfs-active #lanesBar,body.t
 /* Build 0101y: One-tap Switch to English pill in TV chips bar (shown ONLY when Filipino language is active) */
 .tv-en-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid rgba(245,200,76,.45);background:rgba(21,36,78,.92);color:#ffe9a8;font:700 12px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:36px}
 .tv-en-pill:active{transform:scale(.97)}
+
+/* Build 0102a: Yellow rounded "🔇 Tap for Sound" pill on TV (never over YouTube iframe) + strict Reels full-slide snap */
+#jrTv .tv-sndchip{background:#f5c84c!important;color:#0b1120!important;font-weight:800!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 16px rgba(245,200,76,.35)!important;padding:9px 18px!important;letter-spacing:.01em}
+#jrTv .tv-sndchip.tv-snd-under{width:fit-content!important;align-self:center!important;margin:8px auto 4px!important;min-height:38px!important;font-size:14px!important}
+#feed{scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain}
+#feed > .slide{scroll-snap-align:start!important;scroll-snap-stop:always!important;overflow:hidden!important}

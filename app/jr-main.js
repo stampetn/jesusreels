@@ -1890,10 +1890,30 @@
     markDeadId(v.v);
     if (i > PL.active) { sl.remove(); PL.items.splice(i, 1); }
   }
+  function snapFeedToSlide() {
+    if (Date.now() - (PL.fsT || 0) < 450) return;
+    var h = Math.max(1, feedEl.clientHeight);
+    var maxI = Math.max(0, (PL.items ? PL.items.length : feedEl.children.length) - 1);
+    var i = clamp(Math.round(feedEl.scrollTop / h), 0, maxI);
+    var target = i * h;
+    if (Math.abs(feedEl.scrollTop - target) > 2) {
+      try { feedEl.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { feedEl.scrollTop = target; }
+      clearTimeout(PL.snapFixT);
+      PL.snapFixT = setTimeout(function () {
+        var h2 = Math.max(1, feedEl.clientHeight);
+        var i2 = clamp(Math.round(feedEl.scrollTop / h2), 0, Math.max(0, feedEl.children.length - 1));
+        if (Math.abs(feedEl.scrollTop - i2 * h2) > 2) feedEl.scrollTop = i2 * h2;
+        if (i2 !== PL.active) activate(i2);
+      }, 260);
+    }
+    if (i !== PL.active) activate(i);
+  }
   feedEl.addEventListener("scroll", function () {
     placeHostSoon();
-    clearTimeout(PL.st); PL.st = setTimeout(function () { if (Date.now() - (PL.fsT || 0) < 450) return; var i = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight)); if (i !== PL.active) activate(i); }, 90);
+    clearTimeout(PL.st); PL.st = setTimeout(snapFeedToSlide, 140);
   }, { passive: true });
+  feedEl.addEventListener("scrollend", snapFeedToSlide, { passive: true });
+  feedEl.addEventListener("touchend", function () { clearTimeout(PL.st); PL.st = setTimeout(snapFeedToSlide, 180); }, { passive: true });
   function goTo(i) { if (i < 0 || i >= PL.items.length) return; feedEl.scrollTo({ top: i * feedEl.clientHeight, behavior: "smooth" }); activate(i); }
   /* ---------- TA-83 (?b=1223a): Per-video Resume Position (session + localStorage) ---------- */
   var POS_KEY = "jr_resume_v1", POS_MEM = LS.get(POS_KEY, {}), POS_LAST_LS = 0;

@@ -312,7 +312,7 @@
       '<div class="tv-guide" id="tvGuide" hidden>' +
         '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div>' +
           '<div class="tv-gpv-info" id="tvGpvInfo" data-tv="pip" role="button" tabindex="0" aria-label="Watch this channel full screen" style="cursor:pointer"></div>' +
-          '<div class="tv-gpv-bar" id="tvGpvBar"><span id="tvGpvWatchSlot"></span><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔊 Sound</button></div></div>' +
+          '<div class="tv-gpv-bar" id="tvGpvBar"><span id="tvGpvWatchSlot"></span><button type="button" class="tv-sndchip" id="tvSndChip" data-tv="snd" hidden>🔇 Tap for Sound</button></div></div>' +
         '<div class="tv-gwrap" id="tvGwrap"><div class="tv-grid" id="tvGrid" role="grid" aria-label="TV Guide"></div></div>' +
       '</div>';
     (document.getElementById("app") || document.body).appendChild(el);   /* Build 1231e: inside #app so the profile picker and bottom bar stack correctly */
@@ -917,10 +917,16 @@
     /* Build 1231i compliance: the chip never sits on the YouTube player. Guide: inside the info card, outside the preview. */
     if (chip && TV.guide) { var bar = $("#tvGpvBar"); if (bar && chip.parentNode !== bar) bar.appendChild(chip); chip.classList.remove("tv-snd-under"); chip.classList.add("tv-snd-info"); }
   }
+  function tvIsMutedNow() {
+    if (TV.userMuted || TV.muted) return true;
+    try { if (TV.yt && TV.ready && TV.yt.isMuted) return !!TV.yt.isMuted(); } catch (e) {}
+    return false;
+  }
   function syncSndChip() {
     var chip = $("#tvSndChip"); if (!chip) return;
-    if (!TV.guide) { placeSoundBtn(); return; }
-    chip.hidden = !(TV.guide && TV.muted);
+    var mutedNow = tvIsMutedNow();
+    if (!TV.guide) { placeSoundBtn(); chip.hidden = !mutedNow; return; }
+    chip.hidden = !(TV.guide && mutedNow);
   }
   /* Build 1231g: on touch phones the Guide preview can stay black. Show the poster thumbnail with a tap-to-play hint until the preview reports PLAYING. */
   /* Build 1231i: poster = thumbnail of the exact video the preview plays (current schedule slot / on-demand item). */
@@ -1203,7 +1209,7 @@
     if (a === "lineup") return openLineup();
     if (a === "guide") return TV.guide ? closeGuide() : openGuide();
     if (a === "pip") return goFullFromGuide(TV.ch);
-    if (a === "snd") { TV.soundUnlocked = true; TV.guideMuted = false; TV.muted = false; var ppu = $("#tvPipPoster"); if (ppu) ppu.hidden = true; try { if (TV.yt && TV.ready) { TV.yt.unMute(); TV.yt.setVolume(100); TV.yt.playVideo(); } } catch (e) {} syncSndChip(); syncSoundIcon(); return; }
+    if (a === "snd") { setUserMutePref(false); var ppu = $("#tvPipPoster"); if (ppu) ppu.hidden = true; applySound(TV.yt, true); try { if (TV.yt && TV.ready) TV.yt.playVideo(); } catch (e) {} syncSndChip(); syncSoundIcon(); return; }
     if (a === "tap-play") { hideOff(); TV.userPaused = false; TV.errs = 0; if (TV.yt && TV.ready) { try { if (!TV.muted) { TV.yt.unMute(); TV.yt.setVolume(100); } TV.yt.playVideo(); } catch (e) { playCurrent(); } } else { playCurrent(); } return; }
     if (a === "retry-load") { hideOff(); TV.loaded = null; loadLists().then(function () { if (TV.open) { renderChs(); if (TV.guide) renderGuide(); else playCurrent(); } }); return; }
     if (a === "gp" || a === "gch") return;   /* Build 1231e: grid taps handled on pointerup */
