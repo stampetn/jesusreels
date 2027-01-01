@@ -1,6 +1,15 @@
 /* JesusReels TV — Build 1231e. 30 English channels + Homeschool block + opt-in Tagalog, clock-synced schedule, cable-style Guide with preview. Official YouTube iframe only, no masks. */
 (function () {
   var API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  function resolveChSlug(s) {
+    if (!s) return s;
+    var k = String(s).trim().toLowerCase();
+    if (k === "filipino-kids" || k === "ph-kids") return "64";
+    if (k === "filipino-faith-2" || k === "faith-2" || k === "ph-faith-2") return "65";
+    if (k === "filipino-worship" || k === "ph-worship") return "66";
+    if (/^(filipino|filipino-faith-1|tagalog|ph)$/.test(k)) return "60";
+    return s;
+  }
   var INIT_DEEP_CH = null;
   try {
     var _iq = new URLSearchParams(location.search);
@@ -12,7 +21,7 @@
       INIT_DEEP_CH = "60";
     }
     if (_iq.get("ch") && (_iq.get("tv") === "1" || INIT_DEEP_CH)) {
-      INIT_DEEP_CH = /^filipino|tagalog|ph$/i.test(_iq.get("ch")) ? "60" : _iq.get("ch");
+      INIT_DEEP_CH = resolveChSlug(_iq.get("ch"));
     }
   } catch (eIq) {}
   var _savedMute = false;
@@ -117,7 +126,7 @@
     TV.loaded = (async function () {
       /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await fetchWithTimeout("tv-channels.json?b=0102c", 12000);
+      var data = await fetchWithTimeout("tv-channels.json?b=0102d", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
@@ -172,7 +181,7 @@
     if (a && t.toLowerCase().indexOf(a.toLowerCase()) < 0) t += " · " + a;
     return t;
   }
-  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino Faith 1" };
+  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino" };
   function chIcon(c) {
     if (/future dance/i.test((c && c.name) || "")) return "🎧";
     var n = String(c.name).toLowerCase();
@@ -217,7 +226,7 @@
     ["life", ["Family Movies", "Marriage & Family", "Recovery & Hope", "Missions & Helping People", "Youth", "Clean Christian Comedy", "Christmas & Holidays"]],
     ["kids", ["Kids", "Kids Cartoons", "Little Ones", "Kids Worship & Songs"]],
     ["home", ["Homeschool"]],
-    ["tl", ["🇵🇭 Filipino Faith 1", "Filipino Faith 1", "Filipino Faith", "Filipino", "Tagalog"]]
+    ["tl", ["🇵🇭 Filipino Faith 1", "🇵🇭 Filipino Faith 2", "🇵🇭 Filipino Worship", "🇵🇭 Filipino Kids", "Filipino Faith 1", "Filipino Faith", "Filipino", "Tagalog"]]
   ];
   function nameRank(c) {
     var nm = String(c.name || "");
@@ -244,8 +253,12 @@
     var li = list.findIndex(function (c) { return c.role === "live"; });
     if (liveNow && li > 1 && fav.indexOf(list[li]) < 0) { var lc = list.splice(li, 1)[0]; list.splice(Math.min(1, list.length), 0, lc); }
     if (TV.tl) {
-      var ti = list.findIndex(function (c) { return c.grp === "tl"; });
-      if (ti > 1 && fav.indexOf(list[ti]) < 0) { var tc = list.splice(ti, 1)[0]; list.splice(Math.min(1, list.length), 0, tc); }
+      var tlChs = list.filter(function (c) { return c.grp === "tl" && fav.indexOf(c) < 0; });
+      if (tlChs.length) {
+        list = list.filter(function (c) { return tlChs.indexOf(c) < 0; });
+        var ins = Math.min(1, list.length);
+        list = list.slice(0, ins).concat(tlChs, list.slice(ins));
+      }
     }
     list.forEach(function (c, i) { c.num = i + 1; if (c.grp !== "tl" && c.grp !== "home" || true) { var bg = blockOf(c); if (c.grp !== "tl") c.grp = bg; } });
     TV.chans = list;
@@ -383,7 +396,7 @@
     TV.chans.forEach(function (c) {
       if (c.grp !== lastGrp) {
         if (c.grp === "home") html += '<span class="tv-grp">🏫 Homeschool</span>';
-        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino Faith 1</span>';
+        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino</span>';
         lastGrp = c.grp;
       }
       html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '" aria-label="Channel ' + esc(String(c.n)) + ' ' + esc(c.name) + '">' + ((TV.lineup && TV.lineup.fav.indexOf(String(c.n)) >= 0) ? "★ " : "") + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
@@ -1286,7 +1299,7 @@
           var uq = new URLSearchParams(location.search);
           if (uq.get("tv") === "1" && uq.get("ch")) {
             urlCh = uq.get("ch");
-            if (/^filipino|tagalog|ph$/i.test(urlCh)) urlCh = "60";
+            urlCh = resolveChSlug(urlCh);
             TV._urlChApplied = true;
           }
         }
@@ -1454,7 +1467,7 @@
   function boot() {
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get("tv") === "1" || INIT_DEEP_CH) { var qch = q.get("ch") || INIT_DEEP_CH; if (qch && /^filipino|tagalog|ph$/i.test(qch)) qch = "60"; openTv({ tab: true, guide: !qch, guideHome: !qch, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
+      if (q.get("tv") === "1" || INIT_DEEP_CH) { var qch = q.get("ch") || INIT_DEEP_CH; if (qch) qch = resolveChSlug(qch); openTv({ tab: true, guide: !qch, guideHome: !qch, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
       else if (q.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) { try { if (window.JRSwitchTab) JRSwitchTab("tv"); else openTv({ tab: true, channel: 2, guideHome: false }); } catch (e) {} }
     } catch (e) {}
   }

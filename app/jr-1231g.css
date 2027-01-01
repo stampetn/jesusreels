@@ -413,3 +413,5 @@ body.tvfs-active #nav,body.tvfs-active #topbar,body.tvfs-active #lanesBar,body.t
 #jrTv .tv-sndchip.tv-snd-under{width:fit-content!important;align-self:center!important;margin:8px auto 4px!important;min-height:38px!important;font-size:14px!important}
 #feed{scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain}
 #feed > .slide{scroll-snap-align:start!important;scroll-snap-stop:always!important;overflow:hidden!important}
+
+#jrTv:not(.guide-open) .tv-sndchip.tv-snd-under:not([hidden]){display:block!important}
