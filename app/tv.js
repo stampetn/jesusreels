@@ -1,6 +1,13 @@
 /* JesusReels TV — Build 1231e. 30 English channels + Homeschool block + opt-in Tagalog, clock-synced schedule, cable-style Guide with preview. Official YouTube iframe only, no masks. */
 (function () {
   var API = (/\.workers\.dev$|^(www\.)?jesusreels\.com$/i.test(location.hostname) ? "" : ((window.APP && APP.BASE) || "https://jesusreels.com")) + "/watch/api/";
+  var INIT_DEEP_CH = null;
+  try {
+    var _iq = new URLSearchParams(location.search);
+    if (_iq.get("tv") === "1" && _iq.get("ch")) {
+      INIT_DEEP_CH = /^filipino|tagalog|ph$/i.test(_iq.get("ch")) ? "60" : _iq.get("ch");
+    }
+  } catch (eIq) {}
   var TV = { open: false, ch: 2, idx: 0, playing: false, muted: false, yt: null, ready: false, lock: null, chans: [], live: [], kids: false, tl: false, guide: false, loaded: null, cur: null, hl: null, bannerT: null, tick: null, wantStart: 0, errs: 0 };
   var EPOCH = Date.UTC(2026, 0, 1) / 1000;
   var SLOT = 1800;
@@ -1199,6 +1206,9 @@
   }
   function openTv(opts) {
     opts = opts || {};
+    if (INIT_DEEP_CH && !opts.channel && (performance.now ? performance.now() < 6000 : true)) {
+      opts = Object.assign({}, opts, { channel: INIT_DEEP_CH, guide: false, guideHome: false });
+    }
     if (TV.open && TV._deepLinkCh && !opts.channel && (opts.guideHome || opts.guide)) return;
     if (opts.channel) TV._deepLinkCh = opts.channel;
     try { if (window.JRStopAllPlayers) window.JRStopAllPlayers("tv"); } catch (e) {}
