@@ -8,7 +8,9 @@
       INIT_DEEP_CH = /^filipino|tagalog|ph$/i.test(_iq.get("ch")) ? "60" : _iq.get("ch");
     }
   } catch (eIq) {}
-  var TV = { open: false, ch: 2, idx: 0, playing: false, muted: false, yt: null, ready: false, lock: null, chans: [], live: [], kids: false, tl: false, guide: false, loaded: null, cur: null, hl: null, bannerT: null, tick: null, wantStart: 0, errs: 0 };
+  var _savedMute = false;
+  try { _savedMute = localStorage.getItem("jr_tv_muted") === "1"; } catch (eSm) {}
+  var TV = { open: false, ch: 2, idx: 0, playing: false, muted: _savedMute, userMuted: _savedMute, soundUnlocked: false, yt: null, ready: false, lock: null, chans: [], live: [], kids: false, tl: false, guide: false, loaded: null, cur: null, hl: null, bannerT: null, tick: null, wantStart: 0, errs: 0 };
   var EPOCH = Date.UTC(2026, 0, 1) / 1000;
   var SLOT = 1800;
   function $(s, r) { return (r || document).querySelector(s); }
@@ -440,14 +442,20 @@
     TV.wdNudge = setTimeout(function () {
       if (!TV.open || TV.guide || TV.userPaused || !TV.yt || !TV.ready) return;
       var st = -99; try { st = TV.yt.getPlayerState(); } catch (e) {}
-      if (st === 1) return;
+      if (st === 1 || st === 3) return;
       try {
         if ((start || 0) > 15 && (st === -1 || st === 5 || st === -99)) {
-          TV.yt.mute(); TV.muted = true; syncSoundIcon(); applyCc(wantCc(TV.cur)); applyCc(wantCc(TV.cur)); placeSoundBtn();
+          TV.yt.mute();
+          if (TV.userMuted || !TV.soundUnlocked) { TV.muted = true; syncSoundIcon(); placeSoundBtn(); }
+          applyCc(wantCc(TV.cur));
           TV.yt.loadVideoById({ videoId: vid, startSeconds: 0 });
           TV.yt.playVideo();
-        } else {
-          if (!TV.muted) { TV.muted = true; TV.yt.mute(); syncSoundIcon(); placeSoundBtn(); }
+        } else if (st === -1 || st === 5 || st === -99) {
+          TV.yt.mute();
+          if (TV.userMuted || !TV.soundUnlocked) { TV.muted = true; syncSoundIcon(); placeSoundBtn(); }
+          TV.yt.playVideo();
+        } else if (st === 2 && !TV.userPaused) {
+          if (!TV.userMuted && TV.soundUnlocked) { TV.yt.unMute(); if (TV.yt.setVolume) TV.yt.setVolume(100); }
           TV.yt.playVideo();
         }
       } catch (e) {}
@@ -539,7 +547,8 @@
             if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }
             if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }
             if (e.data === 1) { TV.playing = true; TV.errs = 0; clearWatchdog(); hideOff(); requestLock(); var pb = $(".tv-play"); if (pb) pb.textContent = "❚❚"; if (TV.wantSeek > 5) { var sk = TV.wantSeek; TV.wantSeek = 0; setTimeout(function () { try { if (TV.yt && TV.ready && TV.playing) TV.yt.seekTo(sk, true); } catch (x) {} }, 300); } }
-            if (e.data === 1 || e.data === 3) { try { applySound(e.target); } catch (x) {} }
+            if (e.data === 1) { if (!TV.userMuted && TV.soundUnlocked) TV.muted = false; try { applySound(e.target, true); } catch (x) {} }
+            else if (e.data === 3) { try { applySound(e.target, false); } catch (x) {} }
             if (e.data === 1) { try { tvCaptions(e.target); } catch (x) {} }
             if (e.data === 2) { TV.playing = false; var pb2 = $(".tv-play"); if (pb2) pb2.textContent = "▶"; }
             if (e.data === 0) { clearWatchdog(); if (TV.od) { endOnDemand(); return; } nextItem(); }
@@ -555,15 +564,37 @@
       });
     } else go();
   }
-  /* Build 1231i: keep player sound and the sound icon in sync with the user's choice. */
-  function applySound(p) {
+  /* Build 0101v: keep player sound & icon strictly synced with user choice across flips, Guide, fullscreen, rotation, and returns. */
+  function setUserMutePref(muted) {
+    TV.userMuted = !!muted;
+    TV.muted = !!muted;
+    if (!muted) { TV.guideMuted = false; TV.soundUnlocked = true; }
+    try { localStorage.setItem("jr_tv_muted", muted ? "1" : "0"); } catch (e) {}
+  }
+  function applySound(p, withRetry) {
     p = p || TV.yt; if (!p || !TV.ready) return;
     var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
-    try {
-      if (TV.muted || posterUp) { if (!p.isMuted()) p.mute(); }
-      else { if (p.isMuted()) p.unMute(); if (p.getVolume && p.getVolume() < 100) p.setVolume(100); }
-    } catch (e) {}
-    syncSoundIcon(p);
+    var wantMuted = TV.userMuted || TV.muted || posterUp;
+    var run = function () {
+      if (!TV.open || p !== TV.yt || !TV.ready) return;
+      var pUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
+      var m = TV.userMuted || TV.muted || pUp;
+      try {
+        if (m) { if (!p.isMuted || !p.isMuted()) p.mute(); }
+        else {
+          if (!p.isMuted || p.isMuted()) p.unMute();
+          if (p.setVolume) p.setVolume(100);
+        }
+      } catch (e) {}
+      syncSoundIcon(p);
+      syncSndChip();
+    };
+    run();
+    if (withRetry && !wantMuted) {
+      var tok = (TV._sndTok = (TV._sndTok || 0) + 1);
+      setTimeout(function () { if (TV._sndTok === tok) run(); }, 350);
+      setTimeout(function () { if (TV._sndTok === tok) run(); }, 950);
+    }
   }
   function syncSoundIcon(p) {
     var b = $("#jrTv .tv-audio"); if (!b) return;
@@ -846,7 +877,7 @@
       var pp0 = $("#tvPipPoster"); if (pp0) pp0.hidden = true;
     } else {
       TV.fromWatchLive = false;
-      if (!TV.soundUnlocked) { TV.guideMuted = true; TV.muted = true; } else { TV.guideMuted = false; TV.muted = false; }
+      if (!TV.soundUnlocked) { TV.guideMuted = true; if (!TV.userMuted) TV.muted = true; } else if (!TV.userMuted) { TV.guideMuted = false; TV.muted = false; }
     }
     var el = $("#jrTv");
     el.classList.add("guide-open");
@@ -1172,9 +1203,9 @@
     if (a === "od") return playOnDemand(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
-    if (a === "ch") { var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
-    if (a === "prev") return stepCh(-1);
-    if (a === "next") return stepCh(1);
+    if (a === "ch") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
+    if (a === "prev") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } return stepCh(-1); }
+    if (a === "next") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } return stepCh(1); }
     if (a === "cc") { var nxt = !wantCc(); try { localStorage.setItem("jr_cc", nxt ? "on" : "off"); localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
     if (a === "play") {
       if (!TV.yt || !TV.ready) return playCurrent();
@@ -1186,12 +1217,11 @@
       return;
     }
     if (a === "audio") {
-      /* Build 1231i: toggle from the player's real state, not a cached flag. */
+      /* Build 0101v: toggle from the player's real state and persist user mute choice. */
       var realMuted = TV.muted;
       try { if (TV.yt && TV.ready && TV.yt.isMuted) realMuted = !!TV.yt.isMuted() || (TV.yt.getVolume && TV.yt.getVolume() === 0); } catch (er) {}
-      TV.muted = !realMuted;
-      if (!TV.muted) { TV.guideMuted = false; TV.soundUnlocked = true; }
-      try { if (TV.yt && TV.ready) { if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); TV.yt.setVolume(100); } } } catch (er) {}
+      setUserMutePref(!realMuted);
+      applySound(TV.yt, !TV.muted);
       b.textContent = TV.muted ? "🔇" : "🔊";
     }
   }
@@ -1379,6 +1409,32 @@
   document.addEventListener("jr-lang-change", refreshForLang);
   window.addEventListener("storage", function (e) { if (e && e.key && e.key.indexOf("jr_lang_") === 0) refreshForLang(); });
   window.JRTV.currentChan = function () { return chan(TV.ch) || null; };
+  /* Build 0101v: First tap anywhere on the app unlocks TV sound (unless user explicitly tapped Mute).
+   * Also re-apply sound on fullscreenchange / orientationchange / visibilitychange return so sound never silently drops. */
+  function tvGestureUnlock(ev) {
+    if (TV.userMuted) return;
+    if (ev && ev.target && ev.target.closest && ev.target.closest('[data-tv="audio"]')) return;
+    TV.soundUnlocked = true;
+    if (!TV.open) return;
+    var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
+    if (posterUp) return;
+    if (TV.muted || (TV.yt && TV.ready && TV.yt.isMuted && TV.yt.isMuted())) {
+      TV.muted = false;
+      TV.guideMuted = false;
+      applySound(TV.yt, true);
+      try {
+        if (TV.yt && TV.ready && !TV.userPaused && TV.yt.getPlayerState && TV.yt.getPlayerState() !== 1) TV.yt.playVideo();
+      } catch (e) {}
+    }
+  }
+  document.addEventListener("pointerdown", tvGestureUnlock, true);
+  document.addEventListener("click", tvGestureUnlock, true);
+  document.addEventListener("fullscreenchange", function () { if (TV.open && !TV.userMuted && TV.soundUnlocked) setTimeout(function () { applySound(TV.yt, true); }, 180); });
+  document.addEventListener("webkitfullscreenchange", function () { if (TV.open && !TV.userMuted && TV.soundUnlocked) setTimeout(function () { applySound(TV.yt, true); }, 180); });
+  window.addEventListener("orientationchange", function () { if (TV.open && !TV.userMuted && TV.soundUnlocked) setTimeout(function () { applySound(TV.yt, true); }, 250); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && TV.open && !TV.userMuted && TV.soundUnlocked) setTimeout(function () { applySound(TV.yt, true); }, 250);
+  });
   function boot() {
     try {
       var q = new URLSearchParams(location.search);
