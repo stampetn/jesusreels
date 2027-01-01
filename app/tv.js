@@ -1011,8 +1011,11 @@
     if (TV.guide) return;
     var f = set.querySelector(".tv-set-f");
     if (f && chip.parentNode !== set) set.insertBefore(chip, f.nextSibling);
+    var setBox = $("#jrTv .tv-set");
+    if (setBox && chip.parentNode !== setBox) setBox.appendChild(chip);
+    chip.classList.remove("tv-snd-info");
     chip.classList.add("tv-snd-under");
-    chip.hidden = !TV.muted;
+    chip.hidden = !tvIsMutedNow();
   }
   /* PiP: position the real TV set (official YouTube iframe) over the guide's preview slot. The iframe is never moved in the DOM, so playback continues. */
   function layoutPip() {
