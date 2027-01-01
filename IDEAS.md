@@ -39,3 +39,6 @@ Notes: Google Play policy on crypto/NFT rewards needs a check first; giving stay
 
 ## Smoother TV channel flips (logged Jan 1, 2027)
 Owner noticed a short blank/silent gap between channel flips ("not like real TV"), then said nevermind, "it's working great". Option if wanted: switch videos inside the same player with the IFrame API (loadVideoById), plus the next show's thumbnail and a big channel banner during loading. Test link first; watch sound and captions. No hidden preloading (YouTube rules).
+
+## TV-style overlays (logged Jan 1, 2027)
+Owner: "Some TV overlays would be cool lol". Nothing may sit ON the YouTube player (rules). Around it instead: a channel logo/bug on the frame edge, a lower ticker under the player (verse of the day, "Up next"), the channel-change banner during loading only. Idea only.
