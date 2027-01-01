@@ -11,6 +11,7 @@
     return s;
   }
   var INIT_DEEP_CH = null;
+  var TV_DEEP_HOLD = false;   /* Build 0102j: deep-linked channel keeps winning over jr_tv_last until the viewer picks a channel */
   try {
     var _iq = new URLSearchParams(location.search);
     var _qlang = (_iq.get("lang") || "").trim().toLowerCase();
@@ -20,9 +21,11 @@
       try { localStorage.setItem("jr_lang_" + _pid, "tl"); localStorage.setItem("jr_lang_" + _pid + "_asked", "true"); } catch (e2) {}
       INIT_DEEP_CH = "65";
     }
-    if (_iq.get("ch") && (_iq.get("tv") === "1" || INIT_DEEP_CH)) {
+    /* Build 0102j: also honor ?ch=N once the address bar shows #tv (tv=1 is stripped after the link opens, so a copied or reloaded address lost the channel). */
+    if (_iq.get("ch") && (_iq.get("tv") === "1" || INIT_DEEP_CH || (location.hash || "").toLowerCase() === "#tv")) {
       INIT_DEEP_CH = resolveChSlug(_iq.get("ch"));
     }
+    TV_DEEP_HOLD = !!INIT_DEEP_CH;
   } catch (eIq) {}
   var _savedMute = false;
   try { _savedMute = localStorage.getItem("jr_tv_muted") === "1"; } catch (eSm) {}
@@ -713,6 +716,7 @@
   }
   function tune(n, opts) {
     opts = opts || {};
+    if (TV_DEEP_HOLD && INIT_DEEP_CH && String(resolveChSlug(n)) !== String(INIT_DEEP_CH)) TV_DEEP_HOLD = false;   /* Build 0102j: viewer moved to another channel, stop forcing the linked one */
     if (!chan(n)) n = TV.chans.length ? TV.chans[0].n : 2;
     var changed = String(TV.ch) !== String(n);
     TV.ch = n; TV.skip = null;
@@ -722,6 +726,7 @@
     if (changed || opts.banner) banner(chan(n));
   }
   function stepCh(dir) {
+    TV_DEEP_HOLD = false;
     var cs = TV.chans;
     var i = cs.findIndex(function (c) { return String(c.n) === String(TV.ch); });
     if (i < 0) i = 0;
@@ -1260,7 +1265,7 @@
   }
   function openTv(opts) {
     opts = opts || {};
-    if (INIT_DEEP_CH && !opts.channel && (performance.now ? performance.now() < 6000 : true)) {
+    if (INIT_DEEP_CH && TV_DEEP_HOLD && !opts.channel) {   /* Build 0102j: no 6 s limit; a slow load let the later TV reopen fall back to the last channel */
       opts = Object.assign({}, opts, { channel: INIT_DEEP_CH, guide: false, guideHome: false });
     }
     if (TV.open && TV._deepLinkCh && !opts.channel && (opts.guideHome || opts.guide)) return;
