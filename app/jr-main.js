@@ -6540,6 +6540,17 @@
     if (np > last) { if (liveM) { np = 0; } else { toast("You're on the last " + pillWord().toLowerCase() + " 🙏", 1300); return; } }
     if (np < 0) { if (liveM) { np = last; } else { toast("You're at the first " + pillWord().toLowerCase(), 1300); return; } }
     goTo(parts[np]);
+    /* Build 0101a: Series swipe animation */
+    try {
+      var targetSl = feedEl.children[parts[np]];
+      if (targetSl) {
+        var cls = dir > 0 ? "jr-s-anim-next" : "jr-s-anim-prev";
+        targetSl.classList.remove("jr-s-anim-next", "jr-s-anim-prev");
+        void targetSl.offsetWidth;
+        targetSl.classList.add(cls);
+        setTimeout(function () { targetSl.classList.remove(cls); }, 260);
+      }
+    } catch (eAnim) {}
     if (liveM) liveStepToast(dir, np); else { var dmp = PL.ctx && dmSeriesOf(PL.ctx.sid); toast((dir > 0 ? "▶ " : "◀ ") + (dmp ? dmItemLabel(parts[np]) : pillWord() + " " + (np + 1) + " of " + parts.length), 1300); }
   }
   function feedIsMultiPart(v) {
@@ -6565,7 +6576,7 @@
     swV = null; swIn = false;
     if (e.touches.length !== 1) return;
     if (PL.ctx && PL.ctx.party && !partyIsLive()) return;
-    if (e.target.closest(SW_IGNORE)) return;
+    var ign = e.target.closest(SW_IGNORE); if (ign && (!ign.classList.contains("sl-strip") || ign.scrollWidth > ign.clientWidth + 4)) return;
     var sl = e.target.closest(".slide");
     var v = sl && PL.items[slideIndex(sl)];
     if (PL.ctx && PL.ctx.party) {
@@ -6601,6 +6612,28 @@
     }
   }
   feedEl.addEventListener("touchend", swEnd, { passive: true });
+  /* Build 0101a: Also detect horizontal swipe on #seriesLane header (non-player area, zero iframe overlap) */
+  (function bindSeriesLaneSwipe() {
+    var slEl = $("#seriesLane");
+    if (!slEl) return;
+    var hx = 0, hy = 0, ht = 0, hOn = false;
+    slEl.addEventListener("touchstart", function (e) {
+      hOn = false;
+      if (!PL.ctx || (PL.ctx.party && !partyIsLive()) || e.touches.length !== 1) return;
+      var strip = e.target.closest && e.target.closest(".sl-strip");
+      if (strip && strip.scrollWidth > strip.clientWidth + 4) return;
+      var multi = PL.items.filter(function (x) { return x && x.type !== "end"; }).length > 1;
+      if (!multi) return;
+      hOn = true; hx = e.touches[0].clientX; hy = e.touches[0].clientY; ht = Date.now();
+    }, { passive: true });
+    slEl.addEventListener("touchend", function (e) {
+      if (!hOn || !e.changedTouches || !e.changedTouches.length) return;
+      hOn = false;
+      var t = e.changedTouches[0], dx = t.clientX - hx, dy = t.clientY - hy;
+      if (Date.now() - ht > 1200) return;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) stepInPlayer(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
   feedEl.addEventListener("touchcancel", function (e) { if (swLast && (swV || swIn)) swEnd(e); swV = null; swIn = false; swLock = ""; }, { passive: true });
 
   /* Play 1.0.19: swipes that start on the bottom caption/info area (verse pill, creator row, This helped me, part pill...).
