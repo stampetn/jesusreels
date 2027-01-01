@@ -338,3 +338,13 @@ body.series-mode.jr-native-wv #ctl > :not(.fs-btn){display:none!important}
 .jr-amen-tick{display:inline-block;animation:jrAmenTick .22s ease-out}
 #jrCounters.jr-cnt-pulse{animation:jrCntGlow .7s ease-out}
 @media (prefers-reduced-motion:reduce){.jr-amen-tick,#jrCounters.jr-cnt-pulse{animation:none!important}}
+
+/* Build 0101l: TV Amen burst stage — Reels-size wide spread across lower screen, strictly clipped below YouTube iframe */
+.tv-amen-stage{position:fixed;z-index:45;pointer-events:none;overflow:hidden}
+.tv-amen-em{position:absolute;font-size:26px;line-height:1;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 0 12px rgba(245,197,66,.85));animation:tvAmenFloatUp 1.35s cubic-bezier(.16,.84,.44,1) forwards}
+.tv-amen-plus-fl{position:absolute;transform:translate(-50%,-50%);font-size:12.5px;font-weight:800;color:#fff3c4;background:rgba(26,20,4,.92);border:1px solid #ffd45a;border-radius:12px;padding:3px 9px;white-space:nowrap;box-shadow:0 2px 12px rgba(245,197,66,.45);will-change:transform,opacity;animation:tvAmenPlusUp .98s cubic-bezier(.2,.8,.2,1) forwards}
+.tv-amen-plus-fl.reduce{animation:tvAmenFade .55s ease forwards}
+@keyframes tvAmenFloatUp{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}18%{opacity:1;transform:translate(var(--dx1,0px),-36px) scale(1.15) rotate(6deg)}100%{opacity:0;transform:translate(var(--dx2,0px),-240px) scale(1.35) rotate(-6deg)}}
+@keyframes tvAmenPlusUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.82)}20%{opacity:1;transform:translate(-50%,-70%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-185%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tv-amen-em{display:none}.tv-amen-plus-fl{animation:tvAmenFade .55s ease forwards}}
+body.fs-mode .tv-amen-stage,:fullscreen .tv-amen-stage{display:none!important}

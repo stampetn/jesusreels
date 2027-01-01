@@ -69,38 +69,90 @@
   }
   window.JRTVAmenRefresh = function () { fetchTotals(true); };
 
-  /* Custom TV Amen animation: gold light rays + rising dove/cross/hands + soft gold "Amen" glow + +1 tick.
-     STRICT COMPLIANCE: rendered strictly inside the action row / info strip BELOW the YouTube player, NEVER over .tv-screen! */
+  /* Build 0101l: TV Amen burst matches the big, joyful Reels burst (size, spread, particles, streak, +1 Amen)
+     across the lower screen (action bar + guide), strictly clipped BELOW the YouTube player iframe (never over it). */
+  var _tvBurstTs = 0, _tvBurstStreak = 0;
+  function getTvAmenStage() {
+    var tv = document.getElementById("jrTv");
+    if (!tv) return null;
+    var safeTop = 0;
+    tv.querySelectorAll("iframe, .tv-screen, .tv-mini, .tv-g-vid").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.bottom > safeTop) safeTop = Math.ceil(r.bottom);
+    });
+    var tr = tv.getBoundingClientRect();
+    var stage = document.getElementById("tvAmenStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "tvAmenStage";
+      stage.className = "tv-amen-stage";
+      stage.setAttribute("aria-hidden", "true");
+      document.body.appendChild(stage);
+    }
+    var left = Math.max(0, Math.floor(tr.left));
+    var width = tr.width > 0 ? Math.ceil(tr.width) : window.innerWidth;
+    var top = Math.max(safeTop, Math.ceil(tr.top));
+    stage.style.left = left + "px";
+    stage.style.width = width + "px";
+    stage.style.top = top + "px";
+    stage.style.bottom = "0px";
+    return { stage: stage, top: top, left: left, width: width, height: Math.max(80, window.innerHeight - top) };
+  }
+
   function spawnTvAmenFx(btn) {
     if (document.body.classList.contains("fs-mode") || document.fullscreenElement || document.webkitFullscreenElement) return;
-    var rowEl = btn && btn.closest(".tv-acts");
-    if (!rowEl) return;
+    if (!btn) return;
     var reduce = false;
     try { reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
-    /* Soft gold glow on the button & +1 tick */
+    /* Soft gold glow on the button & strip */
     btn.classList.remove("tv-amen-glow"); void btn.offsetWidth; btn.classList.add("tv-amen-glow");
     var setF = document.querySelector("#jrTv .tv-set-f");
     if (setF) { setF.classList.remove("tv-amen-strip-glow"); void setF.offsetWidth; setF.classList.add("tv-amen-strip-glow"); }
 
-    var host = rowEl.querySelector(".tv-amen-fx");
-    if (!host) {
-      host = document.createElement("div");
-      host.className = "tv-amen-fx";
-      host.setAttribute("aria-hidden", "true");
-      rowEl.appendChild(host);
-    }
-    var symbols = ["🕊️", "✝️", "🙌"];
-    var sym = symbols[tapSeq % symbols.length];
-    tapSeq++;
+    var box = getTvAmenStage();
+    if (!box) return;
+    var stage = box.stage;
+    var br = btn.getBoundingClientRect();
 
-    var p = document.createElement("span");
-    p.className = "tv-amen-burst" + (reduce ? " reduce" : "");
-    var dx = ((tapSeq % 3) - 1) * 14;
-    p.style.setProperty("--dx", dx + "px");
-    p.innerHTML = (reduce ? "" : '<span class="tv-amen-rays"></span><span class="tv-amen-sym">' + sym + '</span>') + '<span class="tv-amen-plus">+1 Amen</span>';
-    host.appendChild(p);
-    setTimeout(function () { try { p.remove(); } catch (e) {} }, reduce ? 650 : 1050);
+    /* Cap live nodes for smooth 60fps on cheap Android phones */
+    while (stage.childElementCount > 24 && stage.firstElementChild) stage.firstElementChild.remove();
+
+    /* Crisp "+1 Amen" badge rising from the tapped button (strictly inside stage below iframe) */
+    var plus = document.createElement("span");
+    plus.className = "tv-amen-plus-fl" + (reduce ? " reduce" : "");
+    var px = Math.max(52, Math.min(box.width - 52, (br.left - box.left) + br.width * 0.5 + (((tapSeq % 3) - 1) * 14)));
+    var py = Math.max(28, Math.min(box.height - 28, (br.top - box.top) + br.height * 0.5));
+    plus.style.left = px.toFixed(0) + "px";
+    plus.style.top = py.toFixed(0) + "px";
+    plus.textContent = "+1 Amen";
+    stage.appendChild(plus);
+    setTimeout(function () { try { plus.remove(); } catch (e) {} }, reduce ? 600 : 1050);
+
+    tapSeq++;
+    if (reduce) return;
+
+    /* Same big, springy Reels burst: streak 3..7 emojis spreading wide across the lower screen */
+    var now = Date.now();
+    if (now - _tvBurstTs < 900) _tvBurstStreak = Math.min(5, _tvBurstStreak + 1);
+    else _tvBurstStreak = 1;
+    _tvBurstTs = now;
+
+    var n = Math.min(7, 3 + (_tvBurstStreak >= 3 ? 3 : 0));
+    var palette = ["🙏", "✨", "💛", "🕊️"];
+    var baseTop = Math.min(box.height - 40, Math.max(py + 36, Math.round(box.height * 0.48)));
+    for (var k = 0; k < n; k++) {
+      var sp = document.createElement("span");
+      sp.className = "tv-amen-em";
+      sp.textContent = k === 0 ? "🙏" : palette[(Math.random() * palette.length) | 0];
+      sp.style.left = (12 + Math.random() * 76).toFixed(1) + "%";
+      sp.style.top = Math.min(box.height - 26, Math.max(48, baseTop + (Math.random() * 140 - 40))).toFixed(0) + "px";
+      sp.style.setProperty("--dx1", (-24 + Math.random() * 48).toFixed(0) + "px");
+      sp.style.setProperty("--dx2", (-52 + Math.random() * 104).toFixed(0) + "px");
+      sp.style.animationDelay = (k * 55) + "ms";
+      stage.appendChild(sp);
+      setTimeout(sp.remove.bind(sp), 1450 + k * 60);
+    }
   }
 
   function amen(b) {
