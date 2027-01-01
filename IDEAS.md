@@ -29,3 +29,6 @@ Sign-language videos were removed from CH 13, where they did not fit. A separate
 - Church discovery: verified churches, their live services and replay Series; later churches manage their own profiles.
 - "A Moment with Jesus": optional daily featured Scripture, song or testimony.
 - Meaningful-metrics dashboard: doorway conversions, episode completions, worship starts, Live Church attendance, saves, return visits, broken playback.
+
+- (Jan 1, 2027) Gentle "Subscribe on YouTube" nudge for creators who move a viewer (after several Amens or finishes from one creator). The honest way to help their real YouTube feed; privacy-mode embeds do not change recommendations. Idea only.
+- (Jan 1, 2027) Discreet mode for believers in restrictive countries: optional plain app icon and name. The privacy player already keeps viewing out of YouTube history. Idea only.
