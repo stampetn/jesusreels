@@ -535,7 +535,7 @@
               if (p && p.it.v !== it.v) e.target.loadVideoById({ videoId: curIt.v, startSeconds: 0 });
               if (posterUp) { e.target.mute(); e.target.pauseVideo(); }
               else {
-                if (TV.muted) e.target.mute(); else { e.target.unMute(); if (e.target.setVolume) e.target.setVolume(100); }
+                if (TV.userMuted || TV.muted) e.target.mute(); else { e.target.unMute(); if (e.target.setVolume) e.target.setVolume(100); applySound(e.target, true); }
                 e.target.playVideo();
                 armWatchdog(curIt, curStart);
               }
@@ -1290,7 +1290,7 @@
       renderChs();
       tune(start, { banner: true, keepGuide: true });
       if (opts.guide || opts.guideHome) {
-        if (opts.guideHome) { TV.guideMuted = true; TV.previewCh = String(TV.ch); }
+        if (opts.guideHome) { if (!TV.soundUnlocked || TV.userMuted) TV.guideMuted = true; else { TV.guideMuted = false; TV.muted = false; } TV.previewCh = String(TV.ch); }
         openGuide(opts.guide && opts.guide !== true ? opts.guide : "");
         var ci0 = TV.chans.findIndex(function (c) { return String(c.n) === String(TV.ch); });
         if (ci0 >= 0) highlight(ci0, Math.max(0, currentPi(ci0)), true);
