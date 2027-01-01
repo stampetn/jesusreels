@@ -5098,7 +5098,7 @@
   function langKey() { return "jr_lang_" + ((P && P.id) || "dad"); }
   function tlOptIn() { try { return tlAllowedProfile() && langPref() === "tl"; } catch (e) { return false; } }
   function langPref() { var v = LS.get(langKey(), "en"); return /^(tl|bisaya|ilocano|kapampangan|es|te|hi)$/.test(v) ? v : "en"; }   /* Build 1231b: language packs */
-  function setLangPref(v) { LS.set(langKey(), /^(tl|bisaya|ilocano|kapampangan|es|te|hi)$/.test(v) ? v : "en"); }
+  function setLangPref(v) { var nv = /^(tl|bisaya|ilocano|kapampangan|es|te|hi)$/.test(v) ? v : "en"; LS.set(langKey(), nv); try { document.dispatchEvent(new CustomEvent("jr-lang-change", { detail: { lang: nv } })); } catch (e) {} }
   function tlAllowedProfile() { return !(P && P.kids); }
   function isTlItem(x) { if (!x) return false; if (x.lang === "tl" || x.dialect || x.lang === "bisaya" || x.lang === "ceb") return true; return /\b(tagalog|filipino|pinoy|pilipino|bisaya|ilocano|cbn asia)\b/i.test((x.title || x.t || "") + " " + (x.channel || x.a || "") + " " + (x.category || "")); }
   function tlSectionHTML(q) {

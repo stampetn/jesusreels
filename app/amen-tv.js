@@ -168,6 +168,12 @@
     }).catch(function () {});
   }
   function share() {
+    var ch = window.JRTV && JRTV.currentChan ? JRTV.currentChan() : null;
+    if (ch && (ch.grp === "tl" || String(ch.n) === "60")) {
+      var chUrl = location.origin + "/app/?tv=1&ch=60";
+      if (navigator.share) return navigator.share({ title: "🇵🇭 Filipino · JesusReels TV", url: chUrl }).catch(function () {});
+      if (navigator.clipboard) return navigator.clipboard.writeText(chUrl).then(function () { toast("Filipino TV link copied"); });
+    }
     var v = curVid(); if (!v) return;
     if (window.JRActions && JRActions.share) return JRActions.share(v);
     var url = location.origin + "/app/?v=" + encodeURIComponent(v);
