@@ -126,7 +126,7 @@
     TV.loaded = (async function () {
       /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await fetchWithTimeout("tv-channels.json?b=0102d", 12000);
+      var data = await fetchWithTimeout("tv-channels.json?b=0102e", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
