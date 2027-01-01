@@ -5510,16 +5510,13 @@
     var av = $("#avatarPill .av-ico"); av.className = "av-ico av-" + p.color; av.setAttribute("data-av", p.icon); av.innerHTML = avInner(p.icon);
     $("#picker").classList.add("hidden"); $("#main").classList.remove("hidden");
     $("#q").value = ""; renderLanes(); switchTab("reels", true); render([], 0);
-    /* Build 1231f: new users land on the TV tab (Guide); returning users get their last tab; shared links still open their item. */
+    /* Build 0101h: TV (CH1 in Guide) is the flagship front door on every plain open (new & returning users alike, regardless of last tab or profile); deep links still open their content. */
     try {
       var lq0 = new URLSearchParams(location.search);
-      var shared = !!DL || lq0.get("tv") === "1" || lq0.get("tab") === "live" || /\/live\/?$/.test(location.pathname) || lq0.get("lang") === "tl";
-      if (!shared && !(P && P.kids)) {
-        var lastT = LS.get("jrm_last_tab", "");
-        var seenBefore = LS.get("jrm_seen_app", "") === "1";
+      var shared = !!DL || lq0.get("tv") === "1" || lq0.get("tab") === "live" || /\/live\/?$/.test(location.pathname) || lq0.get("lang") === "tl" || lq0.has("moment");
+      if (!shared) {
         LS.set("jrm_seen_app", "1");
-        var want = seenBefore && lastT ? lastT : "tv";
-        if (want !== "reels") setTimeout(function () { try { switchTab(want); } catch (eW) {} }, 0);
+        setTimeout(function () { try { switchTab("tv"); } catch (eW) {} }, 0);
       }
     } catch (eLand) {}
     /* Build 1231e: old Live deep links (?tab=live, /live) open TV on CH 1 Live Church after the profile is picked */
