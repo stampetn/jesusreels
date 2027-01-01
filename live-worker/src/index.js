@@ -1,4 +1,4 @@
-import { isCuratedOut, cleanTitle } from "./curation.js";   /* Build 1231c */
+import { isCuratedOut, cleanTitle, isDirectLinkBlocked, directLinkGuardJs } from "./curation.js";   /* Build 1231c */
 /**
  * Tampo backend - one Worker (workers.dev, free plan, SQLite Durable Objects):
  *   GET  /  /privacy  /rules  /c/<CODE>       landing, privacy policy, rules, circle invite page
@@ -240,6 +240,7 @@ export default {
     }
     if (path.startsWith("/v/")) {
       const id = decodeURIComponent(path.slice(3)).slice(0, 40);
+      if (isDirectLinkBlocked(id)) return Response.redirect(url.origin + "/app/?v=Sffx1q3kW88", 302);   /* Jan 1 2027: blocklisted share pages go to the app unavailable state */
       const r = /^[\w-]{4,40}$/.test(id) ? await call(watchStub(env), "/video", { id }) : { j: null };
       const v = r.j && r.j.ok ? r.j.video : null;
       const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -503,6 +504,7 @@ export default {
       if (op === "share-meta" && req.method === "GET") {
         const sid = String(url.searchParams.get("id") || "").trim();
         if (!/^[A-Za-z0-9_-]{11}$/.test(sid)) return json({ ok: false, error: "bad_id" }, 400, h);
+        if (isDirectLinkBlocked(sid)) return json({ ok: true, id: sid, state: "unavailable", blocked: true }, 200, Object.assign({}, h, { "Cache-Control": "no-store" }));   /* Jan 1 2027: blocklisted ids are never offered to a direct link */
         const ip = req.headers.get("CF-Connecting-IP") || "local";
         if (tooFast("sm|" + ip, 60, 600000)) return json({ ok: false, error: "slow_down" }, 429, h);
         const cache = caches.default;
@@ -1093,10 +1095,14 @@ export default {
       if (!type || r.status >= 300 && r.status < 400) return req.method === "HEAD" ? new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       const h = new Headers(r.headers); h.set("Content-Type", type);
       for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
+      /* Jan 1 2027: blocklisted videos never play from a direct link. The guard script runs before the app reads ?v= and swaps a blocklisted id for a removed video, so the app shows its normal unavailable state and swiping continues into Reels. */
+      if (p === "/app/jr-blockguard.js") {
+        return new Response(req.method === "HEAD" ? null : directLinkGuardJs(), { status: 200, headers: Object.assign({}, h, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" }) });
+      }
       /* Play build 1.0.17: let the installed Android app (origin https://localhost) fetch live /app/* files for silent web updates. */
       { const o = req.headers.get("Origin"); if (o === "https://localhost" || o === "capacitor://localhost") h.set("Access-Control-Allow-Origin", o); h.append("Vary", "Origin"); }
       /* Build 1231e: default Open Graph / Twitter tags for /app/ and TV links (?tv=1, ?tv=1&ch=N, ?tab=live) */
-      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && !url.searchParams.has("v")) {
+      if (r.ok && type && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && !url.searchParams.has("v")) {
         const escD = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         const isTv = url.searchParams.get("tv") === "1" || url.searchParams.get("tab") === "live";
         const chN = url.searchParams.get("ch");
@@ -1121,12 +1127,12 @@ export default {
           '<meta property="og:image" content="' + dImg + '"><meta property="og:url" content="' + escD(dUrl) + '">' +
           '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + escD(dTitle) + '">' +
           '<meta name="twitter:description" content="' + escD(dDesc) + '"><meta name="twitter:image" content="' + dImg + '">';
-        const bHtml = (await r.text()).replace("</head>", dTags + "</head>");
+        const bHtml = (await r.text()).replace('<head>', '<head><script src="/app/jr-blockguard.js"></script>').replace("</head>", dTags + "</head>");
         h.delete("Content-Length");
         return new Response(req.method === "HEAD" ? null : bHtml, { status: r.status, statusText: r.statusText, headers: h });
       }
       /* TA-62 (?v=1218s): Dynamic Open Graph preview tags for shared /app/?v=<id> links (Messenger, WhatsApp, iMessage, SMS, X) */
-      if (r.ok && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v") && url.hostname !== "jr-internal.assets") {   /* Build 1231e: the front worker adds the video OG tags for jesusreels.com; skip here to avoid duplicates */
+      if (r.ok && type && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.searchParams.has("v") && url.hostname !== "jr-internal.assets") {   /* Build 1231e: the front worker adds the video OG tags for jesusreels.com; skip here to avoid duplicates */
         const rawV = String(url.searchParams.get("v") || "").trim();
         const vm = rawV.match(/^(?:(?:replay|live|yt|ms|vid|clip):)?([A-Za-z0-9_-]{11})$/i) || rawV.match(/:([A-Za-z0-9_-]{11})$/);
         const vid = vm ? vm[1] : null;
@@ -1169,11 +1175,16 @@ export default {
             '<meta name="twitter:title" content="' + escOg(ogTitle) + '">' +
             '<meta name="twitter:description" content="' + escOg(ogDesc) + '">' +
             '<meta name="twitter:image" content="' + escOg(ogImg) + '">';
-          const bodyHtml = (await r.text()).replace("</head>", ogTags + "</head>");
+          const bodyHtml = (await r.text()).replace('<head>', '<head><script src="/app/jr-blockguard.js"></script>').replace("</head>", ogTags + "</head>");
           h.delete("Content-Length");
           h.set("Cache-Control", "public, max-age=120");
           return new Response(req.method === "HEAD" ? null : bodyHtml, { status: r.status, statusText: r.statusText, headers: h });
         }
+      }
+      if (r.ok && type && type.startsWith("text/html") && (p === "/app" || p === "/app/" || p === "/app/index.html") && url.hostname !== "jr-internal.assets" && req.method !== "HEAD") {
+        const gHtml = (await r.text()).replace('<head>', '<head><script src="/app/jr-blockguard.js"></script>');
+        h.delete("Content-Length");
+        return new Response(gHtml, { status: r.status, statusText: r.statusText, headers: h });
       }
       return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, statusText: r.statusText, headers: h });
     }

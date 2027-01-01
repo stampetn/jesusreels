@@ -2,6 +2,7 @@
  * Applied when serving (feed, more/refill, search, creator, trends) and when the refill/ingest stores new pool items,
  * so removed videos cannot come back through the crons or the live refill. */
 
+import { BLOCKED_ATTACK_VIDS } from "./attack.js";
 export const BLOCKED_1231C = new Set([
   /* 19 broken feed videos (deleted/private or region-blocked in US/PH) */
   "e5e881d36dc2", "bHG55eM-Q3w", "d5816ca187de", "Sffx1q3kW88", "96d20b9a45bd", "7FPmc8L_IQE", "e04c044d4a89", "H-4fQ2HWLzg",
@@ -17,6 +18,24 @@ export const BLOCKED_1231C = new Set([
   "2b537b3ef168", "rxkLQ_oWAIY", "4097107ce949", "9HWz4G6mCVM", "a9efeeb977da", "VoNep8CFpUE", "6b49bbb0c0c4", "vY5k9MiiNcg", "83a7615858e9", "kCgJ-oqSRc4",
   /* 3 AI-labeled videos */
   "731f425b38c4", "46FAdAEw0fg", "c29d27a79ab2", "EOt_Db8AGEI", "b120b9cc5466", "OpHBZJAYqNw",
+  /* Jan 1 2027: older Joel Cauley uploads (before the latest 200) that are debate, politics, culture-war or callout/exposed clips */
+  "-6PpxlytTG0", "-VAmqeugiTY", "-jD8WTNYC8g", "041p2ToZBK4", "12G5uQm_Ia4", "1_CHZnO9aNo", "2JtJAi74tBM", "2YQd-UduNKc", "2eoJO8E1DsI", "2ogcDjrJo0I", "3WU6qVhebRQ", "3_K0wkNpHzQ",
+  "3xTE2WxUy_4", "41ng8GonQ-s", "4JdaoRyn860", "4SnOCjcFY9s", "4pSFu_OM-fA", "58-FjlrXuOI", "5RM0NijUVaY", "5X_kLi6cg7c", "60XR4Ay6PiI", "6MtRLJRbcOM", "6przt_yrjkc", "7vemOiO92x8",
+  "8PJhs3Yufjc", "9GalH7BvJlo", "9PVAahwEc_Q", "9rhIN2joTXc", "9uEeIUif-dk", "A6bGeSEYvyY", "AfvrSAi3m2Y", "C-CMhZOyMSQ", "C1nlVW_MPHo", "C9zL5vhebRE", "CKpyResDFkY", "CYW4kEyvxxo",
+  "CiUOyGPV4bQ", "D94pA2Ch2Ks", "E6NtOETQv3U", "E6svq8W9nWM", "EE7BsikZQIk", "EGpBJkUgpzw", "EvfxiEyMqfc", "F4J2su8WSjY", "FkNp0jFJ0WA", "FmBeeTpnea8", "FrKK_qp5EVo", "FtnBCqzjm0k",
+  "GB-tE8qLwNA", "GXP2Czv0mE4", "H24FbDj631E", "H9e4IEUhEfM", "Hkrfs3t9lZw", "HmafpwBdtBs", "I-p4Qri8Kwc", "I-sf9dRUcmM", "I4tBvoVrzuc", "IU9ZnREPMvs", "IYdST_xaXG8", "JCU9oCQgCJE",
+  "KEJzRtUHqAA", "KK8fuBY5ZY8", "KbN02Mw-eH0", "KpvMk4PzBgs", "L2YC1aKl6nk", "Lcvylihkdj8", "MEENicudDiE", "Mm9rUnUc5AY", "N8MDwrg9hWg", "NB2OlR1DnSE", "NHnBKDDDv2w", "NP-rRwVPeDU",
+  "OgLDve0ABpA", "QLs3yqTFwe8", "Qj1PhZ3Hmrc", "R-fUz-xn8wE", "RVyXOsH4gGg", "RYFWMUqC6DE", "ST7XIg7cdqE", "SdqcgGasE9g", "SnbonI3m2wQ", "SpJZyIvPPFs", "SsmwwWucYNY", "T1AeYWcjDk0",
+  "TBXJ38VaBMo", "TVYcP8ePqNI", "Takn7mzHrlU", "TkoWawS5ztI", "Tt1BAzU-Axk", "TtTnAWjtR6I", "U7ruijAq29c", "UBtPDkzANqU", "UWKbPvSVo3A", "VKh8oj90qss", "W1StTlo2BM4", "W7SmEUnrEMo",
+  "WmWCNVFG0EQ", "WyqGIMMG2ss", "X3xxBgIuijo", "XLUp6PEJte8", "XQVTnUl5YFY", "ZMh4uPLWcYY", "ZSwSWaqVZU0", "_Vp12dTzOuQ", "_oSyCVLzAN8", "_sqQvblRJ9I", "_vCzSzMiW6k", "aRQgWx7z_fo",
+  "adXG3-CshQo", "bLPZMeM7eyI", "bU_cXWCU0x8", "bZ_0uYSPODI", "bfDxUc2lWls", "ce705sB8v68", "cv1xhoNx0N0", "dSVN2A7k71s", "e3rvTvanvcU", "esP_m6KgclI", "f12_5C_nxkk", "fA4JkF3B_LE",
+  "faUZg8EN0R8", "fjHKISjkeF8", "gRhjj-Zf0II", "iZXGzAQ9fN4", "ic40_BT3pF8", "ig1hJa-e1zM", "jxFpYLhE3eY", "k0gezIEsl2Y", "k7enUoxMuyA", "kJcICWCOcaQ", "kNugI85v3oE", "koFeAAT9p3M",
+  "kr3LTNAP1jk", "lXjsF7JG6vk", "lyH8cxdgb5k", "mh9VCHMjxGY", "nLzr2uHwnoM", "ngjHi2rFK0Q", "ns5GMTpGOn8", "nt-9Jhng4HA", "o6O92MpgbLQ", "oQpPujhAN18", "p2NOHGtMOM4", "psn8QMH44Uw",
+  "q38jDepkk3E", "qiJxVmtS4sg", "quOTOCsxi5Y", "rAzdB1avhxg", "rkcGP_Ek3EE", "sFU7uBwFf68", "seJdlnG7MNg", "sgUPEqT_cT4", "skcE8fduFQc", "sqIu32qWT08", "ssqDqY9hEKU", "stOkOknNYYc",
+  "t1sFSb4Hn5A", "t8V_EBX3kcw", "tn-CPqAU0wA", "tpPkr5qOIRU", "twM0pBSVLVw", "uFszJ5uVX0M", "uJN6xN1IOj0", "uV99Xzf56Bc", "v1r6TAQJato", "vuSUutsrMvQ", "w0g1t458v74", "wQT_TBVhh7A",
+  "wQoYrNOgRuI", "wYJ__UwrGjM", "weCSmPtnQoM", "x8ngayZpOnE", "xBiQ7Al50lQ", "xOxNmVIueZA", "x_DahGuhyFs", "y2KRFF_0gWc", "ybCBGzMCq2w", "znTN1ulNgCw", "oNKAZJdgp88", "2PfbbdqBKKY",
+  "w-FcrStS7Ak", "uGnKkWW0kto", "SUTa-ArQFfo", "2daXq13ogZA", "F4J1fiG93HU", "BbTUBHu1Avo", "meijFJ8IV9A", "V_0VBEXiHtI", "xD_bYrELOTE", "4qlIJsCwFGI", "wrH6ExH0aZQ", "7oJV8em_ne0",
+  "yBj5QalLQI0", "G_OyS75HXFE",
   /* Jan 1 2027: Joel Cauley uploads skipped by review (debate/politics/culture-war, spam tags, long-form, off-topic) */
   "5dZQPnmNJZ8", "aOumnoCkznI", "8Z-Qr56wAz8", "p11QuOe2t7c", "GiR056ZSOW0", "sMfSb-PbOBE", "ThZEHKsfkhY", "fnMlaji9bR8", "8DSrm49OvJg", "i1fauIzozOg", "hX-d3fjrHtY", "XsqOuJQdlsw", "y3hi0U7bgCM", "FmOUrA-qs7Q", "YXTeJ4ZzRI4", "dHyJMUBbDNI", "cnOs3tBko6s", "UcFm4PxRSuQ", "fSYTqaETW5U", "8UE6tN4HDhQ", "t3Oz8iqZpd0", "mIVC3XZFf3c", "pOx5m1YWD8Q", "__X2npOW1go", "iFT6UrHHhRU", "OUo_VBrRqKQ", "gEKhSm4f2Gs", "LJKzXlgn2sY", "mdynssouWxI", "ttdpYYQ5GP4", "jpd85ZmPl4I", "VsSY2vTLPKY", "bZHWxwRbifk", "Hx-aMvSnD84", "gLlToXVrGQs", "aEbCyhXQtaE", "GEy5r7UOg7c", "ZpMAyagTta0", "fGhzP_IdMpI", "pyO0E__CC-4", "YnVXwmAAxGQ", "lf3mmvk6YDk", "CMM3R4iEWro", "Ms3S6euW9M4", "Kx98K38HhqY", "zNk5Od2Umyk", "xfIOI442s3k", "2fPyAiyYUj4", "ORwbeh3uFOE", "CwOGtsMfSak", "V7QppBwUEAQ", "OUeHI9kcK9w", "jKVw-l0TfeA", "Tk5-uHxzNaE", "sOGwdjrgQ3Q", "KcYXqOivMbw", "JNPWRIdyPOs", "gcRXAFgRV-U", "91zqED2SmU8", "jk5WpZV8dgw", "13zFe3vonvM", "j_N0bGPzmX4", "eqAZkBEZnMs", "PNmlpW6XQo4", "cLatBEue7jA", "rPGKULLBF0Y", "JKoyCyhvICE", "CqfJ73bGPYM", "NP06uqktS4M", "mvkZBl-V0WY", "aOcflf2TfMY", "niIIYrTLkw0", "wiPNGjzVCCM", "eVAv0FDHSRw", "rU1jEk04qF8", "w5yuZg8fMZY", "qm5gAjtJLCM", "rScDhICTosc", "ZpghTe-XAT0", "ojypqtSF5jU", "fecRK2EzLi4", "bo812fc63Ak", "2HOJ6cz8MSI", "NQeCHf-K27Y", "s917Tp50Agk", "FvY2CfcC6W4",
   /* 2 political-angle Greg Laurie replays */
@@ -111,4 +130,24 @@ export function cleanTitle(raw) {
   t = t.replace(/(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu, (m) => (++emo > 3 ? "" : m));
   t = t.replace(/\s{2,}/g, " ").replace(/\s+([|,.!?])/g, (m, p) => (p === "|" ? " |" : p)).replace(/[\s|\-\u2013\u2014,:;]+$/u, "").replace(/^[\s|\-\u2013\u2014,:;]+/u, "").trim();
   return t || orig;
+}
+
+/* Jan 1 2027: ids that must never play from a direct ?v= link or appear in search, for every creator.
+ * Covers the curation blocklist (BLOCKED_1231C, incl. the Joel Cauley review skips) and the blocked attack videos.
+ * Language-pack and Togi-hold ids are NOT included (those are rotation choices, not blocked content). */
+export function isDirectLinkBlocked(vid) {
+  const id = String(vid || "").trim();
+  if (!id) return false;
+  return BLOCKED_1231C.has(id) || BLOCKED_ATTACK_VIDS.has(id);
+}
+export const DIRECT_LINK_FALLBACK_ID = "Sffx1q3kW88";   /* a removed video: the app already shows its normal "This video isn't available on JesusReels right now." state, and swiping continues into Reels */
+export function directLinkGuardJs() {
+  const ids = [...BLOCKED_1231C, ...BLOCKED_ATTACK_VIDS].filter((x) => /^[A-Za-z0-9_-]{11}$/.test(x));
+  return "(function(){try{var B=new Set(" + JSON.stringify(ids) + ");" +
+    "var q=new URLSearchParams(location.search),v=q.get('v');if(!v)return;" +
+    "var m=v.match(/^(?:(?:replay|live|yt|ms|vid|clip):)?([A-Za-z0-9_-]{11})$/i)||v.match(/:([A-Za-z0-9_-]{11})$/);var id=m?m[1]:v;" +
+    "if(!B.has(id)&&!B.has(v))return;" +
+    "q.set('v'," + JSON.stringify(DIRECT_LINK_FALLBACK_ID) + ");" +
+    "history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash);" +
+    "}catch(e){}})();\n";
 }
