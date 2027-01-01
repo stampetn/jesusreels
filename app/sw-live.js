@@ -1,5 +1,5 @@
 /* sw-live.js - Build 1231j: versioned cache, immediate skipWaiting/claim, purge old caches, never hang or serve stale shell on jesusreels.com */
-var CACHE_VER = "jr-live-v0101r";
+var CACHE_VER = "jr-live-v0101s";
 var BUNDLE = "/__jr_live_bundle";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {

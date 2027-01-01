@@ -88,11 +88,11 @@
     TV._hiddenMap = TV._hiddenMap || {};
     TV.loaded = (async function () {
       /* Build 1231j: fast Guide first paint — fetch ONLY the 6.5KB lite lineup first (no competing 1.35MB fetch or blocking API calls). */
-      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=0101q", 8000);
+      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=0101s", 8000);
       window.__JR_TV_LITE_P = null;
       var data = await liteP;
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
-        data = await fetchWithTimeout("tv-channels.json?b=0101q", 10000);
+        data = await fetchWithTimeout("tv-channels.json?b=0101s", 10000);
       }
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
@@ -131,7 +131,7 @@
         TV._fullScheduled = true;
         setTimeout(function () {
           if (!TV.open) return;
-          fetchWithTimeout("tv-channels.json?b=0101q", 15000).then(function (fd) {
+          fetchWithTimeout("tv-channels.json?b=0101s", 15000).then(function (fd) {
             if (!fd || !Array.isArray(fd.channels) || !fd.channels.length) return;
             TV._rawData = fd; TV.lite = false;
             var keep = TV.ch;
@@ -162,7 +162,7 @@
     if (a && t.toLowerCase().indexOf(a.toLowerCase()) < 0) t += " · " + a;
     return t;
   }
-  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino" };
+  var GRP_LABEL = { flag: "⭐ Featured", live: "⭐ Featured", bible: "📖 Bible & Teaching", music: "🎵 Music", life: "🏡 Life & Family", kids: "🧒 Kids", home: "🏫 Homeschool", tl: "🇵🇭 Filipino Faith" };
   function chIcon(c) {
     if (/future dance/i.test((c && c.name) || "")) return "🎧";
     var n = String(c.name).toLowerCase();
@@ -190,7 +190,7 @@
     if (/street/.test(n)) return "📣";
     if (/little/.test(n)) return "🧸";
     if (/kids/.test(n)) return "🧒";
-    if (c.grp === "tl" || /filipino|tagalog/.test(n)) return "🇵🇭";
+    if (c.grp === "tl" || /filipino|tagalog/.test(n)) return /^🇵🇭/.test(c.name || "") ? "" : "🇵🇭";
     if (c.grp === "home") return "🏫";
     return "📺";
   }
@@ -207,7 +207,7 @@
     ["life", ["Family Movies", "Marriage & Family", "Recovery & Hope", "Missions & Helping People", "Youth", "Clean Christian Comedy", "Christmas & Holidays"]],
     ["kids", ["Kids", "Kids Cartoons", "Little Ones", "Kids Worship & Songs"]],
     ["home", ["Homeschool"]],
-    ["tl", ["Filipino", "Tagalog"]]
+    ["tl", ["🇵🇭 Filipino Faith", "Filipino Faith", "Filipino", "Tagalog"]]
   ];
   function nameRank(c) {
     var nm = String(c.name || "");
@@ -373,7 +373,7 @@
     TV.chans.forEach(function (c) {
       if (c.grp !== lastGrp) {
         if (c.grp === "home") html += '<span class="tv-grp">🏫 Homeschool</span>';
-        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino</span>';
+        if (c.grp === "tl" && !TV.tl) html += '<span class="tv-grp">🇵🇭 Filipino Faith</span>';
         lastGrp = c.grp;
       }
       html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '" aria-label="Channel ' + esc(String(c.n)) + ' ' + esc(c.name) + '">' + ((TV.lineup && TV.lineup.fav.indexOf(String(c.n)) >= 0) ? "★ " : "") + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
@@ -1222,7 +1222,19 @@
       if (!TV.open || mySeq !== TV.openSeq) return;
       var start = null;
       try { start = localStorage.getItem("jr_tv_last"); } catch (e) {}
+      var urlCh = null;
+      try {
+        if (!TV._urlChApplied) {
+          var uq = new URLSearchParams(location.search);
+          if (uq.get("tv") === "1" && uq.get("ch")) {
+            urlCh = uq.get("ch");
+            if (/^filipino|tagalog|ph$/i.test(urlCh)) urlCh = "60";
+            TV._urlChApplied = true;
+          }
+        }
+      } catch (eUq) {}
       if (opts.channel) start = opts.channel;
+      else if (urlCh) { start = urlCh; opts = Object.assign({}, opts, { guide: false, guideHome: false, channel: urlCh }); }
       else if (TV.wantCh) { start = TV.wantCh; }
       TV.wantCh = null;
       if (opts.guideHome && !opts.channel) start = null;
