@@ -367,7 +367,6 @@
       addable.forEach(function (c) { var n = String(c.n); html += '<div class="tv-lu-row"><span>' + chLabel(c.n) + ' ' + esc(c.name) + '</span><button type="button" data-lu="add" data-n="' + n + '" aria-label="Add ' + esc(c.name) + '">Add</button></div>'; });
     }
     html += '</div><button type="button" class="tv-lu-reset" data-lu="reset">Reset lineup</button>';
-    if (TV.tl) html = '<button type="button" class="tv-en-pill" data-tv="switch-en" aria-label="Switch to English">🌐 Switch to English</button>' + html;
     box.innerHTML = html; box.hidden = false;
     var x = box.querySelector(".tv-lu-x"); if (x) x.focus();
   }
@@ -395,6 +394,7 @@
       }
       html += '<button type="button" class="tv-ch' + (String(TV.ch) === String(c.n) ? " on" : "") + '" data-tv="ch" data-ch="' + c.n + '" aria-label="Channel ' + esc(String(c.n)) + ' ' + esc(c.name) + '">' + ((TV.lineup && TV.lineup.fav.indexOf(String(c.n)) >= 0) ? "★ " : "") + chLabel(c.n) + '<small>' + esc(c.name) + '</small></button>';
     });
+    if (TV.tl) html = '<button type="button" class="tv-en-pill" data-tv="switch-en" aria-label="Switch to English">🌐 Switch to English</button>' + html;
     box.innerHTML = html;
     var on = box.querySelector(".tv-ch.on");
     if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {}
