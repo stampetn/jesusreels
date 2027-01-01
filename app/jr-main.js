@@ -2840,7 +2840,7 @@
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     var k = e.key, dir = (k === "ArrowDown" || k === "PageDown") ? 1 : (k === "ArrowUp" || k === "PageUp") ? -1 : 0; if (!dir) return;
     if (PL.fs) { e.preventDefault(); fsSwipe(dir); }
-    else if (curTab === "reels" && !readerOpen() && $("#modal").classList.contains("hidden") && !$("#main").classList.contains("hidden")) { e.preventDefault(); goTo(PL.active + dir); }
+    else if (curTab === "reels" && !readerOpen() && $("#modal").classList.contains("hidden") && !$("#main").classList.contains("hidden")) { e.preventDefault(); if (PL.ctx && !PL.ctx.live && !PL.ctx.party && typeof stepSeriesVertical === "function") stepSeriesVertical(dir); else goTo(PL.active + dir); }
   });
 
   /* TA-86 item 7: in full screen (esp. landscape) the YouTube iframe swallows touches, so swipes on the video did nothing.
@@ -3502,7 +3502,7 @@
     $("#slClose").classList.toggle("sl-back-series", !!(PL.ctx && PL.ctx.ret === "series" && sid && !mLoc && mode !== "live"));
     var nIt = items.filter(function (x) { return x.type !== "end"; }).length, unit = mLoc ? (mLoc.kind === "concert" || mLoc.kind === "sets" ? "videos" : mLoc.kind === "kids" ? "songs" : "tracks") : "parts";
     var dmHead = sid && !mLoc && dmSeriesOf(sid) ? dmCountLabel(Object.assign({}, dmSeriesOf(sid), { episodes: items.filter(function (x) { return x.type !== "end"; }) })) : "";
-    $("#slSub").textContent = mode === "live" ? "Swipe up/down or tap a church" : sid ? (dmHead || nIt + " " + unit) + " · swipe sideways" : "Swipe up for more";
+    $("#slSub").textContent = mode === "live" ? "Swipe up/down or tap a church" : sid ? (dmHead || nIt + " " + unit) + " · swipe up for next part" : "Swipe up for more";
     $("#slClose").setAttribute("aria-label", mode === "live" ? "Exit Live" : fromTab === "music" ? "Back to Music" : "Back from series");
     /* TA-80 (?b=1220e): the series header now wraps to show the full title - keep #views directly below the lane so the top of the video is never covered */
     requestAnimationFrame(syncSeriesLaneTop);
@@ -6612,7 +6612,84 @@
     }
   }
   feedEl.addEventListener("touchend", swEnd, { passive: true });
-  /* Build 0101a: Also detect horizontal swipe on #seriesLane header (non-player area, zero iframe overlap) */
+  /* Build 0101e: ReelShort/DramaBox vertical Series navigation (Part 1 -> 2 -> 3 -> Full Movie -> Next Series; down from Part 1 -> Prev Series) */
+  function seriesCatalogOrder(sid) {
+    if (!sid) return [];
+    if (dmSeriesOf(sid)) {
+      return Object.keys(D.dramaLocal || {}).map(function (k) { return D.dramaLocal[k]; }).filter(function (x) { return x && x.id; });
+    }
+    if (PL.ctx && PL.ctx.music) {
+      var src = (P && P.kids) ? (D.kidLocal || {}) : (D.teenLocal || {});
+      return Object.keys(src).map(function (k) { return src[k]; }).filter(function (x) { return x && x.id && x.musicTab; });
+    }
+    var list = (P && P.kids) ? (D.kidSeries || []) : isTeen() ? (D.teenSeries || []) : (typeof seriesForMode === "function" ? seriesForMode() : (D.series || []));
+    return list.filter(function (x) { return x && x.id; });
+  }
+  function stepSeriesBoundary(dir) {
+    if (!PL.ctx || PL.ctx.live || PL.ctx.party) return false;
+    var sid = PL.ctx.sid;
+    var list = seriesCatalogOrder(sid);
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === sid) { idx = i; break; } }
+    if (idx >= 0) {
+      var nextIdx = idx + (dir > 0 ? 1 : -1);
+      if (nextIdx >= 0 && nextIdx < list.length) {
+        var nxt = list[nextIdx];
+        openSeries(nxt.id, 0);
+        toast((dir > 0 ? "▶ Next: " : "◀ ") + (nxt.title || (dir > 0 ? "Next series" : "Previous series")), 1500);
+        return true;
+      }
+    }
+    if (PL.feedItems && PL.feedItems.length > 1) {
+      var fi = clamp((PL.feedIdx || 0) + (dir > 0 ? 1 : -1), 0, PL.feedItems.length - 1);
+      if (fi !== PL.feedIdx) {
+        closeSeries();
+        goTo(fi);
+        return true;
+      }
+    }
+    return false;
+  }
+  function stepSeriesVertical(dir) {
+    if (!PL.ctx || PL.ctx.live || PL.ctx.party) return false;
+    var parts = [];
+    for (var i = 0; i < PL.items.length; i++) if (PL.items[i] && PL.items[i].type !== "end") parts.push(i);
+    if (!parts.length) return false;
+    var cur = PL.active;
+    var pos = parts.indexOf(cur);
+    if (pos < 0) pos = (PL.items[cur] && PL.items[cur].type === "end") ? parts.length - 1 : 0;
+    if (dir > 0) {
+      if (pos < parts.length - 1) {
+        var ni = parts[pos + 1];
+        goTo(ni);
+        var dmp = PL.ctx && dmSeriesOf(PL.ctx.sid);
+        toast("▶ " + (dmp ? dmItemLabel(ni) : pillWord() + " " + (pos + 2) + " of " + parts.length), 1300);
+        return true;
+      }
+      return stepSeriesBoundary(1);
+    } else {
+      if (pos > 0) {
+        var pi = parts[pos - 1];
+        goTo(pi);
+        var dmp2 = PL.ctx && dmSeriesOf(PL.ctx.sid);
+        toast("◀ " + (dmp2 ? dmItemLabel(pi) : pillWord() + " " + pos + " of " + parts.length), 1300);
+        return true;
+      }
+      return stepSeriesBoundary(-1);
+    }
+  }
+  /* Build 0101e: Desktop wheel navigation in Series mode (debounced, boundary-aware) */
+  var srWheelT = 0;
+  feedEl.addEventListener("wheel", function (e) {
+    if (!PL.ctx || PL.ctx.live || PL.ctx.party || curTab !== "reels") return;
+    if (Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - srWheelT < 360) return;
+    srWheelT = now;
+    stepSeriesVertical(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  /* Build 0101e: Vertical + sideways swipe on #seriesLane header (non-player area, zero iframe overlap) */
   (function bindSeriesLaneSwipe() {
     var slEl = $("#seriesLane");
     if (!slEl) return;
@@ -6622,8 +6699,6 @@
       if (!PL.ctx || (PL.ctx.party && !partyIsLive()) || e.touches.length !== 1) return;
       var strip = e.target.closest && e.target.closest(".sl-strip");
       if (strip && strip.scrollWidth > strip.clientWidth + 4) return;
-      var multi = PL.items.filter(function (x) { return x && x.type !== "end"; }).length > 1;
-      if (!multi) return;
       hOn = true; hx = e.touches[0].clientX; hy = e.touches[0].clientY; ht = Date.now();
     }, { passive: true });
     slEl.addEventListener("touchend", function (e) {
@@ -6631,7 +6706,8 @@
       hOn = false;
       var t = e.changedTouches[0], dx = t.clientX - hx, dy = t.clientY - hy;
       if (Date.now() - ht > 1200) return;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) stepInPlayer(dx < 0 ? 1 : -1);
+      if (Math.abs(dy) > 44 && Math.abs(dy) > Math.abs(dx) * 1.2 && !PL.ctx.live && !PL.ctx.party) stepSeriesVertical(dy < 0 ? 1 : -1);
+      else if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) stepInPlayer(dx < 0 ? 1 : -1);
     }, { passive: true });
   })();
   feedEl.addEventListener("touchcancel", function (e) { if (swLast && (swV || swIn)) swEnd(e); swV = null; swIn = false; swLock = ""; }, { passive: true });
@@ -6644,9 +6720,16 @@
   function capInModal(t) { return !!(t && t.closest && t.closest("#modal,.sheet,.sr-sheet,.nx-sheet,.intel-overlay,#picker")); }
   feedEl.addEventListener("touchstart", function (e) {
     capVS = null; swLast = null;
-    if (e.touches.length !== 1 || PL.ctx) return;
-    if (!e.target.closest || !e.target.closest(".slide .cap, .slide .series-bar, .slide .music-bar") || capInModal(e.target)) return;
-    capVS = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), top: feedEl.scrollTop, moved: false };
+    if (e.touches.length !== 1) return;
+    if (capInModal(e.target)) return;
+    if (PL.ctx) {
+      if (PL.ctx.live || PL.ctx.party) return;
+      if (!e.target.closest || !e.target.closest(".slide")) return;
+      capVS = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), top: feedEl.scrollTop, moved: false, series: true, startIdx: PL.active };
+      return;
+    }
+    if (!e.target.closest || !e.target.closest(".slide .cap, .slide .series-bar, .slide .music-bar")) return;
+    capVS = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), top: feedEl.scrollTop, moved: false, series: false };
   }, { passive: true });
   feedEl.addEventListener("touchmove", function (e) {
     if (e.touches && e.touches.length === 1) swLast = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -6654,13 +6737,26 @@
   }, { passive: true });
   function capVerticalEnd(e) {
     var c = capVS; capVS = null;
-    if (!c || PL.ctx) return;
+    if (!c) return;
     var t = e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : (swLast ? { clientX: swLast.x, clientY: swLast.y } : null);
     if (!t) return;
-    if (c.moved || Math.abs(feedEl.scrollTop - c.top) > 4) return;   /* native scroll already moved the feed */
     var dx = t.clientX - c.x, dy = t.clientY - c.y;
     if (Date.now() - c.t > 1200) return;
     if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    if (c.series && PL.ctx && !PL.ctx.live && !PL.ctx.party) {
+      var dir = dy < 0 ? 1 : -1;
+      var moved = c.moved || Math.abs(feedEl.scrollTop - c.top) > 4;
+      if (moved) {
+        /* If native scroll landed on the end slide on swipe up, seamlessly continue to next series */
+        var curI = Math.round(feedEl.scrollTop / Math.max(1, feedEl.clientHeight));
+        if (dir > 0 && PL.items[curI] && PL.items[curI].type === "end") stepSeriesBoundary(1);
+        return;
+      }
+      stepSeriesVertical(dir);
+      return;
+    }
+    if (PL.ctx) return;
+    if (c.moved || Math.abs(feedEl.scrollTop - c.top) > 4) return;   /* native scroll already moved the feed */
     var h = Math.max(1, feedEl.clientHeight), i = Math.round(c.top / h);
     goTo(dy < 0 ? i + 1 : i - 1);
   }
