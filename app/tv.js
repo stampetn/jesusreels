@@ -126,7 +126,7 @@
     TV.loaded = (async function () {
       /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await fetchWithTimeout("tv-channels.json?b=0102e", 12000);
+      var data = await fetchWithTimeout("tv-channels.json?b=0102f", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
@@ -513,10 +513,8 @@
       if (!TV.open) return;
       if (!TV.yt || !TV.ready) { TV.pending = { it: it, start: start }; return; }
       try {
-        var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
         TV.yt.loadVideoById({ videoId: it.v, startSeconds: fastFlip ? directStart : 0 });
-        if (posterUp) { TV.yt.mute(); TV.yt.pauseVideo(); }
-        else {
+        {
           if (TV.muted) TV.yt.mute(); else { TV.yt.unMute(); if (TV.yt.setVolume) TV.yt.setVolume(100); }
           TV.yt.playVideo();
           armWatchdog(it, start);
@@ -543,13 +541,11 @@
             if (!TV.open || gen !== TV.gen) { try { e.target.pauseVideo(); } catch (x) {} return; }
             TV.ready = true;
             try {
-              var posterUp = TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden;
               var p = TV.pending; TV.pending = null;
               var curIt = (p && p.it) ? p.it : it;
               var curStart = (p && p.it) ? p.start : start;
               if (p && p.it.v !== it.v) e.target.loadVideoById({ videoId: curIt.v, startSeconds: 0 });
-              if (posterUp) { e.target.mute(); e.target.pauseVideo(); }
-              else {
+              {
                 if (TV.userMuted || TV.muted) e.target.mute(); else { e.target.unMute(); if (e.target.setVolume) e.target.setVolume(100); applySound(e.target, true); }
                 e.target.playVideo();
                 armWatchdog(curIt, curStart);
@@ -560,7 +556,6 @@
           onStateChange: function (e) {
             try { if (localStorage.getItem("jr_tvfs") === "1") document.dispatchEvent(new CustomEvent("jr-tv-state", { detail: { state: e.data, ts: performance.now() } })); } catch (eSt) {}
             if (e.data === 1 && (!TV.open || gen !== TV.gen)) { try { e.target.pauseVideo(); } catch (x) {} return; }
-            if (e.data === 1 && TV.guide && $("#tvPipPoster") && !$("#tvPipPoster").hidden) { try { e.target.mute(); e.target.pauseVideo(); } catch (x) {} return; }
             if (e.data === 1) { TV.playing = true; TV.errs = 0; clearWatchdog(); hideOff(); requestLock(); var pb = $(".tv-play"); if (pb) pb.textContent = "❚❚"; if (TV.wantSeek > 5) { var sk = TV.wantSeek; TV.wantSeek = 0; setTimeout(function () { try { if (TV.yt && TV.ready && TV.playing) TV.yt.seekTo(sk, true); } catch (x) {} }, 300); } }
             if (e.data === 1) { if (!TV.userMuted && TV.soundUnlocked) TV.muted = false; try { applySound(e.target, true); } catch (x) {} }
             else if (e.data === 3) { try { applySound(e.target, false); } catch (x) {} }
@@ -945,15 +940,15 @@
     return c.items[0];
   }
   function posterHold() {
-    /* under the poster the player is paused and muted: never audible behind it */
-    try { if (TV.yt && TV.ready) { TV.yt.mute(); TV.yt.pauseVideo(); } } catch (e) {}
+    /* Build 0102f: never pause Guide preview — always autoplay (muted if needed, with yellow Tap for Sound pill). */
+    var img = $("#tvPipPoster"); if (img) img.hidden = true;
   }
   function mobilePoster(n) { return; /* Build 1231x: live YouTube iframe receives taps directly */
     try {
       if (!TV.guide) return;
       var slot = $("#tvPipSlot"); if (!slot) return;
       var img = $("#tvPipPoster");
-      if (TV.fromWatchLive || (TV.soundUnlocked && !TV.guideMuted)) { if (img) img.hidden = true; return; }   /* unlocked: preview plays right away with sound */
+      if (img) img.hidden = true; return;   /* unlocked: preview plays right away with sound */
       var it = posterItem(n); if (!it) return;
       if (!img) {
         img = document.createElement("button"); img.type = "button"; img.id = "tvPipPoster"; img.className = "tv-pip-poster";
