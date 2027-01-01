@@ -4,7 +4,14 @@
   var INIT_DEEP_CH = null;
   try {
     var _iq = new URLSearchParams(location.search);
-    if (_iq.get("tv") === "1" && _iq.get("ch")) {
+    var _qlang = (_iq.get("lang") || "").trim().toLowerCase();
+    if (_qlang === "fil" || _qlang === "tl" || _qlang === "filipino") {
+      var _pid = "dad";
+      try { var _lp = localStorage.getItem("jrm_last"); if (_lp) { try { _lp = JSON.parse(_lp); } catch (e0) {} if (typeof _lp === "string" && _lp) _pid = _lp; } } catch (e1) {}
+      try { localStorage.setItem("jr_lang_" + _pid, "tl"); localStorage.setItem("jr_lang_" + _pid + "_asked", "true"); } catch (e2) {}
+      INIT_DEEP_CH = "60";
+    }
+    if (_iq.get("ch") && (_iq.get("tv") === "1" || INIT_DEEP_CH)) {
       INIT_DEEP_CH = /^filipino|tagalog|ph$/i.test(_iq.get("ch")) ? "60" : _iq.get("ch");
     }
   } catch (eIq) {}
@@ -360,6 +367,7 @@
       addable.forEach(function (c) { var n = String(c.n); html += '<div class="tv-lu-row"><span>' + chLabel(c.n) + ' ' + esc(c.name) + '</span><button type="button" data-lu="add" data-n="' + n + '" aria-label="Add ' + esc(c.name) + '">Add</button></div>'; });
     }
     html += '</div><button type="button" class="tv-lu-reset" data-lu="reset">Reset lineup</button>';
+    if (TV.tl) html = '<button type="button" class="tv-en-pill" data-tv="switch-en" aria-label="Switch to English">🌐 Switch to English</button>' + html;
     box.innerHTML = html; box.hidden = false;
     var x = box.querySelector(".tv-lu-x"); if (x) x.focus();
   }
@@ -1204,6 +1212,11 @@
     if (a === "remind") return toggleRemind(Number(b.dataset.ci), Number(b.dataset.pi));
     if (a === "alllive") return openAllLive();
     if (a === "ch") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } var cn = b.dataset.ch; return tune(/^\d+$/.test(cn) ? Number(cn) : cn); }
+    if (a === "switch-en") {
+      try { var pidEn = lastProfile().id; localStorage.setItem("jr_lang_" + pidEn, "en"); document.dispatchEvent(new CustomEvent("jr-lang-change", { detail: { lang: "en" } })); } catch (eEn) {}
+      tvToast("🌐 Switched to English");
+      return;
+    }
     if (a === "prev") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } return stepCh(-1); }
     if (a === "next") { if (!TV.userMuted) { TV.soundUnlocked = true; TV.muted = false; TV.guideMuted = false; } return stepCh(1); }
     if (a === "cc") { var nxt = !wantCc(); try { localStorage.setItem("jr_cc", nxt ? "on" : "off"); localStorage.setItem("jr_tv_cc", nxt ? "1" : "0"); } catch (e) {} applyCc(nxt); return; }
@@ -1438,7 +1451,7 @@
   function boot() {
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get("tv") === "1") { var qch = q.get("ch"); if (qch && /^filipino|tagalog|ph$/i.test(qch)) qch = "60"; openTv({ tab: true, guide: !qch, guideHome: !qch, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
+      if (q.get("tv") === "1" || INIT_DEEP_CH) { var qch = q.get("ch") || INIT_DEEP_CH; if (qch && /^filipino|tagalog|ph$/i.test(qch)) qch = "60"; openTv({ tab: true, guide: !qch, guideHome: !qch, channel: qch || undefined }); }   /* Build 1231f: TV links land on the Guide */   /* Build 1231e: ?tv=1&ch=N share links */
       else if (q.get("tab") === "live" || /\/live\/?$/.test(location.pathname)) { try { if (window.JRSwitchTab) JRSwitchTab("tv"); else openTv({ tab: true, channel: 2, guideHome: false }); } catch (e) {} }
     } catch (e) {}
   }

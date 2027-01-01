@@ -403,3 +403,7 @@ body.tvfs-active #nav,body.tvfs-active #topbar,body.tvfs-active #lanesBar,body.t
 .tv-fb-bar i{display:block;height:100%;width:45%;background:linear-gradient(90deg,#d89b24,#ffe9a8);border-radius:999px;animation:tvFbSlide 1.1s ease-in-out infinite}
 @keyframes tvFbSlide{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
 @media (prefers-reduced-motion:reduce){.tv-fb-bar i{animation:none;width:100%}}
+
+/* Build 0101y: One-tap Switch to English pill in TV chips bar (shown ONLY when Filipino language is active) */
+.tv-en-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid rgba(245,200,76,.45);background:rgba(21,36,78,.92);color:#ffe9a8;font:700 12px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:36px}
+.tv-en-pill:active{transform:scale(.97)}
