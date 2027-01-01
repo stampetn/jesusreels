@@ -1958,7 +1958,31 @@
   }
   var SWM = { t0: 0, i: -1, done: true, last: null, samples: [] };
   window.JRSwipeStats = function () { return { last: SWM.last, samples: SWM.samples.slice(-20) }; };
+
+  /* Build 0101f: One-time gentle family profiles tip after 3 videos watched (never on TV/fullscreen/Kid Mode, auto-hides after 8s, once ever). */
+  var famTipSeen = {};
+  function maybeShowFamilyTip(v) {
+    try {
+      if (!v || !v.v || v.type === "end" || v.type === "vibe") return;
+      if (localStorage.getItem("jr_family_tip_v1") === "1") return;
+      if ((P && P.kids) || PL.fs || curTab === "tv" || document.body.classList.contains("tv-open") || document.body.classList.contains("fs-mode")) return;
+      if ($("#jrFamilyTip")) return;
+      famTipSeen[v.v] = 1;
+      if (Object.keys(famTipSeen).length < 3) return;
+      localStorage.setItem("jr_family_tip_v1", "1");
+      var el = document.createElement("div");
+      el.id = "jrFamilyTip";
+      el.setAttribute("role", "status");
+      el.innerHTML = '<span class="ft-tx">Family watching too? Add profiles in Profile</span><button class="ft-go" type="button">Profiles</button><button class="ft-x" type="button" aria-label="Dismiss tip">✕</button>';
+      var hide = function () { clearTimeout(el._t); try { el.remove(); } catch (e) {} };
+      el.querySelector(".ft-x").addEventListener("click", hide);
+      el.querySelector(".ft-go").addEventListener("click", function () { hide(); requestSwitch(); });
+      document.body.appendChild(el);
+      el._t = setTimeout(hide, 8000);
+    } catch (e) {}
+  }
   function activate(i) {
+    try { maybeShowFamilyTip(PL.items[i]); } catch (eFt) {}
     try { if (typeof LP !== "undefined") { LP.err = false; LP.t = Date.now(); } } catch (e) {}
     if (PL.tvHold) return;   /* Build 1231e: the feed never advances while TV is open */
     if (i === PL.active || i < 0 || i >= PL.items.length) return;
@@ -5213,7 +5237,7 @@
   function renderProfile() {
     var el = $("#profileView"), lt = topLane(), L = (P.kids ? kidsLanes() : isTeen() ? LANES_TEEN : LANES_ADULT).find(function (l) { return l[0] === lt; });
     el.innerHTML = '<div class="pcard">' + avHTML(P) + "<div><b>" + esc(P.name) + (!P.kids && isSupporter() ? '<span class="sup-badge">💛 Supporter</span>' : "") + "</b><span>" + (P.kids ? "🔒 Kid Mode · " + esc(kidsMixLabel()) + " · " + esc(kidsAgeLabel()) : isTeen() ? "Teen profile · Christian content for teens" : "Adult profile") + "</span><span>Top vibe: " + esc(L ? L[1] : "For You") + " · " + S.amen + " Amens · " + Object.keys(S.up).length + " upvotes</span></div></div>" +
-      '<button class="prow" data-p="switch" type="button">Switch profile <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
+      '<button class="prow" data-p="switch" type="button">👤 Switch profile · Who\'s watching? <small>' + (P.kids && pinEnabled() ? "🔒 PIN" : "›") + "</small></button>" +
       '<button class="prow" data-p="bible" type="button">📖 Bible · Read &amp; My Verses <small>›</small></button>' +
       '<button class="prow" data-p="saved" type="button">🔖 Saved · My List <small>' + S.saved.length + " ›</small></button>" +
       (typeof renderProfileFollowing === "function" ? renderProfileFollowing() : "") +
@@ -5695,7 +5719,7 @@
   /* ---------- JesusReels share / deep links: /app/?v=<id>, /app/?series=<id>&part=N, /app/v/<id>, JRDeepLink.open(id) ---------- */
   var DL = (function () {
     try {
-      var q = new URLSearchParams(location.search), sid = q.get("series"), v = q.get("v"), party = q.get("party"), langTl = q.get("lang") === "tl";
+      var q = new URLSearchParams(location.search), sid = q.get("series") || q.get("sid"), v = q.get("v"), party = q.get("party"), langTl = q.get("lang") === "tl";
       if (langTl) {
         try { window.__JR_LANG_TL_LINK = true; } catch (eL) {}
       }
@@ -8167,9 +8191,9 @@
   if (DL && (DL.v || DL.sid || DL.party)) choose(defaultAdultProfile());
   else if (LAND) choose(defaultAdultProfile());
   else {
-    /* Build 1224c: return visits open straight into the last profile (Switch profile stays in the top bar). The picker still shows on the first visit and whenever a Parent PIN is on. */
+    /* Build 0101f: no startup "Who's watching?" picker for anyone; intro -> straight into content (defaulting to last-used or main profile). Profile switching lives in the Profile tab (and top-bar avatar). */
     var lastP = null; try { var lid = LS.get("jrm_last", ""); lastP = lid ? profiles.find(function (p) { return p.id === lid; }) : null; } catch (e) {}
-    if (lastP && !pinEnabled()) choose(lastP); else showPicker(false);
+    choose(lastP || defaultAdultProfile());
   }
   try { if (new URLSearchParams(location.search).get("intel") === "1") openIntelModal(); } catch (e) {}
 

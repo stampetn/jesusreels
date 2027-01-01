@@ -121,24 +121,28 @@
   setInterval(labelButtons, 8000);
 })();
 
-/* Build 1231g: Netflix-style app opening. Gold heart-and-play logo from the app icon glows in on navy, "JesusReels" reveals in gold, original synth pad. Once per launch, ~2s, tap to skip. */
+/* Build 1231g/0101f: Netflix-style app opening (rendered at first paint in index.html; jr-1231g.js keeps the synth pad & fallback). */
 (function () {
-  try { if (sessionStorage.getItem("jr_op_seen")) return; sessionStorage.setItem("jr_op_seen", "1"); } catch (e) {}
   var reduce = false;
   try { reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  var el = document.createElement("div");
-  el.id = "jrOpening";
-  el.className = "jr-opening" + (reduce ? " reduce" : "");
-  el.setAttribute("role", "presentation");
-  el.innerHTML = '<div class="jr-op-glow"></div><img class="jr-op-logo" src="icons/heart-play.png" alt=""><div class="jr-op-name">JesusReels</div>';
-  document.body.appendChild(el);
-  document.documentElement.style.background = "#0a1230";
-  var done = false;
-  function end() { if (done) return; done = true; el.classList.add("out"); setTimeout(function () { el.remove(); }, 320); }
-  el.addEventListener("pointerdown", end);
-  el.addEventListener("click", end);
-  setTimeout(end, reduce ? 400 : 950);
-  setTimeout(function () { try { el.remove(); } catch (e) {} }, 1800);   /* hard timeout: never leave the opening covering the app */
+  if (window.__jrOpInit) {
+    if (!document.getElementById("jrOpening")) return;
+  } else {
+    try { if (sessionStorage.getItem("jr_op_seen")) return; sessionStorage.setItem("jr_op_seen", "1"); } catch (e) {}
+    var el = document.createElement("div");
+    el.id = "jrOpening";
+    el.className = "jr-opening" + (reduce ? " reduce" : "");
+    el.setAttribute("role", "presentation");
+    el.innerHTML = '<div class="jr-op-glow"></div><img class="jr-op-logo" src="icons/heart-play.png" alt=""><div class="jr-op-name">JesusReels</div>';
+    document.body.appendChild(el);
+    document.documentElement.style.background = "#0a1230";
+    var done = false;
+    function end() { if (done) return; done = true; el.classList.add("out"); setTimeout(function () { el.remove(); }, 320); }
+    el.addEventListener("pointerdown", end);
+    el.addEventListener("click", end);
+    setTimeout(end, reduce ? 400 : 950);
+    setTimeout(function () { try { el.remove(); } catch (e) {} }, 1800);
+  }
   /* Original warm worship pad: D add9 (D3 A3 D4 F#4 E5), soft attack, generated with Web Audio. Silent if autoplay is blocked. */
   if (!reduce) {
     try {
