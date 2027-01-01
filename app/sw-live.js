@@ -1,5 +1,5 @@
 /* sw-live.js - Build 1231j: versioned cache, immediate skipWaiting/claim, purge old caches, never hang or serve stale shell on jesusreels.com */
-var CACHE_VER = "jr-live-v0101m";
+var CACHE_VER = "jr-live-v0101n";
 var BUNDLE = "/__jr_live_bundle";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
@@ -20,8 +20,26 @@ function netWithTimeout(req, ms) {
 self.addEventListener("fetch", function (e) {
   var req = e.request; if (req.method !== "GET") return;
   var url = new URL(req.url); if (url.origin !== self.location.origin) return;
-  /* On jesusreels.com web: NEVER serve a stale cached shell; always go to network with a clean timeout */
-  if (url.hostname !== "localhost") return;
+  /* On jesusreels.com web: network-first (no-store) for HTML navigations so installed PWAs never stick on stale HTML */
+  if (url.hostname !== "localhost") {
+    var webPath = url.pathname;
+    var webNav = req.mode === "navigate" || webPath === "/app" || webPath === "/app/" || webPath === "/app/index.html";
+    if (!webNav) return;
+    e.respondWith(
+      netWithTimeout(new Request(req.url, { cache: "no-store", credentials: "same-origin" }), 6000)
+        .then(function (r) {
+          if (r && r.ok) {
+            var copy = r.clone();
+            caches.open(CACHE_VER).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return r;
+        })
+        .catch(function () {
+          return caches.match(req).then(function (c) { return c || fetch(req); });
+        })
+    );
+    return;
+  }
   var path = url.pathname.replace(/^\//, "");
   if (path === "sw-live.js" || path === "live-update.js") return;
   var isDoc = req.mode === "navigate" || path === "" || path === "index.html";

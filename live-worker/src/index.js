@@ -1096,6 +1096,7 @@ export default {
       const h = new Headers(r.headers); h.set("Content-Type", type);
       for (const [k, v] of Object.entries(APP_SEC)) h.set(k, v);   /* TA-50 */
       /* Jan 1 2027: blocklisted videos never play from a direct link. The guard script runs before the app reads ?v= and swaps a blocklisted id for a removed video, so the app shows its normal unavailable state and swiping continues into Reels. */
+      if (p === "/app/version.json" || p === "/app/sw-live.js") { h.set("Cache-Control", "no-store, no-cache"); }
       if (p === "/app/jr-blockguard.js") {
         return new Response(req.method === "HEAD" ? null : directLinkGuardJs(), { status: 200, headers: Object.assign({}, h, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" }) });
       }
