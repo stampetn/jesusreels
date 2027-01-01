@@ -1361,6 +1361,40 @@
     var g = b.getAttribute("data-open-tv");
     openTv(g === "homeschool" ? { guide: "homeschool" } : (g === "guide" ? { guide: true } : {}));
   });
+  /* Read-only notifications for anonymous TV watch counts. Tracking errors never affect TV. */
+  try {
+    if (window.JRTvTracking) {
+      window.JRTvTracking.attach(function () {
+        var c = chan(TV.ch), playing = false;
+        try {
+          var el = document.getElementById("jrTv");
+          var hidden = document.hidden && !(window.JRPip && window.JRPip.on);
+          if (TV.open && !hidden && TV.yt && TV.ready && (!el || (!el.hidden && el.style.visibility !== "hidden"))) {
+            playing = typeof TV.yt.getPlayerState === "function" ? TV.yt.getPlayerState() === 1 : !!TV.playing;
+          }
+        } catch (e) {}
+        return { open: !!TV.open, ch: c ? String(c.n) : "", name: c ? c.name : "", playing: playing };
+      });
+      var trackCall = function (name) { try { window.JRTvTracking[name](); } catch (e) {} };
+      var originalTune = tune, originalOnDemand = playOnDemand, originalClose = closeTv;
+      tune = function () {
+        trackCall("before");
+        try { return originalTune.apply(this, arguments); }
+        finally { trackCall("change"); }
+      };
+      playOnDemand = function () {
+        trackCall("before");
+        try { var result = originalOnDemand.apply(this, arguments); return result; }
+        finally { trackCall("change"); }
+      };
+      closeTv = function () {
+        trackCall("before");
+        try { var result = originalClose.apply(this, arguments); return result; }
+        finally { trackCall("close"); }
+      };
+    }
+  } catch (e) {}
+
   window.JRTV = {
     open: openTv, close: closeTv, guide: openGuide,
     isOpen: function () { return !!TV.open; },

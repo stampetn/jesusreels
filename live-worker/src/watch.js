@@ -1,3 +1,4 @@
+import { recordTvStats, readTvStats } from "./tv-stats.js";
 import { handleCreatorLookup, refreshCreatorIndexCron } from "./creator-index.js";
 import { isBlockedNonChristian, christianContentGate, BLOCKED_VOL_RE, AI_SLOP_RE } from "./ingest.js";
 import { publicLearned } from "./intellearn.js";   /* TA-85 */
@@ -959,53 +960,10 @@ export class WatchHub {
       return j({ ok: true, pending: (await st.get("raid:pending")) || [] });
     }
     if (op === "tv/ping") {
-      if (b && b.qa) return j({ ok: true, ignored: true });
-      const events = Array.isArray(b && b.events) ? b.events : (b && b.ch ? [b] : []);
-      const day = new Date().toISOString().slice(0, 10);
-      const dayKey = "tvstat:day:" + day;
-      const dayMap = (await st.get(dayKey)) || {};
-      let updated = 0;
-      for (const ev of events.slice(0, 40)) {
-        const ch = String(ev && ev.ch || "").trim().slice(0, 20);
-        if (!ch) continue;
-        const cur = dayMap[ch] || { ch, name: String(ev.name || "").slice(0, 80), tunes: 0, mins: 0, skips: 0, amens: 0, shares: 0 };
-        if (ev.name && !cur.name) cur.name = String(ev.name).slice(0, 80);
-        cur.tunes += Math.max(0, Math.min(20, Math.floor(Number(ev.tunes) || 0)));
-        cur.mins += Math.max(0, Math.min(60, Math.floor(Number(ev.mins) || 0)));
-        cur.skips += Math.max(0, Math.min(20, Math.floor(Number(ev.skips) || 0)));
-        cur.amens += Math.max(0, Math.min(50, Math.floor(Number(ev.amens) || 0)));
-        cur.shares += Math.max(0, Math.min(20, Math.floor(Number(ev.shares) || 0)));
-        dayMap[ch] = cur;
-        updated++;
-      }
-      if (updated) await st.put(dayKey, dayMap);
-      return j({ ok: true, updated });
+      return j(await recordTvStats(st, b));
     }
     if (op === "tv/stats") {
-      const days = Math.max(1, Math.min(90, parseInt(url.searchParams.get("days") || "7", 10) || 7));
-      const totals = {};
-      const now = Date.now();
-      for (let i = 0; i < days; i++) {
-        const dStr = new Date(now - i * 86400000).toISOString().slice(0, 10);
-        const dayMap = await st.get("tvstat:day:" + dStr);
-        if (!dayMap) continue;
-        for (const ch of Object.keys(dayMap)) {
-          const r = dayMap[ch];
-          if (!totals[ch]) totals[ch] = { ch, name: r.name || ("CH " + ch), tunes: 0, mins: 0, skips: 0, amens: 0, shares: 0 };
-          totals[ch].tunes += r.tunes || 0;
-          totals[ch].mins += r.mins || 0;
-          totals[ch].skips += r.skips || 0;
-          totals[ch].amens += r.amens || 0;
-          totals[ch].shares += r.shares || 0;
-        }
-      }
-      const channels = Object.values(totals).map(c => ({
-        ...c,
-        avgMinsPerTune: c.tunes > 0 ? +(c.mins / c.tunes).toFixed(2) : 0,
-        skipRate: c.tunes > 0 ? +(c.skips / c.tunes).toFixed(2) : 0,
-      }));
-      const rankedByAvgMinsPerTune = [...channels].sort((a, b) => b.avgMinsPerTune - a.avgMinsPerTune || b.mins - a.mins || b.tunes - a.tunes);
-      return j({ ok: true, days, channels, rankedByAvgMinsPerTune });
+      return j(await readTvStats(st, url.searchParams.get("days")));
     }
     if (op === "push/subscribe") {
       const sub = b.sub;

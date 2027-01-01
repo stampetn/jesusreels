@@ -331,9 +331,22 @@ export default {
         const ua = req.headers.get("User-Agent") || "";
         const isQa = url.searchParams.get("qa") === "1" || /HeadlessChrome|Playwright|Puppeteer/i.test(ua);
         if (isQa) return json({ ok: true, ignored: true }, 200, h);
-        const body = await req.json().catch(() => ({}));
-        body.qa = isQa;
-        const r = await call(watchStub(env), "/tv/ping", body);
+        const ip = req.headers.get("CF-Connecting-IP") || "local";
+        if (tooFast("tv|" + ip, 120, 60000)) return json({ ok: false, error: "rate_limited" }, 429, h);
+        const body = await readJson(req, 16384);
+        if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "bad_json" }, 400, h);
+        /* Analytics only: always overwrite any country sent by the client. Never store the IP address. */
+        const rawCountry = String((req.cf && req.cf.country) || "").toUpperCase();
+        const country = /^[A-Z0-9]{2}$/.test(rawCountry) ? rawCountry : "XX";
+        const events = Array.isArray(body.events) ? body.events.slice(0, 40) : (body.ch ? [body] : []);
+        const cleaned = events.filter(e => e && typeof e === "object").map(e => {
+          const out = { ch: String(e.ch || "").trim().slice(0, 20), name: typeof e.name === "string" ? e.name.slice(0, 80) : "" };
+          for (const k of ["tunes", "seconds", "mins", "flipIn", "flipOut", "leaves", "skips", "amens", "shares"]) {
+            if (e[k] !== undefined) out[k] = e[k];
+          }
+          return out;
+        });
+        const r = await call(watchStub(env), "/tv/ping", { qa: false, country, events: cleaned });
         return json(r.j || { ok: true }, r.status || 200, h);
       }
       if (op === "stats/today" && req.method === "GET") {
