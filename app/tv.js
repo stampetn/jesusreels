@@ -69,7 +69,13 @@
       if (TV.kids) return c.kid;
       return true;
     }).map(function (c) {
-      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); });
+      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); }).map(function (x) {
+        if (x && !x.live && x.t) {
+          var ct = String(x.t).replace(/\s*([\-–—|·:]\s*live\b|\(\s*live\s*\)|\[\s*live\s*\])\s*$/i, "").trim();
+          if (ct && ct !== x.t) return Object.assign({}, x, { t: ct });
+        }
+        return x;
+      });
       var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
       return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
     });
@@ -91,7 +97,13 @@
     if (!xmas) TV.chans = TV.chans.filter(function (c) { return c.seasonal !== "christmas" || (c.items && c.items.length > 40); });
     TV.chans = TV.chans.filter(function (c) { return c.role === "live" || c.items.length; });
     TV.lib = (data.channels || []).filter(function (c) { return TV.kids ? c.kid : true; }).map(function (c) {
-      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); });
+      var items = (c.items || []).filter(function (x) { return vidOk(x.v) && !(hiddenMap && hiddenMap[x.v]); }).map(function (x) {
+        if (x && !x.live && x.t) {
+          var ct = String(x.t).replace(/\s*([\-–—|·:]\s*live\b|\(\s*live\s*\)|\[\s*live\s*\])\s*$/i, "").trim();
+          if (ct && ct !== x.t) return Object.assign({}, x, { t: ct });
+        }
+        return x;
+      });
       var total = 0; items.forEach(function (x) { x.d = Math.max(20, x.d || 240); total += x.d; });
       return { n: c.n, name: c.name, grp: c.grp, kid: c.kid, items: items, total: total, role: c.role, seasonal: c.seasonal };
     }).filter(function (c) { return c.items.length || c.role === "live"; });
@@ -103,13 +115,9 @@
     TV._rawLive = TV._rawLive || {};
     TV._hiddenMap = TV._hiddenMap || {};
     TV.loaded = (async function () {
-      /* Build 1231j: fast Guide first paint — fetch ONLY the 6.5KB lite lineup first (no competing 1.35MB fetch or blocking API calls). */
-      var liteP = window.__JR_TV_LITE_P || fetchWithTimeout("tv-lineup-lite.json?b=0101w", 8000);
+      /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await liteP;
-      if (!data || !Array.isArray(data.channels) || !data.channels.length) {
-        data = await fetchWithTimeout("tv-channels.json?b=0101w", 10000);
-      }
+      var data = await fetchWithTimeout("tv-channels.json?b=0102c", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
@@ -143,29 +151,6 @@
         }
       }).catch(function () {});
 
-      if (!TV._fullScheduled) {
-        TV._fullScheduled = true;
-        setTimeout(function () {
-          if (!TV.open) return;
-          fetchWithTimeout("tv-channels.json?b=0101w", 15000).then(function (fd) {
-            if (!fd || !Array.isArray(fd.channels) || !fd.channels.length) return;
-            TV._rawData = fd; TV.lite = false;
-            var keep = TV.ch;
-            var playingVid = TV.curItem && TV.curItem.v;
-            buildChansFromData(fd, TV._rawLive, TV._hiddenMap);
-            TV.ch = keep;
-            /* Build 0102b: never let the 4.5s full-schedule hydration interrupt the video already playing! */
-            if (playingVid && TV.cur && !TV.cur.live) {
-              var cNow = chan(TV.ch);
-              var matchIdx = cNow && cNow.items ? cNow.items.findIndex(function (x) { return x.v === playingVid; }) : -1;
-              if (matchIdx >= 0) TV.cur.i = matchIdx;
-              TV.skip = playingVid;
-              if (!TV.cur.end || TV.cur.end < nowSec() + 30) TV.cur.end = nowSec() + Math.max(60, (TV.curItem && TV.curItem.d) || 600);
-            }
-            if (TV.open) { renderChs(); if (TV.guide) renderGuide(); }
-          }).catch(function () {});
-        }, 4500);
-      }
     })();
     return TV.loaded;
   }
