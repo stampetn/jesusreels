@@ -34,5 +34,5 @@ Sign-language videos were removed from CH 13, where they did not fit. A separate
 - (Jan 1, 2027) Discreet mode for believers in restrictive countries: optional plain app icon and name. The privacy player already keeps viewing out of YouTube history. Idea only.
 
 ## ETN NFT rewards for Amens (logged Jan 1, 2027)
-Idea from owner: eventually let people win Electroneum (ETN) NFTs from Amen taps, "like mining". IDEA ONLY, do not build until he asks.
+Idea from owner: eventually let people win Christian-themed Electroneum (ETN) NFTs (e.g. the Bible "forms a picture" art: ark, cross, dove, crown) from Amen taps, "like mining". IDEA ONLY, do not build until he asks.
 Notes: Google Play policy on crypto/NFT rewards needs a check first; giving stays Play-billing only with no crypto; avoid making prayer taps feel like farming for prizes (maybe collectible badges of the Bible "forms a picture" styles, with no cash value).
