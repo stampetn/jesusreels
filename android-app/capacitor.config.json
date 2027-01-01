@@ -31,11 +31,12 @@
     }
   },
   "server": {
+    "url": "https://jesusreels.com/app/",
+    "errorPath": "offline.html",
     "androidScheme": "https",
     "allowNavigation": [
       "jesusreels.com",
-      "www.jesusreels.com",
-      "jr.vumda.workers.dev"
+      "www.jesusreels.com"
     ]
   }
 }
