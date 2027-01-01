@@ -5,9 +5,9 @@
     if (!s) return s;
     var k = String(s).trim().toLowerCase();
     if (k === "filipino-kids" || k === "ph-kids") return "64";
-    if (k === "filipino-faith-2" || k === "faith-2" || k === "ph-faith-2") return "65";
+    if (k === "filipino-faith-2" || k === "faith-2" || k === "ph-faith-2") return "60";
     if (k === "filipino-worship" || k === "ph-worship") return "66";
-    if (/^(filipino|filipino-faith-1|tagalog|ph)$/.test(k)) return "60";
+    if (/^(filipino|filipino-faith-1|tagalog|ph)$/.test(k)) return "65";
     return s;
   }
   var INIT_DEEP_CH = null;
@@ -18,7 +18,7 @@
       var _pid = "dad";
       try { var _lp = localStorage.getItem("jrm_last"); if (_lp) { try { _lp = JSON.parse(_lp); } catch (e0) {} if (typeof _lp === "string" && _lp) _pid = _lp; } } catch (e1) {}
       try { localStorage.setItem("jr_lang_" + _pid, "tl"); localStorage.setItem("jr_lang_" + _pid + "_asked", "true"); } catch (e2) {}
-      INIT_DEEP_CH = "60";
+      INIT_DEEP_CH = "65";
     }
     if (_iq.get("ch") && (_iq.get("tv") === "1" || INIT_DEEP_CH)) {
       INIT_DEEP_CH = resolveChSlug(_iq.get("ch"));
@@ -126,7 +126,7 @@
     TV.loaded = (async function () {
       /* Build 0102c: single deterministic schedule source (tv-channels.json directly — no lite->full swap after 4.5s!). */
       window.__JR_TV_LITE_P = null;
-      var data = await fetchWithTimeout("tv-channels.json?b=0102g", 12000);
+      var data = await fetchWithTimeout("tv-channels.json?b=0102h", 12000);
       if (!data || !Array.isArray(data.channels) || !data.channels.length) {
         TV.loaded = null;
         if (TV.open) showOff("Could not load TV channels. Check your connection and try again.", "retry-load");
