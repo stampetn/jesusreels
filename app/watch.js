@@ -804,8 +804,8 @@ Watch.openVideo = function(id){
 };
 Watch.syncSearchBtn = function(){ var b=document.getElementById("wSearchBtn"); if(b) b.hidden=Watch.searchHidden(); };
 
-Object.assign(S.en,{ share:"Share", more:"More", reactT:"React to this video", saveV2:"Save", langT:"Language", a2hs:"Add JesusReels to your Home screen for a full-screen experience.", a2hsBtn:"How?", a2hsHow:"On Android Chrome: tap ⋮ then “Add to Home screen” / “Install app”. On iPhone Safari: tap Share then “Add to Home Screen”.", menuT:"Menu" });
-Object.assign(S.tl,{ share:"Ibahagi", more:"Iba pa", reactT:"Mag-react sa video na ito", saveV2:"I-save", langT:"Wika", a2hs:"Idagdag ang JesusReels sa Home screen para sa full-screen na karanasan.", a2hsBtn:"Paano?", a2hsHow:"Sa Android Chrome: i-tap ang ⋮ tapos “Add to Home screen” / “Install app”. Sa iPhone Safari: i-tap ang Share tapos “Add to Home Screen”.", menuT:"Menu" });
+Object.assign(S.en,{ share:"Share", more:"More", reactT:"React to this video", saveV2:"Save", langT:"Language", a2hs:"Add JesusTV.app to your Home screen for a full-screen experience.", a2hsBtn:"How?", a2hsHow:"On Android Chrome: tap ⋮ then “Add to Home screen” / “Install app”. On iPhone Safari: tap Share then “Add to Home Screen”.", menuT:"Menu" });
+Object.assign(S.tl,{ share:"Ibahagi", more:"Iba pa", reactT:"Mag-react sa video na ito", saveV2:"I-save", langT:"Wika", a2hs:"Idagdag ang JesusTV.app sa Home screen para sa full-screen na karanasan.", a2hsBtn:"Paano?", a2hsHow:"Sa Android Chrome: i-tap ang ⋮ tapos “Add to Home screen” / “Install app”. Sa iPhone Safari: i-tap ang Share tapos “Add to Home Screen”.", menuT:"Menu" });
 
 /* Discover tile with no thumbnail (e.g. Facebook): navy/gold gradient + Buddy smile + verse reference, never a black tile. */
 Watch.tileFallback = function(r, v){
@@ -962,7 +962,7 @@ Watch.shareUrl = function(v){ var base="https://jr.vumda.workers.dev";
   return base+"/app/?v="+encodeURIComponent(v.id); };
 Watch.shareMsg = function(v){ var vs=null; try{ vs=Watch.verseOf(v); }catch(e){}
   var h=0; String(v.id||"").split("").forEach(function(c){ h=(h*31+c.charCodeAt(0))|0; }); var line=Watch.SHARE_LINES[Math.abs(h)%Watch.SHARE_LINES.length];
-  return "🎬 "+(v.title||APP.NAME)+"\n"+line+(vs&&vs.ref?"\n📖 "+vs.ref:"")+"\n▶ Watch free on JesusReels (no sign-up):"; };
+  return "🎬 "+(v.title||APP.NAME)+"\n"+line+(vs&&vs.ref?"\n📖 "+vs.ref:"")+"\n▶ Watch free on JesusTV.app (no sign-up):"; };
 Watch.shareVideo = function(v){ var url=Watch.shareUrl(v), text=Watch.shareMsg(v), title=v.title||APP.NAME;
   var ns=(typeof nativeShare==="function")?nativeShare():null;
   if(ns){ ns.share({title:title,text:text,url:url}).catch(function(e){ if(!/abort|cancel/i.test(String(e&&((e.name||"")+" "+(e.message||""))))) Watch.shareSheet(title,text,url); }); }
@@ -1009,7 +1009,7 @@ Watch.openFind = function(prefill){
   var o=el("div",""); o.id="wfind";
   var bar=el("div","wfbar");
   var back=el("button","wfback","‹"); back.setAttribute("aria-label","Back"); back.addEventListener("click",function(){ Watch.closeFind(); });
-  var inp=el("input","wfinp"); inp.type="search"; inp.placeholder="Search JesusReels"; inp.setAttribute("aria-label","Search"); inp.autocomplete="off"; inp.enterKeyHint="search";
+  var inp=el("input","wfinp"); inp.type="search"; inp.placeholder="Search JesusTV.app"; inp.setAttribute("aria-label","Search"); inp.autocomplete="off"; inp.enterKeyHint="search";
   var clr=el("button","wfclr","✕"); clr.setAttribute("aria-label","Clear"); clr.hidden=true;
   var go=el("button","wfgo","Search");
   bar.appendChild(back); bar.appendChild(inp); bar.appendChild(clr); bar.appendChild(go); o.appendChild(bar);

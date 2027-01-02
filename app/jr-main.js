@@ -105,7 +105,7 @@
     var id = /^[\w-]{11}$/.test(String(v || "")) ? String(v) : ytIdFromUrl(v);
     return id ? ("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg") : String(v || "");
   }
-  var FB_POSTER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2740"/><stop offset="1" stop-color="#07080c"/></linearGradient></defs><rect width="360" height="640" fill="url(#g)"/><g fill="none" stroke="#f5c542" stroke-width="14" stroke-linecap="round"><path d="M180 170v190"/><path d="M125 235h110"/></g><circle cx="180" cy="420" r="46" fill="rgba(245,197,66,.16)" stroke="#f5c542" stroke-width="4"/><path d="M166 396l40 24-40 24z" fill="#f5c542"/><text x="180" y="520" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffe9a8">JesusReels</text></svg>');
+  var FB_POSTER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2740"/><stop offset="1" stop-color="#07080c"/></linearGradient></defs><rect width="360" height="640" fill="url(#g)"/><g fill="none" stroke="#f5c542" stroke-width="14" stroke-linecap="round"><path d="M180 170v190"/><path d="M125 235h110"/></g><circle cx="180" cy="420" r="46" fill="rgba(245,197,66,.16)" stroke="#f5c542" stroke-width="4"/><path d="M166 396l40 24-40 24z" fill="#f5c542"/><text x="180" y="520" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffe9a8">JesusTV.app</text></svg>');
   function thumbImgHTML(vidOrUrl, cls, eager, deferredSrc, forceLight) {
     var id = /^[\w-]{11}$/.test(String(vidOrUrl || "")) ? String(vidOrUrl) : ytIdFromUrl(vidOrUrl);
     var src = id ? (forceLight ? thumbLight(id) : thumbOf(id)) : String(vidOrUrl || "");
@@ -1844,7 +1844,7 @@
           var isSeriesSlide = !!(v.type === "clip" || (PL.ctx && PL.ctx.sid));
           var flOn = !!(v.a && window.JRFollows && JRFollows.has(v.a));
           var svOn = S.saved.some(function (x) { return x.id === v.id || x.v === v.v; });
-          var simBadge = v.similarFrom ? '<div class="jr-sim-chip">✨ Similar on JesusReels</div>' : "";
+          var simBadge = v.similarFrom ? '<div class="jr-sim-chip">✨ Similar on JesusTV.app</div>' : "";
           var actRow = '<div class="jr-act-row" role="toolbar" aria-label="Video actions">' +
             (!isSeriesSlide ? '<button class="jr-act jr-act-amen" data-a="amen" type="button" aria-label="Amen"><i aria-hidden="true">🙏</i><span>' + esc(amenLabel(v)) + '</span></button>' : '') +
             '<button class="jr-act jr-act-share" data-a="share" type="button" aria-label="Share"><i aria-hidden="true">↗</i><span>Share</span></button>' +
@@ -3112,8 +3112,8 @@
   }
   function rdShareVerse(ref, text) {
     var url = "https://jesusreels.com/app/", txt = "“" + text + "” — " + ref + " (WEB)\n" + url;
-    if (navigator.share) navigator.share({ title: ref + " — JesusReels", text: txt, url: url }).catch(function () {});
-    else rdCopy(txt, "Verse + JesusReels link copied");
+    if (navigator.share) navigator.share({ title: ref + " — JesusTV.app", text: txt, url: url }).catch(function () {});
+    else rdCopy(txt, "Verse + JesusTV.app link copied");
   }
   function rdCopy(txt, msg) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(msg); }, function () { toast(msg); });
@@ -3224,22 +3224,22 @@
     var url = shareUrl(v), vx = verseOf(v);
     var title = (v && v.t ? String(v.t).trim() : "");
     var who = (v && v.a ? String(v.a).trim() : "");
-    var head = title ? (who && title.toLowerCase().indexOf(who.toLowerCase()) < 0 ? title + " · " + who : title) : (who || "Watch on JesusReels");
+    var head = title ? (who && title.toLowerCase().indexOf(who.toLowerCase()) < 0 ? title + " · " + who : title) : (who || "Watch on JesusTV.app");
     if (v && v.fullMovie && dmSeriesOf(v.sid)) {   /* TA-86 item 9: the full item is "Full Movie"/"Full Episode", never a part number */
       var fw = dmFullWord(v.sid), ft = String(v.series || title.replace(/^Watch Full (Movie|Episode):\s*/i, "")).trim();
       head = fw + ": " + ft + (who && ft.toLowerCase().indexOf(who.toLowerCase()) < 0 ? " · " + who : "");
     }
-    if (vx && vx.ref && vx.text) return head + "\n\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusReels: " + url;
-    if (vx && vx.ref) return head + " (" + vx.ref + ")\nWatch on JesusReels: " + url;
-    return "Watch \u201c" + head + "\u201d on JesusReels ✝\n" + url;
+    if (vx && vx.ref && vx.text) return head + "\n\u201c" + vx.text + "\u201d — " + vx.ref + "\nWatch on JesusTV.app: " + url;
+    if (vx && vx.ref) return head + " (" + vx.ref + ")\nWatch on JesusTV.app: " + url;
+    return "Watch \u201c" + head + "\u201d on JesusTV.app ✝\n" + url;
   }
   function share(v) {
     var url = shareUrl(v), txt = shareText(v);
-    var d = { title: (v.t || "Watch") + " — JesusReels", text: txt, url: url };
+    var d = { title: (v.t || "Watch") + " — JesusTV.app", text: txt, url: url };
     intelSend("share", v && (v.v || v.id));
     maybeRequestPlayReview("share");
     if (navigator.share) navigator.share(d).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Verse + JesusReels link copied ✝"); });
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Verse + JesusTV.app link copied ✝"); });
     else toast(url);
   }
   /* Build 1230a: 🙏 This helped me is a combo counter like the old Amen button: every tap adds 1 (never toggles off).
@@ -5251,7 +5251,7 @@
     family: '<defs> <linearGradient id="jrfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3f3ff"/></linearGradient> <linearGradient id="jrfs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f9ff"/><stop offset="1" stop-color="#c9e8fc"/></linearGradient> <linearGradient id="jrfh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#f5b21a"/></linearGradient> </defs> <ellipse cx="32" cy="55.5" rx="24" ry="2.8" fill="#034a78" opacity=".28"/> <g fill="url(#jrfs)"> <circle cx="14" cy="24.5" r="6.2"/> <path d="M14 32c-6.2 0-9.8 4.3-9.8 10.8V53.5h19.6V42.8C23.8 36.3 20.2 32 14 32z"/> <circle cx="50" cy="24.5" r="6.2"/> <path d="M50 32c-6.2 0-9.8 4.3-9.8 10.8V53.5h19.6V42.8C59.8 36.3 56.2 32 50 32z"/> </g> <g fill="url(#jrfw)"> <circle cx="32" cy="19.5" r="7.4"/> <path d="M32 28.8c-7.2 0-11.3 4.9-11.3 12.3v12.4h22.6V41.1c0-7.4-4.1-12.3-11.3-12.3z"/> </g> <path d="M32 47.2c-1.4-1.3-6.3-4.3-6.3-7.9 0-2.1 1.6-3.7 3.6-3.7 1.2 0 2.2.6 2.7 1.5.5-.9 1.5-1.5 2.7-1.5 2 0 3.6 1.6 3.6 3.7 0 3.6-4.9 6.6-6.3 7.9z" fill="url(#jrfh)"/> <path d="M28.3 38.2c.2-1 1-1.6 1.9-1.6" stroke="#fff6d6" stroke-width="1" stroke-linecap="round" fill="none" opacity=".9"/>'
   };
   var AV_LOGO = "jr:logo";
-  var AV_PICKS = [[AV_LOGO, "JesusReels logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"],
+  var AV_PICKS = [[AV_LOGO, "JesusTV.app logo"], ["jr:cross", "Cross"], ["jr:bible", "Open Bible"], ["jr:dove", "Dove"], ["jr:crown", "Crown"], ["jr:fish", "Fish"], ["jr:pray", "Praying hands"], ["jr:flame", "Flame"],
     ["jr:lion", "Lion of Judah"], ["jr:lamb", "Lamb"], ["jr:anchor", "Anchor"], ["jr:olive", "Olive branch"], ["jr:star", "Star"], ["jr:shield", "Shield of Faith"], ["jr:music", "Music"], ["jr:ark", "Ark"], ["jr:sunrise", "Sunrise"], ["jr:family", "Family"], ["jr:lamp", "Lamp"],
     ["jr:staff", "Shepherd's staff"], ["jr:heart", "Heart"], ["jr:wheat", "Wheat"], ["jr:mountain", "Mountain"], ["jr:rainbow", "Rainbow"], ["jr:harp", "Harp"], ["jr:compass", "Compass"], ["jr:scroll", "Scroll"], ["jr:lighthouse", "Lighthouse"], ["jr:sword", "Sword of the Spirit"], ["jr:butterfly", "Butterfly"]];
   function avInner(icon) {
@@ -5284,9 +5284,9 @@
       (P.kids ? "" : '<button class="prow" data-p="bug" type="button">🐛 Report an Issue <small>2 taps ›</small></button>') +
       '<button class="prow" data-p="tv" type="button">📺 TV <small>›</small></button>' +
       '<button class="prow" data-p="homeschool" type="button">🏫 Homeschool <small>›</small></button>' +
-      '<button class="prow" data-p="rateapp" type="button">⭐ Rate JesusReels <small>›</small></button>' +
+      '<button class="prow" data-p="rateapp" type="button">⭐ Rate JesusTV.app <small>›</small></button>' +
       '<button class="prow" data-p="reset" type="button">↺ Reset my feed <small>only ' + esc(P.name) + "</small></button>" +
-      '<div class="about">JesusReels <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
+      '<div class="about">JesusTV.app <b>' + VERSION + " · " + BUILD + "</b> · free, ad-free short Christian videos for the whole family. Each profile keeps its own feed, votes, history and list on this device.</div>";
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-tl]"); if (!b) return;
@@ -5672,7 +5672,7 @@
     q = String(q || "").trim(); var seq = ++SQ.seq; clearTimeout(SQ.t);
     runSearchLocal(q); $("#addChBtn").classList.remove("fb-hide"); if (!q || q.length < 2) { SQ.done = true; return; }
     SQ.q = q; SQ.music = isMusicQ(q); SQ.lq = musicLiveQ(q); SQ.page = 0; SQ.busy = false; SQ.done = false; SQ.empty = 0; SQ.more = true;
-    var el = $("#results"); el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Searching all of JesusReels…</div>');
+    var el = $("#results"); el.insertAdjacentHTML("beforeend", '<div class="sr-spin">Searching all of JesusTV.app…</div>');
     SQ.t = setTimeout(function () {
       getJSON("search?q=" + encodeURIComponent(SQ.lq || q)).then(function (d) {
         if (seq !== SQ.seq) return;
@@ -5784,7 +5784,7 @@
     var vid = cleanVidId(d.v);
     var hit = D.reels.concat(D.clips).filter(function (x) { return x.v === vid || x.id === vid || x.id === d.v; })[0];
     var missing = !hit;
-    if (!hit && /^[A-Za-z0-9_-]{11}$/.test(vid)) hit = { type: "reel", id: "yt:" + vid, v: vid, t: "Shared on JesusReels", a: "", tier: 1, sharedMissing: true, noVerse: true };
+    if (!hit && /^[A-Za-z0-9_-]{11}$/.test(vid)) hit = { type: "reel", id: "yt:" + vid, v: vid, t: "Shared on JesusTV.app", a: "", tier: 1, sharedMissing: true, noVerse: true };
     if (!hit) return false;
     hit = Object.assign({}, hit); hit.lanes = lanesOf(hit); hit.tier = hit.tier || tierOf(hit);
     if (/^[A-Za-z0-9_-]{11}$/.test(vid)) hit.sharedLink = true;
@@ -5843,7 +5843,7 @@
     if (oldBar) { if (vh) oldBar.outerHTML = vh; else oldBar.remove(); } else if (vh) cap.insertAdjacentHTML("afterbegin", vh);
     var note = cap.querySelector(".shared-state");
     if (v.notStarted || v.unavailable || v.missedStart) {
-      var txt = v.unavailable ? "This video isn't available on JesusReels right now." : v.missedStart ? "This live didn't start." + (v.startAt && sharedFmtStart(v.startAt) ? " It was scheduled for " + sharedFmtStart(v.startAt) + "." : "") : "This live hasn't started yet." + (v.startAt && sharedFmtStart(v.startAt) ? " It starts " + sharedFmtStart(v.startAt) + "." : " Check back at the scheduled time.");
+      var txt = v.unavailable ? "This video isn't available on JesusTV.app right now." : v.missedStart ? "This live didn't start." + (v.startAt && sharedFmtStart(v.startAt) ? " It was scheduled for " + sharedFmtStart(v.startAt) + "." : "") : "This live hasn't started yet." + (v.startAt && sharedFmtStart(v.startAt) ? " It starts " + sharedFmtStart(v.startAt) + "." : " Check back at the scheduled time.");
       if (!note) { note = document.createElement("div"); note.className = "shared-state"; note.setAttribute("role", "status"); cap.insertBefore(note, cap.querySelector(".ttl")); }
       note.textContent = txt;
     } else if (note) note.remove();
@@ -5904,7 +5904,7 @@
           if (hit.sharedMissing) { var known = !!(hit.verse && hit.verse.ref) || verseKeywordHit(hit); hit.noVerse = !known; }
           else hit.noVerse = false;
         }
-        if (hit.t === "Shared on JesusReels" && meta && meta.state === "unavailable") hit.t = "Video unavailable";
+        if (hit.t === "Shared on JesusTV.app" && meta && meta.state === "unavailable") hit.t = "Video unavailable";
       }
       if (metaDone && meta) sharedApplyState(hit, vid, meta, missing);
       if (metaDone) SHARED_META[vid] = meta;
@@ -5955,8 +5955,8 @@
     if (vs.videos) parts.push(vs.videos + (vs.videos === 1 ? " video" : " videos"));
     if (vs.verses) parts.push(vs.verses + (vs.verses === 1 ? " verse" : " verses"));
     if (vs.flags) parts.push(vs.flags + (vs.flags === 1 ? " flag" : " flags"));
-    var badge = n ? '<span class="vol-badge">🏅 JesusReels Volunteer · ' + n + ' shared' + (parts.length ? ' (' + parts.join(" · ") + ')' : '') + '</span>' : '<span class="vol-badge">🤝 Join the Volunteer Team</span>';
-    return '<button class="vol-card" data-p="volunteer" type="button"><div><b>🤝 Serve · Add a Church or Video</b><span>Help grow JesusReels — add a church, match a Bible verse, or flag a clip</span>' + badge + '</div><small style="color:var(--gold);font-size:18px">›</small></button>';
+    var badge = n ? '<span class="vol-badge">🏅 JesusTV.app Volunteer · ' + n + ' shared' + (parts.length ? ' (' + parts.join(" · ") + ')' : '') + '</span>' : '<span class="vol-badge">🤝 Join the Volunteer Team</span>';
+    return '<button class="vol-card" data-p="volunteer" type="button"><div><b>🤝 Serve · Add a Church or Video</b><span>Help grow JesusTV.app — add a church, match a Bible verse, or flag a clip</span>' + badge + '</div><small style="color:var(--gold);font-size:18px">›</small></button>';
   }
   function openVolunteerModal(initialTab) {
     if (P && P.kids) return;
@@ -6005,7 +6005,7 @@
           '<input id="volNote" class="vol-in" type="text" maxlength="240" placeholder="What’s wrong with this clip?">';
       }
       openModal(
-        '<h3>🤝 JesusReels Volunteer Team</h3>' +
+        '<h3>🤝 JesusTV.app Volunteer Team</h3>' +
         '<p class="sub">Every link is verified live. Reliable volunteers earn Trusted Volunteer status.</p>' +
         '<div class="vol-tabs">' +
           '<button class="vol-tab' + (tab === "video" ? " on" : "") + '" data-vt="video" type="button">➕ Church / Video</button>' +
@@ -6069,7 +6069,7 @@
           msg.className = "vol-msg ok";
           msg.textContent = payload.kind === "video" || payload.kind === "church"
             ? "✅ Verified & queued" + (e.status === "trusted" ? " (Trusted channel!)" : "") + ": " + (e.title || e.author || e.url) + (e.author ? " — " + e.author : "")
-            : (payload.kind === "verse" ? "✅ Verse suggestion saved! Thank you for serving." : "✅ Clip flagged for review. Thank you for keeping JesusReels clean!");
+            : (payload.kind === "verse" ? "✅ Verse suggestion saved! Thank you for serving." : "✅ Clip flagged for review. Thank you for keeping JesusTV.app clean!");
           if (tab === "video") $("#volUrl").value = "";
         });
       });
@@ -6087,7 +6087,7 @@
       '<div id="acHint" class="ac-hint"></div>' +
       '<input id="acName" class="ac-in" type="text" maxlength="80" placeholder="Name (optional)">' +
       '<textarea id="acNote" class="ac-in" rows="2" maxlength="200" placeholder="Why recommend? (optional)"></textarea>' +
-      '<label class="ac-perm" for="acPerm"><input id="acPerm" type="checkbox"><span>I own or represent this channel and give JesusReels permission to share clips on social media with credit.</span></label>' +
+      '<label class="ac-perm" for="acPerm"><input id="acPerm" type="checkbox"><span>I own or represent this channel and give JesusTV.app permission to share clips on social media with credit.</span></label>' +
       '<div id="acPermBox" class="ac-permbox hidden"><label class="ac-l" for="acContact">Your handle or email for credit (optional)</label><input id="acContact" class="ac-in" type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourhandle or email@church.org"></div>' +
       '<input id="acHp" class="ac-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div id="acMsg" class="ac-msg" role="status"></div>' +
@@ -6117,7 +6117,7 @@
         .then(function (x) {
           if (x.ok && x.j.ok) {
             card.innerHTML = '<div class="ac ac-done"><div class="ac-ic">🙏</div><h3>' + (x.j.duplicate ? "Already on our list" : x.j.dry ? "Link checked ✓" : "Thank you!") + "</h3><p>" +
-              esc(x.j.duplicate ? "Someone already suggested this channel. We bumped it up the list." : (x.j.message || "We'll check their videos and add the best ones to JesusReels.")) +
+              esc(x.j.duplicate ? "Someone already suggested this channel. We bumped it up the list." : (x.j.message || "We'll check their videos and add the best ones to JesusTV.app.")) +
               (x.j.resolved ? "<br><b>" + esc(x.j.resolved) + "</b>" : "") + '</p><div class="mbtns"><button type="button" class="pri" data-ac="done">Done</button></div></div>';
           } else { msg.textContent = (x.j && x.j.message) || (x.j && x.j.error === "slow_down" ? "Too many suggestions for now. Please try again later." : "Couldn't submit right now. Please try again."); msg.className = "ac-msg err"; go.disabled = false; go.textContent = "Submit"; }
         })
@@ -6160,7 +6160,7 @@
       var p = window.JRM_RP_DRY ? Promise.resolve({ ok: true, dry: true }) : postJSON("report", { did: DID, id: v.id, reason: reason, note: (v.type === "clip" ? "[clip " + v.v + " " + v.start + "-" + v.end + "] " : (/^yt:/.test(v.id) ? "[yt " + v.v + "] " : "")) + note });
       p.then(function () {
         S.hidden[v.id] = 1; save();
-        card.innerHTML = '<div class="ac ac-done jr-sheet"><div class="ac-ic">🙏</div><h3>Thanks for reporting</h3><p>We hid this video for you, and a moderator will review it. Reports help keep JesusReels safe for families.</p><div class="mbtns"><button type="button" class="pri" data-rpa="done">Done</button></div></div>';
+        card.innerHTML = '<div class="ac ac-done jr-sheet"><div class="ac-ic">🙏</div><h3>Thanks for reporting</h3><p>We hid this video for you, and a moderator will review it. Reports help keep JesusTV.app safe for families.</p><div class="mbtns"><button type="button" class="pri" data-rpa="done">Done</button></div></div>';
         var i = PL.items.indexOf(v); if (i >= 0 && PL.active === i) setTimeout(function () { goTo(i + 1); }, 400);
       });
     });
@@ -6219,7 +6219,7 @@
     var bits = [];
     if (ns) bits.push(ns + " series", np + " part" + (np === 1 ? "" : "s"));
     if (nv) bits.push(nv + " video" + (nv === 1 ? "" : "s"));
-    return (bits.join(" \u00b7 ") || "0 videos") + " on JesusReels";
+    return (bits.join(" \u00b7 ") || "0 videos") + " on JesusTV.app";
   }
   function openCreator(v) {
     if (!v || !v.a) return;
@@ -6362,7 +6362,7 @@
     } else {
       toast("🎉 Invite: " + url);
     }
-    if (navigator.share) navigator.share({ title: "Watch Together on JesusReels", text: "Come watch & pray together on JesusReels 🙏", url: url }).catch(function () {});
+    if (navigator.share) navigator.share({ title: "Watch Together on JesusTV.app", text: "Come watch & pray together on JesusTV.app 🙏", url: url }).catch(function () {});
   }
   var WP_PRESETS = ["Amen! 🙏", "Praying for you", "Needed this", "Praise God"];
   function wpMessagesHTML(prayers) {
@@ -6823,7 +6823,7 @@
     ov.id = "intelOverlay";
     ov.className = "intel-overlay";
     ov.innerHTML = '<div class="intel-sheet" role="dialog" aria-label="Live Intel">' +
-      '<div class="intel-hdr"><h3>📊 JesusReels Live Intel</h3><div class="ih-acts">' +
+      '<div class="intel-hdr"><h3>📊 JesusTV.app Live Intel</h3><div class="ih-acts">' +
       '<button class="primary" type="button" id="intelRefresh">🔄 Refresh</button>' +
       '<button type="button" id="intelClose">✕ Close</button></div></div>' +
       '<div class="intel-body" id="intelBody"><div class="empty">Loading live telemetry…</div></div></div>';
@@ -7013,7 +7013,7 @@
     { id: "jr_sup_999", label: "Kingdom Sower", verse: 'Mark 4:14 "The sower sows the word"', desc: "Plant the Word in new feeds through ads.", featured: true, popular: true },
     { id: "jr_sup_2499", label: "Cheerful Giver", verse: '2 Corinthians 9:7 "God loves a cheerful giver"', desc: "Give with joy so people find Jesus who'd never search for Him." },
     { id: "jr_sup_4999", label: "Kingdom Fisher", verse: 'Matthew 4:19 "I will make you fishers of men"', desc: "Cast the net wider with ads that bring new people in." },
-    { id: "jr_sup_9999", label: "Harvest Worker", verse: 'Matthew 9:37 "The harvest is plentiful, but the laborers are few"', desc: "Help build new ways to share Jesus on JesusReels." },
+    { id: "jr_sup_9999", label: "Harvest Worker", verse: 'Matthew 9:37 "The harvest is plentiful, but the laborers are few"', desc: "Help build new ways to share Jesus on JesusTV.app." },
     { id: "jr_sup_24999", label: "Kingdom Shepherd", verse: 'John 21:16 "Tend my sheep"', desc: "Keep Live Church and prayer open for the hurting and lost." },
     { id: "jr_sup_49999", label: "Kingdom Messenger", verse: 'Romans 10:15 "How beautiful are the feet of those who bring good news"', desc: "Carry the Gospel to new nations through ads and new features." },
     { id: "jr_sup_99999", label: "KINGDOM HEAVEN SENT", verse: 'John 20:21 "As the Father has sent me, I also send you"', desc: "Sent with Jesus to reach the whole world, one Reel at a time." }
@@ -7047,8 +7047,8 @@
     var sup = isSupporter();
     var nativePlay = hasPlayBilling();
     return '<div class="pif-card" id="pifCard">' +
-      '<h4>💛 Pay It Forward · Keep JesusReels Free' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
-      '<p>100% free &amp; ad-free for everyone. Every video, song, and church service stays free — optionally Pay It Forward to keep JesusReels free worldwide.</p>' +
+      '<h4>💛 Pay It Forward · Keep JesusTV.app Free' + (sup ? ' <span class="sup-badge">💛 Supporter</span>' : '') + '</h4>' +
+      '<p>100% free &amp; ad-free for everyone. Every video, song, and church service stays free — optionally Pay It Forward to keep JesusTV.app free worldwide.</p>' +
       (nativePlay
         ? '<div class="pif-acts"><button class="pif-btn" data-p="pif" type="button">💛 Pay It Forward</button><button class="pif-btn sec" data-p="pif-restore" type="button">Restore</button></div>'
         : '<div class="pif-note">100% Free &amp; Ad-Free · Optional Pay It Forward Supporter tiers available in the Google Play app.</div>') +
@@ -7097,7 +7097,7 @@
               closeModal();
               toast("💛 Thank you for Paying It Forward! Supporter badge unlocked.");
             } else if (res && res.canceled) {
-              toast("Canceled — JesusReels is always 100% free ✝");
+              toast("Canceled — JesusTV.app is always 100% free ✝");
             } else {
               toast((res && res.message) || "Google Play billing isn't ready yet — try again soon");
             }
@@ -7163,7 +7163,7 @@
     { ico: "⛪", title: "Watch live church free", body: "Join real church services live, plus sermons and Bible stories." },
     { ico: "🎵", title: "Christian music and Reels", body: "Official Christian artists, short faith videos and series. Free to watch." },
     { ico: "✝", title: "Stories of Jesus that move you", body: "Testimonies, prayer and Bible stories that point people to Jesus." },
-    { ico: "💛", title: "Help us cast a wider net", body: "Share JesusReels so more people can find Jesus. Everything stays free." }
+    { ico: "💛", title: "Help us cast a wider net", body: "Share JesusTV.app so more people can find Jesus. Everything stays free." }
   ];
   function giSupportSuppressed() {
     try { return Date.now() < (Number(LS.get(GI_SUP_DISMISS_KEY, 0)) || 0); } catch (e) { return false; }
@@ -7189,7 +7189,7 @@
   }
   function giShareFriendCard(cardIdx) {
     var c = FRIEND_SHARE_CARDS[(cardIdx | 0) % FRIEND_SHARE_CARDS.length] || FRIEND_SHARE_CARDS[0];
-    var title = "JesusReels · " + c.title;
+    var title = "JesusTV.app · " + c.title;
     if (navigator.share) {
       navigator.share({ title: title, text: c.body, url: GI_APP_SHARE_URL }).catch(function () {});
       return;
@@ -7225,8 +7225,8 @@
     return '<div class="slide vibe gi-slide" data-i="' + i + '" data-gi-card="mood">' +
       '<div class="gi-scard fb-card">' +
         '<button class="gi-sx" type="button" data-fb="close" aria-label="Close feedback">✕</button>' +
-        '<h2>How\'s JesusReels for you?</h2>' +
-        '<div class="fb-emos" role="group" aria-label="How is JesusReels for you?">' +
+        '<h2>How\'s JesusTV.app for you?</h2>' +
+        '<div class="fb-emos" role="group" aria-label="How is JesusTV.app for you?">' +
           '<button type="button" class="fb-emo" data-fb="emo" data-emo="😍" aria-label="Love it">😍</button>' +
           '<button type="button" class="fb-emo" data-fb="emo" data-emo="🙂" aria-label="Good">🙂</button>' +
           '<button type="button" class="fb-emo" data-fb="emo" data-emo="😐" aria-label="Okay">😐</button>' +
@@ -7303,8 +7303,8 @@
     }
   }
   function giShareApp() {
-    var title = "JesusReels";
-    var text = "Watch free, ad-free short Christian videos, worship & Bible stories on JesusReels ✝";
+    var title = "JesusTV.app";
+    var text = "Watch free, ad-free short Christian videos, worship & Bible stories on JesusTV.app ✝";
     if (navigator.share) {
       navigator.share({ title: title, text: text, url: GI_APP_SHARE_URL }).catch(function () {});
       return;
@@ -7327,10 +7327,10 @@
     window.JRPlayBilling.purchase(sku, type).then(function (res) {
       if (res && res.ok) {
         markSupporter(res.productId || sku, res.tier || type);
-        toast("💛 Thank you for supporting JesusReels! Supporter badge unlocked.");
+        toast("💛 Thank you for supporting JesusTV.app! Supporter badge unlocked.");
         if (!$("#modal").classList.contains("hidden")) openGetInvolved("support");
       } else if (res && res.canceled) {
-        toast("Canceled — JesusReels is always 100% free ✝");
+        toast("Canceled — JesusTV.app is always 100% free ✝");
       } else {
         toast((res && res.message) || "Google Play billing isn't ready yet — try again soon");
       }
@@ -7346,24 +7346,24 @@
         '<div class="gi-scard">' +
           '<button class="gi-sx" type="button" data-gi-act="dismiss-share" aria-label="Dismiss share card">✕</button>' +
           '<div class="gi-sico" aria-hidden="true">' + sc.ico + '</div>' +
-          '<p class="gi-skicker">Send JesusReels to a friend</p>' +
+          '<p class="gi-skicker">Send JesusTV.app to a friend</p>' +
           '<h2>' + esc(sc.title) + '</h2>' +
           '<p class="gi-sbody">' + esc(sc.body) + '</p>' +
           '<div class="gi-sacts">' +
-            '<button class="gi-sbtn gi-sbtn-big" type="button" data-gi-act="share-friend" data-sidx="' + (v.shareIdx % FRIEND_SHARE_CARDS.length) + '">📤 Share JesusReels</button>' +
+            '<button class="gi-sbtn gi-sbtn-big" type="button" data-gi-act="share-friend" data-sidx="' + (v.shareIdx % FRIEND_SHARE_CARDS.length) + '">📤 Share JesusTV.app</button>' +
           '</div>' +
           '<p class="gi-snote">jesusreels.com · Always 100% free &amp; ad-free</p>' +
           '<p class="hint">↑ Swipe up to keep watching Reels</p>' +
         '</div></div>';
     }
     var meta = {
-      payitforward: { ico: "💛", title: "Pay It Forward", body: "JesusReels is 100% free & ad-free for everyone. Optionally Pay It Forward through Google Play to help keep it free worldwide.", cta: "💛 Pay It Forward", act: "pif" },
-      support: { ico: "✝", title: "Support JesusReels", body: "Every video, song & church service stays 100% free. Become a monthly Supporter through Google Play to help reach more hearts.", cta: "💛 Become a Supporter", act: "sub" },
-      partner: { ico: "🤝", title: "Partner with JesusReels", body: "Lead a church, ministry, or Christian channel? Partner with us to share uplifting videos with families worldwide.", cta: "Partner with us", act: "partner" },
+      payitforward: { ico: "💛", title: "Pay It Forward", body: "JesusTV.app is 100% free & ad-free for everyone. Optionally Pay It Forward through Google Play to help keep it free worldwide.", cta: "💛 Pay It Forward", act: "pif" },
+      support: { ico: "✝", title: "Support JesusTV.app", body: "Every video, song & church service stays 100% free. Become a monthly Supporter through Google Play to help reach more hearts.", cta: "💛 Become a Supporter", act: "sub" },
+      partner: { ico: "🤝", title: "Partner with JesusTV.app", body: "Lead a church, ministry, or Christian channel? Partner with us to share uplifting videos with families worldwide.", cta: "Partner with us", act: "partner" },
       sharevid: { ico: "📤", title: "Did a video help you this week?", body: "Share a YouTube video, Short, or series that blessed you so it can encourage someone else.", cta: "📤 Share a video", act: "sharevid", where: "Find this anytime in Profile → Share a video" },
-      share: { ico: "📤", title: "Share JesusReels", body: "Know someone who needs hope today? Share JesusReels with a friend or family member — always free, no account needed.", cta: "Share JesusReels", act: "share" },
-      feedback: { ico: "💬", title: "Help Us Make It Better", body: "Have an idea, spot a bug, or want to share encouragement? Send a quick note directly to the JesusReels team.", cta: "Send feedback", act: "feedback" },
-      rate: { ico: "⭐", title: "⭐ Rate JesusReels on Google Play", body: "A rating on Google Play helps more people find uplifting Christian videos.", cta: "Rate on Google Play", act: "rate" }   /* Build 1231c: neutral wording, no sentiment question before rating */
+      share: { ico: "📤", title: "Share JesusTV.app", body: "Know someone who needs hope today? Share JesusTV.app with a friend or family member — always free, no account needed.", cta: "Share JesusTV.app", act: "share" },
+      feedback: { ico: "💬", title: "Help Us Make It Better", body: "Have an idea, spot a bug, or want to share encouragement? Send a quick note directly to the JesusTV.app team.", cta: "Send feedback", act: "feedback" },
+      rate: { ico: "⭐", title: "⭐ Rate JesusTV.app on Google Play", body: "A rating on Google Play helps more people find uplifting Christian videos.", cta: "Rate on Google Play", act: "rate" }   /* Build 1231c: neutral wording, no sentiment question before rating */
     }[v.gi] || { ico: "💛", title: "Get Involved", body: "Help share the love of Jesus — partner, volunteer, share, or send feedback.", cta: "Open Get Involved", act: "hub" };
     return '<div class="slide vibe gi-slide" data-i="' + i + '" data-gi-card="' + esc(v.gi) + '">' +
       '<div class="gi-scard">' +
@@ -7499,7 +7499,7 @@
               '<label><span>YouTube link (Short, video, or playlist) *</span><input name="url" type="url" maxlength="320" required placeholder="Paste a YouTube link"></label>' +
               '<label><span>One line on why it helped you *</span><input name="note" type="text" maxlength="140" required placeholder="e.g. God met me in a hard time"></label>' +
               '<label><span>First name or initial (optional)</span><input name="name" type="text" maxlength="24" placeholder="e.g. Sarah or M."></label>' +
-              '<button class="gi-primary" type="submit">📤 Share with JesusReels</button>' +
+              '<button class="gi-primary" type="submit">📤 Share with JesusTV.app</button>' +
               '<div id="giShareMsg" class="gi-sv-msg" role="status"></div>' +
             '</form>' +
             '<p class="gi-sv-find">Find this anytime in Profile → Share a video, or any Reel&apos;s ⋯ More menu.</p>' +
@@ -7537,13 +7537,13 @@
               '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers') + '">' + primaryTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' +
               '<button class="gi-more-btn" type="button" data-gi-moretiers="1" aria-expanded="' + (showMoreTiers ? "true" : "false") + '">' + (showMoreTiers ? 'Hide more amounts ▲' : 'More amounts ›') + '</button>' +
               (showMoreTiers ? '<div class="' + (supMode === "subs" ? 'gi-tiers-list' : 'gi-tiers gi-tiers-extra') + '">' + extraTiers.map(function (it) { return tierBtnHtml(it, supMode); }).join("") + '</div>' : '') +
-              '<a class="gi-primary gi-a" href="' + PLAY_STORE_URL + '" target="_blank" rel="noopener noreferrer">Get JesusReels on Google Play ↗</a>' +
+              '<a class="gi-primary gi-a" href="' + PLAY_STORE_URL + '" target="_blank" rel="noopener noreferrer">Get JesusTV.app on Google Play ↗</a>' +
               '<div class="gi-inline-links"><button class="gi-linkbtn" type="button" data-gi-buy="restore">Restore purchases</button></div>' +
             '</div>';
 
         var rateBlock = showAndroidRate
           ? '<div class="gi-card">' +
-              '<h4>⭐ Rate JesusReels on Google Play</h4>' +
+              '<h4>⭐ Rate JesusTV.app on Google Play</h4>' +
               '<p>A rating on Google Play helps more people discover uplifting Christian videos.</p>' +
               '<button class="gi-secondary" type="button" data-gi-rate="1">Rate us on Google Play</button>' +
             '</div>'
@@ -7551,8 +7551,8 @@
 
         var shareBlock =
           '<div class="gi-card">' +
-            '<h4>📤 Share JesusReels</h4>' +
-            '<p>Can&apos;t give financially? Sharing JesusReels with one friend or church group is a huge help.</p>' +
+            '<h4>📤 Share JesusTV.app</h4>' +
+            '<p>Can&apos;t give financially? Sharing JesusTV.app with one friend or church group is a huge help.</p>' +
             '<button class="gi-secondary" type="button" data-gi-share="1">Share jesusreels.com/app/</button>' +
           '</div>';
 
@@ -7560,7 +7560,7 @@
       } else if (tab === "partner") {
         bodyHtml =
           '<div class="gi-card">' +
-            '<h4>🤝 Partner with JesusReels</h4>' +
+            '<h4>🤝 Partner with JesusTV.app</h4>' +
             '<p>For churches, ministries, and Christian creators. Tell us about your ministry below, or email <a class="gi-mail" href="mailto:support@vumda.com">support@vumda.com</a>.</p>' +
             '<form id="giForm" class="gi-form" novalidate>' +
               '<input type="text" name="hp" tabindex="-1" autocomplete="off" class="gi-hp" aria-hidden="true">' +
@@ -7679,14 +7679,14 @@
               svForm.reset();
               if (msgEl) { msgEl.className = "gi-sv-msg ok"; msgEl.textContent = res.message || "💛 Thank you for sharing!"; }
             } else {
-              var m = (res && res.message) || "Thanks! This one isn't a fit for JesusReels";
+              var m = (res && res.message) || "Thanks! This one isn't a fit for JesusTV.app";
               if (msgEl) { msgEl.className = "gi-sv-msg"; msgEl.textContent = m; }
               toast(m);
             }
           }).catch(function () {
             if (msgEl) { msgEl.className = "gi-sv-msg"; msgEl.textContent = "Connection error — please try again."; }
           }).finally(function () {
-            if (btn) { btn.disabled = false; btn.textContent = "📤 Share with JesusReels"; }
+            if (btn) { btn.disabled = false; btn.textContent = "📤 Share with JesusTV.app"; }
           });
         };
       }
@@ -7803,7 +7803,7 @@
       var vids = collectCreatorCatalog(name).slice(0, 6);
       var thumbs = vids.length ? '<div class="pf-follow-vids">' + vids.map(function (v) {
         return '<a class="pf-fv" href="/app/?v=' + encodeURIComponent(v.v) + '" data-pfv="' + esc(v.v) + '" data-pfa="' + esc(name) + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.v) + '/mqdefault.jpg"><span>' + esc(dispTitle(v.t || name)) + '</span></a>';
-      }).join("") + '</div>' : '<div class="pf-follow-empty">Tap creator to browse videos on JesusReels</div>';
+      }).join("") + '</div>' : '<div class="pf-follow-empty">Tap creator to browse videos on JesusTV.app</div>';
       return '<div class="pf-follow-card"><div class="pf-fc-top"><button type="button" class="pf-fc-name" data-pfcr="' + esc(name) + '"><span class="pf-fc-av">' + esc(prettyCreatorName(name).charAt(0).toUpperCase()) + '</span><b>' + esc(prettyCreatorName(name)) + '</b><small>More ›</small></button><button type="button" class="pf-fc-un" data-pfun="' + esc(name) + '">Following</button></div>' + thumbs + '</div>';
     }).join("");
     return '<div class="pf-follow-sec"><div class="pf-follow-h"><b>Following (' + list.length + ')</b></div>' + cards + '</div>';
@@ -8119,7 +8119,7 @@
     if (/(https?:|www\s*\.|\b[a-z0-9-]{2,}\s*\.\s*(?:com|net|org|io|co|ly|me|tv|app|xyz|info|biz|ph)\b)/i.test(q)) return "Links aren't allowed here. Please ask without a link.";
     if (/(^|[\s(,;:!?])@[a-z0-9_.]{2,}/i.test(q)) return "@handles aren't allowed here.";
     if (/(?:\+?\d[\s().-]*){7,}/.test(q)) return "Phone numbers aren't allowed here.";
-    if (typeof ATTACK_UI_RE !== "undefined" && ATTACK_UI_RE.test(q)) return "JesusReels keeps this space encouraging. Attack, callout, or drama questions aren't posted.";
+    if (typeof ATTACK_UI_RE !== "undefined" && ATTACK_UI_RE.test(q)) return "JesusTV.app keeps this space encouraging. Attack, callout, or drama questions aren't posted.";
     return "";
   }
   var CP_PROMPTS = ["Bible verse for anxiety", "Encouraging series for a hard week", "Worship songs for morning prayer", "Marriage encouragement"];
@@ -8142,11 +8142,11 @@
     var el = $("#pulseHome"); if (!el) return;
     var tier = cpTier(); CP.tier = tier;
     var title = tier === "kids" ? "Kids Discoveries" : tier === "teen" ? "Teen Discoveries" : "Community Pulse";
-    var sub = tier === "kids" ? "Bible stories and songs kids are enjoying on JesusReels" : tier === "teen" ? "What teens are discovering across JesusReels" : "What people are discovering right now across JesusReels";
+    var sub = tier === "kids" ? "Bible stories and songs kids are enjoying on JesusTV.app" : tier === "teen" ? "What teens are discovering across JesusTV.app" : "What people are discovering right now across JesusTV.app";
     var d = CP.data && CP.data.tier === tier ? CP.data : null;
     var html = '<div class="cp-head"><div><h2><span class="cp-dot" aria-hidden="true"></span>' + title + '</h2><p>' + sub + '</p></div><button class="cp-refresh" type="button" data-cp-refresh aria-label="Refresh">↻</button></div>';
     if (tier === "adult") {
-      html += '<section class="cp-ask"><h3>Ask for encouragement</h3><p>Ask a short question and get a Scripture verse with JesusReels picks.</p>' +
+      html += '<section class="cp-ask"><h3>Ask for encouragement</h3><p>Ask a short question and get a Scripture verse with JesusTV.app picks.</p>' +
         '<form id="cpForm" class="cp-form" autocomplete="off"><input id="cpInput" type="text" maxlength="160" placeholder="e.g. Bible verse for anxiety" aria-label="Your question" enterkeyhint="send"><button type="submit" id="cpSend">Ask</button></form>' +
         '<div class="cp-prompts">' + CP_PROMPTS.map(function (t) { return '<button type="button" data-cp-prompt="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
         '<div id="cpMsg" class="cp-msg" role="status" aria-live="polite"></div></section>';
@@ -8176,7 +8176,7 @@
     var it = { type: "reel", id: (P && P.kids ? "kid:" : "pulse:") + x.v, v: x.v, t: x.t || "", a: x.a || "", start: 0, end: 0, tier: 1, music: x.kind === "music" };
     if (P && P.kids) it.kidCurated = true;
     if (isTeen()) it.teenCurated = true;
-    it.lanes = lanesOf(it); openList([it], 0, "Pulse · " + (x.t || "JesusReels"), null);
+    it.lanes = lanesOf(it); openList([it], 0, "Pulse · " + (x.t || "JesusTV.app"), null);
   }
   (function () {
     var pb = $("#pulseBtn"); if (pb) pb.addEventListener("click", function () { if (curTab === "pulse") switchTab("reels"); else switchTab("pulse"); });

@@ -293,7 +293,7 @@
     var ch = el.querySelector(".tv-fb-ch");
     var t = el.querySelector(".tv-fb-t");
     if (img) img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(d.v) + "/hqdefault.jpg";
-    if (ch) ch.textContent = d.name ? (d.ch + " · " + d.name) : (d.ch || "JesusReels TV");
+    if (ch) ch.textContent = d.name ? (d.ch + " · " + d.name) : (d.ch || "JesusTV.app");
     if (t) t.textContent = d.t || "";
     el.hidden = false;
     void el.offsetWidth;

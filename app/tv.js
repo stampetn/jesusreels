@@ -307,7 +307,7 @@
     el.id = "jrTv";
     el.hidden = true;
     el.innerHTML =
-      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><img class="tv-brand-logo" src="icons/heart-play.png" alt="JesusReels TV"><b>JesusReels TV</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide" aria-label="Guide"><span aria-hidden="true">☰</span> Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
+      '<div class="tv-top"><button type="button" class="tv-back" data-tv="close" aria-label="Close TV">✕</button><button type="button" class="tv-lubtn" data-tv="lineup" aria-label="Edit channel lineup">✎ Lineup</button><div class="tv-brand"><img class="tv-brand-logo" src="icons/heart-play.png" alt="JesusTV.app"><b>JesusTV.app</b><span id="tvSub">CHRISTIAN TV</span></div><button type="button" class="tv-guidebtn" data-tv="guide" aria-label="Guide"><span aria-hidden="true">☰</span> Guide</button><span class="tv-onair" id="tvOnAir">TV</span></div>' +
       '<div class="tv-chs" id="tvChs"></div>' +
       '<div class="tv-set"><div class="tv-set-h"><span class="tv-chbadge" id="tvBadge">CH 2</span><span class="tv-chtitle" id="tvTitle">Christian Worship</span><span class="tv-dot" id="tvDot"></span></div>' +
       '<div class="tv-banner" id="tvBanner" hidden></div><div class="tv-screen"><div id="tvPlayer"></div><div class="tv-off" id="tvOff" hidden><div class="tv-off-pill">TV</div><div class="tv-off-h" id="tvOffH">Stay Tuned</div><p id="tvOffMsg"></p><button type="button" class="tv-off-btn" id="tvOffBtn" data-tv="tap-play" hidden>▶ Tap to play</button></div></div>' +
@@ -318,7 +318,7 @@
         '<button type="button" class="tv-big" data-tv="next" aria-label="Next channel">Ch ▶</button>' +
       '</div>' +
       '<div class="tv-lineup" id="tvLineup" role="dialog" aria-modal="true" aria-label="Edit Lineup" hidden></div>' +
-      '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusReels</b><span>TV</span></div></div>' +
+      '<div class="tv-sting" id="tvSting" hidden aria-hidden="true"><div class="tv-sting-in"><b>JesusTV.app</b><span>TV</span></div></div>' +
       '<div class="tv-guide" id="tvGuide" hidden>' +
         '<div class="tv-gpv"><div class="tv-gpv-pip" id="tvPipSlot" aria-hidden="true"></div>' +
           '<div class="tv-gpv-info" id="tvGpvInfo" data-tv="pip" role="button" tabindex="0" aria-label="Watch this channel full screen" style="cursor:pointer"></div>' +
@@ -1144,7 +1144,7 @@
     else {
       r.push({ ch: c.n, name: c.name, start: p.start, t: p.item.t || c.name, v: p.item.v });
       var pushOk = false; try { pushOk = ("Notification" in window) && Notification.permission === "granted"; } catch (e) {}
-      tvToast("🔔 Reminder set for " + fmtTime(p.start - 120) + (pushOk ? "" : " · we'll show it here while JesusReels is open"));
+      tvToast("🔔 Reminder set for " + fmtTime(p.start - 120) + (pushOk ? "" : " · we'll show it here while JesusTV.app is open"));
     }
     saveReminders(r.slice(-50));
     renderGuide();
@@ -1160,7 +1160,7 @@
         tvToast("🔔 Starting soon: " + x.t + " · " + chLabel(x.ch) + " " + x.name + " at " + fmtTime(x.start));
         try {
           if (("Notification" in window) && Notification.permission === "granted" && navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-            navigator.serviceWorker.getRegistration().then(function (reg) { if (reg && reg.showNotification) reg.showNotification("JesusReels TV reminder", { body: x.t + " starts at " + fmtTime(x.start) + " on " + chLabel(x.ch) + " " + x.name, tag: "jrtv-" + x.ch + "-" + Math.round(x.start), data: { url: "/app/?tv=1" } }); }).catch(function () {});
+            navigator.serviceWorker.getRegistration().then(function (reg) { if (reg && reg.showNotification) reg.showNotification("JesusTV.app reminder", { body: x.t + " starts at " + fmtTime(x.start) + " on " + chLabel(x.ch) + " " + x.name, tag: "jrtv-" + x.ch + "-" + Math.round(x.start), data: { url: "/app/?tv=1" } }); }).catch(function () {});
           }
         } catch (e) {}
       }

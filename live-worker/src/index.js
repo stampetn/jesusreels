@@ -245,15 +245,15 @@ export default {
       const v = r.j && r.j.ok ? r.j.video : null;
       const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const origin = url.origin;
-      const title = v ? (v.title || "JesusReels") : "JesusReels";
+      const title = v ? (v.title || "JesusTV.app") : "JesusTV.app";
       let verse = "";
       if (v && v.reaction && v.reaction.ref) verse = v.reaction.ref + (v.reaction.quote && v.reaction.quote.en ? ' "' + v.reaction.quote.en + '"' : "");
       const img = v && v.thumb ? v.thumb : origin + "/app/icons/icon-512.png";
       const play = v && v.provider === "youtube" ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.vidId) + "?playsinline=1&rel=0" : "";
       const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-        '<title>' + esc(title) + ' · JesusReels</title>' +
-        '<meta property="og:site_name" content="JesusReels"><meta property="og:type" content="video.other"><meta property="og:title" content="' + esc(title) + '">' +
-        '<meta property="og:description" content="' + esc(verse || "Watch faith-filled videos on JesusReels.") + '"><meta property="og:image" content="' + esc(img) + '">' +
+        '<title>' + esc(title) + ' · JesusTV.app</title>' +
+        '<meta property="og:site_name" content="JesusTV.app"><meta property="og:type" content="video.other"><meta property="og:title" content="' + esc(title) + '">' +
+        '<meta property="og:description" content="' + esc(verse || "Watch faith-filled videos on JesusTV.app.") + '"><meta property="og:image" content="' + esc(img) + '">' +
         '<meta property="og:url" content="' + esc(origin + "/v/" + id) + '"><meta name="twitter:card" content="summary_large_image">' +
         '<link rel="icon" href="/app/icons/icon-192.png">' +
         '<style>body{margin:0;background:#0d1f45;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}' +
@@ -263,10 +263,10 @@ export default {
         '.info{padding:14px 16px}.info h1{font-size:18px;margin:0 0 8px;line-height:1.3}.verse{color:#f1c86b;font-weight:600;font-size:15px;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,.5)}' +
         '.btn{display:block;text-align:center;margin:14px 16px 18px;padding:14px;border-radius:999px;background:linear-gradient(135deg,#f3cf7a,#d9a441);color:#0d1f45;font-weight:800;text-decoration:none;font-size:17px}' +
         '.sub{color:rgba(255,255,255,.7);font-size:13px;margin:0 0 24px;text-align:center}</style></head><body>' +
-        '<div class="brand"><img src="/app/icons/icon-192.png" alt=""><span>JesusReels</span></div>' +
+        '<div class="brand"><img src="/app/icons/icon-192.png" alt=""><span>JesusTV.app</span></div>' +
         '<div class="card"><div class="media" style="background-image:url(\'' + esc(img) + '\')">' + (play ? '<iframe src="' + esc(play) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' : "") + '</div>' +
         '<div class="info"><h1>' + esc(v ? title : "This video is no longer available") + '</h1>' + (verse ? '<div class="verse">📖 ' + esc(verse) + '</div>' : "") + '</div>' +
-        '<a class="btn" href="/get">Get JesusReels</a></div>' +
+        '<a class="btn" href="/get">Get JesusTV.app</a></div>' +
         '<p class="sub">Watch with a purpose. Christian videos, the Bible and daily encouragement.</p>' +
         (v ? '<p class="sub"><a style="color:#f1c86b" href="/app/index.html?v=' + encodeURIComponent(id) + '">Watch in your browser</a></p>' : "") +
         '</body></html>';
@@ -1120,7 +1120,7 @@ export default {
         const escD = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         const isTv = url.searchParams.get("tv") === "1" || url.searchParams.get("tab") === "live";
         const chN = url.searchParams.get("ch");
-        let dTitle = isTv ? "JesusReels TV · Free Christian TV" : "JesusReels · Free Christian videos, worship and Bible stories";
+        let dTitle = isTv ? "JesusTV.app · Free Christian TV" : "JesusTV.app · Free Christian videos, worship and Bible stories";
         let dDesc = isTv ? "Watch free Christian TV channels: worship, sermons, Bible stories, movies, kids and Homeschool." : "Free short Christian videos, church series, worship music and Bible stories for the whole family.";
         let dUrl = "https://jesusreels.com/app/";
         if (isTv) {
@@ -1131,12 +1131,12 @@ export default {
               const tj = await env.ASSETS.fetch(new Request("https://jr-internal.assets/app/tv-channels.json"));
               const td = tj.ok ? await tj.json() : null;
               const ch = td && (td.channels || []).find((c) => String(c.n) === String(chN));
-              if (ch) { dTitle = "CH " + ch.n + " · " + ch.name + " · JesusReels TV"; dDesc = "Watch " + ch.name + " on JesusReels TV — free Christian TV."; }
+              if (ch) { dTitle = "CH " + ch.n + " · " + ch.name + " · JesusTV.app"; dDesc = "Watch " + ch.name + " on JesusTV.app — free Christian TV."; }
             } catch {}
           }
         }
         const dImg = "https://jesusreels.com/app/icons/icon-512.png";
-        const dTags = '<meta property="og:site_name" content="JesusReels"><meta property="og:type" content="website">' +
+        const dTags = '<meta property="og:site_name" content="JesusTV.app"><meta property="og:type" content="website">' +
           '<meta property="og:title" content="' + escD(dTitle) + '"><meta property="og:description" content="' + escD(dDesc) + '">' +
           '<meta property="og:image" content="' + dImg + '"><meta property="og:url" content="' + escD(dUrl) + '">' +
           '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + escD(dTitle) + '">' +
@@ -1151,15 +1151,15 @@ export default {
         const vm = rawV.match(/^(?:(?:replay|live|yt|ms|vid|clip):)?([A-Za-z0-9_-]{11})$/i) || rawV.match(/:([A-Za-z0-9_-]{11})$/);
         const vid = vm ? vm[1] : null;
         if (vid) {
-          let ogTitle = "Watch on JesusReels";
-          let ogDesc = "Free, ad-free Christian videos, worship & Sunday services on JesusReels.";
+          let ogTitle = "Watch on JesusTV.app";
+          let ogDesc = "Free, ad-free Christian videos, worship & Sunday services on JesusTV.app.";
           try {
             const wr = await call(watchStub(env), "/video", { id: vid });
             const v = wr && wr.j && wr.j.ok ? wr.j.video : null;
             if (v && v.title) {
               ogTitle = v.author ? v.title + " · " + v.author : v.title;
               if (v.reaction && v.reaction.ref) ogDesc = v.reaction.ref + (v.reaction.quote && v.reaction.quote.en ? ' "' + v.reaction.quote.en + '"' : "");
-              else if (v.author) ogDesc = "Watch " + v.author + " on JesusReels — free, ad-free Christian videos.";
+              else if (v.author) ogDesc = "Watch " + v.author + " on JesusTV.app — free, ad-free Christian videos.";
             } else {
               const ac = new AbortController();
               const tm = setTimeout(() => ac.abort(), 1800);
@@ -1169,7 +1169,7 @@ export default {
                   const oj = await oe.json();
                   if (oj && oj.title) {
                     ogTitle = oj.author_name ? oj.title + " · " + oj.author_name : oj.title;
-                    ogDesc = oj.author_name ? "Watch " + oj.author_name + " on JesusReels — free, ad-free Christian videos." : ogDesc;
+                    ogDesc = oj.author_name ? "Watch " + oj.author_name + " on JesusTV.app — free, ad-free Christian videos." : ogDesc;
                   }
                 }
               } finally { clearTimeout(tm); }
@@ -1179,7 +1179,7 @@ export default {
           const ogImg = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
           const ogUrl = "https://jesusreels.com/app/?v=" + encodeURIComponent(vid);   /* Build 1231e: never leak the internal asset host */
           const ogTags =
-            '<meta property="og:site_name" content="JesusReels">' +
+            '<meta property="og:site_name" content="JesusTV.app">' +
             '<meta property="og:type" content="video.other">' +
             '<meta property="og:title" content="' + escOg(ogTitle) + '">' +
             '<meta property="og:description" content="' + escOg(ogDesc) + '">' +

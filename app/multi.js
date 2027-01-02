@@ -120,7 +120,7 @@
   /* Series: one featured local series "Beyond YouTube: Vimeo, Dailymotion & Rumble" */
   M.SERIES_ID = "multi-providers";
   M.series = function(){
-    return { id:M.SERIES_ID, title:"Beyond YouTube: Vimeo, Dailymotion & Rumble", channel:"JesusReels picks", row:"testimonies", ages:"13", vertical:false,
+    return { id:M.SERIES_ID, title:"Beyond YouTube: Vimeo, Dailymotion & Rumble", channel:"JesusTV.app picks", row:"testimonies", ages:"13", vertical:false,
       poster:M.STARTER[0].thumb, desc:"Christian teaching and testimonies from Vimeo (BibleProject), Dailymotion and Rumble, played with each platform's official embed.",
       episodes:M.STARTER.map(function(v){ return { v:v.vidId, t:v.title, d:v.d||0, provider:v.provider, thumb:v.thumb, channel:v.author }; }) };
   };

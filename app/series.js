@@ -479,8 +479,8 @@ Series.dailyCard = function(){
   tx.appendChild(el("div","sr-dev-t",Series.cleanTitle(p.e.t,p.s,p.i)));
   var m=el("div","sr-dev-m"); m.appendChild(el("span","sr-dev-ch",p.s.channel||"")); var vr=Series.verseOf(p.e); if(vr){ var vw0=el("span","sr-vwrap"); vw0.appendChild(Series.versePill(vr,true)); m.appendChild(vw0); } tx.appendChild(m);
   var bt=el("div","sr-dev-btns"); var pb=el("button","sr-btn gold sm","▶ Play"); pb.addEventListener("click",function(){ Series.play(p.s.id,p.i,"series"); });
-  var sb=el("button","sr-btn ghost sm","↗ Share"); sb.addEventListener("click",function(){ var link=Series.devLink(p); var text="Today's 60-second devotional on JesusReels: "+Series.cleanTitle(p.e.t,p.s,p.i)+(vr?" ("+vr+")":"");
-    if(typeof shareText==="function") shareText("JesusReels devotional",text,link); else if(navigator.share) navigator.share({text:text,url:link}).catch(function(){}); });
+  var sb=el("button","sr-btn ghost sm","↗ Share"); sb.addEventListener("click",function(){ var link=Series.devLink(p); var text="Today's 60-second devotional on JesusTV.app: "+Series.cleanTitle(p.e.t,p.s,p.i)+(vr?" ("+vr+")":"");
+    if(typeof shareText==="function") shareText("JesusTV.app devotional",text,link); else if(navigator.share) navigator.share({text:text,url:link}).catch(function(){}); });
   bt.appendChild(pb); bt.appendChild(sb); tx.appendChild(bt); c.appendChild(tx); return c;
 };
 /* Dec 17g: ?series=<id>&part=<n> opens THAT church video part, front and centre, with zero Reels audio behind it.

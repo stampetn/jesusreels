@@ -195,15 +195,15 @@
     return { ref: fb[0], text: fb[1] };
   }
   function messageFor(id) {
-    if (id === "church") return { text: "Pastors & youth leaders 👋 JesusReels is a 100% free, zero-ads Christian video app for your church and youth group: Live Sunday Church services, Bible Stories & Series, worship music, and a locked Kid Mode for children. Safe to share with your congregation:", url: GET_URL };
-    if (id === "parents") return { text: "Christian parents 👨‍👩‍👧 JesusReels has a locked Kid Mode with kid-safe Bible stories, songs and cartoons only — 100% free, zero ads, no random videos. Great for family time and homeschool:", url: APP_URL };
-    if (id === "verse") { var v = todayVerse(); return { text: "Today's verse 📖 “" + v.text + "” — " + v.ref + " (WEB)\nWatch faith-filled Reels, Bible Stories & worship on JesusReels — free & ad-free:", url: APP_URL }; }
-    if (id === "qr") return { text: "Scan to get JesusReels ✝ Free, ad-free Christian Reels, Bible Stories, worship music & Live Sunday Church:", url: GET_URL };
-    return { text: "Hey! I've been enjoying JesusReels ✝ — short Christian videos, Bible stories, worship music and live church, 100% free and ad-free. Come watch with me:", url: APP_URL };
+    if (id === "church") return { text: "Pastors & youth leaders 👋 JesusTV.app is a 100% free, zero-ads Christian video app for your church and youth group: Live Sunday Church services, Bible Stories & Series, worship music, and a locked Kid Mode for children. Safe to share with your congregation:", url: GET_URL };
+    if (id === "parents") return { text: "Christian parents 👨‍👩‍👧 JesusTV.app has a locked Kid Mode with kid-safe Bible stories, songs and cartoons only — 100% free, zero ads, no random videos. Great for family time and homeschool:", url: APP_URL };
+    if (id === "verse") { var v = todayVerse(); return { text: "Today's verse 📖 “" + v.text + "” — " + v.ref + " (WEB)\nWatch faith-filled Reels, Bible Stories & worship on JesusTV.app — free & ad-free:", url: APP_URL }; }
+    if (id === "qr") return { text: "Scan to get JesusTV.app ✝ Free, ad-free Christian Reels, Bible Stories, worship music & Live Sunday Church:", url: GET_URL };
+    return { text: "Hey! I've been enjoying JesusTV.app ✝ — short Christian videos, Bible stories, worship music and live church, 100% free and ad-free. Come watch with me:", url: APP_URL };
   }
   function fullText(id) { var m = messageFor(id); return m.text + "\n" + m.url; }
   function hubHTML(sel) {
-    var h = '<div class="gr-hub"><div class="gr-hub-head"><h3>📣 Share JesusReels</h3><button type="button" class="gr-x" data-gr="close" aria-label="Close">✕</button></div>' +
+    var h = '<div class="gr-hub"><div class="gr-hub-head"><h3>📣 Share JesusTV.app</h3><button type="button" class="gr-x" data-gr="close" aria-label="Close">✕</button></div>' +
       '<p class="gr-lead">Spread the Word — pick the message that fits who you\'re sharing with.</p>' +
       '<div class="gr-opts" role="tablist" aria-label="Share options">' + OPTS.map(function (o) {
         return '<button type="button" class="gr-opt' + (o.id === sel ? " on" : "") + '" role="tab" aria-selected="' + (o.id === sel ? "true" : "false") + '" data-gr-opt="' + o.id + '"><i>' + o.ico + '</i><span><b>' + esc(o.label) + '</b><small>' + esc(o.sub) + '</small></span></button>';
@@ -213,7 +213,7 @@
   function detailHTML(sel) {
     var m = messageFor(sel);
     var body = sel === "qr"
-      ? '<div class="gr-qr" id="grQR">' + window.JRQR.svg(GET_URL, 150) + '</div><div class="gr-qr-url">' + esc(GET_URL) + '</div><p class="gr-qr-tip">Point a phone camera at the code to open JesusReels.</p>'
+      ? '<div class="gr-qr" id="grQR">' + window.JRQR.svg(GET_URL, 150) + '</div><div class="gr-qr-url">' + esc(GET_URL) + '</div><p class="gr-qr-tip">Point a phone camera at the code to open JesusTV.app.</p>'
       : '<div class="gr-msg" id="grMsg">' + esc(m.text).replace(/\n/g, "<br>") + '<br><a class="gr-link" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.url) + '</a></div>';
     var nat = !!navigator.share;
     return body + '<div class="gr-acts">' +
@@ -250,8 +250,8 @@
   function doShare(kind, sel) {
     var m = messageFor(sel), txt = fullText(sel), u;
     if (/youtu/i.test(txt)) return;   /* never share a YouTube URL */
-    if (kind === "native") { navigator.share({ title: "JesusReels", text: m.text, url: m.url }).catch(function () {}); return; }
-    if (kind === "copy") return copyText(txt, sel === "qr" ? "Message + JesusReels link copied ✝" : "Message + JesusReels link copied ✝");
+    if (kind === "native") { navigator.share({ title: "JesusTV.app", text: m.text, url: m.url }).catch(function () {}); return; }
+    if (kind === "copy") return copyText(txt, sel === "qr" ? "Message + JesusTV.app link copied ✝" : "Message + JesusTV.app link copied ✝");
     if (kind === "whatsapp") u = "https://wa.me/?text=" + encodeURIComponent(txt);
     else if (kind === "sms") u = (IS_IOS ? "sms:&body=" : "sms:?body=") + encodeURIComponent(txt);
     else if (kind === "x") u = "https://x.com/intent/post?text=" + encodeURIComponent(m.text) + "&url=" + encodeURIComponent(m.url);
@@ -271,15 +271,15 @@
     var s = st(), idx = s ? s.active : null, vurl = "", vtxt = "";
     try { vurl = JRM.shareUrl(idx) || APP_URL; vtxt = JRM.shareText(idx) || ""; } catch (er) { vurl = APP_URL; }
     if (!/^https:\/\/jesusreels\.com\//.test(vurl)) vurl = APP_URL;
-    if (/youtu/i.test(vtxt)) vtxt = "Watch on JesusReels ✝\n" + vurl;
-    pendingVideoShare = { url: vurl, text: vtxt || ("Watch on JesusReels ✝\n" + vurl) };
+    if (/youtu/i.test(vtxt)) vtxt = "Watch on JesusTV.app ✝\n" + vurl;
+    pendingVideoShare = { url: vurl, text: vtxt || ("Watch on JesusTV.app ✝\n" + vurl) };
     var modal = $("#modal"), card = $("#modalCard");
     modal.classList.add("gr-modal");
     card.innerHTML = '<div class="gr-hub gr-sheet"><div class="gr-hub-head"><h3>↗ Share</h3><button type="button" class="gr-x" data-gs="close" aria-label="Close">✕</button></div>' +
       '<button type="button" class="gr-sheet-row" data-gs="video"><i>↗</i><span><b>Share this video</b><small>' + esc(vurl) + '</small></span></button>' +
-      '<button type="button" class="gr-sheet-row" data-gs="copy"><i>⧉</i><span><b>Copy video link</b><small>JesusReels link + verse</small></span></button>' +
+      '<button type="button" class="gr-sheet-row" data-gs="copy"><i>⧉</i><span><b>Copy video link</b><small>JesusTV.app link + verse</small></span></button>' +
       '<button type="button" class="gr-sheet-row" data-gs="party"><i>🎉</i><span><b>Watch Together</b><small>Start a private room &amp; invite friends</small></span></button>' +
-      '<button type="button" class="gr-sheet-row gr-sheet-gold" data-gs="hub"><i>📣</i><span><b>Share JesusReels · Spread the Word</b><small>Invite a friend, your church, or parents · QR code</small></span></button></div>';
+      '<button type="button" class="gr-sheet-row gr-sheet-gold" data-gs="hub"><i>📣</i><span><b>Share JesusTV.app · Spread the Word</b><small>Invite a friend, your church, or parents · QR code</small></span></button></div>';
     modal.classList.remove("hidden");
     card.onclick = function (ev) {
       var a = ev.target.closest("[data-gs]"); if (!a) return;
@@ -287,11 +287,11 @@
       if (k === "close") return closeHub();
       if (k === "hub") return openHub("friend");
       if (k === "party") { closeHub(); try { if (JRM.startWatchParty) JRM.startWatchParty(idx); } catch (er) {} return; }
-      if (k === "copy") { copyText(p.text, "Verse + JesusReels link copied ✝"); return closeHub(); }
+      if (k === "copy") { copyText(p.text, "Verse + JesusTV.app link copied ✝"); return closeHub(); }
       if (k === "video") {
         closeHub();
-        if (navigator.share) navigator.share({ title: "JesusReels", text: p.text, url: p.url }).catch(function () {});
-        else copyText(p.text, "Verse + JesusReels link copied ✝");
+        if (navigator.share) navigator.share({ title: "JesusTV.app", text: p.text, url: p.url }).catch(function () {});
+        else copyText(p.text, "Verse + JesusTV.app link copied ✝");
       }
     };
   }, true);
@@ -304,7 +304,7 @@
     if (card) return;
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "gr-pcard"; btn.setAttribute("data-gr-open", "hub");
-    btn.innerHTML = '<i>📣</i><span><b>Share JesusReels · Invite Friends &amp; Church</b><small>Spread the Word · 5 easy ways · QR code</small></span><em>›</em>';
+    btn.innerHTML = '<i>📣</i><span><b>Share JesusTV.app · Invite Friends &amp; Church</b><small>Spread the Word · 5 easy ways · QR code</small></span><em>›</em>';
     var anchor = pv.querySelector(".pcard");
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
   }
@@ -332,10 +332,10 @@
   function hideBanner() { var b = $("#grBanner"); if (b) b.remove(); document.body.classList.remove("gr-banner-on"); var s = $("#grA2HS"); if (s) s.remove(); }
   function showA2HS() {
     var old = $("#grA2HS"); if (old) old.remove();
-    var s = document.createElement("div"); s.id = "grA2HS"; s.className = "gr-a2hs"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Add JesusReels to your Home Screen");
+    var s = document.createElement("div"); s.id = "grA2HS"; s.className = "gr-a2hs"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Add JesusTV.app to your Home Screen");
     var steps = IS_IOS
-      ? '<li>Tap the <b>Share</b> button (square with an arrow) in Safari\'s toolbar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — JesusReels appears like an app. ✝</li>'
-      : '<li>Open your browser\'s menu <b>⋮</b> (top right).</li><li>Click <b>Install JesusReels</b> or <b>Save and share → Create shortcut</b>.</li><li>JesusReels opens like an app. ✝</li>';
+      ? '<li>Tap the <b>Share</b> button (square with an arrow) in Safari\'s toolbar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — JesusTV.app appears like an app. ✝</li>'
+      : '<li>Open your browser\'s menu <b>⋮</b> (top right).</li><li>Click <b>Install JesusTV.app</b> or <b>Save and share → Create shortcut</b>.</li><li>JesusTV.app opens like an app. ✝</li>';
     s.innerHTML = '<div class="gr-a2hs-card"><div class="gr-hub-head"><h3>📲 Add to Home Screen</h3><button type="button" class="gr-x" data-gr-b="a2hs-close" aria-label="Close">✕</button></div><ol>' + steps + '</ol><button type="button" class="gr-b-keep gr-a2hs-ok" data-gr-b="a2hs-close">Got it</button></div>';
     document.body.appendChild(s);
   }
@@ -370,8 +370,8 @@
     lsSet("jrg_happy_until", Date.now() + 14 * DAY);
     var c = document.createElement("div"); c.id = "grHappy"; c.className = "gr-happy"; c.setAttribute("role", "status");
     var canReview = !!(window.JRPlayReview && typeof JRPlayReview.requestReview === "function");
-    c.innerHTML = '<div class="gr-happy-txt">⭐ Rate JesusReels on Google Play, or share it with a friend 🙏</div><div class="gr-happy-acts">' +
-      '<button type="button" data-gr-h="rate">⭐ Rate JesusReels</button>' +
+    c.innerHTML = '<div class="gr-happy-txt">⭐ Rate JesusTV.app on Google Play, or share it with a friend 🙏</div><div class="gr-happy-acts">' +
+      '<button type="button" data-gr-h="rate">⭐ Rate JesusTV.app</button>' +
       '<button type="button" data-gr-h="share">📣 Share with a Friend</button>' +
       '<button type="button" class="gr-h-later" data-gr-h="later">Not Now</button></div>';
     c.dataset.review = canReview ? "1" : "";
@@ -483,7 +483,7 @@
       if (card) { var a = document.createElement("a"); a.href = GET_URL; a.target = "_blank"; a.rel = "noopener"; a.className = "gr-b-keep gr-a2hs-ok"; a.style.display = "inline-block"; a.style.marginLeft = "6px"; a.textContent = "\u2b07 Get Android App"; card.appendChild(a); }
       return;
     }
-    if (IS_IOS) { hsSteps("Open JesusReels from the new Home Screen icon."); return; }
+    if (IS_IOS) { hsSteps("Open JesusTV.app from the new Home Screen icon."); return; }
     hsSteps("");
   });
   /* iPhone: when opened from the Home Screen icon, offer the one notification ask (only if push is configured) */
@@ -579,9 +579,9 @@
       if (dmOtherCard()) { dmTried = false; return; }
       var s2 = st(); if (!s2 || s2.tab !== "reels" || s2.series) { dmTried = false; return; }
       var v = todayVerse();
-      var c = document.createElement("div"); c.id = "jrDaily"; c.className = "jr-daily"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Today on JesusReels");
+      var c = document.createElement("div"); c.id = "jrDaily"; c.className = "jr-daily"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Today on JesusTV.app");
       c.innerHTML = '<span class="jr-daily-handle" aria-hidden="true"></span>' +
-        '<div class="jr-daily-h"><b>\u2600\uFE0F Today on JesusReels</b><button type="button" class="jr-daily-x" data-dm="close" aria-label="Close">\u2715</button></div>' +
+        '<div class="jr-daily-h"><b>\u2600\uFE0F Today on JesusTV.app</b><button type="button" class="jr-daily-x" data-dm="close" aria-label="Close">\u2715</button></div>' +
         '<div class="jr-daily-v">\u201C' + escH(v.text) + '\u201D <span>' + escH(v.ref) + '</span></div>' +
         (pick ? '<button type="button" class="jr-daily-pick" data-dm="pick"><span class="jr-daily-pick-t">\u25B6 Today\u2019s pick: ' + escH(pick.t) + '</span>' + (pick.a && String(pick.t).toLowerCase().indexOf(String(pick.a).toLowerCase()) < 0 ? ' <small>\u00B7 ' + escH(pick.a) + '</small>' : '') + '</button>' : '');
       c.insertAdjacentHTML("beforeend", '<span class="jr-daily-bar" aria-hidden="true"><i></i></span>');

@@ -1,6 +1,6 @@
 {
- "name": "JesusReels",
- "short_name": "JesusReels",
+ "name": "JesusTV.app",
+ "short_name": "JesusTV",
  "description": "Buddy Watch: watch with a purpose. Christian videos, the Bible and daily lessons.",
  "start_url": "./index.html",
  "scope": "./",

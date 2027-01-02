@@ -26,11 +26,11 @@ var R = {
   offlinePost:"You're offline, so this wasn't posted. Buddy is still here for you:",
   bell:"Activity",noNotifs:"No activity yet. 🤍",n_prayed:"🙏 Someone prayed for your request",n_reply:"💬 {a} replied to your post",n_mention:"@ {a} mentioned you",n_partner_req:"🤝 {a} wants to be your prayer partner",n_partner_ok:"🤝 {a} is now your prayer partner",n_video_ok:"📣 Your video was approved: {c}",n_pcard:"{a} sent you: {c}",accept:"Accept",decline:"Decline",
   prayedFor:"Prayed for {n} people",streakT:"🔥 {n}-day prayer streak",favT:"Favorite verse",pickFav:"📖 Pick my favorite verse",partnerReq:"🤝 Ask to be prayer partners",partnerSent:"🤝 Request sent",partnerAccept:"🤝 Accept prayer partner",partnerRemove:"Unpartner",prayFor:"Pray for {a} today 🙏",sendCard:"Send {a} a card",since:"Here since {d}",
-  b_enc:"💛 Encourager",b_plus:"✨ JesusReels+ supporter",b_heart:"💝 Love gift",b_st:"🔥 {n}",
+  b_enc:"💛 Encourager",b_plus:"✨ JesusTV.app+ supporter",b_heart:"💝 Love gift",b_st:"🔥 {n}",
   c_pray:"🙏 Praying for you",c_verse:"📖 A verse for you",c_amen:"Amen 🙏",c_heart:"❤️ Sending love",
   ourFather:"🙏 Our Father (Matthew 6)",greeting:"🌹 Mary's greeting (Luke 1)",stickers:"😊 Stickers",nick:"✏️ Change nickname",rulesM:"📜 Community rules",shopM:"🛍️ Buddy Shop",invite:"💌 Invite friends",
   hiTitle:"Let's breathe with Jesus first",hiBreath:"Breathe in… and out… He is near.",hiPray:"Jesus, hold my heart right now. Give me Your peace. Amen.",hiPost:"Post my request",
-  inviteText:"Join me in the JesusReels Healing Room 🤍 Bible-based encouragement and prayer. Free, no ads: {url}",shareFoot:"JesusReels · Healing together in His love",
+  inviteText:"Join me in the JesusTV.app Healing Room 🤍 Bible-based encouragement and prayer. Free, no ads: {url}",shareFoot:"JesusTV.app · Healing together in His love",
   trustLive:"Live room — be kind. Messages are public in the room.",trustLocal:"Your chats stay on your phone",banned:"This device can't join the room.",
   sticker_pray:"Praying for you",sticker_dove:"Peace be with you",sticker_heart:"God is love",sticker_cross:"In the name of the Father, and of the Son, and of the Holy Spirit",sticker_sunrise:"New mercies every morning",sticker_anchor:"Hope anchors the soul",sticker_light:"Jesus, Light of the world",sticker_shepherd:"The Lord is my shepherd",sticker_rainbow:"God keeps His promises",sticker_candle:"A candle of prayer",sticker_loved:"Loved by God",sticker_peace:"Peace be with you",sticker_forgiven:"Forgiven",sticker_together:"Praying together",sticker_risen:"He is risen!",sticker_amen:"Amen!"},
  tl:{room:"Silid ng Paghilom",tag:"Sama-samang paghilom sa pag-ibig Niya",here:"{n} nandito ngayon",offline:"Offline – kumokonekta muli",soon:"Malapit na ang live room",connecting:"Kumokonekta…",rules:"Patakaran",
@@ -54,11 +54,11 @@ var R = {
   offlinePost:"Offline ka kaya hindi ito na-post. Nandito pa rin si Buddy para sa iyo:",
   bell:"Aktibidad",noNotifs:"Wala pang aktibidad. 🤍",n_prayed:"🙏 May nagdasal para sa hiling mo",n_reply:"💬 Sumagot si {a} sa post mo",n_mention:"@ Binanggit ka ni {a}",n_partner_req:"🤝 Gustong maging prayer partner mo si {a}",n_partner_ok:"🤝 Prayer partner mo na si {a}",n_video_ok:"📣 Na-approve ang video mo: {c}",n_pcard:"Nagpadala si {a}: {c}",accept:"Tanggapin",decline:"Tanggihan",
   prayedFor:"Nagdasal para sa {n} tao",streakT:"🔥 {n} araw na sunod-sunod na dasal",favT:"Paboritong verse",pickFav:"📖 Pumili ng paboritong verse",partnerReq:"🤝 Maging prayer partners",partnerSent:"🤝 Naipadala ang hiling",partnerAccept:"🤝 Tanggapin bilang prayer partner",partnerRemove:"Alisin bilang partner",prayFor:"Ipagdasal si {a} ngayon 🙏",sendCard:"Padalhan si {a} ng card",since:"Nandito mula {d}",
-  b_enc:"💛 Encourager",b_plus:"✨ JesusReels+ supporter",b_heart:"💝 Love gift",b_st:"🔥 {n}",
+  b_enc:"💛 Encourager",b_plus:"✨ JesusTV.app+ supporter",b_heart:"💝 Love gift",b_st:"🔥 {n}",
   c_pray:"🙏 Ipinagdadasal kita",c_verse:"📖 Isang verse para sa iyo",c_amen:"Amen 🙏",c_heart:"❤️ Nagpapadala ng pagmamahal",
   ourFather:"🙏 Ama Namin (Mateo 6)",greeting:"🌹 Pagbati kay Maria (Lucas 1)",stickers:"😊 Stickers",nick:"✏️ Palitan ang palayaw",rulesM:"📜 Mga patakaran",shopM:"🛍️ Buddy Shop",invite:"💌 Mag-imbita",
   hiTitle:"Huminga muna tayo kasama si Jesus",hiBreath:"Huminga nang malalim… at ilabas… Malapit Siya.",hiPray:"Jesus, hawakan Mo ang puso ko ngayon. Bigyan Mo ako ng Iyong kapayapaan. Amen.",hiPost:"I-post ang hiling ko",
-  inviteText:"Samahan mo ako sa Silid ng Paghilom ng JesusReels 🤍 Pampalakas-loob at dasal mula sa Bibliya. Libre, walang ads: {url}",shareFoot:"JesusReels · Sama-samang paghilom sa pag-ibig Niya",
+  inviteText:"Samahan mo ako sa Silid ng Paghilom ng JesusTV.app 🤍 Pampalakas-loob at dasal mula sa Bibliya. Libre, walang ads: {url}",shareFoot:"JesusTV.app · Sama-samang paghilom sa pag-ibig Niya",
   trustLive:"Live room — maging mabait. Pampubliko ang mga mensahe sa room.",trustLocal:"Nasa phone mo lang ang chats mo",banned:"Hindi makakasali ang device na ito sa room.",
   sticker_pray:"Ipinagdadasal kita",sticker_dove:"Sumainyo ang kapayapaan",sticker_heart:"Ang Diyos ay pag-ibig",sticker_cross:"Sa ngalan ng Ama, at ng Anak, at ng Espiritu Santo",sticker_sunrise:"Bagong awa tuwing umaga",sticker_anchor:"Ang pag-asa ay angkla ng kaluluwa",sticker_light:"Jesus, Ilaw ng sanlibutan",sticker_shepherd:"Si Yahweh ang aking pastol",sticker_rainbow:"Tapat ang Diyos sa pangako",sticker_candle:"Kandila ng panalangin",sticker_loved:"Mahal ka ng Diyos",sticker_peace:"Sumainyo ang kapayapaan",sticker_forgiven:"Pinatawad",sticker_together:"Sabay tayong magdasal",sticker_risen:"Siya'y muling nabuhay!",sticker_amen:"Amen!"}
 };
@@ -463,7 +463,7 @@ function shareCard(m){
   c.fillStyle="rgba(0,0,0,.28)"; roundRect(c,70,300,W-140,760,48); c.fill();
   var text=m.kind==="verse"?"📖 "+vtext(m.vid,lang):(m.kind==="bot"&&m.key?Room.botText(m):(m.text||(m.sid?STICKER_EMOJI[m.sid]+" "+r("sticker_"+m.sid):"")));
   c.fillStyle="#fff"; c.font="600 46px system-ui,Roboto,sans-serif"; wrapText(c,text,120,390,W-240,62,11);
-  c.font="800 44px system-ui,Roboto,sans-serif"; c.textAlign="center"; c.fillText("JESUSREELS",W/2,1180); c.font="500 32px system-ui,Roboto,sans-serif"; c.fillText(r("shareFoot"),W/2,1235);
+  c.font="800 44px system-ui,Roboto,sans-serif"; c.textAlign="center"; c.fillText("JESUSTV.APP",W/2,1180); c.font="500 32px system-ui,Roboto,sans-serif"; c.fillText(r("shareFoot"),W/2,1235);
   var img=new Image(); img.onload=function(){ c.fillStyle="#fff"; c.beginPath(); c.arc(W/2,170,110,0,6.283); c.fill(); c.drawImage(img,W/2-90,100,180,146); finish(); }; img.onerror=finish;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="188 44 548 446"><defs>'+document.querySelector("svg defs").innerHTML+'</defs><g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">'+MASCOT_PATHS+'</g></svg>');
   function finish(){ var data=cv.toDataURL("image/png"); var cap=text.slice(0,200)+"\n\n"+fmt(r("inviteText"),{url:SITE_URL});

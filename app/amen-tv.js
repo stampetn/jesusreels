@@ -171,15 +171,15 @@
     var ch = window.JRTV && JRTV.currentChan ? JRTV.currentChan() : null;
     if (ch && (ch.grp === "tl" || /^(60|64|65|66)$/.test(String(ch.n)))) {
       var chUrl = location.origin + "/app/?tv=1&ch=" + encodeURIComponent(String(ch.n));
-      var chNm = (ch.name || "🇵🇭 Filipino") + " · JesusReels TV";
+      var chNm = (ch.name || "🇵🇭 Filipino") + " · JesusTV.app";
       if (navigator.share) return navigator.share({ title: chNm, url: chUrl }).catch(function () {});
       if (navigator.clipboard) return navigator.clipboard.writeText(chUrl).then(function () { toast((ch.name || "Channel") + " link copied"); });
     }
     var v = curVid(); if (!v) return;
     if (window.JRActions && JRActions.share) return JRActions.share(v);
     var url = location.origin + "/app/?v=" + encodeURIComponent(v);
-    if (navigator.share) navigator.share({ title: "JesusReels", url: url }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("JesusReels link copied"); });
+    if (navigator.share) navigator.share({ title: "JesusTV.app", url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("JesusTV.app link copied"); });
   }
   function follow() {
     var a = meta().a; if (!a) return;

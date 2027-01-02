@@ -159,7 +159,7 @@ try { if (/[?&]amentest=1\b/.test(location.search)) location.replace("amen-previ
     el.id = "jrOpening";
     el.className = "jr-opening" + (reduce ? " reduce" : "");
     el.setAttribute("role", "presentation");
-    el.innerHTML = '<div class="jr-op-glow"></div><img class="jr-op-logo" src="icons/heart-play.png" alt=""><div class="jr-op-name">JesusReels</div>';
+    el.innerHTML = '<div class="jr-op-glow"></div><img class="jr-op-logo" src="icons/heart-play.png" alt=""><div class="jr-op-name">JesusTV.app</div>';
     document.body.appendChild(el);
     document.documentElement.style.background = "#0a1230";
     var done = false;
@@ -218,7 +218,7 @@ try { if (/[?&]amentest=1\b/.test(location.search)) location.replace("amen-previ
       box.id = "tvFallback";
       box.setAttribute("role", "alert");
       box.style.cssText = "position:absolute;inset:0;z-index:90;background:#0a1230;color:#ffe9a8;padding:24px 16px;overflow:auto;text-align:center";
-      box.innerHTML = '<h2 style="color:#ffd45a">JesusReels TV</h2><p>TV could not load.</p><p><a href="/app/?tv=1" style="display:inline-block;padding:12px 22px;border-radius:22px;background:#f5c542;color:#1a1408;font-weight:800;text-decoration:none">Retry</a></p><p><a href="/app/?tab=series" style="color:#ffe9a8">Open Series</a></p>';
+      box.innerHTML = '<h2 style="color:#ffd45a">JesusTV.app</h2><p>TV could not load.</p><p><a href="/app/?tv=1" style="display:inline-block;padding:12px 22px;border-radius:22px;background:#f5c542;color:#1a1408;font-weight:800;text-decoration:none">Retry</a></p><p><a href="/app/?tab=series" style="color:#ffe9a8">Open Series</a></p>';
       if (getComputedStyle(tv).position === "static") tv.style.position = "relative";
       tv.appendChild(box);
     } catch (e) {}

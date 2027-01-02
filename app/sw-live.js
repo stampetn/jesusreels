@@ -1,5 +1,5 @@
 /* sw-live.js - Build 1231j: versioned cache, immediate skipWaiting/claim, purge old caches, never hang or serve stale shell on jesusreels.com */
-var CACHE_VER = "jr-live-v0102j";
+var CACHE_VER = "jr-live-v0102k";
 var BUNDLE = "/__jr_live_bundle";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
@@ -62,7 +62,7 @@ self.addEventListener("fetch", function (e) {
 self.addEventListener("push", function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
   var url = typeof d.url === "string" && /^https:\/\/jesusreels\.com\//.test(d.url) ? d.url : "/app/";
-  e.waitUntil(self.registration.showNotification(d.title || "JesusReels", { body: d.body || "", icon: "/app/icons/icon-192.png", badge: "/app/icons/icon-192.png", tag: d.tag || "jr-gentle", data: { url: url } }));
+  e.waitUntil(self.registration.showNotification(d.title || "JesusTV.app", { body: d.body || "", icon: "/app/icons/icon-192.png", badge: "/app/icons/icon-192.png", tag: d.tag || "jr-gentle", data: { url: url } }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();

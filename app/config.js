@@ -1,6 +1,6 @@
 /* ===== ONE place for the app name and server URLs (rename the app here in a minute) ===== */
 var APP = {
-  NAME: "JesusReels",                                   /* brand name: change here + android capacitor.config.json appName */
+  NAME: "JesusTV.app",                                   /* brand name: change here + android capacitor.config.json appName */
   TAGLINE: ["Grow with Jesus, one small step a day", "Lumago kay Jesus, isang maliit na hakbang araw-araw"],
   PACKAGE: "com.vumda.jr",
   BASE: "https://jesusreels.com",   /* Cloudflare Worker (workers.dev) */
